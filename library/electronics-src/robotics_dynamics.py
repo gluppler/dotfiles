@@ -66,7 +66,7 @@ def sections():
                'Maps joint velocity to task velocity and static wrench to required joint torque.'),
             p('<strong>Worked example:</strong> For a 2-link planar arm with $L_1 = L_2 = 0.5\\,\\mathrm{m}$ at '
               '$q_1 = 0$, $q_2 = \\pi/2$, the tip is at $(0.5, 0.5)\\,\\mathrm{m}$ and '
-              '$J = \\begin{bmatrix}-0.5 &amp; -0.5\\\\ 0.5 &amp; 0\\end{bmatrix}$. Pushing in $+y$ with '
+              '$J = \\begin{bmatrix}-0.5 & -0.5\\\\ 0.5 & 0\\end{bmatrix}$. Pushing in $+y$ with '
               '$F = [0, 20]^T\\,\\mathrm{N}$ requires $\\tau = J^T F = [10, 0]^T\\,\\mathrm{N\\cdot m}$. '
               '<strong>Try:</strong> Show that $\\det(J) = L_1 L_2 \\sin(q_2)$ vanishes at full extension $q_2 = 0$.'),
             eq('w(q) = \\sqrt{\\det\\!\\left(J(q) J(q)^T\\right)}',

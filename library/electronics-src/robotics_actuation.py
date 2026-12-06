@@ -46,7 +46,6 @@ def safety_diagram():
     box(f, 180, 45, 125, 42, 'RTOS 1 kHz Loop')
     wire(f, (305, 66), (345, 66))
     box(f, 345, 45, 160, 42, 'Gate Driver + STO Pin')
-    line(f, 425, 118, 425, 87)
     arrow(f, 425, 118, 425, 87)
     text(f, 425, 134, 'Hardwired E-Stop cuts gate power (no SW dependency)', 'middle', 't s')
     return f
