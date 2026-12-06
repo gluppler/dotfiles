@@ -125,7 +125,7 @@ Open textbooks fill the gap:
 | Source | Licence | Covers |
 | --- | --- | --- |
 | Ellingson, *Electromagnetics*, vols. 1 and 2 (Virginia Tech) | CC BY-SA 4.0 | Transmission lines first, fields, waves; problem sets with a solution manual. No Smith chart |
-| Steer, *Microwave and RF Design*, five volumes (NC State) | CC BY-NC | RF systems, transmission lines, networks and S-parameters, amplifiers and oscillators. Smith chart coverage to verify |
+| Steer, *Microwave and RF Design*, vols. 2–3, 3rd ed. (NC State University, 2019) | CC BY-NC 4.0 | Transmission lines, Smith charts, matching and S-parameters. [Verified editions and offline pins](../../library/INVENTORY.md#transmission-lines-and-smith-chart). |
 | IEEE 1800-2023 SystemVerilog standard | Free through the IEEE GET Program, sign-in needed | The language definition for the Verilog chapter |
 | Yosys, nextpnr, Verilator and Icarus Verilog manuals | Open; to read before pinning | The FPGA tool flow |
 
@@ -194,10 +194,10 @@ listed so the owner can see what Q5 and Q10 mean in practice.
 | Symbols, DC, AC, semiconductors, op-amps | Existing; deepen every equation | C, Rust, Go, Python (calculations) | MIT 6.002, Lessons in Electric Circuits, Caltech CHIC (Davis, Hajimiri), AoE (cite) |
 | Signals and systems: Fourier, Laplace, z-transform, convolution, FIR and IIR filters | New, split from the existing signals chapter | C, Rust, Go, Python | Feedback Systems, AoE (cite) |
 | Electromagnetism: fields, Maxwell's equations in use, inductance, shielding, skin effect | New (Q9) | Python, C | Ellingson, *Electromagnetics* vols. 1–2 (to pin) |
-| Transmission lines: waves, Z0, reflections, standing waves, VSWR, return loss, termination | New (Q9, Q14) | C, Python | Ellingson vol. 1 ch. 3 and Steer (to pin), AoE pp. 1116–1128 (cite) |
-| The Smith chart: interactive, drag a load, watch Γ and VSWR, step through L-network and stub matching | New (Q9, Q14) | Python, C | Steer (to pin; coverage to verify), AoE p. 1121 (cite) |
-| High-speed signal integrity ("black magic"): rise time and bandwidth, reflections, crosstalk, ground bounce, eye diagrams, losses, differential pairs, power distribution | New (Q14, owner-confirmed meaning) | C, Python | AoE pp. 858ff and 868–870 (cite), Steer (to pin) |
-| RF building blocks: dB and dBm, link budgets, S-parameters, matching, antennas, oscillators, PLLs, mixers, noise | New (Q9) | C, Python | Steer vols. (to pin), AoE (cite) |
+| Transmission lines: waves, Z0, reflections, standing waves, VSWR, return loss, termination | New (Q9, Q14) | C, Python | Ellingson vol. 1 ch. 3, Steer vol. 2 §§2.2–2.6, AoE pp. 1116–1128 (cite) |
+| The Smith chart: interactive, drag a load, watch Γ and VSWR, step through L-network and stub matching | New (Q9, Q14) | Python, C | Steer vol. 3 §§3.4–3.5, 6.4, 6.7–6.9, AoE p. 1121 (cite) |
+| High-speed signal integrity ("black magic"): rise time and bandwidth, reflections, crosstalk, ground bounce, eye diagrams, losses, differential pairs, power distribution | New (Q14, owner-confirmed meaning) | C, Python | AoE pp. 858ff and 868–870 (cite), Steer vol. 2 for transmission lines and coupling |
+| RF building blocks: dB and dBm, link budgets, S-parameters, matching, antennas, oscillators, PLLs, mixers, noise | New (Q9) | C, Python | Steer vol. 3 for S-parameters and matching. Verify sources for the remaining topics. AoE (cite) |
 | Power conversion; EMC and ESD | New | C | AoE (cite) |
 | Semiconductor physics: bands, carriers, pn junction physics | New | Python | Cornell ECE4070 |
 | Measurement: oscilloscope and probes, logic analyser, multimeter, spectrum analyser, SDR | New | Python, C | AoE (cite) |
@@ -281,7 +281,6 @@ Each set follows its tool's own format, so the real tool runs it (Q11).
 * Whether Michroma and Azeret Mono, the guide's fonts, are under the SIL Open Font License, so the site can ship them.
 * Open documents for the hardware chapters (board datasheets and reference manuals, cable standards summaries, Bluetooth and Wi-Fi primers): each needs its terms read before it is pinned.
 * The Yosys, nextpnr, Verilator and Icarus manuals: their licences and an offline form to pin.
-* Whether Steer's volumes cover the Smith chart, and which volume.
 * Five ETH readings that did not download (listed in INVENTORY.md).
 
 ## 10. Decisions for the owner

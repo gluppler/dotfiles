@@ -156,6 +156,26 @@ def _write_constitution(repo: Path, body: str = "Initial policy\n") -> str:
 
 
 class CoordQuotaTests(unittest.TestCase):
+    def test_codex_wake_checkpoint_records_current_quota_generation(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            state_dir = Path(td)
+            route_id = "codex:current-codex-session"
+            route = {
+                "route_id": route_id, "latched_block": "quota_exhausted",
+                "block_generation": "active-block",
+            }
+            coord._save_state(state_dir, {
+                "version": 1, "routes": {route_id: route}, "checkpoints": {}, "tasks": {},
+            })
+            payload = _cp_payload("test-task", str(state_dir), "1" * 40, "2" * 40)
+            payload["quota_scope"] = route_id
+            thread_id = "1f0b2723-09dd-4f03-abee-ce7ae8a170b7"
+            with patch.dict("os.environ", {"CODEX_THREAD_ID": thread_id}):
+                path = coord.write_checkpoint(state_dir, payload)
+            checkpoint = json.loads(path.read_text())
+            self.assertEqual(checkpoint["wake_thread"], thread_id)
+            self.assertEqual(checkpoint["wake_block_generation"], "active-block")
+
     def test_same_route_dispute_blocks_dispatch_until_newer_sample(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

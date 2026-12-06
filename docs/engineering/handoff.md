@@ -37,3 +37,42 @@ and mark the affected agent paused due to low quota. Deliver the concise
 report if possible within the reserve and stop further inference. On abrupt
 exhaustion, preserve the last durable checkpoint and keep unresolved ownership
 reserved. See [model routing](model-routing.md) for reactivation.
+
+## One-shot Codex wake on macOS
+
+From an explicitly reactivated Codex thread with an active goal, run
+`python3 -B tools/codex_wake.py arm` after integration and approval. The
+existing App Server must see the exact thread and worktree. Python needs
+the installed `websockets` package. The command records the account
+fingerprint and the next reported quota reset in the Git common directory,
+then uses the current macOS login session's launchd to schedule one wake.
+The returned time is rounded up to the next minute. Re-arm when a later
+reset needs coverage. The login-session job does not survive a restart.
+
+At the deadline the job requires a new project quota checkpoint and a
+loaded, idle goal in Codex's `usageLimited` state. Write the checkpoint
+through `tools/coord.py checkpoint` with `quota_scope` set to
+`codex:current-codex-session`. The checkpoint writer binds the current
+thread and quota block generation. The local circuit
+breaker, saved goal identity and canonical specification must still
+match. The wake reads ordinary included quota once, requires the same
+account and a rolled window, and applies the 10% drain threshold to every
+reported window. A weekly-only allowance can resume a timer armed for that
+weekly window. A timer whose armed window disappears requires attention. The existing coordination guard can reject a wake when
+a correlated scope is still blocked. No reset credit is consumed.
+
+The timer is consumed before verification and displays an outcome via a
+local macOS notification. A finished timer unloads its own launchd job,
+including when notification delivery fails. The record stays available.
+A failed or interrupted attempt does not retry.
+The wake leaves manually paused goals and unloaded threads for the owner.
+App Server 0.174.0 has no conditional goal update, so the wake checks the
+goal again immediately before activation. A simultaneous external edit
+between that check and the goal update remains possible.
+
+Check the timer record in `daily-driver-state/codex-wakes/` for the
+result. To cancel before the deadline, remove the login-session job with
+`launchctl bootout gui/$(id -u)/<job-label>`. The job label is the timer
+filename without `.json`. The saved timer is kept for recovery evidence.
+
+[Codex App Server](https://learn.chatgpt.com/docs/app-server)

@@ -19,9 +19,11 @@ Git ignores all files under `mirror/`.
 | The Linux Command Line, Pro Git, Levin's Discrete Mathematics | 3 | Downloaded from the authors' own release sites; Creative Commons licences read from each file |
 | Rustlings v6.5.0 and Golings v0.8.0 sources | 2 | Downloaded; 94 Rust and 43 Go exercise files. Rustlings includes its solutions |
 | ETH DDCA spring 2026 | 160 | 41 lecture PDFs, 34 lab files, 26 exams and solutions, 57 readings, 1 assignment guide, the MIPS reference card. Five links on the spring 2026 pages were broken; those files come from the spring 2025 course. Lecture `.pptx` copies are not pinned |
+| ETH DDCA recovered readings | 5 | FPGA routing, O-GEHL and the three readings verified below |
+| Steer, *Microwave and RF Design*, volumes 2 and 3 | 2 | Third edition PDFs, verified and pinned for the Transmission Lines and Smith Chart chapter |
 
-On 2026-12-01 every one of the 272 records in `sources.lock` matched its file
-in `mirror/`. `catalogue.txt` gives each one a section and title.
+On 2026-12-04 all 279 records in `sources.lock` matched their files in the
+main worktree's `mirror/`. `catalogue.txt` gives each reading a section and title.
 
 ## Arm reference (committed by owner decision)
 
@@ -36,20 +38,39 @@ licence; it is in the library by the owner's decision (charter A10,
 decision 0010). Source, version, copyright and what the
 build changes are in `arm-src/NOTICE.md`.
 
-## Remaining ETH readings
+## Recovered ETH readings
 
 Two previously missing PDFs were recovered and SHA-256 pinned in the main
 worktree's ignored mirror. The FPGA routing tutorial came from the
 [University of Florida](https://gstitt.ece.ufl.edu/courses/fall25/eel4720_5721/reading/Routing.pdf).
 The O-GEHL paper came from the
 [ISCA proceedings](https://pages.cs.wisc.edu/~isca2005/papers/06B-03.PDF).
-Three readings remain open.
+The three remaining readings were recovered on 2026-12-04.
 
-| Reading | URL | Result |
+| Reading | Source | Verification |
 | --- | --- | --- |
-| Seznec, "An Optimized 2bcgskew Branch Predictor" (2003) | https://www.irisa.fr/caps/people/seznec/Optim2bcgskew.pdf | HTTP 403 |
-| Seznec and Michaud, "A Case for (Partially) Tagged Geometric History Length Branch Prediction" (JILP 2006) | https://www.irisa.fr/caps/people/seznec/JILP-COTTAGE.pdf | HTTP 403 |
-| Boole, "The Mathematical Analysis of Logic" (1847) | https://www.gutenberg.org/files/36884/36884-pdf.pdf | Connected, no data sent |
+| Seznec, "An Optimized 2bcgskew Branch Predictor" (2003) | [IRISA original, archived 2005-10-24](https://web.archive.org/web/20051024223356id_/http://www.irisa.fr/caps/people/seznec/Optim2bcgskew.pdf) | Three pages. First-page title, author and date match. The payload matches the archive's recorded digest. |
+| Seznec and Michaud, "A Case for (Partially) Tagged Geometric History Length Branch Prediction" (2006) | [Journal of Instruction-Level Parallelism, volume 8](https://jilp.org/vol8/v8paper1.pdf) | 23 pages. OCR of the rendered first page confirms title and authors. |
+| Boole, "The Mathematical Analysis of Logic" (1847) | [Project Gutenberg eBook 36884, UK Mirror Service](https://www.mirrorservice.org/sites/ftp.ibiblio.org/pub/docs/books/gutenberg/3/6/8/8/36884/36884-pdf.pdf) | 101 PDF pages. The title, author and Gutenberg identifier match. The 2011 transcription includes the Gutenberg terms. |
+
+The recovered PDFs stay in the ignored mirror under their source IDs. Keep
+their publisher terms with the reference copies and use `sources.lock`
+to verify restored files.
+
+## Transmission Lines and Smith Chart
+
+Michael Steer's third edition was published by NC State University in 2019.
+Both PDFs carry the [CC BY-NC 4.0 licence](https://creativecommons.org/licenses/by-nc/4.0/).
+Keep attribution with the copies and observe the noncommercial restriction.
+The NC State download URLs returned bot-detection pages during verification.
+The pins use the Syiah Kuala University open educational resources mirror.
+The PDF title and copyright pages match the edition and ebook ISBNs in the
+NC State records.
+
+| Volume | Publisher record | Pinned download record | Coverage checked |
+| --- | --- | --- | --- |
+| 2, *Transmission Lines* (9781469656939) | [UNC Press](https://uncpress.org/9781469656939/microwave-and-rf-design-volume-2/) | [Syiah Kuala University](https://oer.usk.ac.id/items/show/2943) | 304 PDF pages. §§2.2–2.6 cover waves, reflection, VSWR and termination. |
+| 3, *Networks* (9781469656953) | [UNC Press](https://uncpress.org/9781469656953/microwave-and-rf-design-volume-3/) | [Syiah Kuala University](https://oer.usk.ac.id/items/show/2945) | 260 PDF pages. §§3.4–3.5 cover the Smith chart. §§6.4 and 6.7–6.9 cover L-network and stub matching. |
 
 ## Language and tool manuals from Nixpkgs
 
@@ -116,7 +137,7 @@ trees stay local pending license and shelf integration review.
 | 7 Boards, cables, wireless, ports, cyberdecks, hardware hacking | Dedicated deep-dive chapters remain open (boards/interfaces partially covered in `09-interfaces`). |
 | 8 Architecture, system design patterns, Secret Knowledge | Partial; Networks chapter added. |
 | 9 Complete language references | Sources found for C, C++, Rust, Go, Python, Lua, CMake and LLVM (tables above); CMake needs an override. AArch64 instructions and registers: `arm-reference/`, built. C, C++, Go and Rust have local candidates above. Remaining manual and coverage gaps are open |
-| 10 Course material offline | MIT, Caltech and Cornell done; ETH done except three readings listed above |
+| 10 Course material offline | MIT, Caltech, Cornell and ETH inputs are pinned and verified in the local mirror. Imported course HTML coverage is tracked separately in requirement 1. |
 | 11 Logisim recreated, no Java mention | Offline Logisim component reference added in `23-verilog-and-fpgas.html` with zero Java mention. |
 | 12 The Art of Electronics as cited reference | Rule recorded; never committed |
 

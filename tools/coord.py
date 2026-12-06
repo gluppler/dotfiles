@@ -903,8 +903,19 @@ def write_checkpoint(state_dir: Path, payload: dict[str, Any]) -> Path:
     cp_path = state_dir / "checkpoints" / f"{peer}-{ts}-{suffix}.json"
 
     with _state_lock(state_dir):
-        _atomic_write_json(cp_path, payload)
         state = _load_state(state_dir)
+        route = state["routes"].get("codex:current-codex-session", {})
+        thread = os.environ.get("CODEX_THREAD_ID")
+        if (
+            peer == "codex" and payload["quota_scope"] == route.get("route_id") and thread
+            and route.get("latched_block") in {"quota_exhausted", "paused_due_to_low_quota"}
+            and route.get("block_generation")
+        ):
+            payload = {
+                **payload, "wake_thread": thread,
+                "wake_block_generation": route["block_generation"],
+            }
+        _atomic_write_json(cp_path, payload)
         task = state["tasks"].get(payload["task_id"])
         if task and not _checkpoint_matches_task(task, payload):
             return cp_path
