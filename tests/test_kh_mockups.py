@@ -26,18 +26,36 @@ class KhMockupsTests(unittest.TestCase):
             self.assertNotIn("<img", html_text.lower())
             self.assertNotIn("kingdom hearts recollection", html_text.lower())
             self.assertIn(palette["surface0"], html_text)
+            self.assertIn(palette["fontMono"], html_text)
+            self.assertIn(palette["fontMonoFallback"], html_text)
+            self.assertIn(f"border-radius: {palette['radius']}px", html_text)
             if name != "index.html":
                 self.assertIn("<svg", html_text)
 
         sys_a = (ROOT / "docs/mockups/system-a-title.html").read_text("utf-8")
-        self.assertIn(palette["lightCanvas"], sys_a)
-        self.assertIn(palette["lightSelectBarStart"], sys_a)
+        for token in (
+            palette["lightCanvas"],
+            palette["lightSelectBarStart"],
+            "LIMINE BOOT",
+            "Plymouth",
+            "WAYLAND GREETER",
+            "LIBREWOLF",
+        ):
+            self.assertIn(token, sys_a)
 
         sys_b = (ROOT / "docs/mockups/system-b-desktop.html").read_text("utf-8")
-        self.assertIn(palette["gaugeHpEmerald"], sys_b)
-        self.assertIn(palette["gaugeMpCobalt"], sys_b)
-        self.assertIn(palette["gaugeDriveCyan"], sys_b)
-        self.assertTrue(re.search(r"DRIVE FORM", sys_b))
+        for token in (
+            palette["gaugeHpEmerald"],
+            palette["gaugeMpCobalt"],
+            palette["gaugeDriveCyan"],
+            "COMMAND",
+            "DRIVE FORM",
+            "Mod+R",
+            "PAUSE MENU",
+            "Key Map",
+        ):
+            self.assertIn(token, sys_b)
+        self.assertTrue(re.search(r"cycleDrive", sys_b))
 
 
 if __name__ == "__main__":

@@ -43,10 +43,10 @@ header.topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 14px 24px;
+  gap: 8px;
+  padding: 16px 24px;
   background: var(--surface1);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--border);
 }
 header.topbar .brand {
   font-weight: 700;
@@ -55,14 +55,17 @@ header.topbar .brand {
   text-transform: uppercase;
   margin-right: auto;
 }
-header.topbar a.nav {
+header.topbar a.nav, button.kh-btn {
   color: var(--textPrimary);
+  background: var(--surface2);
   text-decoration: none;
-  padding: 6px 12px;
+  padding: 8px 16px;
   border-radius: 4px;
-  border: 1px solid transparent;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  font: inherit;
 }
-header.topbar a.nav.active, header.topbar a.nav:hover {
+header.topbar a.nav.active, header.topbar a.nav:hover, button.kh-btn.active, button.kh-btn:hover {
   background: var(--surface3);
   border-color: var(--accentGold);
   color: var(--textHighlight);
@@ -71,41 +74,43 @@ main { max-width: 1220px; margin: 0 auto; padding: 24px; }
 h1, h2, h3 { color: var(--textHighlight); margin-top: 0; }
 .card {
   background: var(--surface1);
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: 4px;
-  padding: 18px;
-  margin-bottom: 22px;
+  padding: 16px;
+  margin-bottom: 20px;
 }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .svg-frame {
   width: 100%;
   overflow: hidden;
   border-radius: 4px;
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   background: var(--surface0);
 }
 svg { display: block; width: 100%; height: auto; }
 table.tokens { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.tokens th, table.tokens td {
   text-align: left;
-  padding: 8px 10px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--border);
 }
 .swatch {
   display: inline-block;
-  width: 18px;
-  height: 18px;
-  border-radius: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
   vertical-align: middle;
   margin-right: 8px;
   border: 1px solid var(--textMuted);
 }
 code {
-  font-family: "OpenMono Nerd Font", monospace;
+  font-family: "OpenMono Nerd Font", "Symbols Nerd Font Mono", monospace;
   background: var(--surface2);
-  padding: 2px 6px;
-  border-radius: 3px;
+  padding: 2px 8px;
+  border-radius: 4px;
   color: var(--textHighlight);
 }
+.hidden { display: none; }
 </style>
 </head>
 <body>
@@ -116,10 +121,13 @@ code {
   <h1>Visual System B — Dark Midnight Battle &amp; HUD</h1>
   <p>Full Niri + native Wayland HUD composition using <code>#10182b</code> midnight canvas,
   angled metallic Command Menu, angled <code>&Delta;</code> Situation Command ribbon, OpenMono Nerd Font terminal panes,
-  and sculpted curved HP/MP/Drive arcs (replacing the flat bordered card criticized in Phase 15).</p>
+  sculpted curved HP/MP/Drive arcs (replacing the flat bordered card criticized in Phase 15), and PauseMenu + Key Map.</p>
 </section>
 <section class="card">
-  <h2>Niri Scrollable Workspace, Command Deck, Situation Ribbon &amp; Curved Battle HUD</h2>
+  <h2>1. Niri Scrollable Workspace, Command Deck, Situation Ribbon &amp; Curved Battle HUD</h2>
+  <div class="controls">
+    <button class="kh-btn active" onclick="cycleDrive()">Mod+Shift+F: Cycle Drive Form</button>
+  </div>
   <div class="svg-frame">
 <svg viewBox="0 0 1120 630" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -136,72 +144,125 @@ code {
   <rect width="1120" height="630" fill="#10182b"/>
 
   <g transform="translate(26,22)">
-    <rect width="650" height="400" rx="6" fill="#18233c" stroke="#f4cf70" stroke-width="2"/>
-    <rect x="0" y="0" width="650" height="28" rx="6" fill="#202d4a"/>
-    <text x="14" y="19" font-family="OpenMono Nerd Font, monospace" font-size="12" fill="#f4cf70">foot · tmux [0:nvim*] · OpenMono Nerd Font</text>
-    <text x="18" y="60" font-family="OpenMono Nerd Font, monospace" font-size="14" fill="#76b5ed">fn control_loop(&amp;mut self, dt: f32) -&gt; Torque {</text>
-    <text x="34" y="84" font-family="OpenMono Nerd Font, monospace" font-size="14" fill="#f3f1e8">let err = self.q_ref - self.q_meas;</text>
-    <text x="34" y="108" font-family="OpenMono Nerd Font, monospace" font-size="14" fill="#f3f1e8">let tau = self.kp * err - self.kd * self.dq;</text>
-    <text x="34" y="132" font-family="OpenMono Nerd Font, monospace" font-size="14" fill="#46d66d">tau.clamp(-self.max_tau, self.max_tau)</text>
-    <text x="18" y="156" font-family="OpenMono Nerd Font, monospace" font-size="14" fill="#76b5ed">}</text>
-    <rect x="0" y="376" width="650" height="24" fill="#202d4a"/>
-    <text x="14" y="392" font-family="OpenMono Nerd Font, monospace" font-size="12" fill="#fff5cd">NORMAL  src/foc_loop.rs  utf-8  ln 42  WS 1 [Engineering]</text>
+    <rect width="650" height="336" rx="4" fill="#18233c" stroke="#f4cf70" stroke-width="2"/>
+    <rect x="0" y="0" width="650" height="28" rx="4" fill="#202d4a"/>
+    <text x="14" y="19" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="12" fill="#f4cf70">foot · tmux [0:nvim*] · OpenMono Nerd Font</text>
+    <text x="18" y="60" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="14" fill="#76b5ed">fn control_loop(&amp;mut self, dt: f32) -&gt; Torque {</text>
+    <text x="34" y="84" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="14" fill="#f3f1e8">let err = self.q_ref - self.q_meas;</text>
+    <text x="34" y="108" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="14" fill="#f3f1e8">let tau = self.kp * err - self.kd * self.dq;</text>
+    <text x="34" y="132" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="14" fill="#46d66d">tau.clamp(-self.max_tau, self.max_tau)</text>
+    <text x="18" y="156" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="14" fill="#76b5ed">}</text>
+    <rect x="0" y="312" width="650" height="24" fill="#202d4a"/>
+    <text x="14" y="328" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="12" fill="#fff5cd">NORMAL  src/foc_loop.rs  utf-8  ln 42  WS 1 [Engineering]</text>
   </g>
 
   <g transform="translate(694,22)">
-    <rect width="400" height="260" rx="6" fill="#18233c" stroke="#334b78" stroke-width="2"/>
-    <rect x="0" y="0" width="400" height="28" rx="6" fill="#202d4a"/>
-    <text x="14" y="19" font-family="OpenMono Nerd Font, monospace" font-size="12" fill="#f3f1e8">yazi · ~/dotfiles</text>
-    <text x="16" y="58" font-family="OpenMono Nerd Font, monospace" font-size="13" fill="#f4cf70">&gt; library/electronics/</text>
-    <text x="16" y="82" font-family="OpenMono Nerd Font, monospace" font-size="13" fill="#f3f1e8">  modules/system/</text>
-    <text x="16" y="106" font-family="OpenMono Nerd Font, monospace" font-size="13" fill="#f3f1e8">  tools/mem_kib_audit.py</text>
-    <text x="16" y="130" font-family="OpenMono Nerd Font, monospace" font-size="13" fill="#8f9bb8">  docs/mockups/</text>
+    <rect width="400" height="246" rx="4" fill="#18233c" stroke="#334b78" stroke-width="2"/>
+    <rect x="0" y="0" width="400" height="28" rx="4" fill="#202d4a"/>
+    <text x="14" y="19" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="12" fill="#f3f1e8">yazi · ~/dotfiles</text>
+    <text x="16" y="58" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="13" fill="#f4cf70">&gt; library/electronics/</text>
+    <text x="16" y="82" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="13" fill="#f3f1e8">  modules/system/</text>
+    <text x="16" y="106" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="13" fill="#f3f1e8">  tools/mem_kib_audit.py</text>
+    <text x="16" y="130" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="13" fill="#8f9bb8">  docs/mockups/</text>
   </g>
 
-  <g transform="translate(730,300)">
-    <polygon points="18,0 364,0 350,46 4,46" fill="#202d4a" stroke="#76b5ed" stroke-width="1.5"/>
+  <g transform="translate(730,284)">
+    <polygon points="18,0 364,0 350,46 4,46" fill="#202d4a" stroke="#76b5ed" stroke-width="2"/>
     <text x="26" y="21" font-family="KHMenu, Inter, sans-serif" font-size="12" font-weight="700" fill="#f4cf70">NIXOS-EVAL COMPLETE</text>
-    <text x="26" y="37" font-family="Inter, sans-serif" font-size="11" fill="#f3f1e8">89 tests passed · DND Off · Mod+Shift+N to mute</text>
+    <text x="26" y="37" font-family="Inter, sans-serif" font-size="11" fill="#f3f1e8">90 tests passed · DND Off · Mod+Shift+N to mute</text>
   </g>
 
-  <g transform="translate(26,386)">
+  <g transform="translate(26,374)">
     <polygon points="0,0 245,0 228,34 0,34" fill="url(#sitRibbon)"/>
     <polygon points="16,8 28,26 4,26" fill="#10182b"/>
     <text x="38" y="22" font-family="KHMenu, Inter, sans-serif" font-size="13" font-weight="700" fill="#10182b">Δ  REBUILD / VERIFY (Mod+R)</text>
   </g>
 
-  <g transform="translate(26,430)">
-    <polygon points="0,0 210,0 198,24 0,24" fill="#202d4a" stroke="#c5a659" stroke-width="1.5"/>
+  <g transform="translate(26,418)">
+    <polygon points="0,0 210,0 198,24 0,24" fill="#202d4a" stroke="#c5a659" stroke-width="2"/>
     <text x="14" y="16" font-family="KHMenu, Inter, sans-serif" font-size="12" font-weight="700" fill="#f4cf70" letter-spacing="2">COMMAND</text>
-    <polygon points="0,30 248,30 236,64 0,64" fill="url(#cmdSel)" stroke="#f4cf70" stroke-width="1.5"/>
+    <polygon points="0,30 248,30 236,64 0,64" fill="url(#cmdSel)" stroke="#f4cf70" stroke-width="2"/>
     <circle cx="18" cy="47" r="6" fill="#ffaa33"/>
     <text x="34" y="52" font-family="KHMenu, Inter, sans-serif" font-size="15" font-weight="700" fill="#fff5cd">LAUNCH / ATTACK</text>
-    <polygon points="0,70 232,70 220,102 0,102" fill="#18233c" stroke="#334b78" stroke-width="1.5"/>
+    <polygon points="0,70 232,70 220,102 0,102" fill="#18233c" stroke="#334b78" stroke-width="2"/>
     <text x="34" y="91" font-family="KHMenu, Inter, sans-serif" font-size="14" fill="#f3f1e8">WINDOWS / MAGIC</text>
-    <polygon points="0,108 232,108 220,140 0,140" fill="#18233c" stroke="#334b78" stroke-width="1.5"/>
+    <polygon points="0,108 232,108 220,140 0,140" fill="#18233c" stroke="#334b78" stroke-width="2"/>
     <text x="34" y="129" font-family="KHMenu, Inter, sans-serif" font-size="14" fill="#f3f1e8">WORKSPACES / ITEMS</text>
-    <polygon points="0,146 232,146 220,178 0,178" fill="#18233c" stroke="#334b78" stroke-width="1.5"/>
+    <polygon points="0,146 232,146 220,178 0,178" fill="#18233c" stroke="#334b78" stroke-width="2"/>
     <text x="34" y="167" font-family="KHMenu, Inter, sans-serif" font-size="14" fill="#76b5ed">SYSTEM / DRIVE FORM</text>
   </g>
 
-  <g transform="translate(760,410)">
-    <path d="M 30 165 A 120 120 0 0 1 250 95" fill="none" stroke="#202d4a" stroke-width="14" stroke-linecap="round"/>
-    <path d="M 30 165 A 120 120 0 0 1 225 98" fill="none" stroke="#46d66d" stroke-width="10" stroke-linecap="round"/>
-    <path d="M 55 182 A 95 95 0 0 1 245 128" fill="none" stroke="#202d4a" stroke-width="12" stroke-linecap="round"/>
-    <path d="M 55 182 A 95 95 0 0 1 215 135" fill="none" stroke="#3b82f6" stroke-width="8" stroke-linecap="round"/>
-    <path d="M 85 196 L 245 196" fill="none" stroke="#202d4a" stroke-width="10" stroke-linecap="round"/>
-    <path d="M 85 196 L 208 196" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="272" cy="145" r="44" fill="#18233c" stroke="#f4cf70" stroke-width="3"/>
-    <text x="272" y="139" text-anchor="middle" font-family="KHData, OpenMono Nerd Font, monospace" font-size="11" fill="#f4cf70">DRIVE FORM</text>
-    <text x="272" y="158" text-anchor="middle" font-family="KHMenu, Inter, sans-serif" font-size="13" font-weight="700" fill="#fff5cd">ENGINEER</text>
-    <text x="32" y="140" font-family="KHData, OpenMono Nerd Font, monospace" font-size="12" fill="#46d66d">HP 94% AC</text>
-    <text x="64" y="164" font-family="KHData, OpenMono Nerd Font, monospace" font-size="12" fill="#76b5ed">MP 118 MiB USED</text>
-    <text x="86" y="186" font-family="KHData, OpenMono Nerd Font, monospace" font-size="11" fill="#38bdf8">DRIVE 78% · WS 1 · LOCKED: nvim</text>
+  <g transform="translate(740,400)">
+    <path d="M 28 148 A 140 140 0 0 1 248 92" fill="none" stroke="#202d4a" stroke-width="14" stroke-linecap="round"/>
+    <path d="M 28 148 A 140 140 0 0 1 226 95" fill="none" stroke="#46d66d" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 48 174 A 118 118 0 0 1 244 126" fill="none" stroke="#202d4a" stroke-width="12" stroke-linecap="round"/>
+    <path d="M 48 174 A 118 118 0 0 1 214 134" fill="none" stroke="#3b82f6" stroke-width="8" stroke-linecap="round"/>
+    <path d="M 76 198 L 236 198" fill="none" stroke="#202d4a" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 76 198 L 202 198" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="294" cy="148" r="44" fill="#18233c" stroke="#f4cf70" stroke-width="2"/>
+    <text x="294" y="142" text-anchor="middle" font-family="KHData, OpenMono Nerd Font, monospace" font-size="11" fill="#f4cf70">DRIVE FORM</text>
+    <text id="hud-drive-label" x="294" y="160" text-anchor="middle" font-family="KHMenu, Inter, sans-serif" font-size="13" font-weight="700" fill="#fff5cd">ENGINEER</text>
+    <text x="98" y="148" font-family="KHData, OpenMono Nerd Font, monospace" font-size="12" fill="#46d66d">HP 94% AC</text>
+    <text x="98" y="168" font-family="KHData, OpenMono Nerd Font, monospace" font-size="12" fill="#76b5ed">MP 118 MiB USED</text>
+    <text x="76" y="218" font-family="KHData, OpenMono Nerd Font, monospace" font-size="11" fill="#38bdf8">DRIVE 78% · WS 1 · LOCKED: nvim</text>
+  </g>
+</svg>
+</div>
+</section>
+<section class="card">
+  <h2>2. PauseMenu &amp; Key Map Overlay</h2>
+  <div class="controls">
+    <button id="btn-pause-main" class="kh-btn active" onclick="setPauseView(false)">Pause Menu</button>
+    <button id="btn-pause-keymap" class="kh-btn" onclick="setPauseView(true)">Key Map View</button>
+  </div>
+  <div class="svg-frame">
+<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+  <rect width="960" height="540" fill="#10182b"/>
+  <rect x="180" y="64" width="600" height="412" rx="4" fill="#18233c" stroke="#f4cf70" stroke-width="2"/>
+  <text x="480" y="112" text-anchor="middle" font-family="KHMenu, Inter, sans-serif" font-size="22" font-weight="700" fill="#f4cf70" letter-spacing="4">PAUSE MENU (Mod+Escape)</text>
+  <line x1="220" y1="128" x2="740" y2="128" stroke="#334b78" stroke-width="2"/>
+  <g id="pause-main">
+    <rect x="240" y="154" width="480" height="40" rx="4" fill="#263553" stroke="#f4cf70" stroke-width="2"/>
+    <circle cx="262" cy="174" r="6" fill="#ffaa33"/>
+    <text x="284" y="180" font-family="KHMenu, Inter, sans-serif" font-size="16" font-weight="700" fill="#fff5cd">Key Map · Niri &amp; Quickshell Controls</text>
+    <text x="284" y="226" font-family="KHMenu, Inter, sans-serif" font-size="16" fill="#f3f1e8">Lock Session (swaylock)</text>
+    <text x="284" y="268" font-family="KHMenu, Inter, sans-serif" font-size="16" fill="#f3f1e8">Suspend (confirm lock first)</text>
+    <text x="284" y="310" font-family="KHMenu, Inter, sans-serif" font-size="16" fill="#8f9bb8">Log Out · Reboot · Power Off</text>
+    <rect x="240" y="388" width="480" height="52" rx="4" fill="#202d4a"/>
+    <text x="480" y="419" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#76b5ed">Enter opens Key Map · Destructive power actions require confirmation</text>
+  </g>
+  <g id="pause-keymap" class="hidden">
+    <text x="236" y="168" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="14" fill="#f4cf70">Mod+Return</text><text x="410" y="168" font-family="Inter, sans-serif" font-size="14" fill="#f3f1e8">Open foot terminal</text>
+    <text x="236" y="200" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="14" fill="#f4cf70">Mod+Space</text><text x="410" y="200" font-family="Inter, sans-serif" font-size="14" fill="#f3f1e8">Toggle Command Menu</text>
+    <text x="236" y="232" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="14" fill="#f4cf70">Mod+R / Shift+R</text><text x="410" y="232" font-family="Inter, sans-serif" font-size="14" fill="#f3f1e8">Execute / Dismiss Δ Situation Command</text>
+    <text x="236" y="264" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="14" fill="#f4cf70">Mod+Shift+F</text><text x="410" y="264" font-family="Inter, sans-serif" font-size="14" fill="#f3f1e8">Cycle Drive Form</text>
+    <text x="236" y="296" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="14" fill="#f4cf70">Mod+Shift+N</text><text x="410" y="296" font-family="Inter, sans-serif" font-size="14" fill="#f3f1e8">Toggle Notifications DND</text>
+    <text x="236" y="328" font-family="OpenMono Nerd Font, Symbols Nerd Font Mono, monospace" font-size="14" fill="#f4cf70">Mod+Escape</text><text x="410" y="328" font-family="Inter, sans-serif" font-size="14" fill="#f3f1e8">Pause Menu / Close Key Map</text>
   </g>
 </svg>
 </div>
 </section>
 
 </main>
+<script>
+var forms = ['ENGINEER', 'RESEARCH', 'FOCUS', 'PRESENT'];
+var formIdx = 0;
+function cycleDrive() {
+  formIdx = (formIdx + 1) % forms.length;
+  var el = document.getElementById('hud-drive-label');
+  if (el) el.textContent = forms[formIdx];
+}
+function setPauseView(keymap) {
+  var m = document.getElementById('pause-main');
+  var k = document.getElementById('pause-keymap');
+  var b1 = document.getElementById('btn-pause-main');
+  var b2 = document.getElementById('btn-pause-keymap');
+  if (!m || !k) return;
+  m.classList.toggle('hidden', keymap);
+  k.classList.toggle('hidden', !keymap);
+  b1.classList.toggle('active', !keymap);
+  b2.classList.toggle('active', keymap);
+}
+</script>
 </body>
 </html>
