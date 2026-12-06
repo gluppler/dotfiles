@@ -1,9 +1,10 @@
-{ config, lib, pkgs, inputs, khPalette, ... }:
+{ config, lib, pkgs, inputs, khPalette, osConfig ? {}, ... }:
 
 let
+  nativeEnabled = (osConfig.system or {}).ultraLowRam.disableResidentQtShell or false;
   quickshellPkg = pkgs.quickshell or inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
-{
+lib.mkIf (!nativeEnabled) {
   home.packages = [ quickshellPkg ];
 
   xdg.configFile."quickshell/palette.json".text = builtins.toJSON khPalette;

@@ -98,6 +98,8 @@
           "home-kh-assets",
           "home-kh-theme",
           "home-quickshell",
+          "kh-native-shell",
+          "kh-native-greeter",
           "compositor-niri"
         ],
         "upstream": [
@@ -617,6 +619,74 @@
         ],
         "upstream": [
           "python3-stdlib"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "kh-native-core",
+      "responsibility": "Portable C11 Kingdom Hearts state machine (Niri JSON EventStream, IPC dispatcher, Drive Forms, greetd wire framing) and zero-dependency ARGB32 software rasterizer (KH2 curved HUD, CommandMenu/PauseMenu, white Disney pointing glove cursor).",
+      "interface": "C11 static library headers and sources (kh_core.h, kh_core.c, kh_render.h, kh_render.c).",
+      "tests": [
+        "pkgs/kh-native-shell/test_kh_native.c"
+      ],
+      "source": [
+        "pkgs/kh-native-shell/kh_core.h",
+        "pkgs/kh-native-shell/kh_core.c",
+        "pkgs/kh-native-shell/kh_render.h",
+        "pkgs/kh-native-shell/kh_render.c"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts"
+        ],
+        "upstream": [
+          "nixpkgs"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "kh-native-shell",
+      "responsibility": "Compiled native C11 Wayland wlr-layer-shell Kingdom Hearts desktop daemon (kh-shell), control CLI (kh-shell-ctl), Nix derivation, and Home Manager integration replacing resident Qt6/QML/V4 Quickshell when system.ultraLowRam.disableResidentQtShell is true.",
+      "interface": "pkgs/kh-native-shell/default.nix and modules/home/kh-native-shell/default.nix.",
+      "tests": [
+        "tests/test_kh_native_shell.py"
+      ],
+      "source": [
+        "pkgs/kh-native-shell/default.nix",
+        "pkgs/kh-native-shell/kh_wayland_main.c",
+        "pkgs/kh-native-shell/kh_ctl.c",
+        "modules/home/kh-native-shell/default.nix"
+      ],
+      "dependencies": {
+        "first_party": [
+          "kh-native-core",
+          "system-ultra-low-ram"
+        ],
+        "upstream": [
+          "nixpkgs"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "kh-native-greeter",
+      "responsibility": "Compiled native C11 Wayland wlr-layer-shell Kingdom Hearts greetd greeter replacing resident Qt6 sddm when system.ultraLowRam.disableResidentQtShell is true.",
+      "interface": "kh-greeter binary launched via services.greetd in modules/system/kh-boot.nix.",
+      "tests": [
+        "tests/test_kh_native_greeter.py"
+      ],
+      "source": [
+        "pkgs/kh-native-shell/kh_greeter_main.c"
+      ],
+      "dependencies": {
+        "first_party": [
+          "kh-native-core",
+          "system-ultra-low-ram"
+        ],
+        "upstream": [
+          "nixpkgs"
         ]
       },
       "outputs": []
