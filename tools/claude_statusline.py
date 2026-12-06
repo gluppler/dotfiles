@@ -4,8 +4,9 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -14,38 +15,49 @@ import coord
 
 ROUTE_ID = "claude:claude-code"
 SOURCE = "Claude Code statusLine rate_limits"
-WINDOWS = (("five_hour", "5h"), ("seven_day", "weekly"))
+WINDOWS = (("five_hour", "5h", timedelta(hours=5)), ("seven_day", "weekly", timedelta(days=7)))
+MAX_FRESHNESS = timedelta(minutes=30)
+CLOCK_SLACK = timedelta(minutes=5)
 
 
-def _iso(epoch: float) -> str:
-    return datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+def _iso(moment: datetime) -> str:
+    return moment.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+
+
+def _number(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    return value if math.isfinite(value) else None
 
 
 def observations(payload: dict[str, Any], now: datetime) -> list[dict[str, Any]]:
-    limits = payload.get("rate_limits") or {}
-    present = []
-    for key, window in WINDOWS:
-        entry = limits.get(key) or {}
-        used = entry.get("used_percentage")
-        resets = entry.get("resets_at")
-        if not isinstance(used, (int, float)) or not isinstance(resets, (int, float)):
-            continue
-        if resets <= now.timestamp():
-            continue
-        present.append((window, max(0.0, min(100.0, 100.0 - float(used))), float(resets)))
-    if not present:
+    limits = payload.get("rate_limits")
+    if not isinstance(limits, dict):
         return []
-    expires = min(resets for _, _, resets in present)
-    observed = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    parsed = []
+    for key, window, length in WINDOWS:
+        entry = limits.get(key)
+        if not isinstance(entry, dict):
+            return []
+        used = _number(entry.get("used_percentage"))
+        resets_epoch = _number(entry.get("resets_at"))
+        if used is None or resets_epoch is None or not 0.0 <= used <= 100.0:
+            return []
+        resets = datetime.fromtimestamp(resets_epoch, timezone.utc)
+        if not now < resets <= now + length + CLOCK_SLACK:
+            return []
+        parsed.append((window, 100.0 - used, resets))
+    expires = min([now + MAX_FRESHNESS] + [resets for _, _, resets in parsed])
     return [
         {
             "window": window,
-            "remaining_pct": round(remaining, 2),
-            "observed_at": observed,
+            "remaining_pct": remaining,
+            "observed_at": _iso(now),
             "expires_at": _iso(expires),
             "reset_at": _iso(resets),
         }
-        for window, remaining, resets in present
+        for window, remaining, resets in parsed
     ]
 
 
@@ -63,6 +75,7 @@ def record(payload: dict[str, Any], state_dir: Path, now: datetime) -> list[dict
                 SOURCE,
                 reset_at=obs["reset_at"],
                 reliability="verified_local",
+                monotonic_within_reset=True,
             )
         except ValueError:
             continue
@@ -79,8 +92,8 @@ def status_text(recorded: list[dict[str, Any]]) -> str:
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
-        root = Path(payload.get("workspace", {}).get("project_dir") or Path.cwd())
-        recorded = record(payload, coord.default_state_dir(root), datetime.now(timezone.utc))
+        repo = Path(__file__).resolve().parents[1]
+        recorded = record(payload, coord.default_state_dir(repo), datetime.now(timezone.utc))
         print(status_text(recorded))
     except Exception as exc:
         print(f"quota telemetry error: {type(exc).__name__}")

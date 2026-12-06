@@ -219,6 +219,7 @@ def record_observation(
     source: str,
     reset_at: str | None = None,
     reliability: str = "verified",
+    monotonic_within_reset: bool = False,
 ) -> dict[str, Any]:
     val = float(remaining_pct)
     if not math.isfinite(val) or val < 0.0 or val > 100.0:
@@ -239,6 +240,12 @@ def record_observation(
                 continue
             if not prev.get("observed_at"):
                 continue
+            if monotonic_within_reset and reset_at and prev.get("reset_at"):
+                previous_reset = _parse_iso(prev["reset_at"])
+                if _parse_iso(reset_at) < previous_reset:
+                    raise ValueError(f"Older reset window rejected for {route_id}/{window}")
+                if _parse_iso(reset_at) == previous_reset and val > float(prev["remaining_pct"]):
+                    raise ValueError(f"Remaining rose within one reset window for {route_id}/{window}")
             previous_at = _parse_iso(prev["observed_at"])
             if obs_dt < previous_at:
                 raise ValueError(f"Stale observation rejected for {route_id}/{window}")
