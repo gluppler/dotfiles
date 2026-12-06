@@ -11,7 +11,22 @@ ShellRoot {
     property bool pauseMenuOpen: false
     property bool dnd: false
     property int driveFormIndex: 0
-    readonly property var driveForms: ["ENGINEERING", "RESEARCH", "FOCUS", "PRESENTATION"]
+    readonly property var driveFormProfiles: [
+        { name: "ENGINEERING", workspace: 1, dnd: false },
+        { name: "RESEARCH", workspace: 2, dnd: false },
+        { name: "FOCUS", workspace: 3, dnd: true },
+        { name: "PRESENTATION", workspace: 4, dnd: true }
+    ]
+
+    function applyDriveForm(index) {
+        var count = root.driveFormProfiles.length
+        var next = ((index % count) + count) % count
+        var profile = root.driveFormProfiles[next]
+        root.driveFormIndex = next
+        root.dnd = profile.dnd
+        compositorAdapter.focusWorkspace(profile.workspace)
+        soundCue.play("button-pressed")
+    }
 
     FileView {
         id: paletteFile
@@ -114,8 +129,16 @@ ShellRoot {
     IpcHandler {
         target: "driveForm"
         function cycle(): void {
-            root.driveFormIndex = (root.driveFormIndex + 1) % root.driveForms.length
-            soundCue.play("button-pressed")
+            root.applyDriveForm(root.driveFormIndex + 1)
+        }
+        function setForm(name: string): void {
+            var upper = String(name || "").toUpperCase()
+            for (var i = 0; i < root.driveFormProfiles.length; i++) {
+                if (root.driveFormProfiles[i].name === upper) {
+                    root.applyDriveForm(i)
+                    return
+                }
+            }
         }
     }
 
@@ -124,7 +147,7 @@ ShellRoot {
         HudGauges {
             palette: root.palette
             adapter: compositorAdapter
-            driveForm: root.driveForms[root.driveFormIndex]
+            driveForm: root.driveFormProfiles[root.driveFormIndex].name
             dnd: root.dnd
         }
     }

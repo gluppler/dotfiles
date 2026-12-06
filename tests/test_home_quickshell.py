@@ -45,6 +45,10 @@ class HomeQuickshellTests(unittest.TestCase):
             'target: "situation"',
             'target: "dnd"',
             'target: "driveForm"',
+            "driveFormProfiles",
+            "applyDriveForm",
+            "focusWorkspace",
+            "setForm",
             "paletteReady",
             "pauseMenuOpen",
             "Component {",
@@ -88,6 +92,9 @@ class HomeQuickshellTests(unittest.TestCase):
             "gaugeHpEmerald",
             "gaugeMpCobalt",
             "gaugeDriveCyan",
+            "Canvas {",
+            "requestPaint()",
+            "DRIVE FORM",
         ):
             self.assertIn(token, hud_src)
         self.assertNotIn("Timer {", hud_src)
