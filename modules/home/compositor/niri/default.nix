@@ -68,6 +68,10 @@ in
   xdg.configFile."niri/config.kdl".text = ''
     prefer-no-csd
 
+    hotkey-overlay {
+      skip-at-startup
+    }
+
     xwayland-satellite {
       path "${lib.getExe pkgs.xwayland-satellite}"
     }

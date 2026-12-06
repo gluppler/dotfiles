@@ -3,6 +3,7 @@
 {
   imports = [
     ./memory.nix
+    ./ultra-low-ram.nix
     ./vpn.nix
     ./kh-boot.nix
   ];

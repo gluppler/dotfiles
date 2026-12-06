@@ -137,6 +137,7 @@
       "dependencies": {
         "first_party": [
           "system-memory",
+          "system-ultra-low-ram",
           "system-vpn",
           "system-kh-boot"
         ],
@@ -517,6 +518,42 @@
         "first_party": [],
         "upstream": [
           "python3-stdlib"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "mem-kib-audit",
+      "responsibility": "KiB-level system meminfo and per-process smaps_rollup (Pss_Anon/Pss_File/Pss_Shmem, Slab, PageTables) audit tool.",
+      "interface": "Python CLI tools/mem_kib_audit.py (--meminfo, --smaps, --top, --json) and audit_meminfo/audit_smaps/build_report helpers.",
+      "tests": [
+        "tests/test_mem_kib_audit.py"
+      ],
+      "source": [
+        "tools/mem_kib_audit.py"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "python3-stdlib"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "system-ultra-low-ram",
+      "responsibility": "Decision 0019 ultra-low KiB-oriented NixOS defaults: dbus-broker, 4M volatile journald, disabled unused daemons, low-RAM VM sysctls, and optional stripped kernel.",
+      "interface": "NixOS module modules/system/ultra-low-ram.nix imported by modules/system/base.nix.",
+      "tests": [
+        "tests/test_system_ultra_low_ram.py"
+      ],
+      "source": [
+        "modules/system/ultra-low-ram.nix"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "nixpkgs"
         ]
       },
       "outputs": []
