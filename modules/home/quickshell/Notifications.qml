@@ -10,8 +10,19 @@ Scope {
     required property bool ready
     required property bool menuOpen
     property bool dnd: false
+    property bool reducedMotion: false
     property var soundCue: null
     property bool open: false
+    property real ttlLeft: 0
+    readonly property bool wanted: ready && (open || (!menuOpen && bannerTimeout.running && latest !== null))
+    property real shown: wanted ? 1 : 0
+
+    Behavior on shown {
+        NumberAnimation {
+            duration: root.wanted ? (root.reducedMotion ? 120 : 220) : (root.reducedMotion ? 90 : 140)
+            easing.type: root.wanted ? Easing.OutExpo : Easing.InCubic
+        }
+    }
     property Notification latest: null
     property Notification selected: null
     readonly property var pending: Array.from(server.trackedNotifications.values)
@@ -42,6 +53,7 @@ Scope {
             root.latest = message
             if (!root.open && !root.menuOpen && !root.dnd) {
                 bannerTimeout.restart()
+                ttlCountdown.restart()
             }
             if (!root.dnd && root.soundCue) {
                 root.soundCue.play("dialog-information")
@@ -52,6 +64,15 @@ Scope {
     Timer {
         id: bannerTimeout
         interval: 5000
+    }
+
+    NumberAnimation {
+        id: ttlCountdown
+        target: root
+        property: "ttlLeft"
+        from: 1
+        to: 0
+        duration: bannerTimeout.interval
     }
 
     Instantiator {
@@ -71,7 +92,7 @@ Scope {
         margins { top: 16; right: 16 }
         implicitWidth: 320
         implicitHeight: root.open ? 150 : 116
-        visible: root.ready && (root.open || (!root.menuOpen && bannerTimeout.running && root.latest !== null))
+        visible: root.ready && (root.wanted || root.shown > 0)
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         mask: Region {}
@@ -89,6 +110,8 @@ Scope {
                 border.color: root.palette.accentGold
                 border.width: root.palette.borderWidth
                 focus: true
+                opacity: root.shown
+                transform: Translate { x: root.reducedMotion ? 0 : (1 - root.shown) * 48 }
 
                 Keys.onUpPressed: root.move(-1)
                 Keys.onDownPressed: root.move(1)
@@ -131,6 +154,13 @@ Scope {
                         color: root.palette.textPrimary
                         font.family: root.palette.fontUi
                         font.pixelSize: 13
+                    }
+
+                    Rectangle {
+                        visible: !root.open
+                        width: parent.width * root.ttlLeft
+                        height: 2
+                        color: root.palette.accentInfo
                     }
 
                     Text {

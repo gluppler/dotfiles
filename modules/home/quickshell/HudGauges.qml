@@ -8,6 +8,7 @@ Item {
     required property var adapter
     property string driveForm: "ENGINEERING"
     property bool dnd: false
+    property bool reducedMotion: false
     readonly property bool onBattery: UPower.displayDevice.ready && UPower.displayDevice.isLaptopBattery
     readonly property real hpRatio: onBattery ? UPower.displayDevice.percentage : 1.0
     readonly property var audioSink: Pipewire.defaultAudioSink
@@ -15,6 +16,43 @@ Item {
     readonly property real mpRatio: audioSink && audioSink.audio ? (audioMuted ? 0.0 : Math.min(1.0, audioSink.audio.volume)) : 0.85
     property real driveLoad: adapter ? adapter.driveGauge : 0.0
     readonly property string lockedId: adapter && adapter.lockOnTargetId ? adapter.lockOnTargetId : ""
+    readonly property bool lowHp: onBattery && hpRatio < 0.2
+    property real hpShown: hpRatio
+    property real hpTrail: hpRatio
+    property real mpShown: mpRatio
+    property real drShown: driveLoad
+    property real pulse: 0
+    property real flash: 0
+
+    Behavior on hpShown {
+        NumberAnimation { duration: root.reducedMotion ? 0 : 200; easing.type: Easing.OutCubic }
+    }
+    Behavior on hpTrail {
+        SequentialAnimation {
+            PauseAnimation { duration: root.reducedMotion ? 0 : 450 }
+            NumberAnimation { duration: root.reducedMotion ? 0 : 600; easing.type: Easing.InOutCubic }
+        }
+    }
+    Behavior on mpShown {
+        NumberAnimation { duration: root.reducedMotion ? 0 : 420; easing.type: Easing.OutCubic }
+    }
+    Behavior on drShown {
+        NumberAnimation { duration: root.reducedMotion ? 0 : 420; easing.type: Easing.OutCubic }
+    }
+
+    SequentialAnimation {
+        loops: Animation.Infinite
+        running: root.visible && root.lowHp && !root.reducedMotion
+        onRunningChanged: if (!running) root.pulse = 0
+        NumberAnimation { target: root; property: "pulse"; to: 1; duration: 1300; easing.type: Easing.InOutSine }
+        NumberAnimation { target: root; property: "pulse"; to: 0; duration: 1300; easing.type: Easing.InOutSine }
+    }
+
+    SequentialAnimation {
+        id: formFlash
+        NumberAnimation { target: root; property: "flash"; to: 1; duration: 120; easing.type: Easing.OutCubic }
+        NumberAnimation { target: root; property: "flash"; to: 0; duration: 480; easing.type: Easing.InCubic }
+    }
 
     PwObjectTracker {
         objects: [ Pipewire.defaultAudioSink ]
@@ -23,10 +61,16 @@ Item {
     width: 360
     height: 160
 
-    onHpRatioChanged: hudCanvas.requestPaint()
-    onMpRatioChanged: hudCanvas.requestPaint()
-    onDriveLoadChanged: hudCanvas.requestPaint()
-    onDriveFormChanged: hudCanvas.requestPaint()
+    onHpShownChanged: hudCanvas.requestPaint()
+    onHpTrailChanged: hudCanvas.requestPaint()
+    onMpShownChanged: hudCanvas.requestPaint()
+    onDrShownChanged: hudCanvas.requestPaint()
+    onPulseChanged: hudCanvas.requestPaint()
+    onFlashChanged: hudCanvas.requestPaint()
+    onDriveFormChanged: {
+        if (!reducedMotion) formFlash.restart()
+        hudCanvas.requestPaint()
+    }
     onLockedIdChanged: hudCanvas.requestPaint()
     onAudioMutedChanged: hudCanvas.requestPaint()
     onDndChanged: hudCanvas.requestPaint()
@@ -48,9 +92,10 @@ Item {
             var ringY = cy + ringR
             var tailLeft = 40
             var totalHpLen = (cx - tailLeft) + Math.PI * ringR
-            var hpClamp = Math.min(1.0, Math.max(0.0, root.hpRatio))
-            var mpClamp = Math.min(1.0, Math.max(0.0, root.mpRatio))
-            var drClamp = Math.min(1.0, Math.max(0.0, root.driveLoad))
+            var hpClamp = Math.min(1.0, Math.max(0.0, root.hpShown))
+            var trailClamp = Math.min(1.0, Math.max(0.0, root.hpTrail))
+            var mpClamp = Math.min(1.0, Math.max(0.0, root.mpShown))
+            var drClamp = Math.min(1.0, Math.max(0.0, root.drShown))
 
             var bevelGrad = ctx.createLinearGradient(0, cy - ringR - 10, 0, ringY + 12)
             bevelGrad.addColorStop(0.0, pal.lightCanvas)
@@ -83,21 +128,27 @@ Item {
             ctx.arc(cx, cy, ringR, Math.PI * 0.5, -Math.PI * 0.5, true)
             ctx.stroke()
 
-            var hpFillLen = Math.max(16, totalHpLen * hpClamp)
             var arcLen = Math.PI * ringR
-            ctx.lineWidth = 11
-            ctx.strokeStyle = (root.onBattery && hpClamp < 0.2) ? pal.stateDanger : pal.gaugeHpEmerald
-            ctx.beginPath()
-            if (hpFillLen <= arcLen) {
-                var frac = hpFillLen / arcLen
-                ctx.arc(cx, cy, ringR, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * frac, false)
-            } else {
-                var tailDist = hpFillLen - arcLen
-                ctx.moveTo(cx - tailDist, ringY)
-                ctx.lineTo(cx, ringY)
-                ctx.arc(cx, cy, ringR, Math.PI * 0.5, -Math.PI * 0.5, true)
+            function strokeHp(fillLen) {
+                ctx.beginPath()
+                if (fillLen <= arcLen) {
+                    ctx.arc(cx, cy, ringR, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * fillLen / arcLen, false)
+                } else {
+                    ctx.moveTo(cx - (fillLen - arcLen), ringY)
+                    ctx.lineTo(cx, ringY)
+                    ctx.arc(cx, cy, ringR, Math.PI * 0.5, -Math.PI * 0.5, true)
+                }
+                ctx.stroke()
             }
-            ctx.stroke()
+            ctx.lineWidth = 11
+            if (trailClamp > hpClamp) {
+                ctx.strokeStyle = pal.stateDanger
+                strokeHp(Math.max(16, totalHpLen * trailClamp))
+            }
+            ctx.globalAlpha = 1.0 - 0.35 * root.pulse
+            ctx.strokeStyle = (root.onBattery && hpClamp < 0.2) ? pal.stateDanger : pal.gaugeHpEmerald
+            strokeHp(Math.max(16, totalHpLen * hpClamp))
+            ctx.globalAlpha = 1.0
 
             var mpLeft = 46
             var mpRight = 248
@@ -157,6 +208,16 @@ Item {
             ctx.beginPath()
             ctx.arc(cx, cy, 37, 0, Math.PI * 2, false)
             ctx.stroke()
+
+            if (root.flash > 0) {
+                ctx.globalAlpha = root.flash
+                ctx.strokeStyle = pal.accentGold
+                ctx.lineWidth = 3
+                ctx.beginPath()
+                ctx.arc(cx, cy, 42 + 10 * root.flash, 0, Math.PI * 2, false)
+                ctx.stroke()
+                ctx.globalAlpha = 1.0
+            }
         }
     }
 

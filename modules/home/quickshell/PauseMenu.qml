@@ -6,7 +6,14 @@ Rectangle {
     required property var palette
     required property var adapter
     property var soundCue: null
+    property bool open: true
+    property bool reducedMotion: false
+    property real shown: 0
+    property real confirmLeft: 0
+    readonly property int rowPitch: 36
     signal closeRequested()
+    signal motionToggled()
+    signal hidden()
     property int selectedIndex: 0
     property int pendingConfirmIndex: -1
     property bool keyMapOpen: false
@@ -17,26 +24,61 @@ Rectangle {
           command: ["sh", "-c", "systemctl --user start swaylock.service && systemctl suspend"] },
         { label: "Reboot", desc: "Restart system cleanly", confirm: true, command: ["systemctl", "reboot"] },
         { label: "Power Off", desc: "Shut down system cleanly", confirm: true, command: ["systemctl", "poweroff"] },
+        { label: "Reduced Motion", desc: "Stop travel and keep colour and state changes", confirm: false, action: "motion", command: [] },
         { label: "Key Map", desc: "Show workstation keyboard shortcuts", confirm: false, action: "keymap", command: [] }
     ]
 
     focus: true
     width: 280
-    height: keyMapOpen ? 268 : (slots.length * 36 + 76)
+    height: keyMapOpen ? 268 : (slots.length * rowPitch + 76)
     color: palette.surface1
     border.color: palette.accentGold
     border.width: palette.borderWidth
     radius: palette.radius
+    opacity: shown
+    scale: reducedMotion ? 1 : 0.97 + 0.03 * shown
+    transform: Translate { y: root.reducedMotion ? 0 : (1 - root.shown) * 12 }
 
-    onVisibleChanged: {
-        if (visible) {
+    Behavior on shown {
+        NumberAnimation {
+            duration: root.open ? (root.reducedMotion ? 120 : 220) : (root.reducedMotion ? 90 : 140)
+            easing.type: root.open ? Easing.OutExpo : Easing.InCubic
+        }
+    }
+
+    Behavior on height {
+        NumberAnimation { duration: root.reducedMotion ? 0 : 220; easing.type: Easing.OutExpo }
+    }
+
+    onShownChanged: if (shown === 0 && !open) hidden()
+    onOpenChanged: {
+        if (open) {
             pendingConfirmIndex = -1
             forceActiveFocus()
         }
     }
+    onPendingConfirmIndexChanged: {
+        if (pendingConfirmIndex >= 0) {
+            confirmCountdown.restart()
+        } else {
+            confirmCountdown.stop()
+            confirmLeft = 0
+        }
+    }
 
     Component.onCompleted: {
+        shown = Qt.binding(function() { return root.open ? 1 : 0 })
         forceActiveFocus()
+    }
+
+    NumberAnimation {
+        id: confirmCountdown
+        target: root
+        property: "confirmLeft"
+        from: 1
+        to: 0
+        duration: 3000
+        onFinished: root.pendingConfirmIndex = -1
     }
 
     function triggerSlot(idx) {
@@ -44,6 +86,11 @@ Rectangle {
         var item = slots[idx]
         if (item.action === "keymap") {
             keyMapOpen = !keyMapOpen
+            if (soundCue) soundCue.play("button-pressed")
+            return
+        }
+        if (item.action === "motion") {
+            motionToggled()
             if (soundCue) soundCue.play("button-pressed")
             return
         }
@@ -132,83 +179,111 @@ Rectangle {
             }
         }
 
-        Repeater {
-            model: root.keyMapOpen ? [] : root.slots
-            delegate: Rectangle {
-                required property var modelData
-                required property int index
-                readonly property bool isSelected: index === root.selectedIndex
-                readonly property bool isConfirming: index === root.pendingConfirmIndex
-                Layout.fillWidth: true
-                Layout.preferredHeight: 32
+        Item {
+            id: list
+            visible: !root.keyMapOpen
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.slots.length * root.rowPitch - 4
+
+            Rectangle {
+                id: slab
+                readonly property bool confirming: root.pendingConfirmIndex === root.selectedIndex
+                width: parent.width
+                height: 32
+                y: root.selectedIndex * root.rowPitch
                 radius: root.palette.radius
-                border.color: isConfirming ? root.palette.stateDanger : (isSelected ? root.palette.lightCanvas : root.palette.border)
-                border.width: isSelected ? 2 : 1
+                border.color: confirming ? root.palette.stateDanger : root.palette.lightCanvas
+                border.width: 2
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: isConfirming ? root.palette.stateDanger : (isSelected ? root.palette.gaugeMpCobalt : root.palette.surface1) }
-                    GradientStop { position: 0.55; color: isConfirming ? root.palette.stateDanger : (isSelected ? root.palette.lightSelectBarStart : root.palette.surface2) }
-                    GradientStop { position: 1.0; color: isConfirming ? root.palette.stateDanger : (isSelected ? root.palette.gaugeMpCobalt : root.palette.surface1) }
+                    GradientStop { position: 0.0; color: slab.confirming ? root.palette.stateDanger : root.palette.gaugeMpCobalt }
+                    GradientStop { position: 0.55; color: slab.confirming ? root.palette.stateDanger : root.palette.lightSelectBarStart }
+                    GradientStop { position: 1.0; color: slab.confirming ? root.palette.stateDanger : root.palette.gaugeMpCobalt }
                 }
+                Behavior on y {
+                    NumberAnimation { duration: root.reducedMotion ? 0 : 160; easing.type: Easing.OutExpo }
+                }
+            }
 
-                Canvas {
-                    id: pauseGloveCursor
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.leftMargin: 4
-                    width: 24
-                    height: 18
-                    visible: isSelected
-                    onVisibleChanged: if (visible) requestPaint()
-                    onPaint: {
-                        var ctx = getContext("2d")
-                        ctx.clearRect(0, 0, width, height)
-                        ctx.save()
-                        ctx.scale(0.46, 0.46)
-                        ctx.fillStyle = root.palette.lightCanvas
-                        ctx.strokeStyle = root.palette.lightTextActive
-                        ctx.lineWidth = 2.6
-                        ctx.lineJoin = "round"
-                        ctx.fillRect(1, 12, 8, 14)
-                        ctx.strokeRect(1, 12, 8, 14)
-                        ctx.beginPath()
-                        ctx.moveTo(9, 12)
-                        ctx.bezierCurveTo(12, 6, 18, 5, 22, 8)
-                        ctx.lineTo(23, 3)
-                        ctx.bezierCurveTo(25, 1, 29, 2, 28, 6)
-                        ctx.lineTo(25, 12)
-                        ctx.lineTo(43, 12)
-                        ctx.bezierCurveTo(47, 12, 47, 17, 43, 17)
-                        ctx.lineTo(28, 17)
-                        ctx.bezierCurveTo(32, 17, 32, 22, 27, 22)
-                        ctx.bezierCurveTo(31, 22, 30, 27, 25, 27)
-                        ctx.bezierCurveTo(27, 28, 25, 31, 20, 30)
-                        ctx.lineTo(9, 25)
-                        ctx.closePath()
-                        ctx.fill()
-                        ctx.stroke()
-                        ctx.strokeStyle = root.palette.lightTextActive
-                        ctx.lineWidth = 1.8
-                        ctx.beginPath()
-                        ctx.moveTo(13, 14)
-                        ctx.lineTo(18, 17)
-                        ctx.moveTo(12, 18)
-                        ctx.lineTo(17, 21)
-                        ctx.stroke()
-                        ctx.restore()
+            Column {
+                anchors.fill: parent
+                spacing: root.rowPitch - 32
+
+                Repeater {
+                    model: root.slots
+                    delegate: Rectangle {
+                        required property var modelData
+                        required property int index
+                        readonly property bool isSelected: index === root.selectedIndex
+                        readonly property bool isConfirming: index === root.pendingConfirmIndex
+                        width: list.width
+                        height: 32
+                        radius: root.palette.radius
+                        color: isSelected ? "transparent" : root.palette.surface2
+                        border.color: root.palette.border
+                        border.width: isSelected ? 0 : 1
+                        Behavior on color {
+                            ColorAnimation { duration: root.reducedMotion ? 0 : 120 }
+                        }
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 32
+                            text: isConfirming ? ("CONFIRM " + modelData.label.toUpperCase() + "?") : modelData.label.toUpperCase()
+                            color: isSelected ? root.palette.textHighlight : root.palette.textPrimary
+                            font.family: root.palette.fontMenu || root.palette.fontUi
+                            font.pixelSize: 12
+                            font.bold: isSelected
+                            font.letterSpacing: 1.0
+                        }
                     }
                 }
+            }
 
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.leftMargin: 32
-                    text: isConfirming ? ("CONFIRM " + modelData.label.toUpperCase() + "?") : modelData.label.toUpperCase()
-                    color: isSelected ? root.palette.textHighlight : root.palette.textPrimary
-                    font.family: root.palette.fontMenu || root.palette.fontUi
-                    font.pixelSize: 12
-                    font.bold: isSelected
-                    font.letterSpacing: 1.0
+            Canvas {
+                id: pauseGloveCursor
+                x: 4
+                y: slab.y + 7
+                width: 24
+                height: 18
+                Component.onCompleted: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.clearRect(0, 0, width, height)
+                    ctx.save()
+                    ctx.scale(0.46, 0.46)
+                    ctx.fillStyle = root.palette.lightCanvas
+                    ctx.strokeStyle = root.palette.lightTextActive
+                    ctx.lineWidth = 2.6
+                    ctx.lineJoin = "round"
+                    ctx.fillRect(1, 12, 8, 14)
+                    ctx.strokeRect(1, 12, 8, 14)
+                    ctx.beginPath()
+                    ctx.moveTo(9, 12)
+                    ctx.bezierCurveTo(12, 6, 18, 5, 22, 8)
+                    ctx.lineTo(23, 3)
+                    ctx.bezierCurveTo(25, 1, 29, 2, 28, 6)
+                    ctx.lineTo(25, 12)
+                    ctx.lineTo(43, 12)
+                    ctx.bezierCurveTo(47, 12, 47, 17, 43, 17)
+                    ctx.lineTo(28, 17)
+                    ctx.bezierCurveTo(32, 17, 32, 22, 27, 22)
+                    ctx.bezierCurveTo(31, 22, 30, 27, 25, 27)
+                    ctx.bezierCurveTo(27, 28, 25, 31, 20, 30)
+                    ctx.lineTo(9, 25)
+                    ctx.closePath()
+                    ctx.fill()
+                    ctx.stroke()
+                    ctx.strokeStyle = root.palette.lightTextActive
+                    ctx.lineWidth = 1.8
+                    ctx.beginPath()
+                    ctx.moveTo(13, 14)
+                    ctx.lineTo(18, 17)
+                    ctx.moveTo(12, 18)
+                    ctx.lineTo(17, 21)
+                    ctx.stroke()
+                    ctx.restore()
                 }
             }
         }
@@ -227,10 +302,19 @@ Rectangle {
                 anchors.rightMargin: 8
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
-                text: root.pendingConfirmIndex >= 0 ? "Press Enter again to confirm or Esc to cancel" : root.slots[root.selectedIndex].desc
+                text: root.pendingConfirmIndex >= 0 ? "Press Enter again within 3 s, or Esc to cancel" : root.slots[root.selectedIndex].desc
                 color: root.pendingConfirmIndex >= 0 ? root.palette.stateDanger : root.palette.accentInfo
                 font.family: root.palette.fontUi
                 font.pixelSize: 11
+            }
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                height: 2
+                width: parent.width * root.confirmLeft
+                visible: root.pendingConfirmIndex >= 0
+                color: root.palette.stateDanger
             }
         }
     }

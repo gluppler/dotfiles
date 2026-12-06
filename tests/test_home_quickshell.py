@@ -2,6 +2,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -53,8 +54,8 @@ class HomeQuickshellTests(unittest.TestCase):
             "pauseMenuOpen",
             "Component {",
             "WlrLayershell.keyboardFocus",
-            "active: root.paletteReady && compositorAdapter.commandMenuOpen",
-            "active: root.paletteReady && root.pauseMenuOpen",
+            "active: root.paletteReady && root.cmdShowing",
+            "active: root.paletteReady && root.pauseShowing",
             "backgrounds/kingdom-hearts/active.jpg",
         ):
             self.assertIn(token, shell_src)
@@ -115,6 +116,45 @@ class HomeQuickshellTests(unittest.TestCase):
         hex_re = re.compile(r"#[0-9a-fA-F]{6}\b")
         for qml in (ROOT / "modules/home/quickshell").glob("*.qml"):
             self.assertIsNone(hex_re.search(qml.read_text("utf-8")), f"hardcoded hex in {qml}")
+
+
+    def test_every_surface_moves_and_honours_reduced_motion(self) -> None:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import check_design
+        for name in ("shell", "CommandMenu", "HudGauges", "Notifications", "PauseMenu", "SituationCommand"):
+            qml = (ROOT / f"modules/home/quickshell/{name}.qml").read_text("utf-8")
+            self.assertEqual(check_design.qml_violations(name, qml), [], name)
+        shell = (ROOT / "modules/home/quickshell/shell.qml").read_text("utf-8")
+        self.assertEqual(shell.count("reducedMotion: root.reducedMotion"), 5)
+        self.assertIn("root.reducedMotion = root.palette.reducedMotion === true", shell)
+        self.assertIn('target: "motion"', shell)
+        nix = (ROOT / "modules/home/quickshell/default.nix").read_text("utf-8")
+        self.assertIn("options.workstation.quickshell.reducedMotion", nix)
+        self.assertIn("inherit (cfg) reducedMotion", nix)
+
+    def test_panels_outlive_their_exit_and_exit_faster(self) -> None:
+        shell = (ROOT / "modules/home/quickshell/shell.qml").read_text("utf-8")
+        self.assertIn("onHidden: root.cmdShowing = false", shell)
+        self.assertIn("onHidden: root.pauseShowing = false", shell)
+        for name in ("CommandMenu", "PauseMenu", "Notifications", "SituationCommand"):
+            qml = (ROOT / f"modules/home/quickshell/{name}.qml").read_text("utf-8")
+            entry, exit_ = re.search(r"\? \(root\.reducedMotion \? 120 : (\d+)\) : \(root\.reducedMotion \? 90 : (\d+)\)", qml).groups()
+            self.assertLess(int(exit_), int(entry), name)
+        for name in ("CommandMenu", "PauseMenu"):
+            qml = (ROOT / f"modules/home/quickshell/{name}.qml").read_text("utf-8")
+            self.assertIn("onShownChanged: if (shown === 0 && !open) hidden()", qml)
+            self.assertIn("Behavior on y", qml)
+
+    def test_hp_drains_with_a_trailing_damage_segment(self) -> None:
+        hud = (ROOT / "modules/home/quickshell/HudGauges.qml").read_text("utf-8")
+        self.assertRegex(hud, r"Behavior on hpTrail \{\s*SequentialAnimation \{\s*PauseAnimation \{ duration: root\.reducedMotion \? 0 : 450 \}")
+        self.assertIn("if (trailClamp > hpClamp)", hud)
+        self.assertIn("running: root.visible && root.lowHp && !root.reducedMotion", hud)
+
+    def test_power_confirmation_expires(self) -> None:
+        pause = (ROOT / "modules/home/quickshell/PauseMenu.qml").read_text("utf-8")
+        self.assertRegex(pause, r"id: confirmCountdown[^}]*duration: 3000\s*onFinished: root\.pendingConfirmIndex = -1")
+        self.assertIn('action: "motion"', pause)
 
 
 if __name__ == "__main__":

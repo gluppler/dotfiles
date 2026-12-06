@@ -9,6 +9,9 @@ ShellRoot {
     property var palette: ({})
     property bool paletteReady: false
     property bool pauseMenuOpen: false
+    property bool pauseShowing: false
+    property bool cmdShowing: false
+    property bool reducedMotion: false
     property bool dnd: false
     property int driveFormIndex: 0
     readonly property var driveFormProfiles: [
@@ -34,6 +37,7 @@ ShellRoot {
         onLoaded: {
             try {
                 root.palette = JSON.parse(text())
+                root.reducedMotion = root.palette.reducedMotion === true
                 root.paletteReady = true
             } catch (e) {
             }
@@ -42,6 +46,15 @@ ShellRoot {
 
     Adapter {
         id: compositorAdapter
+    }
+
+    onPauseMenuOpenChanged: if (pauseMenuOpen) pauseShowing = true
+
+    Connections {
+        target: compositorAdapter
+        function onCommandMenuOpenChanged() {
+            if (compositorAdapter.commandMenuOpen) root.cmdShowing = true
+        }
     }
 
     TargetModel {
@@ -58,6 +71,7 @@ ShellRoot {
         id: situationCommand
         palette: root.palette
         ready: root.paletteReady
+        reducedMotion: root.reducedMotion
         adapter: compositorAdapter
         soundCue: soundCue
     }
@@ -120,6 +134,13 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "motion"
+        function toggle(): void {
+            root.reducedMotion = !root.reducedMotion
+        }
+    }
+
+    IpcHandler {
         target: "dnd"
         function toggle(): void {
             root.dnd = !root.dnd
@@ -149,6 +170,7 @@ ShellRoot {
             adapter: compositorAdapter
             driveForm: root.driveFormProfiles[root.driveFormIndex].name
             dnd: root.dnd
+            reducedMotion: root.reducedMotion
         }
     }
 
@@ -158,6 +180,8 @@ ShellRoot {
             palette: root.palette
             adapter: compositorAdapter
             soundCue: soundCue
+            reducedMotion: root.reducedMotion
+            onHidden: root.cmdShowing = false
         }
     }
 
@@ -167,7 +191,11 @@ ShellRoot {
             palette: root.palette
             adapter: compositorAdapter
             soundCue: soundCue
+            open: root.pauseMenuOpen
+            reducedMotion: root.reducedMotion
             onCloseRequested: root.pauseMenuOpen = false
+            onMotionToggled: root.reducedMotion = !root.reducedMotion
+            onHidden: root.pauseShowing = false
         }
     }
 
@@ -199,7 +227,10 @@ ShellRoot {
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 cache: false
-                visible: status === Image.Ready
+                opacity: status === Image.Ready ? 1 : 0
+                Behavior on opacity {
+                    NumberAnimation { duration: root.reducedMotion ? 0 : 420; easing.type: Easing.OutCubic }
+                }
             }
         }
     }
@@ -210,6 +241,7 @@ ShellRoot {
         ready: root.paletteReady
         menuOpen: root.pauseMenuOpen || compositorAdapter.commandMenuOpen
         dnd: root.dnd
+        reducedMotion: root.reducedMotion
         soundCue: soundCue
     }
 
@@ -243,14 +275,14 @@ ShellRoot {
             bottom: 16
             left: 16
         }
-        visible: root.paletteReady && compositorAdapter.commandMenuOpen
+        visible: root.paletteReady && root.cmdShowing
         WlrLayershell.keyboardFocus: compositorAdapter.commandMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         implicitWidth: 268
         implicitHeight: 226
         color: "transparent"
 
         Loader {
-            active: root.paletteReady && compositorAdapter.commandMenuOpen
+            active: root.paletteReady && root.cmdShowing
             anchors.fill: parent
             sourceComponent: cmdMenuComp
         }
@@ -263,14 +295,14 @@ ShellRoot {
             left: true
             right: true
         }
-        visible: root.paletteReady && root.pauseMenuOpen
+        visible: root.paletteReady && root.pauseShowing
         WlrLayershell.keyboardFocus: root.pauseMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         implicitWidth: 280
         implicitHeight: 256
         color: "transparent"
 
         Loader {
-            active: root.paletteReady && root.pauseMenuOpen
+            active: root.paletteReady && root.pauseShowing
             anchors.centerIn: parent
             sourceComponent: pauseMenuComp
         }

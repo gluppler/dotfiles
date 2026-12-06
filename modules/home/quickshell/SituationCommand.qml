@@ -9,10 +9,38 @@ Scope {
     required property bool ready
     required property var adapter
     property var soundCue: null
+    property bool reducedMotion: false
+    property real ttlLeft: 0
+    property real beckon: 0
+    property real shown: ready && active ? 1 : 0
     property string title: ""
     property string detail: ""
     property var actionCommand: []
     property bool active: false
+
+    Behavior on shown {
+        NumberAnimation {
+            duration: root.active ? (root.reducedMotion ? 120 : 220) : (root.reducedMotion ? 90 : 140)
+            easing.type: root.active ? Easing.OutExpo : Easing.InCubic
+        }
+    }
+
+    NumberAnimation {
+        id: ttlCountdown
+        target: root
+        property: "ttlLeft"
+        from: 1
+        to: 0
+        duration: expireTimer.interval
+    }
+
+    SequentialAnimation {
+        loops: Animation.Infinite
+        running: promptWindow.visible && root.active && !root.reducedMotion
+        onRunningChanged: if (!running) root.beckon = 0
+        NumberAnimation { target: root; property: "beckon"; to: 1; duration: 1400; easing.type: Easing.InOutSine }
+        NumberAnimation { target: root; property: "beckon"; to: 0; duration: 1400; easing.type: Easing.InOutSine }
+    }
 
     Timer {
         id: expireTimer
@@ -28,6 +56,7 @@ Scope {
         active = true
         expireTimer.interval = ttlMs > 0 ? ttlMs : 12000
         expireTimer.restart()
+        ttlCountdown.restart()
         if (soundCue) {
             soundCue.play("dialog-information")
         }
@@ -56,7 +85,7 @@ Scope {
         margins { bottom: 248; left: 16 }
         implicitWidth: 268
         implicitHeight: 54
-        visible: root.ready && root.active
+        visible: root.ready && (root.active || root.shown > 0)
         exclusionMode: ExclusionMode.Ignore
         mask: Region {}
         WlrLayershell.namespace: "workstation-situation"
@@ -70,6 +99,26 @@ Scope {
                 radius: root.palette.radius
                 border.color: root.palette.accentInfo
                 border.width: root.palette.borderWidth
+                opacity: root.shown
+                transform: Translate { x: root.reducedMotion ? 0 : (root.shown - 1) * 48 }
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: "transparent"
+                    border.color: root.palette.accentGold
+                    border.width: root.palette.borderWidth
+                    opacity: root.beckon * 0.8
+                }
+
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 2
+                    height: 2
+                    width: (parent.width - 4) * root.ttlLeft
+                    color: root.palette.accentGold
+                }
 
                 RowLayout {
                     anchors.fill: parent
