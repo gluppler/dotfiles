@@ -583,12 +583,33 @@
     {
       "id": "kh-mockups-builder",
       "responsibility": "Generate and verify offline, asset-free HTML/SVG Kingdom Hearts desktop mockups directly from theme/kingdom-hearts/palette.nix.",
-      "interface": "Python CLI tools/build_kh_mockups.py (--check) writing docs/mockups/{index,system-a-title,system-b-desktop}.html.",
+      "interface": "Python CLI tools/build_kh_mockups.py (--check) writing docs/mockups/{index,system-a-title,system-b-desktop}.html; shared page shell, overview and title screens.",
       "tests": [
         "tests/test_kh_mockups.py"
       ],
       "source": [
         "tools/build_kh_mockups.py"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts",
+          "kh-mockups-desktop"
+        ],
+        "upstream": [
+          "python3-stdlib"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "kh-mockups-desktop",
+      "responsibility": "Interactive Niri desktop mockup surface: worlds, Command Menu, gauges, Situation Command, World Map, Drive Forms and Pause Menu with their motion and keyboard model.",
+      "interface": "Python function kh_desktop_mockup.render(palette) -> (body, css, script) consumed by tools/build_kh_mockups.py.",
+      "tests": [
+        "tests/test_kh_desktop_mockup.py"
+      ],
+      "source": [
+        "tools/kh_desktop_mockup.py"
       ],
       "dependencies": {
         "first_party": [

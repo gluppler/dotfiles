@@ -1,66 +1,62 @@
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build_kh_mockups
+import check_design
+
+PALETTE = build_kh_mockups.parse_palette(ROOT / "theme/kingdom-hearts/palette.nix")
+PAGES = build_kh_mockups.build_pages(PALETTE)
+
+
+def scripts(html: str) -> str:
+    return "\n".join(re.findall(r"<script>(.*?)</script>", html, re.S))
 
 
 class KhMockupsTests(unittest.TestCase):
-    def test_mockups_check_offline_palette_tokens_and_no_assets(self) -> None:
-        res = subprocess.run(
-            [sys.executable, "-B", str(ROOT / "tools/build_kh_mockups.py"), "--check"],
-            capture_output=True,
-            text=True,
-        )
+    def test_committed_mockups_match_the_builder(self) -> None:
+        res = subprocess.run([sys.executable, "-B", str(ROOT / "tools/build_kh_mockups.py"), "--check"],
+                             capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
-        palette = build_kh_mockups.parse_palette(ROOT / "theme/kingdom-hearts/palette.nix")
-        for name in ("index.html", "system-a-title.html", "system-b-desktop.html"):
-            html_text = (ROOT / "docs/mockups" / name).read_text("utf-8")
-            self.assertNotIn('href="http', html_text.lower())
-            self.assertNotIn('src="http', html_text.lower())
-            self.assertNotIn("<img", html_text.lower())
-            self.assertNotIn("kingdom hearts recollection", html_text.lower())
-            self.assertIn(palette["surface0"], html_text)
-            self.assertIn(palette["fontMono"], html_text)
-            self.assertIn(palette["fontMonoFallback"], html_text)
-            self.assertIn(f"border-radius: {palette['radius']}px", html_text)
-            if name != "index.html":
-                self.assertIn("<svg", html_text)
+    def test_every_page_passes_the_design_gate_as_a_flat_surface(self) -> None:
+        for name, html in PAGES.items():
+            self.assertEqual(check_design.html_violations(name, html), [], name)
 
-        sys_a = (ROOT / "docs/mockups/system-a-title.html").read_text("utf-8")
-        for token in (
-            palette["lightCanvas"],
-            palette["lightSelectBarStart"],
-            "NIXOS · NIRI",
-            "Plymouth",
-            "WAYLAND GREETER",
-            "OFFLINE PORTAL",
-            'x="940" y="34" text-anchor="end"',
-            "L 42,11 C 46,11 46,16 42,16",
-            ".hidden { display: none; }",
-        ):
-            self.assertIn(token, sys_a)
+    def test_colours_and_type_come_from_the_palette(self) -> None:
+        for name, html in PAGES.items():
+            self.assertIn(f"--surface0:{PALETTE['surface0']};", html, name)
+            self.assertIn(f"--radius:{PALETTE['radius']};", html, name)
+            for key in ("fontMenu", "fontTitle", "fontData", "fontUi", "fontMono", "fontMonoFallback"):
+                self.assertIn(f'"{PALETTE[key]}"', html, f"{name} {key}")
+            self.assertNotIn("__", re.sub(r"<script>.*?</script>", "", html, flags=re.S), name)
 
-        sys_b = (ROOT / "docs/mockups/system-b-desktop.html").read_text("utf-8")
-        for token in (
-            palette["gaugeHpEmerald"],
-            palette["gaugeMpCobalt"],
-            palette["gaugeDriveCyan"],
-            "khChecker",
-            "L 42,11 C 46,11 46,16 42,16",
-            "COMMAND",
-            "DRIVE FORM",
-            "Mod+R",
-            "PAUSE MENU",
-            "Key Map",
-        ):
-            self.assertIn(token, sys_b)
-        self.assertTrue(re.search(r"cycleDrive", sys_b))
+    def test_pages_link_each_other_and_mark_the_current_one(self) -> None:
+        for name, html in PAGES.items():
+            self.assertEqual(re.findall(r'<a href="([^"]+)" aria-current="page"', html), [name])
+            for other in PAGES:
+                self.assertIn(f'href="{other}"', html)
+
+    def test_title_screens_follow_the_boot_order(self) -> None:
+        html = PAGES["system-a-title.html"]
+        self.assertEqual(re.findall(r'data-scene="(\w+)"', html), ["boot", "splash", "login", "start"])
+        self.assertIn("location.href='system-b-desktop.html'", html)
+        self.assertIn("stopTimer", html)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_page_scripts_parse(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, html in PAGES.items():
+                path = Path(tmp) / f"{name}.js"
+                path.write_text(scripts(html), encoding="utf-8")
+                res = subprocess.run(["node", "--check", str(path)], capture_output=True, text=True)
+                self.assertEqual(res.returncode, 0, f"{name}: {res.stderr}")
 
 
 if __name__ == "__main__":

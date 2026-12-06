@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
-"""Build offline, asset-free Kingdom Hearts mockups from theme/kingdom-hearts/palette.nix."""
-
 from __future__ import annotations
 
 import argparse
-import html
+import json
 import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kh_desktop_mockup
+
 ROOT = Path(__file__).resolve().parents[1]
 PALETTE_PATH = ROOT / "theme/kingdom-hearts/palette.nix"
 OUT_DIR = ROOT / "docs/mockups"
+FONT_DIR = "../../kingdom-hearts/Kingdom%20Hearts%20ReCollection/Fonts/Optimised%20for%20Websites"
+PAGES = (
+    ("index.html", "Overview"),
+    ("system-a-title.html", "Title screens"),
+    ("system-b-desktop.html", "Desktop"),
+)
 
 
 def parse_palette(path: Path) -> dict[str, str]:
@@ -27,629 +34,355 @@ def parse_palette(path: Path) -> dict[str, str]:
     return tokens
 
 
-def disney_glove(x: float, y: float, scale: float, p: dict[str, str]) -> str:
+def kebab(name: str) -> str:
+    return re.sub(r"(?<=[a-z0-9])([A-Z])", r"-\1", name).lower()
+
+
+def glove_symbol(p: dict[str, str]) -> str:
     ink = p["lightTextActive"]
-    fill = p["lightCanvas"]
-    shade = p["lightWatermark"]
+    fill = "#ffffff"
     return (
-        f'<g transform="translate({x},{y}) scale({scale})">'
-        f'<g transform="translate(2,3)" opacity="0.32">'
-        f'<path d="M 0,10 L 8,10 L 8,24 L 0,24 Z" fill="{ink}"/>'
-        f'<path d="M 8,10 C 12,4 18,3 23,6 L 23,2 C 26,0 29,2 28,6 L 26,11 '
-        f'L 42,11 C 46,11 46,16 42,16 L 28,16 C 31,17 31,21 27,21 '
-        f'C 30,22 29,26 25,26 C 27,27 25,30 20,29 L 9,25 Z" fill="{ink}"/>'
-        f'</g>'
+        '<svg width="0" height="0" aria-hidden="true" style="position:absolute">'
+        '<symbol id="glove" viewBox="-2 -1 50 33">'
+        f'<path d="M 8,10 C 12,4 18,3 23,6 L 23,2 C 26,0 29,2 28,6 L 26,11 L 42,11 C 46,11 46,16 42,16 L 28,16 '
+        f'C 31,17 31,21 27,21 C 30,22 29,26 25,26 C 27,27 25,30 20,29 L 9,25 Z" fill="{ink}" opacity=".3" transform="translate(2,3)"/>'
         f'<rect x="0" y="10" width="8" height="14" rx="2" fill="{fill}" stroke="{ink}" stroke-width="2"/>'
-        f'<line x1="4" y1="10" x2="4" y2="24" stroke="{ink}" stroke-width="1.4"/>'
-        f'<path d="M 8,10 C 11,4 17,3 22,7 L 23,2 C 25,0 29,1 28,5 L 25,11 '
-        f'L 42,11 C 46,11 46,16 42,16 L 27,16 C 31,16 31,21 26,21 '
-        f'C 30,21 29,26 24,26 C 26,27 24,30 19,29 L 8,24 Z" '
-        f'fill="{fill}" stroke="{ink}" stroke-width="2" stroke-linejoin="round"/>'
-        f'<path d="M 11,22 L 19,26 C 22,27 24,25 23,23 L 12,19 Z" fill="{shade}" opacity="0.65"/>'
-        f'<path d="M 22,16 L 28,16 M 21,21 L 26,21" stroke="{ink}" stroke-width="1.5" stroke-linecap="round"/>'
-        f'<path d="M 13,12 Q 16,13 18,15 M 12,16 Q 15,17 17,19 M 11,20 Q 14,21 15,22" '
-        f'fill="none" stroke="{ink}" stroke-width="1.4" stroke-linecap="round"/>'
-        f'</g>'
+        f'<path d="M 8,10 C 11,4 17,3 22,7 L 23,2 C 25,0 29,1 28,5 L 25,11 L 42,11 C 46,11 46,16 42,16 L 27,16 '
+        f'C 31,16 31,21 26,21 C 30,21 29,26 24,26 C 26,27 24,30 19,29 L 8,24 Z" fill="{fill}" stroke="{ink}" '
+        f'stroke-width="2" stroke-linejoin="round"/>'
+        f'<path d="M 22,16 L 28,16 M 21,21 L 26,21 M 13,12 Q 16,13 18,15 M 12,16 Q 15,17 17,19" fill="none" '
+        f'stroke="{ink}" stroke-width="1.4" stroke-linecap="round"/>'
+        "</symbol>"
+        '<symbol id="crest" viewBox="-46 -46 92 106">'
+        f'<path d="M 0,-36 C -26,-36 -44,-18 -44,4 C -44,32 0,58 0,58 C 0,58 44,32 44,4 C 44,-18 26,-36 0,-36 Z" '
+        f'fill="none" stroke="currentColor" stroke-width="7" pathLength="100" class="crest-heart"/>'
+        f'<path d="M -18,-38 L -10,-22 L 0,-42 L 10,-22 L 18,-38 L 15,-18 L -15,-18 Z" fill="{p["accentGold"]}" '
+        f'stroke="{ink}" stroke-width="2" stroke-linejoin="round"/>'
+        "</symbol></svg>"
     )
 
 
-def kh_crown_emblem(cx: float, cy: float, p: dict[str, str], scale: float = 1.0) -> str:
-    return (
-        f'<g transform="translate({cx},{cy}) scale({scale})">'
-        f'<path d="M 0,-36 C -26,-36 -44,-18 -44,4 C -44,32 0,58 0,58 '
-        f'C 0,58 44,32 44,4 C 44,-18 26,-36 0,-36 Z" '
-        f'fill="none" stroke="{p["lightSelectBarStart"]}" stroke-width="7"/>'
-        f'<path d="M -18,-38 L -10,-22 L 0,-42 L 10,-22 L 18,-38 L 15,-18 L -15,-18 Z" '
-        f'fill="{p["accentGold"]}" stroke="{p["lightTextActive"]}" stroke-width="2" stroke-linejoin="round"/>'
-        f'</g>'
-    )
-
-
-def page_shell(title: str, active: str, body: str, p: dict[str, str], script: str = "") -> str:
-    nav_links = [
-        ("index.html", "Overview &amp; Tokens"),
-        ("system-a-title.html", "System A: Light Title-Screen"),
-        ("system-b-desktop.html", "System B: Dark Midnight HUD"),
-    ]
-    nav_html = "".join(
-        f'<a class="nav{" active" if href == active else ""}" href="{href}">{label}</a>'
-        for href, label in nav_links
-    )
-    pad = int(p["spacing"]) * 2
-    rad = int(p["radius"])
-    bw = int(p["borderWidth"])
-    mono_stack = f'"{p["fontMono"]}", "{p["fontMonoFallback"]}", monospace'
-    css = f"""
-:root {{
-  --surface0: {p['surface0']};
-  --surface1: {p['surface1']};
-  --surface2: {p['surface2']};
-  --surface3: {p['surface3']};
-  --border: {p['border']};
-  --textPrimary: {p['textPrimary']};
-  --textHighlight: {p['textHighlight']};
-  --textMuted: {p['textMuted']};
-  --accentGold: {p['accentGold']};
-  --accentMutedGold: {p['accentMutedGold']};
-  --accentInfo: {p['accentInfo']};
-  --hp: {p['gaugeHpEmerald']};
-  --mp: {p['gaugeMpCobalt']};
-  --drive: {p['gaugeDriveCyan']};
-  --danger: {p['stateDanger']};
-  --lightCanvas: {p['lightCanvas']};
-  --lightWatermark: {p['lightWatermark']};
-  --lightRule: {p['lightRule']};
-  --lightTextActive: {p['lightTextActive']};
-  --lightTextMuted: {p['lightTextMuted']};
-  --lightSelectStart: {p['lightSelectBarStart']};
-  --lightSelectMid: {p['lightSelectBarMid']};
-  --lightCursorGlow: {p['lightCursorGlow']};
-  --lightDescStrip: {p['lightDescStrip']};
-}}
-* {{ box-sizing: border-box; }}
-::selection {{ background: var(--accentInfo); color: var(--surface0); }}
-html {{ scrollbar-color: var(--border) var(--surface0); }}
-body {{
-  margin: 0;
-  background: var(--surface0);
-  color: var(--textPrimary);
-  font-family: "{p['fontUi']}", system-ui, sans-serif;
-  line-height: 1.5;
-}}
-header.topbar {{
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: {p['spacing']}px;
-  padding: 12px {pad + 8}px;
-  background-color: var(--surface0);
-  background-image:
-    linear-gradient(45deg, var(--surface1) 25%, transparent 25%),
-    linear-gradient(-45deg, var(--surface1) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, var(--surface1) 75%),
-    linear-gradient(-45deg, transparent 75%, var(--surface1) 75%);
-  background-size: 24px 24px;
-  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
-  border-bottom: 1px solid var(--accentInfo);
-}}
-header.topbar .brand {{
-  font-weight: 700;
-  color: var(--accentGold);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  margin-right: auto;
-}}
-header.topbar a.nav, button.kh-btn {{
-  color: var(--textPrimary);
-  background: var(--surface1);
-  text-decoration: none;
-  padding: 6px 14px;
-  border-radius: {rad}px;
-  border: 1px solid var(--border);
-  cursor: pointer;
-  font: inherit;
-}}
-header.topbar a.nav.active, header.topbar a.nav:hover, button.kh-btn.active, button.kh-btn:hover,
-header.topbar a.nav:focus-visible, button.kh-btn:focus-visible {{
-  background: var(--surface3);
-  border-color: var(--accentGold);
-  color: var(--textHighlight);
-  outline: none;
-}}
-main {{ max-width: 1400px; margin: 0 auto; padding: {pad}px {pad + 8}px; }}
-section.stage {{ margin-bottom: {pad * 2}px; }}
-.stage-head {{
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: {p['spacing']}px;
-  margin-bottom: {p['spacing']}px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 6px;
-}}
-.stage-head h2 {{ margin: 0; color: var(--textHighlight); font-size: 18px; letter-spacing: 0.04em; }}
-.controls {{ display: flex; flex-wrap: wrap; gap: {p['spacing']}px; }}
-.svg-frame {{
-  width: 100%;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--surface0);
-}}
-svg {{ display: block; width: 100%; height: auto; }}
-table.tokens {{ width: 100%; border-collapse: collapse; font-size: 14px; }}
-table.tokens th, table.tokens td {{
-  text-align: left;
-  padding: {p['spacing']}px {pad}px;
-  border-bottom: 1px solid var(--border);
-}}
-.swatch {{
-  display: inline-block;
-  width: {pad}px;
-  height: {pad}px;
-  border-radius: {rad}px;
-  vertical-align: middle;
-  margin-right: {p['spacing']}px;
-  border: 1px solid var(--textMuted);
-}}
-code {{
-  font-family: {mono_stack};
-  background: var(--surface2);
-  padding: 2px {p['spacing']}px;
-  border-radius: {rad}px;
-  color: var(--textHighlight);
-}}
-.hidden {{ display: none; }}
+BASE_CSS = """
+__FACES__
+:root{__TOKENS__
+--f-menu:"__fontMenu__","__fontUi__",system-ui,sans-serif;--f-title:"__fontTitle__",Georgia,serif;
+--f-data:"__fontData__","__fontUi__",system-ui,sans-serif;--f-ui:"__fontUi__",system-ui,sans-serif;
+--f-mono:"__fontMono__","__fontMonoFallback__",ui-monospace,SFMono-Regular,Menlo,monospace;
+--ease:cubic-bezier(.16,1,.3,1);--fast:140ms;--base:220ms;--slow:420ms;--r:calc(var(--radius) * 1px)}
+*{box-sizing:border-box}
+html{background:var(--surface0);color:var(--text-primary);font:16px/1.5 var(--f-ui);color-scheme:dark}
+body{margin:0;min-height:100vh}
+a{color:var(--accent-info);text-underline-offset:.2em}
+::selection{background:var(--accent-gold);color:var(--surface0)}
+:focus-visible{outline:2px solid var(--accent-gold);outline-offset:3px;border-radius:var(--r)}
+::-webkit-scrollbar{height:10px;width:10px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px}
+.site{display:flex;align-items:center;gap:24px;padding:14px max(16px,4vw);border-bottom:1px solid var(--border);
+background:linear-gradient(180deg,var(--surface1),var(--surface0))}
+.site b{font:600 15px/1 var(--f-menu);letter-spacing:.16em;color:var(--accent-gold);text-transform:uppercase}
+.site nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.site nav a{padding:8px 14px;border:1px solid transparent;border-radius:var(--r);color:var(--text-primary);
+text-decoration:none;font:500 14px/1 var(--f-ui);transition:border-color var(--fast),background var(--fast)}
+.site nav a:hover{border-color:var(--border);background:var(--surface2)}
+.site nav a[aria-current]{border-color:var(--accent-gold);color:var(--text-highlight)}
+.page{max-width:1600px;margin:0 auto;padding:24px max(16px,3vw) 48px}
+h1{font:400 clamp(26px,3vw,40px)/1.15 var(--f-menu);letter-spacing:.04em;margin:8px 0 6px;text-wrap:balance}
+h2{font:400 22px/1.2 var(--f-menu);letter-spacing:.06em;margin:40px 0 12px;color:var(--text-highlight)}
+.lede{max-width:70ch;color:var(--text-muted);margin:0 0 20px}
+kbd{font:600 12px/1 var(--f-mono);padding:3px 6px;border:1px solid var(--border);border-bottom-width:2px;
+border-radius:4px;background:var(--surface2);color:var(--text-highlight);white-space:nowrap}
+.scroller{overflow-x:auto;padding-bottom:6px}
+button{font:inherit}
+.btn{padding:9px 14px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface2);
+color:var(--text-primary);cursor:pointer;transition:transform var(--fast) var(--ease),border-color var(--fast),background var(--fast)}
+.btn:hover{border-color:var(--accent-info);background:var(--surface3)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn[aria-pressed="true"]{border-color:var(--accent-gold);color:var(--text-highlight)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:1ms!important;
+animation-iteration-count:1!important;transition-duration:1ms!important}}
 """
-    js_block = f"<script>{script}</script>\n" if script else ""
-    return (
-        "<!DOCTYPE html>\n"
-        '<html lang="en">\n<head>\n<meta charset="utf-8"/>\n'
-        '<meta name="viewport" content="width=device-width, initial-scale=1"/>\n'
-        f"<title>{html.escape(title)}</title>\n"
-        f"<style>{css}</style>\n"
-        "</head>\n<body>\n"
-        f'<header class="topbar"><span class="brand">Kingdom Hearts NixOS + Niri</span>{nav_html}</header>\n'
-        f"<main>\n{body}\n</main>\n{js_block}</body>\n</html>\n"
+
+
+def page(p: dict[str, str], name: str, title: str, body: str, css: str = "", script: str = "") -> str:
+    tokens = "".join(f"--{kebab(k)}:{v};" for k, v in p.items() if not k.startswith("font"))
+    faces = "".join(
+        f'@font-face{{font-family:"{p[k]}";src:local("{p[k]}"),url("{FONT_DIR}/{p[k]}.woff2") format("woff2");font-display:swap}}'
+        for k in ("fontMenu", "fontTitle", "fontData")
     )
+    base = BASE_CSS.replace("__TOKENS__", tokens).replace("__FACES__", faces)
+    for key, value in p.items():
+        base = base.replace(f"__{key}__", value)
+    links = "".join(
+        f'<a href="{href}"{" aria-current=\"page\"" if href == name else ""}>{label}</a>' for href, label in PAGES
+    )
+    return (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f"<title>{title}</title><style>{base}{css}</style></head><body>"
+        f'{glove_symbol(p)}<header class="site"><b>NixOS · Niri · Kingdom Hearts</b><nav aria-label="Mockups">{links}</nav></header>'
+        f"{body}<script>{script}</script></body></html>\n"
+    )
+
+
+INDEX_CSS = """
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{display:block;padding:18px;border:1px solid var(--border);border-radius:calc(var(--r) * 2);background:var(--surface1);
+text-decoration:none;color:inherit;transition:transform var(--base) var(--ease),border-color var(--base)}
+a.card:hover{transform:translateY(-2px);border-color:var(--accent-info)}
+.card h3{font:400 18px/1.2 var(--f-menu);letter-spacing:.08em;margin:12px 0 4px;color:var(--text-highlight)}
+.card p{margin:0;color:var(--text-muted);font-size:14px}
+.mini{position:relative;height:120px;border-radius:var(--r);overflow:hidden}
+.mini.light{background:var(--light-canvas)}
+.mini.light i{position:absolute;left:12%;right:10%;height:16px;border-bottom:1px solid var(--light-rule)}
+.mini.light i:nth-child(1){top:28px}.mini.light i:nth-child(2){top:52px}.mini.light i:nth-child(3){top:76px}
+.mini.light b{position:absolute;left:12%;width:70%;top:28px;height:16px;transform-origin:left;
+background:linear-gradient(90deg,var(--light-select-bar-start),var(--light-select-bar-mid) 60%,transparent);
+animation:sel 3.2s var(--ease) infinite}
+.mini.light u{position:absolute;left:calc(12% - 12px);top:33px;width:7px;height:7px;border-radius:50%;
+background:var(--light-cursor-glow);box-shadow:0 0 10px var(--light-cursor-glow);animation:selDot 3.2s var(--ease) infinite}
+@keyframes sel{0%,22%{top:28px;transform:scaleX(1)}30%{transform:scaleX(.2)}38%,55%{top:52px;transform:scaleX(1)}
+63%{transform:scaleX(.2)}71%,90%{top:76px;transform:scaleX(1)}100%{top:28px}}
+@keyframes selDot{0%,22%{top:33px}38%,55%{top:57px}71%,90%{top:81px}100%{top:33px}}
+.mini.dark{background:radial-gradient(120% 90% at 50% 0%,#1d4f86,var(--surface0) 70%)}
+.mini.dark svg{position:absolute;right:10px;bottom:6px;width:72%}
+.hp{animation:hp 3.6s var(--ease) infinite}.trail{animation:trail 3.6s var(--ease) infinite}
+@keyframes hp{0%,20%{stroke-dasharray:80 100}28%,80%{stroke-dasharray:52 100}100%{stroke-dasharray:80 100}}
+@keyframes trail{0%,34%{stroke-dasharray:80 100}52%,80%{stroke-dasharray:52 100}100%{stroke-dasharray:80 100}}
+.mini.curve{background:var(--surface2)}
+.mini.curve span{position:absolute;left:8%;bottom:16px;width:12px;height:12px;border-radius:50%;background:var(--accent-gold);
+animation:ease 2.8s var(--ease) infinite}
+@keyframes ease{0%,15%{left:8%}55%,100%{left:86%}}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.sw{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface1);font-size:13px}
+.sw i{width:28px;height:28px;border-radius:var(--r);border:1px solid #ffffff22;flex:none}
+.sw code{display:block;color:var(--text-muted);font:12px var(--f-mono)}
+table{border-collapse:collapse;width:100%;max-width:980px;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--text-muted);font-weight:500}
+"""
 
 
 def render_index(p: dict[str, str]) -> str:
-    rows = []
-    for k, v in p.items():
-        if v.startswith("#"):
-            cell = f'<span class="swatch" style="background:{v}"></span><code>{html.escape(v)}</code>'
-        else:
-            cell = f"<code>{html.escape(v)}</code>"
-        rows.append(f"<tr><td><code>{html.escape(k)}</code></td><td>{cell}</td></tr>")
-    body = f"""
-<section class="stage">
-  <div class="stage-head">
-    <h2>Kingdom Hearts NixOS + Niri Environment Mockups</h2>
-    <span>Driven strictly from <code>theme/kingdom-hearts/palette.nix</code></span>
-  </div>
-  <p>Asset-free, offline visual reference implementing both KH visual worlds with the iconic white Disney pointing glove cursor:
-  <a href="system-a-title.html" style="color:var(--accentInfo)">System A: Light Title-Screen</a> (Limine, Plymouth, Wayland Greeter, LibreWolf Start Page)
-  and <a href="system-b-desktop.html" style="color:var(--accentInfo)">System B: Dark Midnight Battle &amp; HUD</a> (Niri workspace, Command Menu, emerald &Delta; Reaction ribbon, continuous KH2 curved HP/MP/Drive HUD, and Pause Menu + Key Map).</p>
-</section>
-<section class="stage">
-  <div class="stage-head"><h2>Canonical Palette &amp; Typography Tokens</h2></div>
-  <table class="tokens">
-    <thead><tr><th>Token</th><th>Value</th></tr></thead>
-    <tbody>{''.join(rows)}</tbody>
-  </table>
-</section>
-"""
-    return page_shell("Kingdom Hearts Mockups — Overview", "index.html", body, p)
-
-
-def _sys_a_defs(p: dict[str, str], uid: str) -> str:
-    return f"""
-  <defs>
-    <style>.hidden {{ display: none; }}</style>
-    <linearGradient id="kh3bar{uid}" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{p['lightSelectBarStart']}"/>
-      <stop offset="68%" stop-color="{p['lightSelectBarStart']}"/>
-      <stop offset="88%" stop-color="{p['lightSelectBarMid']}"/>
-      <stop offset="100%" stop-color="{p['lightCanvas']}" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="ruleFade{uid}" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{p['lightTextActive']}" stop-opacity="0.7"/>
-      <stop offset="75%" stop-color="{p['lightRule']}" stop-opacity="0.6"/>
-      <stop offset="100%" stop-color="{p['lightCanvas']}" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="stripFade{uid}" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{p['lightDescStrip']}" stop-opacity="0"/>
-      <stop offset="16%" stop-color="{p['lightTextMuted']}" stop-opacity="0.72"/>
-      <stop offset="50%" stop-color="{p['lightSelectBarStart']}" stop-opacity="0.52"/>
-      <stop offset="84%" stop-color="{p['lightTextMuted']}" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="{p['lightDescStrip']}" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="topBadge{uid}" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{p['surface0']}" stop-opacity="0"/>
-      <stop offset="40%" stop-color="{p['surface1']}" stop-opacity="0.88"/>
-      <stop offset="100%" stop-color="{p['surface0']}" stop-opacity="0.96"/>
-    </linearGradient>
-    <radialGradient id="amberSpark{uid}" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="{p['lightCanvas']}"/>
-      <stop offset="38%" stop-color="{p['lightCursorGlow']}"/>
-      <stop offset="100%" stop-color="{p['lightCursorGlow']}" stop-opacity="0"/>
-    </radialGradient>
-  </defs>"""
-
-
-def _sys_a_watermarks(p: dict[str, str]) -> str:
-    wm = p["lightWatermark"]
-    return f"""
-  <g fill="none" stroke="{wm}" stroke-width="5" opacity="0.85">
-    <path d="M 38,52 L 52,82 L 74,56 L 70,104 L 18,104 L 14,56 L 36,82 Z" transform="rotate(-14 44 78)"/>
-    <path d="M 48,148 C 28,148 16,162 16,178 C 16,202 48,224 48,224 C 48,224 80,202 80,178 C 80,162 68,148 48,148 Z" transform="rotate(-18 48 186)"/>
-    <circle cx="52" cy="316" r="24"/>
-    <path d="M 40,336 L 34,376 L 70,376 L 64,336"/>
-    <path d="M 28,452 L 42,482 L 64,456 L 60,504 L 8,504 L 4,456 L 26,482 Z" transform="rotate(12 34 478)"/>
-  </g>"""
-
-
-def _sys_a_top_right(p: dict[str, str], uid: str, label: str) -> str:
-    f_ui = f'{p["fontUi"]}, sans-serif'
-    est_w = int(len(label) * 6.8) + 20
-    icon_cx = 940 - est_w
-    return (
-        f'<rect x="580" y="18" width="380" height="24" fill="url(#topBadge{uid})"/>'
-        f'<circle cx="{icon_cx}" cy="30" r="8" fill="{p["surface0"]}" stroke="{p["gaugeHpEmerald"]}" stroke-width="1.5"/>'
-        f'<polygon points="{icon_cx},25 {icon_cx + 5},34 {icon_cx - 5},34" fill="none" stroke="{p["gaugeHpEmerald"]}" stroke-width="1.5"/>'
-        f'<text x="940" y="34" text-anchor="end" font-family="{f_ui}" font-size="11" fill="{p["lightCanvas"]}">{label}</text>'
+    swatches = "".join(
+        f'<div class="sw"><i style="background:{v}"></i><span>{k}<code>{v}</code></span></div>'
+        for k, v in p.items() if v.startswith("#")
     )
-
-
-def render_system_a_svgs(p: dict[str, str]) -> dict[str, str]:
-    f_title = f'{p["fontTitle"]}, {p["fontUi"]}, sans-serif'
-    f_menu = f'{p["fontMenu"]}, {p["fontUi"]}, sans-serif'
-    f_ui = f'{p["fontUi"]}, sans-serif'
-    f_mono = f'{p["fontMono"]}, {p["fontMonoFallback"]}, monospace'
-    bw = p["borderWidth"]
-    r = p["radius"]
-
-    limine = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
-  {_sys_a_defs(p, "L")}
-  <rect width="960" height="540" fill="{p['lightCanvas']}"/>
-  {_sys_a_watermarks(p)}
-  {_sys_a_top_right(p, "L", "UEFI · RECOVERY AVAILABLE")}
-  {kh_crown_emblem(262, 92, p, 0.78)}
-  <text x="262" y="184" text-anchor="middle" font-family="{f_title}" font-size="34" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="4">NIXOS · NIRI</text>
-  <text x="86" y="226" font-family="{f_menu}" font-size="11" fill="{p['lightTextActive']}" letter-spacing="4">DEVELOPED ON THINKPAD T14 GEN 2</text>
-  <rect x="0" y="234" width="520" height="2" fill="url(#ruleFadeL)"/>
-  <rect x="192" y="268" width="500" height="32" fill="url(#kh3barL)"/>
-  <circle cx="195" cy="284" r="11" fill="url(#amberSparkL)"/>
-  <text x="212" y="290" font-family="{f_menu}" font-size="17" font-weight="700" fill="{p['lightCanvas']}" letter-spacing="2">CONTINUE · NIXOS 26.05</text>
-  <line x1="206" y1="302" x2="540" y2="302" stroke="{p['lightRule']}" stroke-width="1"/>
-  <text x="212" y="328" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">PREVIOUS GENERATION (e9d44f5)</text>
-  <line x1="206" y1="338" x2="540" y2="338" stroke="{p['lightRule']}" stroke-width="1"/>
-  <text x="212" y="364" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">RECOVERY (THEME-FREE TTY)</text>
-  <line x1="206" y1="374" x2="540" y2="374" stroke="{p['lightRule']}" stroke-width="1"/>
-  <text x="212" y="400" font-family="{f_menu}" font-size="16" fill="{p['lightTextMuted']}" letter-spacing="2">UEFI FIRMWARE SETUP</text>
-  {disney_glove(136, 269, 1.0, p)}
-  <rect x="60" y="476" width="840" height="34" fill="url(#stripFadeL)"/>
-  <text x="480" y="498" text-anchor="middle" font-family="{f_ui}" font-size="13" font-weight="700" fill="{p['lightCanvas']}">Boot Linux 7.3.6 · Btrfs zstd · Niri Wayland Session · Auto-boot in 4s</text>
-</svg>"""
-
-    plymouth = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
-  {_sys_a_defs(p, "P")}
-  <rect width="960" height="540" fill="{p['lightCanvas']}"/>
-  {_sys_a_watermarks(p)}
-  <g id="plymouth-splash">
-    {kh_crown_emblem(480, 178, p)}
-    <text x="480" y="282" text-anchor="middle" font-family="{f_title}" font-size="24" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="4">UNLOCK ROOT VOLUME</text>
-    <rect x="290" y="302" width="380" height="2" fill="url(#ruleFadeP)"/>
-    <rect x="300" y="324" width="360" height="34" fill="url(#kh3barP)"/>
-    {disney_glove(242, 326, 0.95, p)}
-    <text x="480" y="347" text-anchor="middle" font-family="{f_mono}" font-size="17" fill="{p['lightCanvas']}">••••••••••••</text>
-    <rect x="60" y="476" width="840" height="34" fill="url(#stripFadeP)"/>
-    <text x="480" y="498" text-anchor="middle" font-family="{f_ui}" font-size="13" font-weight="700" fill="{p['lightCanvas']}">Plymouth Splash · Press Esc for plain-text LUKS diagnostics</text>
-  </g>
-  <g id="plymouth-diag" class="hidden">
-    <rect x="36" y="36" width="888" height="468" rx="{r}" fill="{p['surface0']}" stroke="{p['border']}" stroke-width="{bw}"/>
-    <text x="64" y="84" font-family="{f_mono}" font-size="14" fill="{p['gaugeHpEmerald']}">[  OK  ] Started Plymouth Boot Screen (Diagnostic TTY View)</text>
-    <text x="64" y="114" font-family="{f_mono}" font-size="14" fill="{p['textPrimary']}">[  OK  ] Found device /dev/disk/by-label/root (Btrfs zstd)</text>
-    <text x="64" y="144" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">[ INFO ] Passphrase prompt bypassed when LUKS2 deferred</text>
-    <text x="64" y="174" font-family="{f_mono}" font-size="14" fill="{p['accentInfo']}">[  OK  ] Reached target Multi-User System / Graphical Session</text>
-  </g>
-</svg>"""
-
-    greeter = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
-  {_sys_a_defs(p, "G")}
-  <rect width="960" height="540" fill="{p['lightCanvas']}"/>
-  {_sys_a_watermarks(p)}
-  {_sys_a_top_right(p, "G", "SESSION: NIRI · USER: GLUPPLER")}
-  {kh_crown_emblem(262, 90, p, 0.78)}
-  <text x="262" y="180" text-anchor="middle" font-family="{f_title}" font-size="30" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="3">WAYLAND GREETER</text>
-  <text x="86" y="218" font-family="{f_menu}" font-size="11" fill="{p['lightTextActive']}" letter-spacing="4">DEVELOPED FOR NIRI WAYLAND</text>
-  <rect x="0" y="226" width="520" height="2" fill="url(#ruleFadeG)"/>
-  <rect x="206" y="248" width="320" height="32" fill="{p['lightCanvas']}" stroke="{p['lightSelectBarStart']}" stroke-width="1.5"/>
-  <text x="220" y="270" font-family="{f_mono}" font-size="16" fill="{p['lightTextActive']}">••••••••••••</text>
-  <rect x="192" y="298" width="460" height="32" fill="url(#kh3barG)"/>
-  <circle cx="195" cy="314" r="11" fill="url(#amberSparkG)"/>
-  <text x="212" y="320" font-family="{f_menu}" font-size="17" font-weight="700" fill="{p['lightCanvas']}" letter-spacing="2">CONTINUE TO NIRI</text>
-  <line x1="206" y1="332" x2="520" y2="332" stroke="{p['lightRule']}" stroke-width="1"/>
-  <text x="212" y="358" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">SWITCH SESSION (NIRI / TTY)</text>
-  <line x1="206" y1="368" x2="520" y2="368" stroke="{p['lightRule']}" stroke-width="1"/>
-  <text x="212" y="394" font-family="{f_menu}" font-size="16" fill="{p['lightTextMuted']}" letter-spacing="2">SUSPEND · REBOOT · POWER OFF</text>
-  {disney_glove(136, 299, 1.0, p)}
-  <rect x="60" y="476" width="840" height="34" fill="url(#stripFadeG)"/>
-  <text x="480" y="498" text-anchor="middle" font-family="{f_ui}" font-size="13" font-weight="700" fill="{p['lightCanvas']}">Enter passphrase and press Return · Tab cycles actions cleanly</text>
-</svg>"""
-
-    librewolf = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
-  {_sys_a_defs(p, "W")}
-  <rect width="960" height="540" fill="{p['lightCanvas']}"/>
-  {_sys_a_watermarks(p)}
-  <rect x="0" y="0" width="960" height="38" fill="{p['surface0']}"/>
-  <rect x="16" y="6" width="186" height="32" fill="{p['surface1']}" stroke="{p['accentInfo']}" stroke-width="1"/>
-  <text x="32" y="26" font-family="{f_menu}" font-size="12" fill="{p['textHighlight']}">New Tab · Start Page</text>
-  {kh_crown_emblem(262, 100, p, 0.76)}
-  <text x="262" y="184" text-anchor="middle" font-family="{f_title}" font-size="28" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="3">OFFLINE PORTAL</text>
-  <rect x="192" y="230" width="600" height="32" fill="url(#kh3barW)"/>
-  <circle cx="195" cy="246" r="11" fill="url(#amberSparkW)"/>
-  <text x="212" y="252" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightCanvas']}" letter-spacing="2">OPEN OFFLINE LIBRARY (84 NOTES · 27 ELECTRONICS)</text>
-  <line x1="206" y1="264" x2="620" y2="264" stroke="{p['lightRule']}" stroke-width="1"/>
-  <text x="212" y="292" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">ARM, C, C++, GO &amp; RUST REFERENCE SHELVES</text>
-  <line x1="206" y1="302" x2="620" y2="302" stroke="{p['lightRule']}" stroke-width="1"/>
-  <text x="212" y="330" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightTextActive']}" letter-spacing="2">RUSTLINGS, GOLINGS &amp; VERILOG PRACTICE</text>
-  <line x1="206" y1="340" x2="620" y2="340" stroke="{p['lightRule']}" stroke-width="1"/>
-  <text x="212" y="368" font-family="{f_menu}" font-size="16" fill="{p['lightTextMuted']}" letter-spacing="2">SEARCH DUCKDUCKGO / LOCAL INDEX</text>
-  {disney_glove(136, 231, 1.0, p)}
-  <rect x="60" y="476" width="840" height="34" fill="url(#stripFadeW)"/>
-  <text x="480" y="498" text-anchor="middle" font-family="{f_ui}" font-size="13" font-weight="700" fill="{p['lightCanvas']}">file:///library/index.html · Zero network required</text>
-</svg>"""
-    return {
-        "limine": limine,
-        "plymouth": plymouth,
-        "greeter": greeter,
-        "librewolf": librewolf,
-    }
-
-
-def render_system_a(p: dict[str, str]) -> str:
-    svgs = render_system_a_svgs(p)
-    script = """
-function setPlymouth(diag) {
-  var s = document.getElementById('plymouth-splash');
-  var d = document.getElementById('plymouth-diag');
-  var b1 = document.getElementById('btn-ply-splash');
-  var b2 = document.getElementById('btn-ply-diag');
-  if (!s || !d) return;
-  s.classList.toggle('hidden', diag);
-  d.classList.toggle('hidden', !diag);
-  b1.classList.toggle('active', !diag);
-  b2.classList.toggle('active', diag);
-}
-"""
-    body = f"""
-<section class="stage">
-  <div class="stage-head">
-    <h2>1. Limine Bootloader &amp; Recovery Entry</h2>
-    <span>Light canvas <code>{p['lightCanvas']}</code> · KH3 sky bar <code>{p['lightSelectBarStart']}</code> · Disney glove cursor</span>
-  </div>
-  <div class="svg-frame">{svgs['limine']}</div>
-</section>
-<section class="stage">
-  <div class="stage-head">
-    <h2>2. Plymouth Boot &amp; LUKS Prompt</h2>
-    <div class="controls">
-      <button id="btn-ply-splash" class="kh-btn active" onclick="setPlymouth(false)">Graphical Splash</button>
-      <button id="btn-ply-diag" class="kh-btn" onclick="setPlymouth(true)">Esc: Diagnostic TTY</button>
-    </div>
-  </div>
-  <div class="svg-frame">{svgs['plymouth']}</div>
-</section>
-<section class="stage">
-  <div class="stage-head"><h2>3. Wayland Kingdom Hearts Greeter</h2></div>
-  <div class="svg-frame">{svgs['greeter']}</div>
-</section>
-<section class="stage">
-  <div class="stage-head"><h2>4. LibreWolf Offline Portal Start Page</h2></div>
-  <div class="svg-frame">{svgs['librewolf']}</div>
-</section>
-"""
-    return page_shell("System A — Light Title-Screen Mockup", "system-a-title.html", body, p, script)
-
-
-def render_system_b_svgs(p: dict[str, str]) -> dict[str, str]:
-    f_menu = f'{p["fontMenu"]}, {p["fontUi"]}, sans-serif'
-    f_ui = f'{p["fontUi"]}, sans-serif'
-    f_mono = f'{p["fontMono"]}, {p["fontMonoFallback"]}, monospace'
-    f_data = f'{p["fontData"]}, {p["fontMono"]}, monospace'
-
-    checker_pat = f"""
-    <pattern id="khChecker" width="24" height="24" patternUnits="userSpaceOnUse">
-      <rect width="24" height="24" fill="{p['surface0']}"/>
-      <rect width="12" height="12" fill="{p['surface1']}" opacity="0.65"/>
-      <rect x="12" y="12" width="12" height="12" fill="{p['surface1']}" opacity="0.65"/>
-    </pattern>
-    <linearGradient id="bgSky" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="{p['surface0']}"/>
-      <stop offset="55%" stop-color="{p['surface1']}"/>
-      <stop offset="100%" stop-color="{p['surface0']}"/>
-    </linearGradient>
-    <linearGradient id="metalBevel" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="{p['lightCanvas']}"/>
-      <stop offset="50%" stop-color="{p['lightTextMuted']}"/>
-      <stop offset="100%" stop-color="{p['border']}"/>
-    </linearGradient>
-    <linearGradient id="cmdHeader" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{p['gaugeMpCobalt']}"/>
-      <stop offset="100%" stop-color="{p['surface2']}"/>
-    </linearGradient>
-    <linearGradient id="cmdActive" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{p['gaugeMpCobalt']}"/>
-      <stop offset="55%" stop-color="{p['lightSelectBarStart']}"/>
-      <stop offset="100%" stop-color="{p['gaugeMpCobalt']}" stop-opacity="0.88"/>
-    </linearGradient>
-    <linearGradient id="reactEm" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="{p['surface1']}"/>
-      <stop offset="50%" stop-color="{p['gaugeHpEmerald']}" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="{p['surface0']}" stop-opacity="0.9"/>
-    </linearGradient>
-    <linearGradient id="hpGloss" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="{p['textHighlight']}"/>
-      <stop offset="35%" stop-color="{p['gaugeHpEmerald']}"/>
-      <stop offset="100%" stop-color="{p['surface0']}" stop-opacity="0.4"/>
-    </linearGradient>"""
-
-    desktop = f"""<svg viewBox="0 0 1120 630" xmlns="http://www.w3.org/2000/svg">
-  <defs>{checker_pat}</defs>
-  <rect width="1120" height="630" fill="url(#bgSky)"/>
-
-  <g transform="translate(26,20)">
-    <rect width="654" height="330" fill="{p['surface0']}" fill-opacity="0.92" stroke="url(#metalBevel)" stroke-width="1.5"/>
-    <path d="M 0,10 L 0,0 L 10,0 M 644,0 L 654,0 L 654,10 M 0,320 L 0,330 L 10,330 M 644,330 L 654,330 L 654,320" fill="none" stroke="{p['accentGold']}" stroke-width="2"/>
-    <rect x="0" y="0" width="654" height="24" fill="{p['surface1']}"/>
-    <text x="14" y="16" font-family="{f_mono}" font-size="11" fill="{p['accentGold']}">foot · tmux [0:nvim*] · {p['fontMono']}</text>
-    <text x="18" y="54" font-family="{f_mono}" font-size="13" fill="{p['accentInfo']}">fn control_loop(&amp;mut self, dt: f32) -&gt; Torque {{</text>
-    <text x="34" y="78" font-family="{f_mono}" font-size="13" fill="{p['textPrimary']}">let err = self.q_ref - self.q_meas;</text>
-    <text x="34" y="102" font-family="{f_mono}" font-size="13" fill="{p['textPrimary']}">let tau = self.kp * err - self.kd * self.dq;</text>
-    <text x="34" y="126" font-family="{f_mono}" font-size="13" fill="{p['gaugeHpEmerald']}">tau.clamp(-self.max_tau, self.max_tau)</text>
-    <text x="18" y="150" font-family="{f_mono}" font-size="13" fill="{p['accentInfo']}">}}</text>
-    <rect x="0" y="306" width="654" height="24" fill="{p['surface1']}"/>
-    <text x="14" y="322" font-family="{f_mono}" font-size="11" fill="{p['textHighlight']}">NORMAL  src/foc_loop.rs  utf-8  ln 42  WS 1 [ENGINEER]</text>
-  </g>
-
-  <g transform="translate(698,20)">
-    <rect width="396" height="240" fill="{p['surface0']}" fill-opacity="0.92" stroke="url(#metalBevel)" stroke-width="1.5"/>
-    <rect x="0" y="0" width="396" height="24" fill="{p['surface1']}"/>
-    <text x="14" y="16" font-family="{f_mono}" font-size="11" fill="{p['textPrimary']}">yazi · ~/dotfiles</text>
-    <text x="16" y="54" font-family="{f_mono}" font-size="12" fill="{p['accentGold']}">&gt; library/electronics/</text>
-    <text x="16" y="78" font-family="{f_mono}" font-size="12" fill="{p['textPrimary']}">  modules/home/quickshell/</text>
-    <text x="16" y="102" font-family="{f_mono}" font-size="12" fill="{p['textPrimary']}">  tools/mem_kib_audit.py</text>
-    <text x="16" y="126" font-family="{f_mono}" font-size="12" fill="{p['textMuted']}">  docs/mockups/</text>
-  </g>
-
-  <g transform="translate(724,274)">
-    <polygon points="16,0 370,0 356,42 2,42" fill="url(#khChecker)" stroke="url(#metalBevel)" stroke-width="1.5"/>
-    <text x="24" y="18" font-family="{f_menu}" font-size="11" font-weight="700" fill="{p['accentGold']}" letter-spacing="1">NIXOS-EVAL COMPLETE</text>
-    <text x="24" y="34" font-family="{f_ui}" font-size="11" fill="{p['textPrimary']}">All gates passed · DND Off · Mod+Shift+N</text>
-  </g>
-
-  <g transform="translate(26,374)">
-    <polygon points="0,0 264,0 246,34 0,34" fill="url(#reactEm)" stroke="{p['gaugeHpEmerald']}" stroke-width="2"/>
-    <circle cx="22" cy="17" r="11" fill="{p['surface0']}" stroke="{p['gaugeHpEmerald']}" stroke-width="1.5"/>
-    <polygon points="22,10 29,22 15,22" fill="none" stroke="{p['gaugeHpEmerald']}" stroke-width="2"/>
-    <text x="44" y="22" font-family="{f_menu}" font-size="13" font-weight="700" font-style="italic" fill="{p['textHighlight']}" letter-spacing="1">REBUILD / VERIFY (Mod+R)</text>
-  </g>
-
-  <g transform="translate(26,416)">
-    <polygon points="0,0 250,0 236,184 0,184" fill="url(#khChecker)" stroke="url(#metalBevel)" stroke-width="2.5"/>
-    <polygon points="4,4 220,4 214,28 4,28" fill="url(#cmdHeader)" stroke="{p['accentInfo']}" stroke-width="1"/>
-    <text x="16" y="21" font-family="{f_menu}" font-size="13" font-weight="700" font-style="italic" fill="{p['lightCanvas']}" letter-spacing="3">COMMAND</text>
-    <polygon points="4,34 242,34 234,66 4,66" fill="url(#cmdActive)" stroke="{p['lightCanvas']}" stroke-width="1.5"/>
-    <text x="36" y="55" font-family="{f_menu}" font-size="15" font-weight="700" fill="{p['lightCanvas']}" letter-spacing="1">ATTACK · FOOT</text>
-    <polygon points="4,72 234,72 228,102 4,102" fill="{p['surface1']}" fill-opacity="0.88" stroke="{p['border']}" stroke-width="1"/>
-    <text x="36" y="92" font-family="{f_menu}" font-size="14" fill="{p['textPrimary']}" letter-spacing="1">MAGIC · YAZI</text>
-    <polygon points="4,108 230,108 224,138 4,138" fill="{p['surface1']}" fill-opacity="0.88" stroke="{p['border']}" stroke-width="1"/>
-    <text x="36" y="128" font-family="{f_menu}" font-size="14" fill="{p['textPrimary']}" letter-spacing="1">ITEMS · LIBREWOLF</text>
-    <polygon points="4,144 226,144 220,174 4,174" fill="{p['surface1']}" fill-opacity="0.88" stroke="{p['border']}" stroke-width="1"/>
-    <text x="36" y="164" font-family="{f_menu}" font-size="14" fill="{p['accentInfo']}" letter-spacing="1">DRIVE · TMUX</text>
-    {disney_glove(-14, 34, 0.96, p)}
-  </g>
-
-  <g transform="translate(650,398)">
-    <path d="M 46,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="{p['surface0']}" stroke-width="26" stroke-linecap="round"/>
-    <path d="M 46,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="url(#metalBevel)" stroke-width="22" stroke-linecap="round"/>
-    <path d="M 48,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="{p['surface2']}" stroke-width="15" stroke-linecap="round"/>
-    <path d="M 64,164 L 306,164 A 62,62 0 1 0 306,40" fill="none" stroke="{p['gaugeHpEmerald']}" stroke-width="14" stroke-linecap="round"/>
-    <path d="M 68,161 L 306,161 A 59,59 0 1 0 306,43" fill="none" stroke="{p['lightCanvas']}" stroke-width="3" opacity="0.55" stroke-linecap="round"/>
-    <text x="16" y="169" font-family="{f_data}" font-size="13" font-weight="700" font-style="italic" fill="{p['gaugeHpEmerald']}">HP</text>
-
-    <path d="M 52,188 L 288,188" fill="none" stroke="{p['surface0']}" stroke-width="18" stroke-linecap="round"/>
-    <path d="M 52,188 L 288,188" fill="none" stroke="url(#metalBevel)" stroke-width="15" stroke-linecap="round"/>
-    <path d="M 54,188 L 288,188" fill="none" stroke="{p['surface2']}" stroke-width="11" stroke-linecap="round"/>
-    <path d="M 74,188 L 286,188" fill="none" stroke="{p['gaugeMpCobalt']}" stroke-width="10" stroke-linecap="round"/>
-    <text x="16" y="193" font-family="{f_data}" font-size="13" font-weight="700" font-style="italic" fill="{p['accentInfo']}">MP</text>
-
-    <path d="M 272,28 A 78,78 0 0 1 398,74" fill="none" stroke="url(#metalBevel)" stroke-width="12" stroke-linecap="round"/>
-    <path d="M 276,29 A 78,78 0 0 1 384,60" fill="none" stroke="{p['gaugeDriveCyan']}" stroke-width="7" stroke-linecap="round"/>
-
-    <circle cx="342" cy="102" r="46" fill="url(#khChecker)" stroke="url(#metalBevel)" stroke-width="4"/>
-    <circle cx="342" cy="102" r="40" fill="none" stroke="{p['accentGold']}" stroke-width="1.5"/>
-    <text x="342" y="90" text-anchor="middle" font-family="{f_data}" font-size="9" fill="{p['accentGold']}" letter-spacing="1">DRIVE FORM</text>
-    <text id="hud-drive-label" x="342" y="110" text-anchor="middle" font-family="{f_menu}" font-size="14" font-weight="700" fill="{p['lightCanvas']}">ENGINEER</text>
-    <text x="342" y="128" text-anchor="middle" font-family="{f_data}" font-size="10" fill="{p['accentInfo']}">WS 1</text>
-  </g>
-</svg>"""
-
-    pause = f"""<svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
-  <defs><style>.hidden {{ display: none; }}</style>{checker_pat}</defs>
-  <rect width="960" height="540" fill="{p['surface0']}"/>
-  <rect x="160" y="54" width="640" height="432" fill="url(#khChecker)" stroke="url(#metalBevel)" stroke-width="2"/>
-  <path d="M 160,72 L 160,54 L 178,54 M 782,54 L 800,54 L 800,72 M 160,468 L 160,486 L 178,486 M 782,486 L 800,486 L 800,468" fill="none" stroke="{p['accentGold']}" stroke-width="2.5"/>
-  <text x="480" y="98" text-anchor="middle" font-family="{f_menu}" font-size="22" font-weight="700" fill="{p['accentGold']}" letter-spacing="4">PAUSE MENU (Mod+Escape)</text>
-  <line x1="200" y1="114" x2="760" y2="114" stroke="{p['accentInfo']}" stroke-width="1"/>
-  <g id="pause-main">
-    <rect x="236" y="148" width="488" height="38" fill="url(#cmdActive)" stroke="{p['lightCanvas']}" stroke-width="1.5"/>
-    {disney_glove(182, 151, 1.0, p)}
-    <text x="256" y="173" font-family="{f_menu}" font-size="16" font-weight="700" fill="{p['lightCanvas']}">KEY MAP · NIRI &amp; QUICKSHELL</text>
-    <text x="256" y="220" font-family="{f_menu}" font-size="16" fill="{p['textPrimary']}">LOCK SESSION (swaylock)</text>
-    <text x="256" y="264" font-family="{f_menu}" font-size="16" fill="{p['textPrimary']}">SUSPEND (confirm lock first)</text>
-    <text x="256" y="308" font-family="{f_menu}" font-size="16" fill="{p['textMuted']}">LOG OUT · REBOOT · POWER OFF</text>
-    <rect x="200" y="408" width="560" height="42" fill="{p['surface1']}" stroke="{p['border']}" stroke-width="1"/>
-    <text x="480" y="434" text-anchor="middle" font-family="{f_ui}" font-size="13" fill="{p['accentInfo']}">Enter opens Key Map · Destructive power actions require confirmation</text>
-  </g>
-  <g id="pause-keymap" class="hidden">
-    <text x="220" y="164" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Return</text><text x="404" y="164" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Open foot terminal</text>
-    <text x="220" y="198" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Space</text><text x="404" y="198" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Toggle Command Menu</text>
-    <text x="220" y="232" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+R / Shift+R</text><text x="404" y="232" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Execute / Dismiss Δ Reaction Command</text>
-    <text x="220" y="266" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Shift+F</text><text x="404" y="266" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Cycle Drive Form (Workspace + DND)</text>
-    <text x="220" y="300" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Shift+N</text><text x="404" y="300" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Toggle Notifications DND</text>
-    <text x="220" y="334" font-family="{f_mono}" font-size="14" fill="{p['accentGold']}">Mod+Escape</text><text x="404" y="334" font-family="{f_ui}" font-size="14" fill="{p['textPrimary']}">Pause Menu / Close Key Map</text>
-  </g>
-</svg>"""
-    return {"desktop": desktop, "pause": pause}
+    motion = [
+        ("Command cursor", "Selection slab and glove glide to the next command", "160 ms", "Colour change only"),
+        ("Gauge change", "HP drains at once; the damage segment follows after 450 ms", "200 ms + 600 ms", "Value changes without travel"),
+        ("Panel entry", "Each surface enters from the edge it belongs to and leaves faster", "220 ms in, 140 ms out", "Fade only"),
+        ("World travel", "Workspaces move vertically, as Niri stacks them", "420 ms", "Instant switch"),
+        ("Drive Form", "Screen edge washes in the form colour once", "600 ms", "Border colour change"),
+        ("Ambient", "Light motes rise behind the windows in the Cinematic profile only", "14 to 24 s loops, paused when hidden", "Off"),
+    ]
+    rows = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{d}</td></tr>" for a, b, c, d in motion)
+    hud = (
+        '<svg viewBox="0 0 220 70" aria-hidden="true"><path d="M 190 8 A 30 30 0 0 0 166 54 L 10 54" fill="none" '
+        'stroke="#ffffff1a" stroke-width="9" stroke-linecap="round" pathLength="100"/>'
+        f'<path class="trail" d="M 190 8 A 30 30 0 0 0 166 54 L 10 54" fill="none" stroke="{p["stateDanger"]}" '
+        'stroke-width="9" stroke-linecap="round" pathLength="100"/>'
+        f'<path class="hp" d="M 190 8 A 30 30 0 0 0 166 54 L 10 54" fill="none" stroke="{p["gaugeHpEmerald"]}" '
+        'stroke-width="9" stroke-linecap="round" pathLength="100"/>'
+        f'<circle cx="190" cy="38" r="22" fill="{p["surface2"]}" stroke="#c9d2e3" stroke-width="3"/></svg>'
+    )
+    body = (
+        '<main class="page"><h1>Kingdom Hearts desktop for NixOS and Niri</h1>'
+        '<p class="lede">Design mockups for review. Each surface is keyboard driven and moves only to explain a change. '
+        'Colours, radius and type come from <code>theme/kingdom-hearts/palette.nix</code>.</p>'
+        '<div class="cards">'
+        '<a class="card" href="system-a-title.html"><div class="mini light" aria-hidden="true"><i></i><i></i><i></i><b></b><u></u></div>'
+        "<h3>Title screens</h3><p>Limine, Plymouth, the greeter and the browser start page in the light title-screen system.</p></a>"
+        f'<a class="card" href="system-b-desktop.html"><div class="mini dark" aria-hidden="true">{hud}</div>'
+        "<h3>Desktop</h3><p>Niri columns, Command Menu, gauges, Situation Command, World Map, Drive Forms and the Pause Menu.</p></a>"
+        '<div class="card"><div class="mini curve" aria-hidden="true"><span></span></div>'
+        "<h3>Motion</h3><p>Exponential ease-out for arrivals. Exits run faster than entries. Reduced motion keeps colour and state.</p></div>"
+        "</div>"
+        f"<h2>Motion rules</h2><div class=\"scroller\"><table><thead><tr><th>Change</th><th>What moves</th><th>Duration</th>"
+        f"<th>Reduced motion</th></tr></thead><tbody>{rows}</tbody></table></div>"
+        f'<h2>Palette tokens</h2><div class="swatches">{swatches}</div>'
+        "<h2>References</h2><ul class=\"lede\"><li>Kingdom Hearts title screens and the Re:Collection pack under "
+        "<code>&lt;primary_worktree&gt;/kingdom-hearts/</code> set the identity.</li>"
+        "<li>Hyper Aero (GPL-3.0, visual reference only) sets the resting desktop: glass edge surfaces and an open centre.</li>"
+        "<li>ProjectNier (MIT) sets the Pause Menu hierarchy: tabs, actions, a description and a work area.</li></ul></main>"
+    )
+    return page(p, "index.html", "Mockups", body, INDEX_CSS)
 
 
 def render_system_b(p: dict[str, str]) -> str:
-    svgs = render_system_b_svgs(p)
-    script = """
-var forms = ['ENGINEER', 'RESEARCH', 'FOCUS', 'PRESENT'];
-var formIdx = 0;
-function cycleDrive() {
-  formIdx = (formIdx + 1) % forms.length;
-  var el = document.getElementById('hud-drive-label');
-  if (el) el.textContent = forms[formIdx];
-}
-function setPauseView(keymap) {
-  var m = document.getElementById('pause-main');
-  var k = document.getElementById('pause-keymap');
-  var b1 = document.getElementById('btn-pause-main');
-  var b2 = document.getElementById('btn-pause-keymap');
-  if (!m || !k) return;
-  m.classList.toggle('hidden', keymap);
-  k.classList.toggle('hidden', !keymap);
-  b1.classList.toggle('active', !keymap);
-  b2.classList.toggle('active', keymap);
-}
+    body, css, script = kh_desktop_mockup.render(p)
+    return page(p, "system-b-desktop.html", "Desktop mockup", body, css, script)
+
+
+TITLE_CSS = """
+.tpage{max-width:1680px;margin:0 auto;padding:16px max(16px,2vw) 40px}
+.seg{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--border);border-radius:calc(var(--r) * 2);background:var(--surface1);margin-bottom:14px}
+.seg button{all:unset;cursor:pointer;padding:8px 14px;border-radius:var(--r);font:500 14px var(--f-ui);color:var(--text-muted);transition:background var(--fast),color var(--fast)}
+.seg button[aria-selected="true"]{background:var(--surface3);color:var(--text-highlight)}
+.screen{position:relative;container-type:inline-size;aspect-ratio:16/9;min-width:960px;overflow:hidden;border-radius:10px;
+border:1px solid var(--light-rule);background:var(--light-canvas);color:var(--light-text-active);isolation:isolate}
+.scene{position:absolute;inset:0;opacity:0;transform:translateY(1cqw);pointer-events:none;transition:opacity var(--slow) var(--ease),transform var(--slow) var(--ease)}
+.scene.on{opacity:1;transform:none;pointer-events:auto}
+.wm{position:absolute;color:var(--light-watermark);pointer-events:none}
+.wm svg{width:100%;height:100%}
+.logo{position:absolute;left:8cqw;top:7cqw;font:400 6cqw/1 var(--f-title);letter-spacing:.06em;color:#9aa3b2;
+background:linear-gradient(180deg,#ffffff,#c9d2e3 45%,#6d7ea8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+filter:drop-shadow(.15cqw .2cqw 0 #18192333)}
+.logo small{display:block;font:400 1.1cqw var(--f-menu);letter-spacing:.5em;-webkit-text-fill-color:#6d7ea8;margin-top:1cqw}
+.menu{position:absolute;left:20cqw;top:26cqw;width:46cqw;margin:0;padding:0;list-style:none}
+.menu li{position:relative;z-index:1;height:3cqw;padding-left:1.4cqw;display:flex;align-items:center;justify-content:space-between;
+font:400 1.45cqw/1 var(--f-menu);letter-spacing:.08em;border-bottom:1px solid var(--light-rule);color:var(--light-text-active)}
+.menu li small{font:500 .8cqw var(--f-mono);letter-spacing:0;color:var(--light-text-muted);padding-right:1cqw}
+.menu .bar{position:absolute;z-index:0;left:0;top:0;width:100%;height:3cqw;transform-origin:left;
+background:linear-gradient(90deg,var(--light-select-bar-start),var(--light-select-bar-mid) 55%,transparent);
+transition:transform var(--fast) var(--ease)}
+.menu .bar.sweep{animation:sweep var(--base) var(--ease)}
+@keyframes sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.menu .dot{position:absolute;z-index:2;left:-.4cqw;top:1cqw;width:1cqw;height:1cqw;border-radius:50%;background:var(--light-cursor-glow);
+box-shadow:0 0 .8cqw .2cqw var(--light-cursor-glow);transition:transform var(--fast) var(--ease);animation:glow 2.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 1.4cqw .5cqw var(--light-cursor-glow)}}
+.desc{position:absolute;left:12cqw;right:12cqw;bottom:3cqw;height:3cqw;display:flex;align-items:center;justify-content:center;
+font:400 1.1cqw var(--f-menu);letter-spacing:.04em;color:var(--light-text-active);
+background:linear-gradient(90deg,transparent,var(--light-desc-strip) 18%,var(--light-desc-strip) 82%,transparent)}
+.desc span{transition:opacity var(--fast)}.desc.swap span{opacity:0}
+.timer{position:absolute;left:20cqw;top:43cqw;width:46cqw;font:500 .9cqw var(--f-mono);color:var(--light-text-muted)}
+.timer i{display:block;height:2px;margin-top:.5cqw;background:var(--light-select-bar-start);transform-origin:left;transition:transform 1s linear}
+.plym{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:2cqw}
+.plym svg{width:11cqw;height:13cqw;color:var(--light-select-bar-start)}
+.crest-heart{stroke-dasharray:100;stroke-dashoffset:var(--off,100);transition:stroke-dashoffset 300ms linear}
+.plym p{margin:0;font:400 1.1cqw var(--f-menu);letter-spacing:.2em;color:var(--light-text-muted);min-height:1.6cqw;transition:opacity var(--fast)}
+.plym .prog{width:24cqw;height:.25cqw;background:var(--light-rule);overflow:hidden}
+.plym .prog i{display:block;height:100%;background:var(--light-select-bar-start);transform-origin:left;transform:scaleX(var(--p,0));transition:transform 300ms linear}
+.dev{position:absolute;left:3cqw;top:31cqw;font:400 1.5cqw var(--f-menu);letter-spacing:.6em;color:#9aa3b2;border-bottom:.15cqw solid #9aa3b2;padding:0 2cqw .4cqw 0}
+.kh1{position:absolute;left:3cqw;top:38cqw;width:52cqw;margin:0;padding:0;list-style:none}
+.kh1 li{position:relative;height:4.2cqw;display:flex;align-items:center;padding-left:5cqw;font:600 1.8cqw var(--f-menu);letter-spacing:.9em;color:#c0c6d0;transition:color var(--fast)}
+.kh1 li.on{color:var(--light-text-active)}
+.kh1 .rail{position:absolute;left:3.6cqw;right:0;top:3.1cqw;height:.9cqw;background:linear-gradient(90deg,#c0c6d0,#e4e9f2 70%,transparent);transition:transform var(--fast) var(--ease)}
+.kh1 .sq{position:absolute;left:1cqw;top:.6cqw;width:2.6cqw;height:2.6cqw;border:.45cqw solid var(--light-cursor-bevel);
+background:radial-gradient(circle,#ffd27a,var(--light-cursor-glow) 60%,#d97f12);transition:transform var(--fast) var(--ease)}
+.pw{position:absolute;left:30cqw;top:39.4cqw;display:flex;gap:.6cqw;align-items:center;font:500 1cqw var(--f-mono);color:var(--light-text-muted)}
+.pw i{width:.8cqw;height:.8cqw;border-radius:50%;background:var(--light-text-active);animation:pop var(--base) var(--ease)}
+@keyframes pop{from{transform:scale(0)}}
+.whiteout{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity var(--slow)}
+.whiteout.on{opacity:1}
+.search{position:absolute;left:20cqw;top:20cqw;width:46cqw;padding:1cqw 1.4cqw;border:1px solid var(--light-rule);border-radius:2cqw;
+font:400 1.2cqw var(--f-ui);color:var(--light-text-muted);background:#fff;box-shadow:0 .4cqw 1.4cqw #18192314}
+.search b{color:var(--light-text-active);font-weight:500}
+.caret{display:inline-block;width:2px;height:1.2cqw;background:var(--light-text-active);vertical-align:middle;animation:caret 1.1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.hint{margin-top:12px;color:var(--text-muted);font-size:14px}
+@media (prefers-reduced-motion: reduce){.menu .dot,.caret{animation:none}}
 """
-    body = f"""
-<section class="stage">
-  <div class="stage-head">
-    <h2>1. Niri Workspace, Command Menu, &Delta; Reaction Ribbon &amp; KH2 Curved Battle HUD</h2>
-    <div class="controls">
-      <button class="kh-btn active" onclick="cycleDrive()">Mod+Shift+F: Cycle Drive Form</button>
-    </div>
-  </div>
-  <div class="svg-frame">{svgs['desktop']}</div>
-</section>
-<section class="stage">
-  <div class="stage-head">
-    <h2>2. PauseMenu &amp; Key Map Overlay</h2>
-    <div class="controls">
-      <button id="btn-pause-main" class="kh-btn active" onclick="setPauseView(false)">Pause Menu</button>
-      <button id="btn-pause-keymap" class="kh-btn" onclick="setPauseView(true)">Key Map View</button>
-    </div>
-  </div>
-  <div class="svg-frame">{svgs['pause']}</div>
-</section>
+
+SCENES = [
+    ("boot", "Boot", "Limine"),
+    ("splash", "Splash", "Plymouth"),
+    ("login", "Sign in", "Greeter"),
+    ("start", "Start page", "Browser"),
+]
+
+BOOT_ENTRIES = [
+    ("NixOS · generation 142", "current", "Boot the current generation, built today from main."),
+    ("NixOS · generation 141", "2 days", "Boot the previous generation if 142 misbehaves."),
+    ("Recovery", "no theme", "Plain text console, no Plymouth, no greeter."),
+    ("Firmware setup", "UEFI", "Restart into the ThinkPad firmware settings."),
+]
+
+START_ENTRIES = [
+    ("Journal", "library", "Search the offline engineering library."),
+    ("Electronics guide", "27 chapters", "Circuits, signals, RF and robotics with live figures."),
+    ("NixOS options", "offline", "Search NixOS and Home Manager options without a network."),
+    ("Wayland notes", "notes", "Layer shell, session lock and Niri IPC."),
+]
+
+LOG_LINES = [
+    "Mounting /nix", "Starting systemd-networkd", "Starting iwd", "Starting BlueZ",
+    "Starting PipeWire", "Reached graphical target",
+]
+
+TITLE_JS = """
+const D=__DATA__,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const scr=$('#screen'),S={scene:0,boot:0,start:0,login:0,pw:0,left:5,timer:null};
+function show(i){S.scene=i;$$('.scene').forEach((s,j)=>s.classList.toggle('on',j===i));$$('.seg button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+clearInterval(S.timer);if(D.scenes[i][0]==='boot')bootTimer();if(D.scenes[i][0]==='splash')splash();if(D.scenes[i][0]==='login')paintLogin();if(D.scenes[i][0]==='start')paintMenu('start');}
+function desc(id,t){const d=$('#'+id+'Desc');d.classList.add('swap');setTimeout(()=>{d.firstChild.textContent=t;d.classList.remove('swap')},110)}
+function paintMenu(id){const m=$('#'+id+'Menu'),li=m.querySelectorAll('li')[S[id]],bar=m.querySelector('.bar'),dot=m.querySelector('.dot');
+bar.style.transform=`translateY(${li.offsetTop}px)`;bar.classList.remove('sweep');void bar.offsetWidth;bar.classList.add('sweep');
+dot.style.transform=`translateY(${li.offsetTop}px)`;desc(id+'',D[id][S[id]][2])}
+function bootTimer(){S.left=5;paintMenu('boot');tick();S.timer=setInterval(tick,1000)}
+function tick(){$('#timer b').textContent=S.left;$('#timer i').style.transform=`scaleX(${S.left/5})`;
+if(S.left<=0){clearInterval(S.timer);show(1)}S.left--}
+function stopTimer(){clearInterval(S.timer);$('#timer').innerHTML='Timeout stopped. Enter boots the selected entry.<i style="transform:scaleX(0)"></i>'}
+async function splash(){const lines=D.log;const h=$('.crest-heart'),p=$('#prog'),t=$('#plymText');
+for(let k=0;k<=lines.length;k++){if(S.scene!==1)return;const f=k/lines.length;h.style.setProperty('--off',100-100*f);p.style.setProperty('--p',f);
+t.style.opacity=0;await new Promise(r=>setTimeout(r,140));t.textContent=lines[k]||'Welcome';t.style.opacity=1;await new Promise(r=>setTimeout(r,520))}
+setTimeout(()=>S.scene===1&&show(2),500)}
+function paintLogin(){const items=$$('.kh1 li');items.forEach((l,i)=>l.classList.toggle('on',i===S.login));
+const y=items[S.login].offsetTop;$('.kh1 .rail').style.transform=`translateY(${y}px)`;$('.kh1 .sq').style.transform=`translateY(${y}px)`}
+const keys={boot:{ArrowDown:()=>{stopTimer();S.boot=(S.boot+1)%4;paintMenu('boot')},ArrowUp:()=>{stopTimer();S.boot=(S.boot+3)%4;paintMenu('boot')},Enter:()=>show(1)},
+splash:{Escape:()=>show(2)},
+login:{ArrowDown:()=>{S.login=(S.login+1)%3;paintLogin()},ArrowUp:()=>{S.login=(S.login+2)%3;paintLogin()},
+Backspace:()=>{const p=$('#pw');p.lastElementChild&&p.lastElementChild.tagName==='I'&&p.lastElementChild.remove()},
+Enter:()=>{const w=$('#whiteout');w.classList.add('on');setTimeout(()=>location.href='system-b-desktop.html',500)}},
+start:{ArrowDown:()=>{S.start=(S.start+1)%4;paintMenu('start')},ArrowUp:()=>{S.start=(S.start+3)%4;paintMenu('start')}}};
+scr.addEventListener('keydown',e=>{const id=D.scenes[S.scene][0],f=keys[id][e.key];if(f){e.preventDefault();f()}
+else if(id==='login'&&e.key.length===1){const p=$('#pw');if(p.querySelectorAll('i').length<16)p.insertAdjacentHTML('beforeend','<i></i>')}});
+$$('.seg button').forEach((b,i)=>b.addEventListener('click',()=>{show(i);scr.focus()}));
+scr.addEventListener('click',()=>scr.focus());show(0);scr.focus({preventScroll:true});
 """
-    return page_shell("System B — Dark Midnight HUD Mockup", "system-b-desktop.html", body, p, script)
+
+
+def watermarks() -> str:
+    shapes = [
+        ("6cqw", "6cqw", "70cqw", "8cqw", '<path d="M50 85 C20 60 5 45 5 28 C5 14 16 5 28 5 C38 5 46 11 50 20 C54 11 62 5 72 5 C84 5 95 14 95 28 C95 45 80 60 50 85Z" fill="none" stroke="currentColor" stroke-width="5"/>'),
+        ("9cqw", "7cqw", "84cqw", "30cqw", '<path d="M15 80 L25 30 L40 55 L50 15 L60 55 L75 30 L85 80 Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>'),
+        ("7cqw", "7cqw", "4cqw", "48cqw", '<circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="50" r="16" fill="currentColor"/>'),
+    ]
+    return "".join(
+        f'<div class="wm" style="width:{w};height:{h};left:{x};top:{y}"><svg viewBox="0 0 100 100" aria-hidden="true">{s}</svg></div>'
+        for w, h, x, y, s in shapes
+    )
+
+
+def kh3_menu(menu_id: str, entries: list[tuple[str, str, str]]) -> str:
+    items = "".join(f"<li>{a}<small>{b}</small></li>" for a, b, _ in entries)
+    return (
+        f'<ol class="menu" id="{menu_id}Menu"><div class="bar"></div><i class="dot"></i>{items}</ol>'
+        f'<p class="desc" id="{menu_id}Desc"><span></span></p>'
+    )
+
+
+def render_system_a(p: dict[str, str]) -> str:
+    data = {"scenes": SCENES, "boot": BOOT_ENTRIES, "start": START_ENTRIES, "log": LOG_LINES}
+    seg = "".join(f'<button type="button" role="tab">{label} · {tool}</button>' for _, label, tool in SCENES)
+    boot = (
+        f'<div class="scene" data-scene="boot">{watermarks()}<div class="logo">NixOS · Niri<small>Limine · ThinkPad T14</small></div>'
+        f'{kh3_menu("boot", BOOT_ENTRIES)}<p class="timer" id="timer">Booting in <b>5</b> s<i></i></p></div>'
+    )
+    splash = (
+        '<div class="scene" data-scene="splash"><div class="plym"><svg aria-hidden="true"><use href="#crest"/></svg>'
+        '<p id="plymText">Loading</p><div class="prog" id="prog"><i></i></div></div></div>'
+    )
+    login = (
+        f'<div class="scene" data-scene="login">{watermarks()}<div class="logo" style="left:3cqw;top:5cqw">NixOS<small>Wayland greeter</small></div>'
+        '<p class="dev">SIGN IN TO NIRI</p><ol class="kh1"><div class="rail"></div><div class="sq"></div>'
+        '<li>USER</li><li>SESSION · NIRI</li><li>POWER</li></ol>'
+        '<div class="pw" id="pw">Password</div><div class="whiteout" id="whiteout"></div></div>'
+    )
+    start = (
+        f'<div class="scene" data-scene="start">{watermarks()}'
+        '<div class="search">Search the library <b>niri layer-shell</b><span class="caret"></span></div>'
+        f'{kh3_menu("start", START_ENTRIES)}</div>'
+    )
+    body = (
+        '<main class="tpage"><h1>Title screens</h1><p class="lede">The light system from the Kingdom Hearts title screens: '
+        "a pale canvas, faint emblems, a sky-blue selection bar that sweeps to the chosen entry, a glowing cursor and a description strip. "
+        "Boot runs on into the splash and the greeter, as it will on the machine.</p>"
+        f'<div class="seg" role="tablist">{seg}</div>'
+        f'<div class="scroller"><section class="screen" id="screen" tabindex="0" aria-label="Title screen mockup">{boot}{splash}{login}{start}</section></div>'
+        '<p class="hint"><kbd>↑</kbd><kbd>↓</kbd> move. <kbd>Enter</kbd> boots or signs in. Any key stops the Limine timeout. '
+        "Type to fill the password, then <kbd>Enter</kbd> opens the desktop mockup.</p></main>"
+    )
+    script = TITLE_JS.replace("__DATA__", json.dumps(data, ensure_ascii=False))
+    return page(p, "system-a-title.html", "Title screen mockup", body, TITLE_CSS, script)
 
 
 def build_pages(p: dict[str, str]) -> dict[str, str]:
@@ -663,17 +396,8 @@ def build_pages(p: dict[str, str]) -> dict[str, str]:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Build or check offline Kingdom Hearts mockups.")
     parser.add_argument("--check", action="store_true", help="Exit nonzero if docs/mockups differs or has stale HTML")
-    parser.add_argument("--export-svg", type=Path, help="Export standalone SVG files to directory")
     args = parser.parse_args(argv)
-
-    palette = parse_palette(PALETTE_PATH)
-    if args.export_svg:
-        args.export_svg.mkdir(parents=True, exist_ok=True)
-        for name, svg in {**render_system_a_svgs(palette), **render_system_b_svgs(palette)}.items():
-            (args.export_svg / f"{name}.svg").write_text(svg, encoding="utf-8")
-        return 0
-
-    pages = build_pages(palette)
+    pages = build_pages(parse_palette(PALETTE_PATH))
     existing = {f.name for f in OUT_DIR.glob("*.html")} if OUT_DIR.is_dir() else set()
     stale = sorted(existing - set(pages))
     differ = []
@@ -698,4 +422,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    sys.exit(main(sys.argv[1:]))
