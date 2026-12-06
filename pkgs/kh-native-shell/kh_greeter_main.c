@@ -63,11 +63,27 @@ static int greetd_transact(int fd, const char *req_json, char *resp_json, size_t
     return kh_greetd_unpack(wire, (size_t)r, resp_json, resp_cap, &cons);
 }
 
+static void json_escape(const char *src, char *dst, size_t cap) {
+    size_t j = 0;
+    if (!cap) return;
+    while (src && *src && j + 1 < cap) {
+        unsigned char c = (unsigned char)*src++;
+        if (c == '"' || c == '\\') {
+            if (j + 2 >= cap) break;
+            dst[j++] = '\\';
+            dst[j++] = (char)c;
+        } else if (c >= 0x20) {
+            dst[j++] = (char)c;
+        }
+    }
+    dst[j] = '\0';
+}
+
 static void submit_login(KhGreeterApp *app) {
     const char *sock = getenv("GREETD_SOCK");
     struct sockaddr_un addr;
     int fd;
-    char req[512], resp[512];
+    char req[768], resp[512], esc_user[192], esc_pass[320];
     if (!sock || !sock[0]) {
         snprintf(app->gr.status, sizeof(app->gr.status), "NO GREETD SOCKET");
         app->dirty = 1;
@@ -84,14 +100,17 @@ static void submit_login(KhGreeterApp *app) {
         app->dirty = 1;
         return;
     }
-    snprintf(req, sizeof(req), "{\"type\":\"create_session\",\"username\":\"%s\"}", app->gr.username);
+    json_escape(app->gr.username, esc_user, sizeof(esc_user));
+    snprintf(req, sizeof(req), "{\"type\":\"create_session\",\"username\":\"%s\"}", esc_user);
     if (greetd_transact(fd, req, resp, sizeof(resp)) != 0 || strstr(resp, "\"error\"")) {
         snprintf(app->gr.status, sizeof(app->gr.status), "AUTHENTICATION FAILED");
         close(fd);
         app->dirty = 1;
         return;
     }
-    snprintf(req, sizeof(req), "{\"type\":\"post_auth_message_response\",\"response\":\"%s\"}", app->gr.password);
+    json_escape(app->gr.password, esc_pass, sizeof(esc_pass));
+    snprintf(req, sizeof(req), "{\"type\":\"post_auth_message_response\",\"response\":\"%s\"}", esc_pass);
+    memset(esc_pass, 0, sizeof(esc_pass));
     if (greetd_transact(fd, req, resp, sizeof(resp)) != 0 || strstr(resp, "\"error\"")) {
         snprintf(app->gr.status, sizeof(app->gr.status), "AUTHENTICATION FAILED");
         app->gr.password_len = 0;
@@ -227,8 +246,12 @@ int main(void) {
     fd = mkstemp(tmpl);
     if (fd < 0) return 1;
     unlink(tmpl);
-    if (ftruncate(fd, (off_t)sz) < 0) return 1;
+    if (ftruncate(fd, (off_t)sz) < 0) { close(fd); return 1; }
     app.pixels = (uint32_t *)mmap(NULL, sz, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    if (app.pixels == MAP_FAILED) {
+        close(fd);
+        return 1;
+    }
     pool = wl_shm_create_pool(app.shm, fd, (int32_t)sz);
     app.buffer = wl_shm_pool_create_buffer(pool, 0, 640, 420, 640 * 4, WL_SHM_FORMAT_ARGB8888);
     wl_shm_pool_destroy(pool);

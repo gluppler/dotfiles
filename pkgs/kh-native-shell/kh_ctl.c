@@ -30,14 +30,17 @@ int main(int argc, char **argv) {
         close(fd);
         return 1;
     }
-    for (i = 1; i < argc && pos + 2 < sizeof(msg); i++) {
+    for (i = 1; i < argc; i++) {
         int n = snprintf(msg + pos, sizeof(msg) - pos, "%s%s", i > 1 ? " " : "", argv[i]);
-        if (n > 0) pos += (size_t)n;
+        if (n < 0 || (size_t)n >= sizeof(msg) - pos - 1) {
+            fprintf(stderr, "kh-shell-ctl: command too long\n");
+            close(fd);
+            return 2;
+        }
+        pos += (size_t)n;
     }
-    if (pos + 2 <= sizeof(msg)) {
-        msg[pos++] = '\n';
-        msg[pos] = '\0';
-    }
+    msg[pos++] = '\n';
+    msg[pos] = '\0';
     if (write(fd, msg, pos) < 0) {
         perror("write");
         close(fd);

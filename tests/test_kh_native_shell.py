@@ -44,6 +44,13 @@ class KhNativeShellTests(unittest.TestCase):
                 text=True,
             )
             self.assertEqual(compile_proc.returncode, 0, compile_proc.stderr)
+            ctl_bin = td_path / "kh-shell-ctl"
+            ctl_proc = subprocess.run(
+                [cc, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", str(pkg_dir / "kh_ctl.c"), "-o", str(ctl_bin)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(ctl_proc.returncode, 0, ctl_proc.stderr)
             run_proc = subprocess.run(
                 [str(bin_path), str(pal_json), str(td_path)],
                 capture_output=True,

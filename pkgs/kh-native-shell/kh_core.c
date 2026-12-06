@@ -215,16 +215,28 @@ int kh_state_ingest_niri_line(KhState *st, const char *line) {
     if (strstr(line, "\"WindowsChanged\"")) {
         const char *cur = line;
         st->window_count = 0;
+        st->focused_title[0] = '\0';
         while ((cur = strstr(cur, "\"id\"")) != NULL && st->window_count < KH_MAX_WINDOWS) {
             uint64_t wid = 0;
-            if (parse_u64_after(cur, "id", &wid) == 0) {
+            const char *obj_end = strchr(cur, '}');
+            char obj_buf[512];
+            size_t obj_len = obj_end ? (size_t)(obj_end - cur) : strlen(cur);
+            if (obj_len >= sizeof(obj_buf)) obj_len = sizeof(obj_buf) - 1;
+            memcpy(obj_buf, cur, obj_len);
+            obj_buf[obj_len] = '\0';
+            if (parse_u64_after(obj_buf, "id", &wid) == 0) {
+                int focused = (strstr(obj_buf, "\"is_focused\":true") || strstr(obj_buf, "\"is_focused\": true")) ? 1 : 0;
                 st->windows[st->window_count].id = wid;
-                if (json_get_string(cur, "title", st->windows[st->window_count].title, KH_MAX_TITLE_LEN) != 0) {
+                st->windows[st->window_count].focused = focused;
+                if (json_get_string(obj_buf, "title", st->windows[st->window_count].title, KH_MAX_TITLE_LEN) != 0) {
                     st->windows[st->window_count].title[0] = '\0';
+                }
+                if (focused && st->windows[st->window_count].title[0]) {
+                    snprintf(st->focused_title, sizeof(st->focused_title), "%s", st->windows[st->window_count].title);
                 }
                 st->window_count++;
             }
-            cur += 4;
+            cur = obj_end ? (obj_end + 1) : (cur + 4);
         }
         recalc_drive(st);
         return 0;
@@ -370,6 +382,10 @@ int kh_state_dispatch_ipc(KhState *st, const char *cmd, uint64_t now_ms) {
     if (strcmp(cmd, "situation dismiss") == 0) {
         st->situation_active = 0;
         st->dirty_situation = 1;
+        return 0;
+    }
+    if (strncmp(cmd, "notifications ", 14) == 0) {
+        st->dirty_hud = 1;
         return 0;
     }
     return -1;

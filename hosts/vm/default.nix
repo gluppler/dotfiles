@@ -44,6 +44,7 @@
   specialisation.recovery.configuration = {
     boot.plymouth.enable = lib.mkForce false;
     services.displayManager.sddm.enable = lib.mkForce false;
+    services.greetd.enable = lib.mkForce false;
   };
 
   system.stateVersion = "24.11";

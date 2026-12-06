@@ -306,10 +306,14 @@ static int load_palette_config(KhPalette *pal) {
     FILE *f;
     char buf[8192];
     size_t n;
-    if (cfg && cfg[0]) snprintf(path, sizeof(path), "%s/kh-shell/palette.json", cfg);
-    else if (home && home[0]) snprintf(path, sizeof(path), "%s/.config/kh-shell/palette.json", home);
-    else return -1;
-    f = fopen(path, "rb");
+    f = NULL;
+    if (cfg && cfg[0]) {
+        snprintf(path, sizeof(path), "%s/kh-shell/palette.json", cfg);
+        f = fopen(path, "rb");
+    } else if (home && home[0]) {
+        snprintf(path, sizeof(path), "%s/.config/kh-shell/palette.json", home);
+        f = fopen(path, "rb");
+    }
     if (!f) f = fopen("/etc/kh-shell/palette.json", "rb");
     if (!f) return -1;
     n = fread(buf, 1, sizeof(buf) - 1, f);
@@ -408,8 +412,18 @@ int main(void) {
         if (fds[0].revents & POLLIN) {
             if (wl_display_dispatch(g_app.display) < 0) break;
         }
-        if (g_app.niri_fd >= 0 && (fds[1].revents & POLLIN)) {
-            ssize_t r = read(g_app.niri_fd, niri_buf + niri_len, sizeof(niri_buf) - niri_len - 1);
+        if (g_app.niri_fd >= 0 && (fds[1].revents & (POLLHUP | POLLERR | POLLNVAL))) {
+            close(g_app.niri_fd);
+            g_app.niri_fd = -1;
+            niri_len = 0;
+        } else if (g_app.niri_fd >= 0 && (fds[1].revents & POLLIN)) {
+            size_t avail = sizeof(niri_buf) - niri_len - 1;
+            ssize_t r;
+            if (avail == 0) {
+                niri_len = 0;
+                avail = sizeof(niri_buf) - 1;
+            }
+            r = read(g_app.niri_fd, niri_buf + niri_len, avail);
             if (r > 0) {
                 char *nl;
                 niri_len += (size_t)r;
@@ -420,6 +434,10 @@ int main(void) {
                     niri_len -= (size_t)(nl - niri_buf + 1);
                     memmove(niri_buf, nl + 1, niri_len + 1);
                 }
+            } else if (r == 0 || (r < 0 && errno != EAGAIN && errno != EWOULDBLOCK)) {
+                close(g_app.niri_fd);
+                g_app.niri_fd = -1;
+                niri_len = 0;
             }
         }
         if (g_app.ctl_srv_fd >= 0 && (fds[2].revents & POLLIN)) {

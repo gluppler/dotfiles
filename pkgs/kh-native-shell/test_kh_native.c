@@ -122,6 +122,14 @@ int main(int argc, char **argv) {
     assert(st.situation_active == 1);
     assert(kh_state_tick(&st, 15000, 0.1f) == 1);
     assert(st.situation_active == 0);
+    assert(kh_state_dispatch_ipc(&st, "notifications toggle", 1000) == 0);
+
+    assert(kh_state_ingest_niri_line(&st,
+        "{\"WindowsChanged\":{\"windows\":[{\"id\":1,\"title\":null,\"is_focused\":false},{\"id\":2,\"title\":\"yazi\",\"is_focused\":true}]}}") == 0);
+    assert(st.window_count == 2);
+    assert(st.windows[0].title[0] == '\0');
+    assert(strcmp(st.windows[1].title, "yazi") == 0);
+    assert(strcmp(st.focused_title, "yazi") == 0);
 
     assert(kh_greetd_pack("{\"type\":\"create_session\",\"username\":\"gluppler\"}", wire, sizeof(wire), &wlen) == 0);
     assert(kh_greetd_unpack(wire, wlen, out_json, sizeof(out_json), &cons) == 0);
