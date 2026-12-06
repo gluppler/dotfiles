@@ -430,6 +430,35 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertFalse(result["reactivated"])
             self.assertEqual(result["route"]["latched_block"], "provider_unavailable")
 
+    def test_verified_recovery_supersedes_older_unconfirmed_sibling_quota_block(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            state = root / "state"
+            coord.init_state(state, _write_seed(root))
+            route = "codex:codex-alt:sess-c2"
+            sibling = "codex:codex-cli:sess-c1"
+            recovered = "2026-12-04T02:00:00Z"
+            expiry = "2026-12-04T02:05:00Z"
+            coord.trip_circuit_breaker(state, "route", sibling, "quota_exhausted", "owner",
+                                      at="2026-12-04T01:00:00Z")
+
+            def verify():
+                coord.record_observation(state, route, "weekly", 100, recovered, expiry, "provider")
+                return True
+
+            coord.reactivate(state, route, "authorized_check", "owner", check_fn=verify,
+                             auth_token="one-shot", now_iso=recovered)
+            self.assertTrue(coord.evaluate_route(state, route, "work", now_iso=recovered)["allowed"])
+            self.assertFalse(coord.evaluate_route(state, sibling, "work", now_iso=recovered)["allowed"])
+            self.assertFalse(coord.evaluate_route(state, route, "work", now_iso=expiry)["allowed"])
+
+            with coord._state_lock(state):
+                saved = coord._load_state(state)
+                for rid in (route, sibling):
+                    saved["routes"][rid]["quota_pools"] = ["confirmed-shared"]
+                coord._save_state(state, saved)
+            self.assertFalse(coord.evaluate_route(state, route, "work", now_iso=recovered)["allowed"])
+
     def test_quota_trip_and_acceptance_are_ordered(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

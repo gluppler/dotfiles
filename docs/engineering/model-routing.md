@@ -49,6 +49,10 @@ recovery. Record the authorization or event. If verification is necessary,
 make at most one supported check for that authorization. Keep other actions
 blocked while checking. Failed or interrupted verification leaves the block
 in place. Clear only the verified scope and keep all other applicable blocks.
+Fresh telemetry from a successful, authorized check can establish eligibility
+for its own route after an older quota block on a possibly related route.
+The related route stays blocked. A confirmed shared account or quota pool
+still blocks dispatch. Evaluate dispatch eligibility after each reactivation.
 Recover canonical state, inspect the worktree, read the latest handoff, find
 open tasks and coordinate with eligible peers before claiming work. Recovery
 prompts need ordinary dispatch eligibility.

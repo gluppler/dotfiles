@@ -359,6 +359,37 @@ def set_context_state(state_dir: Path, route_id: str, exhausted: bool) -> dict[s
         return route
 
 
+def _verified_recovery_at(route: dict[str, Any], now: datetime) -> datetime | None:
+    timestamp = route.get("reactivated_at")
+    authorization = route.get("last_auth_source")
+    if not timestamp or not authorization or authorization != route.get("reactivation_source"):
+        return None
+    recovered_at = _parse_iso(timestamp)
+    if route.get("blocked_at") and recovered_at <= _parse_iso(route["blocked_at"]):
+        return None
+    for observation in route.get("observations", []):
+        if observation.get("reliability") not in TRUSTED_RELIABILITIES:
+            continue
+        observed_at = observation.get("observed_at")
+        expires_at = observation.get("expires_at")
+        if observed_at and expires_at and recovered_at <= _parse_iso(observed_at) <= now < _parse_iso(expires_at):
+            return recovered_at
+    return None
+
+
+def _superseded_sibling_quota_block(
+    route: dict[str, Any], other: dict[str, Any], recovered_at: datetime | None,
+) -> bool:
+    if not recovered_at or not other.get("blocked_at"):
+        return False
+    if (other.get("latched_block") or other.get("availability")) != "quota_exhausted":
+        return False
+    account = route.get("account_scope")
+    if (account and account == other.get("account_scope")) or _route_pools(route) & _route_pools(other):
+        return False
+    return _parse_iso(other["blocked_at"]) < recovered_at
+
+
 def _evaluate_in_state(
     state: dict[str, Any],
     route_id: str,
@@ -390,9 +421,12 @@ def _evaluate_in_state(
     if action == "probe":
         return {"allowed": False, "state": "blocked", "reason": "Automatic probing is prohibited"}
 
+    recovered_at = _verified_recovery_at(route, now_dt)
     for other in state["routes"].values():
         if other["route_id"] != route_id and _correlates_fail_closed(route, other):
             if other.get("latched_block") or other.get("availability") in HARD_BLOCKS:
+                if _superseded_sibling_quota_block(route, other, recovered_at):
+                    continue
                 return {
                     "allowed": False,
                     "state": "blocked",
