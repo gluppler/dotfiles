@@ -95,9 +95,14 @@ class HomeQuickshellTests(unittest.TestCase):
             "Canvas {",
             "requestPaint()",
             "DRIVE FORM",
+            "width: 340",
+            "height: 152",
         ):
             self.assertIn(token, hud_src)
+        self.assertIn("implicitWidth: 340", shell_src)
+        self.assertIn("implicitHeight: 152", shell_src)
         self.assertNotIn("Timer {", hud_src)
+        self.assertNotIn("Timer {", shell_src)
 
         pause_src = (ROOT / "modules/home/quickshell/PauseMenu.qml").read_text("utf-8")
         for token in ("pendingConfirmIndex", "swaylock", "systemctl", "forceActiveFocus()", "Key Map", "keyMapOpen"):

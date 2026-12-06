@@ -42,10 +42,10 @@ Item {
             var pal = root.palette
             if (!pal || !pal.surface1) return
 
-            var cx = 282
-            var cy = 122
-            var startAng = Math.PI * 0.92
-            var endAng = Math.PI * 1.48
+            var cx = 284
+            var cy = 62
+            var startAng = Math.PI * 0.78
+            var endAng = Math.PI * 1.25
             var span = endAng - startAng
 
             var hpClamp = Math.min(1.0, Math.max(0.0, root.hpRatio))
@@ -54,33 +54,33 @@ Item {
 
             ctx.lineCap = "round"
 
-            ctx.lineWidth = 13
+            ctx.lineWidth = 12
             ctx.strokeStyle = pal.surface2
             ctx.beginPath()
-            ctx.arc(cx, cy, 114, startAng, endAng, false)
+            ctx.arc(cx, cy, 74, startAng, endAng, false)
             ctx.stroke()
 
-            ctx.lineWidth = 9
+            ctx.lineWidth = 8
             ctx.strokeStyle = (root.onBattery && hpClamp < 0.2) ? pal.stateDanger : pal.gaugeHpEmerald
             ctx.beginPath()
-            ctx.arc(cx, cy, 114, startAng, startAng + span * Math.max(0.03, hpClamp), false)
+            ctx.arc(cx, cy, 74, startAng, startAng + span * Math.max(0.04, hpClamp), false)
             ctx.stroke()
 
-            ctx.lineWidth = 11
+            ctx.lineWidth = 10
             ctx.strokeStyle = pal.surface2
             ctx.beginPath()
-            ctx.arc(cx, cy, 92, startAng, endAng, false)
+            ctx.arc(cx, cy, 56, startAng, endAng, false)
             ctx.stroke()
 
-            ctx.lineWidth = 7
+            ctx.lineWidth = 6
             ctx.strokeStyle = root.audioMuted ? pal.textMuted : pal.gaugeMpCobalt
             ctx.beginPath()
-            ctx.arc(cx, cy, 92, startAng, startAng + span * Math.max(0.03, mpClamp), false)
+            ctx.arc(cx, cy, 56, startAng, startAng + span * Math.max(0.04, mpClamp), false)
             ctx.stroke()
 
-            var drLeft = 42
-            var drRight = 228
-            var drY = 122
+            var drLeft = 14
+            var drRight = 194
+            var drY = 96
             ctx.lineWidth = 9
             ctx.strokeStyle = pal.surface2
             ctx.beginPath()
@@ -99,29 +99,29 @@ Item {
             ctx.strokeStyle = root.lockedId !== "" ? pal.lightCursorGlow : pal.accentGold
             ctx.lineWidth = pal.borderWidth || 2
             ctx.beginPath()
-            ctx.arc(282, 82, 42, 0, Math.PI * 2, false)
+            ctx.arc(cx, cy, 40, 0, Math.PI * 2, false)
             ctx.fill()
             ctx.stroke()
         }
     }
 
     Text {
-        x: 244
-        y: 62
-        width: 76
+        x: 248
+        y: 42
+        width: 72
         horizontalAlignment: Text.AlignHCenter
         text: "DRIVE FORM"
         color: root.palette.accentGold
         font.family: root.palette.fontData || root.palette.fontMono
         font.pixelSize: 9
         font.bold: true
-        font.letterSpacing: 1.0
+        font.letterSpacing: 0.8
     }
 
     Text {
-        x: 242
-        y: 77
-        width: 80
+        x: 246
+        y: 56
+        width: 76
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         text: root.driveForm
@@ -132,9 +132,9 @@ Item {
     }
 
     Text {
-        x: 244
-        y: 94
-        width: 76
+        x: 248
+        y: 72
+        width: 72
         horizontalAlignment: Text.AlignHCenter
         text: "WS " + (root.adapter && root.adapter.activeWorkspace > 0 ? root.adapter.activeWorkspace : "1")
         color: root.palette.accentInfo
@@ -144,9 +144,9 @@ Item {
     }
 
     Text {
-        x: 78
-        y: 76
-        width: 152
+        x: 14
+        y: 36
+        width: 180
         elide: Text.ElideRight
         text: (root.adapter ? root.adapter.compositorName.toUpperCase() : "NIRI") + " · " + (root.adapter && root.adapter.focusedWindowTitle ? root.adapter.focusedWindowTitle : "Desktop")
         color: root.palette.textPrimary
@@ -155,8 +155,9 @@ Item {
     }
 
     Text {
-        x: 78
-        y: 95
+        x: 14
+        y: 58
+        width: 90
         text: "HP " + Math.round(root.hpRatio * 100) + "%" + (root.onBattery ? "" : " AC")
         color: root.onBattery && root.hpRatio < 0.2 ? root.palette.stateDanger : root.palette.gaugeHpEmerald
         font.family: root.palette.fontGummi || root.palette.fontMono
@@ -165,8 +166,9 @@ Item {
     }
 
     Text {
-        x: 156
-        y: 95
+        x: 108
+        y: 58
+        width: 86
         text: "MP " + (root.audioMuted ? "MUTE" : Math.round(root.mpRatio * 100) + "%")
         color: root.audioMuted ? root.palette.textMuted : root.palette.accentInfo
         font.family: root.palette.fontGummi || root.palette.fontMono
@@ -175,8 +177,9 @@ Item {
     }
 
     Text {
-        x: 42
-        y: 132
+        x: 14
+        y: 112
+        width: 64
         text: "DR " + Math.round(root.driveLoad * 100) + "%"
         color: root.palette.gaugeDriveCyan
         font.family: root.palette.fontGummi || root.palette.fontMono
@@ -185,8 +188,10 @@ Item {
     }
 
     Text {
-        x: 112
-        y: 132
+        x: 84
+        y: 112
+        width: 110
+        elide: Text.ElideRight
         visible: root.lockedId !== ""
         text: "LOCKED #" + root.lockedId
         color: root.palette.lightCursorGlow
@@ -196,8 +201,10 @@ Item {
     }
 
     Text {
-        x: 196
-        y: 132
+        x: 248
+        y: 112
+        width: 72
+        horizontalAlignment: Text.AlignHCenter
         visible: root.dnd
         text: "DND"
         color: root.palette.textMuted
