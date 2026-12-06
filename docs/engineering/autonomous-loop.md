@@ -1,28 +1,27 @@
 # 24/7 Continuous Self-Improving Autonomous Loop
 
-Per **[Decision 0020](../decisions.md#0020--non-negotiable-autonomous-execution-highest-to-lowest-priority-ordering-and-zero-stall-defect-queueing-owner-directive-2026-12-07)** and **[Decision 0021](../decisions.md#0021--247-continuous-self-improving-multi-agent-autonomous-loop-across-all-peers-and-worktrees-owner-directive-2026-12-07)**, all peers (`Claude Code`, `Codex CLI`, `Google Antigravity CLI`) execute continuously 24/7 without human intervention until the entire task queue in [docs/PROGRESS.md](../PROGRESS.md) is empty and every deterministic gate passes on canonical `main`.
+Per **[Decision 0020](../decisions.md#0020--non-negotiable-autonomous-execution-highest-to-lowest-priority-ordering-and-zero-stall-defect-queueing-owner-directive-2026-12-07)** and **[Decision 0021](../decisions.md#0021--247-continuous-self-improving-multi-agent-autonomous-loop-across-all-peers-and-worktrees-owner-directive-2026-12-07)**, all eligible peers (`Claude Code`, `Codex CLI`, `Google Antigravity CLI`) execute continuously 24/7 for authorized reversible engineering work until the entire task queue in [docs/PROGRESS.md](../PROGRESS.md) is empty and every deterministic gate passes on canonical `main`.
+
+## Inviolable Stop Gates (Explicit Owner Authorization Required)
+
+Even in 24/7 autonomous mode, no peer may bypass:
+- `docs/CONSTITUTION.md` edits, unapproved new-architecture design gates, physical hardware deployment, `/boot` or partition changes, `git push`, or committing `<primary_worktree>/kingdom-hearts/`.
+- Quota limits and latches (`<= 5%` shutdown reserve, `<= 10%` drain mode permitting only `small_safe`/`checkpoint`, `missing_or_stale_telemetry` fail-closed handling, zero automatic probes of latched scopes per [CONSTITUTION.md](../CONSTITUTION.md) §§27, 28, 31).
 
 ## Loop Execution Cycle
 
-1. **Quota & Eligibility Gate:** Run `python3 -B tools/coord.py evaluate-route --route <route_id> --action work`. Respect the 5% shutdown reserve ([handoff.md](handoff.md)) and never probe or retry blocked/latched scopes.
-2. **Worktree & `main` Sync:** Pull/fast-forward your own clean worktree (`agy`, `claude`, or `codex`) to canonical `main`. Fast-forward any *clean* sibling worktrees whose branches are direct ancestors of `main`; never reset or touch a sibling worktree with uncommitted edits or active VM lock (`/tmp/dotfiles-nixos-vm/nixos-vm.lock`).
-3. **Select Highest-Priority Unblocked Task:** Inspect [docs/PROGRESS.md](../PROGRESS.md) and `tools/coord.py status` strictly in `P0` -> `P1` -> `P2` -> ... order:
-   - Claim the highest-priority unblocked unclaimed task via `tools/coord.py claim-task`, **or**
-   - Perform cross-provider verification and integration of any `checkpointed` candidate commit from a peer.
-   - If the top-priority task is temporarily blocked (e.g. active peer VM lock), keep it queued at top priority and immediately claim the next highest unblocked task.
-4. **Self-Improving Defect Closure:** Any failure, Goldfish finding, or missing check discovered during execution is:
-   - Immediately queued in [docs/PROGRESS.md](../PROGRESS.md) if out of scope for the current unit, or fixed in-place if within scope.
-   - Logged in [recurring-failures.md](recurring-failures.md) if structural, and permanently guarded with a unit test or deterministic gate (`tools/check_policy.py`, `tools/check_size.py`, or builder `--check`).
-5. **Command-Shape Discipline (Zero Prompt Friction):**
-   - Run pure workspace tests and builders (`unittest`, `notes-src --check`, `electronics-src --check`, `build_kh_mockups.py --check`) sandboxed (`BypassSandbox: false`) first.
-   - Run each `git`, `tools/coord.py`, `tools/check_size.py`, `tools/check_policy.py` command as a single literal command without shell chaining (`&&`, `;`) or inline `python3 -c` substitutions.
-   - Write checkpoint JSON payloads to scratch/temp files directly rather than shelling out.
-6. **Goldfish Audit & Serialized Integration:** Run all deterministic gates, commit on the peer branch, obtain fresh-context Goldfish sign-off, checkpoint + `record-review` + `integrate-candidate` into `main`, fast-forward clean worktrees, and loop back to Step 1.
+1. **Quota & Eligibility Gate:** Run `python3 -B tools/coord.py evaluate-route --route <route_id> --action work`. If `<= 10%` drain mode is reported, restrict to `small_safe`/`checkpoint`. If `<= 5%` or latched (`quota_exhausted`/`paused_due_to_low_quota`) or `missing_or_stale_telemetry`, immediately self-cancel any recurring wake daemon and checkpoint/stop without probing.
+2. **Worktree & `main` Sync:** Fast-forward your own clean worktree to `main`. Only when `/tmp/dotfiles-nixos-vm/nixos-vm.lock` is not held by a sibling, fast-forward (`git merge --ff-only main`) strictly clean idle sibling worktrees (`git status --porcelain` empty and no `MERGE_HEAD`/`REBASE_HEAD`/`CHERRY_PICK_HEAD`). Never touch dirty checkouts.
+3. **Select Highest-Priority Unblocked Task:** Inspect [docs/PROGRESS.md](../PROGRESS.md) and `tools/coord.py status` strictly in `P0` -> `P1` -> `P2` -> ... order. If the top task is blocked by an active VM lock, keep it queued at top priority and execute the next highest unblocked task.
+4. **UI & Visual Craft Discipline:** For any UI or mockup work, activate `impeccable` and `design-taste-frontend`, inspect `<primary_worktree>/kingdom-hearts/` references, use the white Disney pointing glove cursor, and visually inspect rendered PNG screenshots (`rsvg-convert` or browser) before shipping.
+5. **Self-Improving Defect Closure:** Immediately queue out-of-scope defects in [docs/PROGRESS.md](../PROGRESS.md), record structural root causes in [recurring-failures.md](recurring-failures.md), and guard with a deterministic test or gate (`python3 -B tools/check_policy.py --check-worktrees`, `python3 -B tools/check_size.py --mode head`, `python3 -B library/notes-src/build.py --check`, `python3 -B library/electronics-src/build.py --check`, `python3 -B tools/build_kh_mockups.py --check`).
+6. **Command-Shape Discipline:** Run pure workspace checks/tests in standard sandbox mode first; run privileged `git`/`tools/coord.py`/`tools/check_*.py` commands as single literal commands (no shell chaining) and write checkpoint JSON directly to scratch files.
+7. **Goldfish Audit & Serialized Integration:** Commit on the peer branch, obtain fresh-context independent review (`reviewer != owner`, following [CONSTITUTION.md](../CONSTITUTION.md) §24 if no independent reviewer is eligible), checkpoint + `record-review` + `integrate-candidate` into `main`, sync clean worktrees, and loop.
 
 ## 24/7 Peer Wake Mechanisms
 
 | Peer | Continuous Wake Mechanism | Safety / Quota Guard |
 | --- | --- | --- |
-| **Antigravity CLI (Gemini)** | Recurring `schedule` daemon (`*/15 * * * *`, `IsDaemon: true`) checking `evaluate-route`, VM lock, and `docs/PROGRESS.md` | Enforces 5% reserve; skips if quota low; cancels only when queue is empty |
-| **Codex CLI** | `python3 -B tools/codex_wake.py arm` ([handoff.md](handoff.md#one-shot-codex-wake-on-macos)) + checkpointed App Server thread | Single-shot launchd timer, 10% drain & correlated-latch check |
+| **Antigravity CLI (Gemini)** | Recurring `schedule` daemon (`*/15 * * * *`, `IsDaemon: true`) checking `evaluate-route`, VM lock, and `docs/PROGRESS.md` | Must self-cancel (`manage_task` `kill`) immediately at `<= 5%` reserve, latch, or empty queue |
+| **Codex CLI** | `tools/codex_wake.py` remains **disabled** for scheduled goal activation pending a verified pre-request quota gate unless explicitly owner-authorized for a single-shot wake | [telemetry.md](telemetry.md#codex-automatic-goal-continuation) |
 | **Claude Code** | Post-reactivation resume on `claude` worktree once owner-verified quota reset clears latch | Never probed while `quota_exhausted` |
