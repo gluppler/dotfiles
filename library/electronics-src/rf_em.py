@@ -1,11 +1,11 @@
 from books import AOE, BOGATIN, JOHNSON, LUDWIG, OTT, POZAR, sources
 from draw import Figure, arrow, line, rect, text, wire
+from page import eq, fig, p, table
 
 
 def box(f, x, y, w, h, label):
     rect(f, x, y, w, h)
     text(f, x + w / 2, y + h / 2 + 4, label, 'middle', 't s')
-from page import eq, fig, p, table
 
 NAME = '22-rf-and-em'
 TITLE = 'RF building blocks, signal integrity and electromagnetism'

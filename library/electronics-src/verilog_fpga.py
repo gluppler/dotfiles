@@ -1,11 +1,11 @@
 from books import AOE, KANG, MANO, sources
 from draw import Figure, arrow, line, rect, text, wire
+from page import eq, fig, p, table
 
 
 def box(f, x, y, w, h, label):
     rect(f, x, y, w, h)
     text(f, x + w / 2, y + h / 2 + 4, label, 'middle', 't s')
-from page import eq, fig, p, table
 
 NAME = '23-verilog-and-fpgas'
 TITLE = 'Verilog, FPGAs, timing and Logisim components'
