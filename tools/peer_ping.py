@@ -29,7 +29,7 @@ MAX_HOPS = 3
 MAX_TEXT = 800
 KEEP_READ = 50
 MAX_UNREAD = 100
-MAX_FILE = 1 << 20
+MAX_FILE = 4 << 20
 COOLDOWN = timedelta(seconds=120)
 READY = {"idle", "done"}
 TASK_RE = re.compile(r"[a-z0-9][a-z0-9.-]{0,79}")
@@ -58,7 +58,12 @@ def _read_json(path: Path) -> Any:
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
             return None
-        raw = os.read(fd, MAX_FILE + 1)
+        raw = b""
+        while len(raw) <= MAX_FILE:
+            chunk = os.read(fd, MAX_FILE + 1 - len(raw))
+            if not chunk:
+                break
+            raw += chunk
         return None if len(raw) > MAX_FILE else json.loads(raw.decode("utf-8"))
     except (OSError, ValueError, RecursionError):
         return None
@@ -66,9 +71,12 @@ def _read_json(path: Path) -> Any:
         os.close(fd)
 
 
-def _load(state_dir: Path, peer: str) -> list[dict[str, Any]]:
-    data = _read_json(_box(state_dir, peer))
+def _load(state_dir: Path, peer: str, writing: bool = False) -> list[dict[str, Any]]:
+    path = _box(state_dir, peer)
+    data = _read_json(path)
     if not isinstance(data, list):
+        if writing and os.path.lexists(path):
+            raise ValueError(f"inbox {path} exists but cannot be read; refusing to overwrite it")
         return []
     return [m for m in data if isinstance(m, dict) and isinstance(m.get("id"), str)
             and isinstance(m.get("from"), str) and m["from"] in PEERS
@@ -166,7 +174,7 @@ def wake(state_dir: Path, peer: str, text: str, hops: int, now: datetime,
 
 def _mark(state_dir: Path, peer: str, ids: set[str], status: str) -> None:
     with coord._state_lock(state_dir):
-        box = _load(state_dir, peer)
+        box = _load(state_dir, peer, writing=True)
         for m in box:
             if m["id"] in ids and m.get("live") != "delivered":
                 m["live"] = status
@@ -217,7 +225,7 @@ def send(state_dir: Path, sender: str, to: str, text: str, task: str = "", reply
            "reply_to": reply_to or None, "hops": _hops(state_dir, sender, to, reply_to),
            "at": _iso(now), "read": False, "live": "queued"}
     with coord._state_lock(state_dir):
-        box = _load(state_dir, to)
+        box = _load(state_dir, to, writing=True)
         if sum(1 for m in box if not m.get("read") and m["from"] == sender) >= MAX_UNREAD:
             raise ValueError(f"{to} already holds {MAX_UNREAD} unread messages from {sender}")
         box.append(msg)
@@ -229,7 +237,7 @@ def send(state_dir: Path, sender: str, to: str, text: str, task: str = "", reply
 
 def inbox(state_dir: Path, peer: str, ack: bool = False) -> list[dict[str, Any]]:
     with coord._state_lock(state_dir):
-        box = _load(state_dir, peer)
+        box = _load(state_dir, peer, writing=ack)
         unread = [dict(m) for m in box if not m.get("read")]
         if ack and unread:
             for m in box:

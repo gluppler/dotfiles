@@ -224,7 +224,10 @@ class PeerPingTests(unittest.TestCase):
         box.parent.mkdir(parents=True, exist_ok=True)
         box.write_text("[" * 20000 + "]" * 20000)
         self.assertEqual(pp.inbox(self.state_dir, "claude"), [])
-        self.send(h, sender="codex", to="claude", text="still works")
+        with self.assertRaises(ValueError):
+            self.send(h, sender="codex", to="claude", text="refused, not overwritten")
+        self.assertTrue(box.read_text().startswith("[["))
+        self.assertEqual(self.send(h, sender="codex", to="gemini", text="other inboxes still work")["live"], "delivered")
         pp._box(self.state_dir, "gemini").write_text(json.dumps([
             {"id": "r1", "from": "codex", "to": ["gemini"], "hops": 0, "read": False, "live": "queued"}]))
         with self.assertRaises(ValueError):
@@ -256,10 +259,37 @@ class PeerPingTests(unittest.TestCase):
         pp._box(self.state_dir, "codex").symlink_to(real)
         self.assertEqual(pp.inbox(self.state_dir, "claude"), [])
         self.assertEqual(pp.inbox(self.state_dir, "codex"), [])
+        for peer in ("claude", "codex"):
+            with self.assertRaises(ValueError):
+                pp.inbox(self.state_dir, peer, ack=True)
+        with self.assertRaises(ValueError):
+            self.send(self.herdr(), to="codex")
+        self.assertEqual(json.loads(real.read_text())[0]["id"], "s1")
         self.assertEqual(self.send(self.herdr())["live"], "delivered")
         huge = self.root / "huge.json"
         huge.write_text("[" + " " * (pp.MAX_FILE + 1) + "]")
         self.assertIsNone(pp._read_json(huge))
+
+    def test_a_full_legitimate_inbox_is_kept_not_wiped(self) -> None:
+        h = FakeHerdr([])
+        wide = "\U0001F600\u2014" * (pp.MAX_TEXT // 2)
+        for n in range(pp.KEEP_READ):
+            self.send(h, text=wide)
+        pp.inbox(self.state_dir, "gemini", ack=True)
+        for sender in ("claude", "codex"):
+            for n in range(pp.MAX_UNREAD):
+                self.send(h, sender=sender, text=wide)
+        self.assertGreater(pp._box(self.state_dir, "gemini").stat().st_size, 1 << 20)
+        self.assertLessEqual(pp._box(self.state_dir, "gemini").stat().st_size, pp.MAX_FILE)
+        self.assertEqual(len(pp.inbox(self.state_dir, "gemini")), 2 * pp.MAX_UNREAD)
+
+    def test_an_oversized_inbox_is_refused_not_overwritten(self) -> None:
+        box = pp._box(self.state_dir, "gemini")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        box.write_text("[" + " " * (pp.MAX_FILE + 1) + "]")
+        with self.assertRaises(ValueError):
+            self.send(self.herdr())
+        self.assertGreater(box.stat().st_size, pp.MAX_FILE)
 
     def test_a_future_wake_time_does_not_block_wakes(self) -> None:
         pp._wake_file(self.state_dir, "gemini").parent.mkdir(parents=True, exist_ok=True)
