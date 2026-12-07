@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -15,12 +17,18 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 LEASE = "lease.json"
 HOURS = 2.0
+MAX_HOURS = 24.0
 IDLE_MIN = 30
 NEVER = ("/tmp/dotfiles-nixos-vm", "/private/tmp/dotfiles-nixos-vm")
+NAME = re.compile(r"[A-Za-z0-9_-]{1,40}")
 
 
 def temp_home() -> Path:
-    return Path(tempfile.gettempdir()).resolve()
+    path = Path(tempfile.gettempdir()).resolve()
+    home = Path.home().resolve()
+    if path == home or path in home.parents or home in path.parents:
+        return Path("/tmp").resolve()
+    return path
 
 
 def inside_temp(name: str) -> Path | None:
@@ -44,7 +52,7 @@ def roots() -> list[tuple[Path, int]]:
     if any(override):
         return [(p, 7) for p in override if p]
     found: list[tuple[Path, int]] = []
-    for name, depth in (("/private/tmp", 7), (str(temp_home()), 4)):
+    for name, depth in (("/private/tmp", 7), ("/tmp", 7), (str(temp_home()), 4)):
         path = Path(name).resolve()
         if path.is_dir() and path not in [p for p, _ in found]:
             found.append((path, depth))
@@ -63,22 +71,28 @@ def aliases(text: str) -> set[str]:
     return forms
 
 
-def users() -> list[str]:
+def users() -> tuple[list[str], bool]:
     seen: list[str] = []
+    complete = True
     try:
         out = subprocess.run(["lsof", "-a", "-d", "cwd", "-Fn"], capture_output=True, text=True).stdout
-        seen += [line[1:] for line in out.splitlines() if line.startswith("n")]
+        cwds = [line[1:] for line in out.splitlines() if line.startswith("n")]
+        complete = bool(cwds)
+        seen += cwds
     except OSError:
-        pass
+        complete = False
     try:
-        seen += subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True).stdout.splitlines()
+        out = subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True)
+        seen += out.stdout.splitlines()
+        complete = complete and out.returncode == 0
     except OSError:
-        pass
-    return seen
+        complete = False
+    return seen, complete
 
 
 def busy(path: Path, seen: list[str]) -> bool:
-    return any(form in line for form in aliases(str(path)) for line in seen)
+    pattern = re.compile("|".join(re.escape(form) + r"(?=$|[/\s'\"])" for form in sorted(aliases(str(path)))))
+    return any(pattern.search(line) for line in seen)
 
 
 def lease_of(folder: Path) -> dict[str, Any]:
@@ -86,53 +100,89 @@ def lease_of(folder: Path) -> dict[str, Any]:
         data = json.loads((folder / LEASE).read_text())
     except (OSError, ValueError):
         return {}
-    return data if isinstance(data, dict) and isinstance(data.get("expires"), (int, float)) else {}
+    if not isinstance(data, dict) or isinstance(data.get("expires"), bool):
+        return {}
+    expires = data.get("expires")
+    return data if isinstance(expires, (int, float)) and math.isfinite(expires) else {}
 
 
 def touched(path: Path) -> float:
-    newest = path.stat().st_mtime
+    newest = path.lstat().st_mtime
     for name in (".git/index", ".git/HEAD", ".git/logs/HEAD", ".git/FETCH_HEAD"):
         try:
-            newest = max(newest, (path / name).stat().st_mtime)
+            newest = max(newest, (path / name).lstat().st_mtime)
         except OSError:
             pass
     return newest
 
 
-def leased(seen: list[str] | None = None) -> list[dict[str, Any]]:
+def newest_change(folder: Path) -> float:
+    newest = touched(folder / "repo") if (folder / "repo").is_dir() else folder.lstat().st_mtime
+    stack = [folder]
+    while stack:
+        try:
+            entries = list(os.scandir(stack.pop()))
+        except OSError:
+            continue
+        for entry in entries:
+            try:
+                newest = max(newest, entry.stat(follow_symlinks=False).st_mtime)
+            except OSError:
+                continue
+            if entry.is_dir(follow_symlinks=False) and entry.name != ".git":
+                stack.append(Path(entry.path))
+    return newest
+
+
+def judge(folder: Path, seen: list[str], complete: bool, now: float) -> dict[str, Any]:
+    info = lease_of(folder)
+    row = {"path": str(folder / "repo"), "folder": str(folder), "owner": info.get("owner", "damaged lease"),
+           "valid": bool(info), "busy": busy(folder, seen), "deletable": False}
+    if not info:
+        row["leftover"] = (now - folder.lstat().st_mtime) / 60 >= IDLE_MIN
+        return row
+    expired = now > info["expires"] or info["expires"] > now + MAX_HOURS * 3600
+    row["leftover"] = expired and not row["busy"]
+    if row["leftover"] and complete:
+        row["deletable"] = (now - newest_change(folder)) / 60 >= IDLE_MIN
+    return row
+
+
+def leased(seen: list[str] | None = None, complete: bool = True) -> list[dict[str, Any]]:
     home, rows, now = base(), [], time.time()
     if not home.is_dir():
         return rows
-    seen = users() if seen is None else seen
+    if seen is None:
+        seen, complete = users()
     for entry in os.scandir(home):
-        if not entry.is_dir(follow_symlinks=False):
-            continue
-        folder = Path(entry.path)
-        info = lease_of(folder)
-        if not info:
-            continue
-        expired = now > info["expires"]
-        rows.append({"path": str(folder / "repo"), "folder": str(folder), "owner": info.get("owner", "?"),
-                     "purpose": info.get("purpose", ""), "expired": expired, "busy": busy(folder, seen),
-                     "leftover": expired and not busy(folder, seen)})
+        if entry.is_dir(follow_symlinks=False):
+            rows.append(judge(Path(entry.path), seen, complete, now))
     return rows
+
+
+def is_clone(entries: list[os.DirEntry[str]]) -> bool:
+    names = {e.name for e in entries}
+    if "library" in names and ".git" in names:
+        return True
+    return {"HEAD", "objects", "refs", "config"} <= names and "library" not in names
 
 
 def unleased(idle_min: float = IDLE_MIN, seen: list[str] | None = None) -> list[dict[str, Any]]:
     mine, home, rows, now = identity(ROOT), base(), [], time.time()
-    seen = users() if seen is None else seen
+    seen = users()[0] if seen is None else seen
+    visited: set[Path] = set()
     for start, depth in roots():
         stack = [(start, 0)]
         while stack:
             here, level = stack.pop()
-            if here == home or str(here) in NEVER:
+            if here == home or str(here) in NEVER or here in visited:
                 continue
+            visited.add(here)
             try:
                 entries = list(os.scandir(here))
             except OSError:
                 continue
-            names = {e.name for e in entries}
-            if "library" in names and any(e.name == ".git" and e.is_dir(follow_symlinks=False) for e in entries):
+            if is_clone(entries):
                 if mine and identity(here) == mine:
                     idle = (now - touched(here)) / 60
                     rows.append({"path": str(here), "owner": "unleased", "idle_min": round(idle, 1),
@@ -145,11 +195,20 @@ def unleased(idle_min: float = IDLE_MIN, seen: list[str] | None = None) -> list[
 
 
 def leftovers(idle_min: float = IDLE_MIN) -> list[dict[str, Any]]:
-    seen = users()
-    return [r for r in leased(seen) + unleased(idle_min, seen) if r["leftover"]]
+    seen, complete = users()
+    return [r for r in leased(seen, complete) + unleased(idle_min, seen) if r["leftover"]]
+
+
+def hours_ok(hours: float) -> float:
+    if not (math.isfinite(hours) and 0 < hours <= MAX_HOURS):
+        raise SystemExit(f"scratch: --hours must be more than 0 and at most {MAX_HOURS:g}")
+    return hours
 
 
 def clone(owner: str, purpose: str, hours: float, rev: str | None) -> Path:
+    if not (NAME.fullmatch(owner) and NAME.fullmatch(purpose)):
+        raise SystemExit("scratch: --owner and --purpose may use only letters, digits, '-' and '_'")
+    hours = hours_ok(hours)
     home = base()
     home.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix=f"{owner}-{purpose}-", dir=home))
@@ -177,13 +236,46 @@ def owned_folder(path: str, owner: str) -> Path:
     return folder
 
 
-def delete(folder: Path) -> None:
-    errors: list[str] = []
+def delete(folder: Path) -> str:
     if folder.is_symlink():
-        raise SystemExit(f"scratch: {folder} is a symbolic link; refusing")
-    shutil.rmtree(folder, onexc=lambda func, name, exc: errors.append(f"{name}: {exc}"))
+        return f"{folder} is a symbolic link; refusing"
+    if not folder.exists():
+        return ""
+    errors: list[str] = []
+
+    def note(func: Any, name: str, exc: Any) -> None:
+        exc = exc[1] if isinstance(exc, tuple) else exc
+        if not isinstance(exc, FileNotFoundError):
+            errors.append(f"{name}: {exc}")
+
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(folder, onexc=note)
+    else:
+        shutil.rmtree(folder, onerror=note)
     if errors or folder.exists():
-        raise SystemExit(f"scratch: could not fully remove {folder}: {'; '.join(errors[:3])}")
+        return f"could not fully remove {folder}: {'; '.join(errors[:3]) or 'it still exists'}"
+    return ""
+
+
+def clean(quiet: bool) -> int:
+    seen, complete = users()
+    if not complete:
+        print("scratch: cannot tell which clones are in use (lsof or ps unavailable); deleting nothing", file=sys.stderr)
+        return 1
+    failures = 0
+    for row in leased(seen, complete):
+        if not row["deletable"]:
+            continue
+        again = judge(Path(row["folder"]), *users(), time.time())
+        if not again["deletable"]:
+            continue
+        problem = delete(Path(row["folder"]))
+        if problem:
+            failures += 1
+            print(f"scratch: {problem}", file=sys.stderr)
+        elif not quiet:
+            print(f"scratch: removed expired clone {row['path']} (owner {row['owner']})")
+    return 1 if failures else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -207,23 +299,21 @@ def main(argv: list[str] | None = None) -> int:
         print(clone(args.owner, args.purpose, args.hours, args.rev))
         return 0
     if args.cmd == "release":
-        delete(owned_folder(args.path, args.owner))
+        problem = delete(owned_folder(args.path, args.owner))
+        if problem:
+            raise SystemExit(f"scratch: {problem}")
         return 0
     if args.cmd == "renew":
+        hours = hours_ok(args.hours)
         folder = owned_folder(args.path, args.owner)
         info = lease_of(folder)
-        info["expires"] = time.time() + args.hours * 3600
+        info["expires"] = time.time() + hours * 3600
         (folder / LEASE).write_text(json.dumps(info))
         return 0
     if args.cmd == "clean":
-        for row in leased():
-            if row["leftover"]:
-                delete(Path(row["folder"]))
-                if not args.quiet:
-                    print(f"scratch: removed expired clone {row['path']} (owner {row['owner']})")
-        return 0
-    seen = users()
-    rows = leased(seen) + unleased(IDLE_MIN, seen)
+        return clean(args.quiet)
+    seen, complete = users()
+    rows = leased(seen, complete) + unleased(IDLE_MIN, seen)
     if args.cmd == "scan":
         for r in rows:
             state = "LEFTOVER" if r["leftover"] else "busy" if r["busy"] else "active"

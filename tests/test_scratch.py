@@ -41,6 +41,8 @@ class ScratchTests(unittest.TestCase):
         folder = self.base / name
         (folder / "repo").mkdir(parents=True)
         (folder / scratch.LEASE).write_text(json.dumps({"owner": owner, "expires": expires}))
+        for path in (folder / "repo", folder / scratch.LEASE, folder):
+            os.utime(path, (OLD, OLD))
         return folder
 
     def fake_clone(self, rel: str) -> Path:
@@ -63,6 +65,40 @@ class ScratchTests(unittest.TestCase):
             proc.wait()
         self.assertFalse(expired.exists())
         self.assertTrue(live.exists() and held.exists())
+
+    def test_clean_keeps_recent_edits_and_deletes_nothing_without_process_data(self) -> None:
+        edited = self.lease("edited")
+        (edited / "repo" / "work.txt").write_text("unsaved")
+        os.utime(edited, (OLD, OLD))
+        idle = self.lease("idle")
+        damaged = self.base / "damaged"
+        damaged.mkdir()
+        os.utime(damaged, (OLD, OLD))
+        original = scratch.users
+        scratch.users = lambda: ([], False)
+        try:
+            self.assertEqual(scratch.main(["clean", "--quiet"]), 1)
+        finally:
+            scratch.users = original
+        self.assertTrue(idle.exists())
+        self.assertEqual(scratch.main(["clean", "--quiet"]), 0)
+        self.assertTrue(edited.exists() and damaged.exists())
+        self.assertFalse(idle.exists())
+        self.assertIn(str(damaged / "repo"), [r["path"] for r in scratch.leftovers()])
+
+    def test_names_hours_and_busy_matching_are_strict(self) -> None:
+        for owner, purpose in (("../esc", "x"), ("a", "b/c"), ("", "x")):
+            with self.assertRaises(SystemExit):
+                scratch.clone(owner, purpose, 1, None)
+        for hours in (0, -1, float("inf"), float("nan"), 25):
+            with self.assertRaises(SystemExit):
+                scratch.hours_ok(hours)
+        forever = self.lease("forever", expires=time.time() + 10 ** 9)
+        self.assertTrue(scratch.judge(forever, [], True, time.time())["leftover"])
+        path = Path("/private/tmp/x/repo4")
+        self.assertFalse(scratch.busy(path, ["/private/tmp/x/repo4-other"]))
+        self.assertTrue(scratch.busy(path, ["python3 /tmp/x/repo4/tools/coord.py"]))
+        self.assertTrue(scratch.busy(path, ["/private/tmp/x/repo4"]))
 
     def test_release_refuses_anything_but_the_owners_lease_folder(self) -> None:
         folder = self.lease("mine", expires=time.time() + 3600)
@@ -89,8 +125,12 @@ class ScratchTests(unittest.TestCase):
         os.utime(worktree, (OLD, OLD))
         (self.scan / "plain").mkdir()
         (self.scan / "plain" / scratch.LEASE).write_text("{}")
+        bare = self.scan / "bare.git"
+        subprocess.run(["git", "clone", "-q", "--bare", "--shared", str(clone), str(bare)], check=True)
+        for path in (bare, bare / "HEAD"):
+            os.utime(path, (OLD, OLD))
         rows = scratch.leftovers()
-        self.assertEqual([r["path"] for r in rows], [str(clone)])
+        self.assertEqual([r["path"] for r in rows], sorted([str(clone), str(bare), str(worktree)]))
         self.assertEqual(scratch.main(["check", "--quiet"]), 1)
         scratch.main(["clean", "--quiet"])
         self.assertTrue(clone.exists() and worktree.exists() and (self.scan / "plain").exists())
