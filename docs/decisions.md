@@ -270,12 +270,12 @@ The owner asked for a way for the three peers to ping each other in real time ac
    - a code listing, standalone figure or data file disappears or loses a byte (only `.py` and `.lock` files directly inside a `*-src` builder folder or at the library's top level are exempt; the pages they build are counted);
    - a library file is a symbolic link;
    - the library changed but the floor was not raised;
-   - `library/index.html` does not link every shelf, or a shelf has no link back to the library;
+   - `library/index.html` does not link every shelf (every library folder with an `index.html`, plus the electronics contents), or a shelf has no link back to the library; links inside HTML comments do not count;
    - a note shelf page lacks its Full references, or a note shelf index lacks the full directory.
 
    **Moves.** A move is recorded in `library/content-moves.json` with a reason, in the same commit that raises the floor. A whole byte-counted shelf is named as `library/<name>/`. Moves that share a page are checked as one group. The group's words, bytes, and whole-shelf files and bytes, counted from `main` including pages moved away, must not drop. A move applies only to the change that records it: once `main` contains it, its pages are checked one by one again. Sums cannot tell prose from filler, so the Goldfish reviewer reads the diff of every recorded move.
 
-   **Units.** Each shelf keeps the unit it started with. The three largest imports (`arm-reference` output, `cpp-reference` and `rust-reference`) are guarded only by file count and total bytes. Changes to them must come from rerunning their pinned importer, and the Goldfish reviewer diffs them.
+   **Units.** A shelf's unit is set by size when it first reaches `main` (word-counted up to 32 MiB of text, bytes above), and it never changes; the floor file cannot choose it. The only exception is a shelf created by a recorded whole-shelf move from a byte shelf, which inherits bytes. Words are counted from the rendered text: comments, scripts, styles and anything after an unclosed `<script>` or `<style>` are not words. The three largest imports (`arm-reference` output, `cpp-reference` and `rust-reference`) are guarded only by file count and total bytes. Changes to them must come from rerunning their pinned importer, and the Goldfish reviewer diffs them.
 
    **Floor file.** A missing floor fails the gate; only `--init`, run while `main` has no floor, writes a new one, and never below `main`'s files. The floor only rises, except that recorded moves reset their own pages within the group total.
 

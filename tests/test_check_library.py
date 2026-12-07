@@ -284,6 +284,42 @@ class LibraryFloorTests(unittest.TestCase):
         self.write(FIG, nested.replace('<img src="data:image/png;base64,AAAA"/>', ""))
         self.assertEqual(self.gate(), 1)
 
+    def test_a_floor_cannot_relabel_a_word_shelf_as_bytes(self) -> None:
+        self.write("library/newnotes/a.html", text(200))
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        floor = self.floor()
+        entry = floor["shelves"]["newnotes"]
+        floor["shelves"]["newnotes"] = {"unit": "bytes", "files": entry["files"], "bytes": entry["bytes"],
+                                        "total": entry["bytes"], "pages": {}, "figures": {}, "sized": {}}
+        (self.root / cl.FLOOR_REL).write_text(json.dumps(floor))
+        self.assertEqual(self.gate(), 1)
+        self.assertEqual(self.gate("--raise-floor"), 1)
+        floor["shelves"]["assembly-reference"]["unit"] = "bytes"
+        (self.root / cl.FLOOR_REL).write_text(json.dumps(floor))
+        self.assertEqual(self.gate(), 1)
+
+    def test_an_unclosed_style_or_comment_does_not_count_as_words(self) -> None:
+        self.write(ASM, text(100) + "<style>" + "a b c d " * 300)
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.write(ASM, "<style>" + "a b c d " * 300 + "</style><!--" + text(200) + "-->")
+        self.assertEqual(self.gate(), 1)
+
+    def test_a_renamed_shelf_must_stay_linked_and_comments_do_not_link(self) -> None:
+        self.write("library/index.html", '<a href="assembly-reference/index.html">A</a><a href="electronics/00-contents.html">E</a>')
+        self.write("library/zephyr-rtos/index.html", '<a href="../index.html">Library</a>')
+        errors = cl.connections(self.root)
+        self.assertTrue(any("zephyr-rtos/index.html" in e for e in errors), errors)
+        self.write("library/index.html", '<a href="assembly-reference/index.html">A</a><a href="electronics/00-contents.html">E</a>'
+                   '<!-- <a href="zephyr-rtos/index.html">Z</a> -->')
+        self.assertTrue(any("zephyr-rtos/index.html" in e for e in cl.connections(self.root)))
+
+    def test_pycache_lookalike_files_are_measured(self) -> None:
+        self.write("library/practice/__pycache__notes.md", "note " * 100)
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.integrate()
+        self.remove("library/practice/__pycache__notes.md")
+        self.assertEqual(self.gate(), 1)
+
     def test_the_repository_library_meets_its_floor(self) -> None:
         self.assertEqual(cl.main(["--root", str(ROOT)]), 0)
 

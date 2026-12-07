@@ -16,13 +16,16 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 FLOOR_REL = "library/content-floor.json"
 MOVES_REL = "library/content-moves.json"
-SKIP = ("library/mirror/", FLOOR_REL, MOVES_REL)
+SKIP = ("library/mirror/",)
+DATA = {FLOOR_REL, MOVES_REL}
 WORDED = {".html", ".md", ".txt", ".s", ".S", ".asm"}
 UNITS = {"words", "bytes"}
 TABLES = ("pages", "figures", "sized")
 WORD_SHELF_MAX = 32 << 20
 TAG = re.compile(r"<[^>]+>")
 SCRIPT = re.compile(r"(?is)<(script|style)\b.*?</\1>")
+UNCLOSED = re.compile(r"(?is)<(script|style)\b.*\Z")
+COMMENT = re.compile(r"(?s)<!--.*?(-->|\Z)")
 FIGURE = re.compile(r"(?is)<script\b.*?</script>|<img\b[^>]*>")
 HREF = re.compile(r'href="([^"#?]+)')
 NOTES = "library/notes-src/topics"
@@ -34,7 +37,11 @@ class FloorError(ValueError):
 
 def tracked(root: Path) -> list[str]:
     out = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "library"], capture_output=True, check=True).stdout
-    return sorted(p for p in out.decode().split("\0") if p and not p.startswith(SKIP) and "__pycache__" not in p)
+    return sorted(p for p in out.decode().split("\0") if p and measured(p))
+
+
+def measured(rel: str) -> bool:
+    return rel not in DATA and not rel.startswith(SKIP) and "__pycache__" not in rel.split("/")
 
 
 def shelf_of(path: str) -> str:
@@ -73,7 +80,7 @@ def figure_bytes(text: str) -> int:
 
 def words(text: str, suffix: str) -> int:
     if suffix == ".html":
-        text = html.unescape(TAG.sub(" ", SCRIPT.sub(" ", text)))
+        text = html.unescape(TAG.sub(" ", UNCLOSED.sub(" ", SCRIPT.sub(" ", COMMENT.sub(" ", text)))))
     return len(text.split())
 
 
@@ -83,6 +90,8 @@ def measure(root: Path, units: dict[str, str] | None = None) -> dict[str, Any]:
         path = root / rel
         if path.is_symlink():
             raise FloorError(f"{rel}: library files must be regular files, not links")
+        if path.is_dir():
+            raise FloorError(f"{rel}: submodules are not allowed in the library")
         try:
             sizes[rel] = os.lstat(path).st_size
         except OSError:
@@ -97,7 +106,9 @@ def measure_rev(root: Path, rev: str, units: dict[str, str] | None = None) -> di
     for line in filter(None, out.split("\0")):
         meta, rel = line.split("\t", 1)
         _, kind, sha, size = meta.split()
-        if kind == "blob" and not rel.startswith(SKIP) and "__pycache__" not in rel:
+        if kind == "blob" and measured(rel):
+            if meta.startswith("120000"):
+                raise FloorError(f"{rev}:{rel}: library files must be regular files, not links")
             sizes[rel], blobs[rel] = int(size), sha
 
     def read(rels: list[str]) -> dict[str, bytes]:
@@ -144,7 +155,7 @@ def tally(sizes: dict[str, int], read: Any, units: dict[str, str] | None) -> dic
 
 
 def links(page: Path) -> set[Path]:
-    text = page.read_text(errors="replace")
+    text = COMMENT.sub(" ", page.read_text(errors="replace"))
     return {Path(os.path.normpath(page.parent / h)) for h in HREF.findall(text) if not re.match(r"[a-zA-Z][\w+.-]*:", h)}
 
 
@@ -153,8 +164,8 @@ def connections(root: Path) -> list[str]:
     portal = library / "index.html"
     if not portal.exists():
         return []
-    shelves = sorted([*library.glob("*-reference/index.html"), library / "secret-knowledge" / "index.html",
-                      library / "electronics" / "00-contents.html"])
+    shelves = sorted({*library.glob("*/index.html"), library / "electronics" / "00-contents.html"} - {portal})
+    shelves = [p for p in shelves if not p.parent.name.endswith("-src") and p.parent.name != "mirror"]
     shelves = [p for p in shelves if p.exists()]
     listed = links(portal)
     errors = [f"index.html: no link to {p.relative_to(library).as_posix()}" for p in shelves if p not in listed]
@@ -362,11 +373,17 @@ def run(args: argparse.Namespace) -> list[str]:
         floor = check_floor(json.loads(floor_path.read_bytes().decode("utf-8")), FLOOR_REL)
     sets = groups(active_moves(args.root, args.base))
     grouped = set().union(*sets) if sets else set()
-    units = {n: e["unit"] for f in (base, floor) if f for n, e in f["shelves"].items()}
     if base is None:
-        base = raised({"shelves": {}}, measure_rev(args.root, args.base, units), set())
-        units = {**{n: e["unit"] for n, e in base["shelves"].items()}, **units}
+        base = raised({"shelves": {}}, measure_rev(args.root, args.base), set())
+    units = {n: e["unit"] for n, e in base["shelves"].items()}
+    for group in sets:
+        named = [p.split("/")[1] for p in group if p.endswith("/") and p.count("/") == 2]
+        if any(units.get(n) == "bytes" for n in named):
+            units.update({n: "bytes" for n in named if n not in units})
     now = measure(args.root, units)
+    for name, entry in (floor or {}).get("shelves", {}).items():
+        if name in now and now[name]["unit"] != entry["unit"]:
+            raise FloorError(f"{FLOOR_REL}: shelf {name} is recorded as {entry['unit']} but must be {now[name]['unit']}")
     ref = reference(base, floor)
     errors = lowered(base, floor, sets) if floor else []
     errors += compare(ref, now, sets, base) + connections(args.root)
