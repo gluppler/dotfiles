@@ -43,6 +43,7 @@ Rectangle {
 
     Component.onCompleted: {
         shown = Qt.binding(function() { return root.open ? 1 : 0 })
+        if (!open) hidden()
         forceActiveFocus()
     }
 

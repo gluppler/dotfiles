@@ -319,8 +319,8 @@ def qml_violations(rel: str, qml: str) -> list[dict[str, str]]:
         found.append({"path": rel, "rule": "qml_motion", "detail": "no animation or Behavior on state changes"})
     if not re.search(r"\breducedMotion\b", code):
         found.append({"path": rel, "rule": "qml_motion", "detail": "does not read the shared reducedMotion setting"})
-    loops = [m.start() for m in re.finditer(r"\bloops\s*:\s*(?!1\s*(?:[;\n}]|$))", code)]
-    loops += [m.start() for m in re.finditer(r"\brepeat\s*:\s*(?!false\s*(?:[;\n}]|$))", code)
+    loops = [m.start() for m in re.finditer(r"\bloops\s*:\s*(?!\s*1\s*(?:[;\n}]|$))", code)]
+    loops += [m.start() for m in re.finditer(r"\brepeat\s*:\s*(?!\s*false\s*(?:[;\n}]|$))", code)
               if _object_type(code, m.start()).split(".")[-1] == "Timer"]
     loops += [m.end() for m in re.finditer(r"\bFrameAnimation\s*\{", code)]
     for index in loops:
