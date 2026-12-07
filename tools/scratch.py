@@ -124,7 +124,7 @@ def touched(path: Path) -> float:
 
 def newest_change(folder: Path) -> float:
     newest = touched(folder / "repo") if (folder / "repo").is_dir() else folder.lstat().st_mtime
-    stack = [folder]
+    stack = [folder, folder / "repo" / ".git" / "refs"]
     while stack:
         try:
             entries = list(os.scandir(stack.pop()))
@@ -135,7 +135,7 @@ def newest_change(folder: Path) -> float:
                 newest = max(newest, entry.stat(follow_symlinks=False).st_mtime)
             except OSError:
                 continue
-            if entry.is_dir(follow_symlinks=False) and entry.name != ".git":
+            if entry.is_dir(follow_symlinks=False) and entry.name not in (".git", "objects"):
                 stack.append(Path(entry.path))
     return newest
 
@@ -167,7 +167,11 @@ def leased(seen: list[str] | None = None, complete: bool = True) -> list[dict[st
         return rows
     if seen is None:
         seen, complete = users()
-    for entry in os.scandir(home):
+    try:
+        entries = list(os.scandir(home))
+    except FileNotFoundError:
+        return rows
+    for entry in entries:
         if entry.is_dir(follow_symlinks=False):
             row = judge(Path(entry.path), seen, complete, now)
             if row:
@@ -190,7 +194,7 @@ def unleased(idle_min: float = IDLE_MIN, seen: list[str] | None = None) -> list[
         stack = [(start, 0)]
         while stack:
             here, level = stack.pop()
-            if here == home or here.name == "dotfiles-scratch" or str(here) in NEVER or here in visited:
+            if here == home or str(here) in NEVER or here in visited:
                 continue
             visited.add(here)
             try:
@@ -198,6 +202,8 @@ def unleased(idle_min: float = IDLE_MIN, seen: list[str] | None = None) -> list[
             except OSError:
                 continue
             if is_clone(entries):
+                if here.name == "repo" and lease_of(here.parent):
+                    continue
                 if mine and identity(here) == mine:
                     try:
                         idle = (now - touched(here)) / 60
@@ -254,11 +260,14 @@ def owned_folder(path: str, owner: str) -> Path:
     return folder
 
 
-def delete(folder: Path) -> str:
+def delete(folder: Path) -> str | None:
     if folder.is_symlink():
         return f"{folder} is a symbolic link; refusing"
-    if not folder.exists():
-        return ""
+    try:
+        (folder / LEASE).unlink()
+    except FileNotFoundError:
+        if not folder.exists():
+            return None
     errors: list[str] = []
 
     def note(func: Any, name: str, exc: Any) -> None:
@@ -294,7 +303,7 @@ def clean(quiet: bool) -> int:
         if problem:
             failures += 1
             print(f"scratch: {problem}", file=sys.stderr)
-        elif not quiet:
+        elif problem == "" and not quiet:
             print(f"scratch: removed expired clone {row['path']} (owner {row['owner']})")
     return 1 if failures else 0
 

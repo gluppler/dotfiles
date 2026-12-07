@@ -125,7 +125,11 @@ class ScratchTests(unittest.TestCase):
         (peer / "library").mkdir()
         for path in (peer, peer / ".git" / "HEAD", peer / ".git" / "logs" / "HEAD"):
             os.utime(path, (OLD, OLD))
+        (peer.parent / scratch.LEASE).write_text(json.dumps({"owner": "codex", "expires": time.time() + 3600}))
         self.assertEqual(scratch.unleased(), [])
+        named = self.fake_clone("dotfiles-scratch")
+        self.assertEqual([r["path"] for r in scratch.unleased()], [str(named)])
+        subprocess.run(["rm", "-rf", str(named)], check=True)
         (self.base / "huge").mkdir()
         (self.base / "huge" / scratch.LEASE).write_text('{"expires": 1' + "0" * 400 + "}")
         self.assertEqual(scratch.lease_of(self.base / "huge"), {})
