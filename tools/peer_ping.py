@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import unicodedata
@@ -26,6 +27,7 @@ PEERS = {
 MAX_HOPS = 3
 MAX_TEXT = 800
 KEEP_READ = 50
+MAX_UNREAD = 100
 COOLDOWN = timedelta(seconds=120)
 READY = {"idle", "done"}
 TASK_RE = re.compile(r"[a-z0-9][a-z0-9.-]{0,79}")
@@ -53,7 +55,8 @@ def _load(state_dir: Path, peer: str) -> list[dict[str, Any]]:
         return []
     if not isinstance(data, list):
         return []
-    return [m for m in data if isinstance(m, dict) and isinstance(m.get("id"), str)]
+    return [m for m in data if isinstance(m, dict) and isinstance(m.get("id"), str) and m.get("from") in PEERS
+            and type(m.get("hops", 0)) is int]
 
 
 def _save(state_dir: Path, peer: str, box: list[dict[str, Any]]) -> None:
@@ -154,7 +157,7 @@ def _mark(state_dir: Path, peer: str, ids: set[str], status: str) -> None:
 
 
 def _command(primary: Path, peer: str) -> str:
-    return f"python3 -B {primary / 'tools/peer_ping.py'} inbox --peer {peer} --ack"
+    return f"python3 -B {shlex.quote(str(primary / 'tools/peer_ping.py'))} inbox --peer {peer} --ack"
 
 
 def _prompt(primary: Path, peer: str, count: int, senders: str) -> str:
@@ -198,6 +201,8 @@ def send(state_dir: Path, sender: str, to: str, text: str, task: str = "", reply
            "at": _iso(now), "read": False, "live": "queued"}
     with coord._state_lock(state_dir):
         box = _load(state_dir, to)
+        if sum(1 for m in box if not m.get("read") and m["from"] == sender) >= MAX_UNREAD:
+            raise ValueError(f"{to} already holds {MAX_UNREAD} unread messages from {sender}")
         box.append(msg)
         _save(state_dir, to, box)
     msg["live"] = wake(state_dir, to, _prompt(primary, to, 1, sender), msg["hops"], now, herdr, trees)
