@@ -4,12 +4,13 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
+import html
 import json
 import os
 import re
 import subprocess
 import sys
-from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -22,58 +23,146 @@ WORDED = {".html", ".md", ".txt", ".s", ".S", ".asm"}
 UNITS = {"words", "bytes"}
 TABLES = ("pages", "figures", "sized")
 WORD_SHELF_MAX = 32 << 20
-FIGURE = re.compile(r"(?is)<script\b.*?</script>|<img\b[^>]*>")
 NOTES = "library/notes-src/topics"
 CHROME_CAP = 150
 CHROME = {"title": None, "footer": None, "header": {"bar"}, "nav": {"pager", "related", "contents"}, "ul": {"toc"}}
+RAW = {"script", "style", "textarea", "title", "xmp", "plaintext", "iframe", "noembed", "noframes", "noscript"}
+FOREIGN = {"svg", "math"}
+POINTS = {"foreignobject", "desc", "title", "mi", "mo", "mn", "ms", "mtext", "annotation-xml"}
+BREAKOUT = set("b big blockquote body br center code dd div dl dt em embed h1 h2 h3 h4 h5 h6 head hr i img li listing "
+               "menu meta nobr ol p pre ruby s small span strong strike sub sup table tt u ul var".split())
+TAGNAME = re.compile(r"<(/?)([A-Za-z][^\t\n\f\r />]*)")
+COMMENT_END = re.compile(r"--!?>")
+ATTR = re.compile(r"""[\s/]([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
 
 
-class Rendered(HTMLParser):
+class Page:
     def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.words = self.chrome = 0
-        self.raw = 0
-        self.region: list[Any] = []
+        self.tokens: list[str] = []
+        self.chrome: list[str] = []
+        self.figure = 0
         self.hrefs: list[str] = []
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag in ("script", "style"):
-            self.raw += 1
-        if tag == "a":
-            self.hrefs.extend(v for k, v in attrs if k == "href" and v)
-        classes = set((dict(attrs).get("class") or "").split())
-        if self.region and tag == self.region[0]:
-            self.region[1] += 1
-        elif not self.region and tag in CHROME and (CHROME[tag] is None or classes & CHROME[tag]):
-            self.region = [tag, 1, 0]
 
-    def handle_endtag(self, tag: str) -> None:
-        if tag in ("script", "style") and self.raw:
-            self.raw -= 1
-        if self.region and tag == self.region[0]:
-            self.region[1] -= 1
-            if self.region[1] == 0:
-                self.chrome += self.region[2]
-                self.region = []
-
-    def handle_data(self, data: str) -> None:
-        if self.raw:
-            return
-        n = len(data.split())
-        self.words += n
-        if self.region:
-            self.region[2] += n
+def attrs(tag: str) -> dict[str, str]:
+    return {m.group(1).lower(): next((g for g in m.groups()[1:] if g is not None), "") for m in ATTR.finditer(tag)}
 
 
-def render(text: str) -> Rendered:
-    parser = Rendered()
-    parser.feed(text)
-    parser.close()
-    return parser
+def scan(text: str) -> Page:
+    page, n, i = Page(), len(text), 0
+    stack: list[str] = []
+    span: list[int] = []
+    region: list[Any] = []
 
+    def say(chunk: str) -> None:
+        found = html.unescape(chunk).split()
+        page.tokens.extend(found)
+        if region:
+            region[2].extend(found)
+        if span:
+            span[1] += len(chunk.encode())
 
-def chrome_words(raw: bytes | None) -> int:
-    return render(raw.decode("utf-8", "replace")).chrome if raw else 0
+    def close_svg(at: int) -> None:
+        if span:
+            page.figure += max(0, len(text[span[0]:at].encode()) - span[1])
+            span.clear()
+        stack.clear()
+
+    while i < n:
+        j = text.find("<", i)
+        if j < 0:
+            say(text[i:])
+            break
+        say(text[i:j])
+        foreign = bool(stack) and stack[-1] not in POINTS
+        if text.startswith("<!--", j):
+            if text.startswith(("<!-->", "<!--->"), j):
+                i = j + (5 if text.startswith("<!-->", j) else 6)
+            else:
+                m = COMMENT_END.search(text, j + 4)
+                i = m.end() if m else n
+            continue
+        if stack and text.startswith("<![CDATA[", j):
+            k = text.find("]]>", j + 9)
+            say(text[j + 9:k if k >= 0 else n])
+            i = k + 3 if k >= 0 else n
+            continue
+        m = TAGNAME.match(text, j)
+        if not m:
+            if text.startswith("</>", j):
+                i = j + 3
+            elif text.startswith(("<!", "<?"), j) or (text.startswith("</", j) and j + 2 < n):
+                k = text.find(">", j)
+                i = k + 1 if k >= 0 else n
+            else:
+                say("<")
+                i = j + 1
+            continue
+        k = text.find(">", m.end())
+        end = k + 1 if k >= 0 else n
+        tag, name, closing = text[j:end], m.group(2).lower(), bool(m.group(1))
+        if closing:
+            if foreign and name in ("p", "br"):
+                close_svg(j)
+            elif stack and name in stack:
+                del stack[len(stack) - 1 - stack[::-1].index(name):]
+                if not stack:
+                    close_svg(end)
+            if region and name == region[0]:
+                region[1] -= 1
+                if region[1] == 0:
+                    page.chrome.extend(region[2])
+                    region.clear()
+            i = end
+            continue
+        found = attrs(tag[m.end() - j:])
+        if foreign and (name in BREAKOUT or (name == "font" and found.keys() & {"color", "face", "size"})):
+            close_svg(j)
+            foreign = False
+        if name == "a" and found.get("href"):
+            page.hrefs.append(found["href"])
+        if region and name == region[0]:
+            region[1] += 1
+        elif not region and name in CHROME and (CHROME[name] is None or set(found.get("class", "").split()) & CHROME[name]):
+            region[:] = [name, 1, []]
+        selfclosing = tag.endswith("/>")
+        if foreign:
+            if not selfclosing:
+                stack.append(name)
+            i = end
+            continue
+        if name in FOREIGN:
+            if not stack and name == "svg":
+                span[:] = [j, 0]
+            if selfclosing:
+                if not stack:
+                    close_svg(end)
+            else:
+                stack.append(name)
+            i = end
+            continue
+        if name == "img" and not span:
+            page.figure += len(tag.encode())
+        if name in RAW and k >= 0:
+            close = re.compile(rf"(?i)</{name}(?=[\t\n\f\r />])").search(text, end) if name != "plaintext" else None
+            stop = close.start() if close else n
+            after = text.find(">", stop)
+            after = n if not close or after < 0 else after + 1
+            if name == "script":
+                size = len(text[j:after].encode())
+                if span:
+                    span[1] += size
+                page.figure += size
+            elif name != "style":
+                say(text[end:stop])
+            if region and region[0] == name:
+                page.chrome.extend(region[2])
+                region.clear()
+            i = after
+            continue
+        i = end
+    close_svg(n)
+    return page
 
 
 class FloorError(ValueError):
@@ -109,34 +198,8 @@ def is_builder(path: str) -> bool:
     return path.endswith((".py", ".lock")) and (len(parts) == 2 or (len(parts) == 3 and parts[1].endswith("-src")))
 
 
-def svg_bytes(text: str) -> int:
-    low, total, i = text.lower(), 0, 0
-    while (start := low.find("<svg", i)) >= 0:
-        depth, j, end = 0, start, len(text)
-        while True:
-            opening, closing = low.find("<svg", j), low.find("</svg>", j)
-            if closing < 0:
-                break
-            if 0 <= opening < closing:
-                depth, j = depth + 1, opening + 4
-                continue
-            depth, j = depth - 1, closing + 6
-            if depth == 0:
-                end = j
-                break
-        total += len(text[start:end].encode())
-        i = end
-    return total
-
-
-def figure_bytes(text: str) -> int:
-    return svg_bytes(text) + sum(len(m.group(0).encode()) for m in FIGURE.finditer(text))
-
-
 def words(text: str, suffix: str) -> int:
-    if suffix == ".html":
-        return render(text).words
-    return len(text.split())
+    return len(scan(text).tokens) if suffix == ".html" else len(text.split())
 
 
 def measure(root: Path, units: dict[str, str] | None = None) -> dict[str, Any]:
@@ -201,7 +264,7 @@ def tally(sizes: dict[str, int], read: Any, units: dict[str, str] | None) -> dic
         for rel, raw in read(list(shelf["pages"])).items():
             text = raw.decode("utf-8", "replace")
             counted[rel] = words(text, Path(rel).suffix)
-            figure = figure_bytes(text) if rel.endswith(".html") else 0
+            figure = scan(text).figure if rel.endswith(".html") else 0
             if figure:
                 shelf["figures"][rel] = figure
         shelf["pages"] = dict(sorted(counted.items()))
@@ -210,7 +273,7 @@ def tally(sizes: dict[str, int], read: Any, units: dict[str, str] | None) -> dic
 
 
 def links(page: Path) -> set[Path]:
-    hrefs = render(page.read_text(errors="replace")).hrefs
+    hrefs = scan(page.read_text(errors="replace")).hrefs
     return {Path(os.path.normpath(page.parent / h.split("#")[0].split("?")[0])) for h in hrefs
             if h.split("#")[0].split("?")[0] and not re.match(r"[a-zA-Z][\w+.-]*:", h)}
 
@@ -225,6 +288,8 @@ def connections(root: Path) -> list[str]:
     if not portal.exists():
         return errors + (["index.html: the library portal is missing"] if shelves else [])
     listed = links(portal)
+    errors += [f"index.html: link to missing {p.relative_to(library).as_posix() if p.is_relative_to(library) else p}"
+               for p in sorted(listed) if not p.exists()]
     errors += [f"index.html: no link to {p.relative_to(library).as_posix()}" for p in shelves if p not in listed]
     notes = {json.loads(t.read_text())["dir_name"] for t in (root / NOTES).glob("*/topic.json")}
     for shelf in shelves:
@@ -421,13 +486,20 @@ def raised(ref: dict[str, Any], now: dict[str, Any], grouped: set[str]) -> dict[
     return {"version": 3, "rule": "Decision 0024", "shelves": shelves}
 
 
-def allowance(root: Path, base: str, group: set[str]) -> int:
-    total = 0
+def allowance(root: Path, base: str, group: set[str], units: dict[str, str]) -> int:
+    before, after, chrome, pages = Counter(), Counter(), Counter(), 0
     for rel in group:
-        if rel.endswith(".html"):
-            now = (root / rel).read_bytes() if (root / rel).is_file() else None
-            total += min(CHROME_CAP, max(0, chrome_words(git_show(root, base, rel)) - chrome_words(now)))
-    return total
+        if not rel.endswith(".html") or units.get(shelf_of(rel), "words") != "words":
+            continue
+        old = git_show(root, base, rel)
+        if old is not None:
+            page = scan(old.decode("utf-8", "replace"))
+            before.update(page.tokens)
+            chrome.update(page.chrome)
+            pages += 1
+        if (root / rel).is_file():
+            after.update(scan((root / rel).read_text(errors="replace")).tokens)
+    return min(CHROME_CAP * pages, sum(((before - after) & chrome).values()))
 
 
 def run(args: argparse.Namespace) -> list[str]:
@@ -455,7 +527,7 @@ def run(args: argparse.Namespace) -> list[str]:
                 raise FloorError(f"{FLOOR_REL}: shelf {name} is recorded as {entry['unit']} but must be {now[name]['unit']}")
             del floor["shelves"][name]
     ref = reference(base, floor)
-    allow = [allowance(args.root, args.base, group) for group in sets]
+    allow = [allowance(args.root, args.base, group, units) for group in sets]
     errors = lowered(base, floor, sets, allow) if floor else []
     errors += compare(ref, now, sets, base, allow) + connections(args.root)
     expected = raised(ref, now, grouped)

@@ -367,6 +367,37 @@ class LibraryFloorTests(unittest.TestCase):
                      "<header>"):
             self.assertEqual(cl.words(page + text(800), ".html"), 800 + (page == '<nav class="pager">a</nav >'), page)
 
+    def test_every_markup_form_a_browser_renders_is_counted(self) -> None:
+        for page in ("<noscript><script></noscript><p>", "<p><![CDATA[ note ><p>", "<svg><style>a{}</svg><p>",
+                     "<svg><script>a</svg><p>", "<math><style>a</math><p>", "<script>x</script/>", "<svg><p>"):
+            self.assertGreaterEqual(len(cl.scan(page + text(200)).tokens), 200, page)
+        self.assertGreaterEqual(len(cl.scan("<math><mtext><![CDATA[" + text(200) + "]]></mtext></math>").tokens), 200)
+        self.assertGreater(cl.scan("<script>" + "draw();" * 50 + "</script >").figure, 350)
+        self.assertGreater(cl.scan("<svg><!-- </svg> -->" + "<rect/>" * 30 + "</svg>").figure, 200)
+
+    def test_a_hidden_figure_cannot_be_deleted(self) -> None:
+        page = "library/assembly-notes/fig.html"
+        self.write(page, text(50) + "<script>" + "draw();" * 400 + "</script >")
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.integrate()
+        self.write(page, text(50))
+        self.assertEqual(self.gate(), 1)
+
+    def test_the_allowance_counts_only_navigation_that_is_gone(self) -> None:
+        nav = '<header class="bar">' + "Library Assembly Notes " * 10 + "</header>"
+        moved, other = "library/assembly-notes/moved.html", "library/assembly-notes/other.html"
+        self.write(moved, nav + text(60, "keep"))
+        self.write(other, nav + text(60, "prose"))
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.integrate()
+        self.remove(moved)
+        self.write("library/assembly-notes/renamed.html", nav + text(60, "keep"))
+        self.write(other, nav + text(30, "prose"))
+        self.moves(([moved, other], ["library/assembly-notes/renamed.html", other]))
+        self.assertEqual(self.gate("--raise-floor"), 1)
+        self.write(other, nav.replace("header", "div") + text(30, "prose"))
+        self.assertEqual(self.gate("--raise-floor"), 1)
+
     def test_moves_must_name_library_paths_and_the_portal_must_exist(self) -> None:
         self.write(cl.MOVES_REL, json.dumps({"moves": [{"from": ["foo/big-docs/"], "to": [ASM], "why": "y"}]}))
         self.assertEqual(self.gate(), 1)
