@@ -217,6 +217,39 @@ class PeerPingTests(unittest.TestCase):
         self.assertIn("1 peer message(s) from codex.", h.prompts[0][1])
         self.assertNotIn("OWNER", h.prompts[0][1])
 
+    def test_deep_nesting_and_bad_pairs_never_lock_an_inbox(self) -> None:
+        h = self.herdr()
+        box = pp._box(self.state_dir, "claude")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        box.write_text("[" * 20000 + "]" * 20000)
+        self.assertEqual(pp.inbox(self.state_dir, "claude"), [])
+        self.send(h, sender="codex", to="claude", text="still works")
+        pp._box(self.state_dir, "gemini").write_text(json.dumps([
+            {"id": "r1", "from": "codex", "to": ["gemini"], "hops": 0, "read": False, "live": "queued"}]))
+        with self.assertRaises(ValueError):
+            pp.send(self.state_dir, "codex", "gemini", "hi", reply_to="r1", now=NOW, herdr=FakeHerdr([]),
+                    trees=self.trees, primary=self.main, caller_pane="")
+
+    def test_one_failing_peer_does_not_stop_deliver_for_the_others(self) -> None:
+        h = self.herdr()
+        pp._box(self.state_dir, "gemini").parent.mkdir(parents=True, exist_ok=True)
+        pp._box(self.state_dir, "gemini").write_text(json.dumps([
+            {"id": "g1", "from": "codex", "hops": 0, "read": False, "live": "queued"}]))
+        pp._box(self.state_dir, "claude").write_text(json.dumps([
+            {"id": "c1", "from": "codex", "hops": 0, "read": False, "live": "queued"}]))
+        original = pp._prompt
+        pp._prompt = lambda primary, peer, *a: (_ for _ in ()).throw(RuntimeError()) if peer == "claude" else original(primary, peer, *a)
+        try:
+            report = pp.deliver(self.state_dir, NOW, h, self.trees, self.main)
+        finally:
+            pp._prompt = original
+        self.assertEqual(report, {"claude": "skipped: RuntimeError", "gemini": "delivered"})
+
+    def test_a_naive_wake_time_does_not_block_wakes(self) -> None:
+        pp._wake_file(self.state_dir, "gemini").parent.mkdir(parents=True, exist_ok=True)
+        pp._wake_file(self.state_dir, "gemini").write_text(json.dumps({"woke_at": "2026-12-07T03:59:00"}))
+        self.assertEqual(self.send(self.herdr())["live"], "delivered")
+
     def test_the_inbox_command_quotes_its_path(self) -> None:
         self.assertEqual(pp._command(Path("/a b/c;d"), "gemini"),
                          "python3 -B '/a b/c;d/tools/peer_ping.py' inbox --peer gemini --ack")

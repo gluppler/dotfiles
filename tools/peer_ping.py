@@ -51,7 +51,7 @@ def _wake_file(state_dir: Path, peer: str) -> Path:
 def _load(state_dir: Path, peer: str) -> list[dict[str, Any]]:
     try:
         data = json.loads(_box(state_dir, peer).read_text("utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         return []
     if not isinstance(data, list):
         return []
@@ -114,7 +114,8 @@ def _reserve(state_dir: Path, peer: str, now: datetime) -> bool:
     with coord._state_lock(state_dir):
         try:
             last = datetime.fromisoformat(json.loads(_wake_file(state_dir, peer).read_text("utf-8"))["woke_at"])
-        except (OSError, ValueError, KeyError, TypeError):
+            last = last if last.tzinfo else None
+        except (OSError, ValueError, KeyError, TypeError, RecursionError):
             last = None
         if last is not None and now - last < COOLDOWN:
             return False
@@ -170,7 +171,7 @@ def _hops(state_dir: Path, sender: str, to: str, reply_to: str) -> int:
     if not reply_to:
         return 0
     for m in _load(state_dir, sender) + _load(state_dir, to):
-        if m["id"] == reply_to and {m.get("from"), m.get("to")} == {sender, to}:
+        if m["id"] == reply_to and (m.get("from"), m.get("to")) in ((sender, to), (to, sender)):
             return int(m.get("hops", 0)) + 1
     raise ValueError(f"unknown reply_to {reply_to} between {sender} and {to}")
 
@@ -229,13 +230,16 @@ def deliver(state_dir: Path, now: datetime | None = None, herdr: Herdr = run_her
         primary, trees = worktrees()
     report = {}
     for peer in PEERS:
-        waiting = [m for m in _load(state_dir, peer)
-                   if not m.get("read") and m.get("live") != "delivered" and m.get("hops", 0) < MAX_HOPS]
-        if not waiting:
-            continue
-        senders = ", ".join(sorted({str(m.get("from")) for m in waiting}))
-        report[peer] = wake(state_dir, peer, _prompt(primary, peer, len(waiting), senders), 0, now, herdr, trees)
-        _mark(state_dir, peer, {m["id"] for m in waiting}, report[peer])
+        try:
+            waiting = [m for m in _load(state_dir, peer)
+                       if not m.get("read") and m.get("live") != "delivered" and m.get("hops", 0) < MAX_HOPS]
+            if not waiting:
+                continue
+            senders = ", ".join(sorted({m["from"] for m in waiting}))
+            report[peer] = wake(state_dir, peer, _prompt(primary, peer, len(waiting), senders), 0, now, herdr, trees)
+            _mark(state_dir, peer, {m["id"] for m in waiting}, report[peer])
+        except FAILURES as exc:
+            report[peer] = f"skipped: {type(exc).__name__}"
     return report
 
 
