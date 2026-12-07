@@ -44,6 +44,28 @@ class PrimerImportTests(unittest.TestCase):
                                     {"cell_type": "code", "source": [""]}]})
         self.assertEqual(primer.notebook(raw), "# Design\nWords\n\n```\nx = 1\n```")
 
+    def test_every_link_on_the_committed_shelf_resolves(self) -> None:
+        import re
+        shelf = ROOT / "library" / "system-design-reference"
+        pages = list(shelf.rglob("*.html"))
+        ids = {p.resolve(): set(re.findall(r'id="([^"]+)"', p.read_text(encoding="utf-8"))) for p in pages}
+        broken = []
+        for page in pages:
+            for address in re.findall(r'(?:href|src)="([^"]*)"', page.read_text(encoding="utf-8")):
+                path, _, frag = address.partition("#")
+                target = (page.parent / path).resolve() if path else page.resolve()
+                if re.match(r"[a-z]+:", address) or address.endswith("#") or not target.exists() \
+                        or (frag and target.suffix == ".html" and frag not in ids[target]):
+                    broken.append(f"{page.relative_to(shelf)}: {address}")
+        self.assertGreater(len(pages), 40)
+        self.assertEqual(broken, [])
+
+    def test_upstream_addresses_for_imported_sections_become_local(self) -> None:
+        anchors = {("README.md", "sharding"): ("primer/database.html", "sharding")}
+        page = primer.PrimerPage("solutions/system_design/mint/README.md", "primer/solutions/mint.html", anchors, {}, {})
+        self.assertEqual(page.target("https://github.com/donnemartin/system-design-primer#sharding"), "../database.html#sharding")
+        self.assertIsNone(page.target("https://github.com/donnemartin/system-design-primer/issues/28"))
+
     def test_the_notes_builder_leaves_imported_folders_alone(self) -> None:
         spec2 = importlib.util.spec_from_file_location("notes_build_t", ROOT / "library" / "notes-src" / "build.py")
         notes = importlib.util.module_from_spec(spec2)

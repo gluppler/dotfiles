@@ -14,23 +14,32 @@ What is imported:
 - the English README, one page per top-level section;
 - the eight system design interview solutions, each with its Python sources
   and the diagrams in its folder;
-- the six object-oriented design solutions, from their notebooks;
-- every diagram in the archive.
+- the six object-oriented design solutions, from their notebooks, each followed
+  by its Python source file, which carries fixes the notebook lacks;
+- every diagram in the archive, including the study guide diagram from
+  `resources/`, shown on the study guide page.
 
 Changes made for this edition:
 - the layout follows the library's Arm Reference pages;
 - the README is split into pages at its top-level headings;
 - web addresses are shown as text;
-- links between sections point to the local pages.
+- links between sections, including the solutions' full GitHub addresses for
+  primer sections, point to the local pages;
+- `:+1:` is shown as the emoji it stands for.
 
 Not imported:
-- the Japanese and Chinese translations of the README;
-- the contribution guide;
+- the Japanese and Chinese translations of the README and the translation guide
+  (`TRANSLATIONS.md`);
+- the contribution guide (`CONTRIBUTING.md`) and the `.github` templates;
 - the Anki flashcard decks;
-- the OmniGraffle source files.
+- the OmniGraffle source files;
+- the e-book build files (`epub-metadata.yaml`, `generate-epub.sh`).
 
-Thirteen solution diagrams that the source links from an external image host
-are not in the archive. Each one is named in a note where it appears. Every
+Links to these files, and to the upstream issue tracker, are shown as text.
+
+Thirteen diagrams that the source links from an external image host are not in
+the archive: twelve in the solutions and one in the appendix. Each one is named
+in a note where it appears. Every
 diagram that ships in that solution's folder is shown at the end of its page.
 
 Rebuild with:

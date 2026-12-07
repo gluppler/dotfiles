@@ -61,11 +61,11 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 </style>
 </head>
 <body>
-<header class="bar"><a class="site" href="../../../../../index.html">Library</a><a href="../../system-design-reference/index.html">System Design</a><a href="../index.html">Primer</a><span class="grow"></span><a href="sales-rank.html">← previous</a><a href="../object-oriented/hash-table.html">next →</a></header>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">System Design</a><a href="../index.html">Primer</a><span class="grow"></span><a href="sales-rank.html">← previous</a><a href="../object-oriented/hash-table.html">next →</a></header>
 <main>
 <h1>Design a system that scales to millions of users on AWS</h1>
 <ul class="toc"><li><a href="#step-1-outline-use-cases-and-constraints">Step 1: Outline use cases and constraints</a></li><li><a href="#step-2-create-a-high-level-design">Step 2: Create a high level design</a></li><li><a href="#step-3-design-core-components">Step 3: Design core components</a></li><li><a href="#step-4-scale-the-design">Step 4: Scale the design</a></li><li><a href="#additional-talking-points">Additional talking points</a></li></ul>
-<p><em>Note: This document links directly to relevant areas found in the system design topics (<span class="url">https://github.com/donnemartin/system-design-primer#index-of-system-design-topics</span>) to avoid duplication.  Refer to the linked content for general talking points, tradeoffs, and alternatives.</em></p>
+<p><em>Note: This document links directly to relevant areas found in the <a href="../index-of-system-design-topics.html">system design topics</a> to avoid duplication.  Refer to the linked content for general talking points, tradeoffs, and alternatives.</em></p>
 <h2 id="step-1-outline-use-cases-and-constraints">Step 1: Outline use cases and constraints</h2>
 <div class="note"><p>Gather requirements and scope the problem. Ask questions to clarify use cases and constraints. Discuss assumptions.</p></div>
 <p>Without an interviewer to address clarifying questions, we'll define some use cases and constraints.</p>
@@ -98,28 +98,28 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 <ul><li>Single box for simplicity</li><li>Vertical scaling when needed</li><li>Monitor to determine bottlenecks</li></ul></li></ul>
 <h4 id="start-with-a-single-box">Start with a single box</h4>
 <ul><li><strong>Web server</strong> on EC2
-<ul><li>Storage for user data</li><li><strong>MySQL Database</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#relational-database-management-system-rdbms</span>)</li></ul></li></ul>
+<ul><li>Storage for user data</li><li><a href="../database.html#relational-database-management-system-rdbms"><strong>MySQL Database</strong></a></li></ul></li></ul>
 <p>Use <strong>Vertical Scaling</strong>:</p>
 <ul><li>Simply choose a bigger box</li><li>Keep an eye on metrics to determine how to scale up
 <ul><li>Use basic monitoring to determine bottlenecks: CPU, memory, IO, network, etc</li><li>CloudWatch, top, nagios, statsd, graphite, etc</li></ul></li><li>Scaling vertically can get very expensive</li><li>No redundancy/failover</li></ul>
 <p><em>Trade-offs, alternatives, and additional details:</em></p>
-<ul><li>The alternative to <strong>Vertical Scaling</strong> is <strong>Horizontal scaling</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#horizontal-scaling</span>)</li></ul>
+<ul><li>The alternative to <strong>Vertical Scaling</strong> is <a href="../load-balancer.html#horizontal-scaling"><strong>Horizontal scaling</strong></a></li></ul>
 <h4 id="start-with-sql-consider-nosql">Start with SQL, consider NoSQL</h4>
 <p>The constraints assume there is a need for relational data.  We can start off using a <strong>MySQL Database</strong> on the single box.</p>
 <p><em>Trade-offs, alternatives, and additional details:</em></p>
-<ul><li>See the Relational database management system (RDBMS) (<span class="url">https://github.com/donnemartin/system-design-primer#relational-database-management-system-rdbms</span>) section</li><li>Discuss reasons to use SQL or NoSQL (<span class="url">https://github.com/donnemartin/system-design-primer#sql-or-nosql</span>)</li></ul>
+<ul><li>See the <a href="../database.html#relational-database-management-system-rdbms">Relational database management system (RDBMS)</a> section</li><li>Discuss reasons to use <a href="../database.html#sql-or-nosql">SQL or NoSQL</a></li></ul>
 <h4 id="assign-a-public-static-ip">Assign a public static IP</h4>
 <ul><li>Elastic IPs provide a public endpoint whose IP doesn't change on reboot</li><li>Helps with failover, just point the domain to a new IP</li></ul>
 <h4 id="use-a-dns">Use a DNS</h4>
 <p>Add a <strong>DNS</strong> such as Route 53 to map the domain to the instance's public IP.</p>
 <p><em>Trade-offs, alternatives, and additional details:</em></p>
-<ul><li>See the Domain name system (<span class="url">https://github.com/donnemartin/system-design-primer#domain-name-system</span>) section</li></ul>
+<ul><li>See the <a href="../domain-name-system.html">Domain name system</a> section</li></ul>
 <h4 id="secure-the-web-server">Secure the web server</h4>
 <ul><li>Open up only necessary ports
 <ul><li>Allow the web server to respond to incoming requests from:
 <ul><li>80 for HTTP</li><li>443 for HTTPS</li><li>22 for SSH to only whitelisted IPs</li></ul></li><li>Prevent the web server from initiating outbound connections</li></ul></li></ul>
 <p><em>Trade-offs, alternatives, and additional details:</em></p>
-<ul><li>See the Security (<span class="url">https://github.com/donnemartin/system-design-primer#security</span>) section</li></ul>
+<ul><li>See the <a href="../security.html">Security</a> section</li></ul>
 <h2 id="step-4-scale-the-design">Step 4: Scale the design</h2>
 <div class="note"><p>Identify and address bottlenecks, given the constraints.</p></div>
 <h3 id="users">Users+</h3>
@@ -142,17 +142,17 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 <ul><li>Encrypt data in transit and at rest</li><li>Use a Virtual Private Cloud
 <ul><li>Create a public subnet for the single <strong>Web Server</strong> so it can send and receive traffic from the internet</li><li>Create a private subnet for everything else, preventing outside access</li><li>Only open ports from whitelisted IPs for each component</li></ul></li><li>These same patterns should be implemented for new components in the remainder of the exercise</li></ul>
 <p><em>Trade-offs, alternatives, and additional details:</em></p>
-<ul><li>See the Security (<span class="url">https://github.com/donnemartin/system-design-primer#security</span>) section</li></ul>
+<ul><li>See the <a href="../security.html">Security</a> section</li></ul>
 <h3 id="users-2">Users++</h3>
 <div class="note"><p>Imgur. Diagram not included in the source archive: <span class="url">http://i.imgur.com/raoFTXM.png</span></p></div>
 <h4 id="assumptions-2">Assumptions</h4>
 <p>Our <strong>Benchmarks/Load Tests</strong> and <strong>Profiling</strong> show that our single <strong>Web Server</strong> bottlenecks during peak hours, resulting in slow responses and in some cases, downtime.  As the service matures, we'd also like to move towards higher availability and redundancy.</p>
 <h4 id="goals-3">Goals</h4>
 <ul><li>The following goals attempt to address the scaling issues with the <strong>Web Server</strong>
-<ul><li>Based on the <strong>Benchmarks/Load Tests</strong> and <strong>Profiling</strong>, you might only need to implement one or two of these techniques</li></ul></li><li>Use <strong>Horizontal Scaling</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#horizontal-scaling</span>) to handle increasing loads and to address single points of failure
-<ul><li>Add a <strong>Load Balancer</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#load-balancer</span>) such as Amazon's ELB or HAProxy
-<ul><li>ELB is highly available</li><li>If you are configuring your own <strong>Load Balancer</strong>, setting up multiple servers in active-active (<span class="url">https://github.com/donnemartin/system-design-primer#active-active</span>) or active-passive (<span class="url">https://github.com/donnemartin/system-design-primer#active-passive</span>) in multiple availability zones will improve availability</li><li>Terminate SSL on the <strong>Load Balancer</strong> to reduce computational load on backend servers and to simplify certificate administration</li></ul></li><li>Use multiple <strong>Web Servers</strong> spread out over multiple availability zones</li><li>Use multiple <strong>MySQL</strong> instances in <strong>Master-Slave Failover</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#master-slave-replication</span>) mode across multiple availability zones to improve redundancy</li></ul></li><li>Separate out the <strong>Web Servers</strong> from the <strong>Application Servers</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#application-layer</span>)
-<ul><li>Scale and configure both layers independently</li><li><strong>Web Servers</strong> can run as a <strong>Reverse Proxy</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#reverse-proxy-web-server</span>)</li><li>For example, you can add <strong>Application Servers</strong> handling <strong>Read APIs</strong> while others handle <strong>Write APIs</strong></li></ul></li><li>Move static (and some dynamic) content to a <strong>Content Delivery Network (CDN)</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#content-delivery-network</span>) such as CloudFront to reduce load and latency</li></ul>
+<ul><li>Based on the <strong>Benchmarks/Load Tests</strong> and <strong>Profiling</strong>, you might only need to implement one or two of these techniques</li></ul></li><li>Use <a href="../load-balancer.html#horizontal-scaling"><strong>Horizontal Scaling</strong></a> to handle increasing loads and to address single points of failure
+<ul><li>Add a <a href="../load-balancer.html"><strong>Load Balancer</strong></a> such as Amazon's ELB or HAProxy
+<ul><li>ELB is highly available</li><li>If you are configuring your own <strong>Load Balancer</strong>, setting up multiple servers in <a href="../availability-patterns.html#active-active">active-active</a> or <a href="../availability-patterns.html#active-passive">active-passive</a> in multiple availability zones will improve availability</li><li>Terminate SSL on the <strong>Load Balancer</strong> to reduce computational load on backend servers and to simplify certificate administration</li></ul></li><li>Use multiple <strong>Web Servers</strong> spread out over multiple availability zones</li><li>Use multiple <strong>MySQL</strong> instances in <a href="../database.html#master-slave-replication"><strong>Master-Slave Failover</strong></a> mode across multiple availability zones to improve redundancy</li></ul></li><li>Separate out the <strong>Web Servers</strong> from the <a href="../application-layer.html"><strong>Application Servers</strong></a>
+<ul><li>Scale and configure both layers independently</li><li><strong>Web Servers</strong> can run as a <a href="../reverse-proxy-web-server.html"><strong>Reverse Proxy</strong></a></li><li>For example, you can add <strong>Application Servers</strong> handling <strong>Read APIs</strong> while others handle <strong>Write APIs</strong></li></ul></li><li>Move static (and some dynamic) content to a <a href="../content-delivery-network.html"><strong>Content Delivery Network (CDN)</strong></a> such as CloudFront to reduce load and latency</li></ul>
 <p><em>Trade-offs, alternatives, and additional details:</em></p>
 <ul><li>See the linked content above for details</li></ul>
 <h3 id="users-3">Users+++</h3>
@@ -162,16 +162,16 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 <p>Our <strong>Benchmarks/Load Tests</strong> and <strong>Profiling</strong> show that we are read-heavy (100:1 with writes) and our database is suffering from poor performance from the high read requests.</p>
 <h4 id="goals-4">Goals</h4>
 <ul><li>The following goals attempt to address the scaling issues with the <strong>MySQL Database</strong>
-<ul><li>Based on the <strong>Benchmarks/Load Tests</strong> and <strong>Profiling</strong>, you might only need to implement one or two of these techniques</li></ul></li><li>Move the following data to a <strong>Memory Cache</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#cache</span>) such as Elasticache to reduce load and latency:
+<ul><li>Based on the <strong>Benchmarks/Load Tests</strong> and <strong>Profiling</strong>, you might only need to implement one or two of these techniques</li></ul></li><li>Move the following data to a <a href="../cache.html"><strong>Memory Cache</strong></a> such as Elasticache to reduce load and latency:
 <ul><li>Frequently accessed content from <strong>MySQL</strong>
 <ul><li>First, try to configure the <strong>MySQL Database</strong> cache to see if that is sufficient to relieve the bottleneck before implementing a <strong>Memory Cache</strong></li></ul></li><li>Session data from the <strong>Web Servers</strong>
-<ul><li>The <strong>Web Servers</strong> become stateless, allowing for <strong>Autoscaling</strong></li></ul></li><li>Reading 1 MB sequentially from memory takes about 250 microseconds, while reading from SSD takes 4x and from disk takes 80x longer. 1 (<span class="url">https://github.com/donnemartin/system-design-primer#latency-numbers-every-programmer-should-know</span>)</li></ul></li><li>Add <strong>MySQL Read Replicas</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#master-slave-replication</span>) to reduce load on the write master</li><li>Add more <strong>Web Servers</strong> and <strong>Application Servers</strong> to improve responsiveness</li></ul>
+<ul><li>The <strong>Web Servers</strong> become stateless, allowing for <strong>Autoscaling</strong></li></ul></li><li>Reading 1 MB sequentially from memory takes about 250 microseconds, while reading from SSD takes 4x and from disk takes 80x longer. <a href="../appendix.html#latency-numbers-every-programmer-should-know">1</a></li></ul></li><li>Add <a href="../database.html#master-slave-replication"><strong>MySQL Read Replicas</strong></a> to reduce load on the write master</li><li>Add more <strong>Web Servers</strong> and <strong>Application Servers</strong> to improve responsiveness</li></ul>
 <p><em>Trade-offs, alternatives, and additional details:</em></p>
 <ul><li>See the linked content above for details</li></ul>
 <h4 id="add-mysql-read-replicas">Add MySQL read replicas</h4>
 <ul><li>In addition to adding and scaling a <strong>Memory Cache</strong>, <strong>MySQL Read Replicas</strong> can also help relieve load on the <strong>MySQL Write Master</strong></li><li>Add logic to <strong>Web Server</strong> to separate out writes and reads</li><li>Add <strong>Load Balancers</strong> in front of <strong>MySQL Read Replicas</strong> (not pictured to reduce clutter)</li><li>Most services are read-heavy vs write-heavy</li></ul>
 <p><em>Trade-offs, alternatives, and additional details:</em></p>
-<ul><li>See the Relational database management system (RDBMS) (<span class="url">https://github.com/donnemartin/system-design-primer#relational-database-management-system-rdbms</span>) section</li></ul>
+<ul><li>See the <a href="../database.html#relational-database-management-system-rdbms">Relational database management system (RDBMS)</a> section</li></ul>
 <h3 id="users-4">Users++++</h3>
 <div class="note"><p>Imgur. Diagram not included in the source archive: <span class="url">http://i.imgur.com/3X8nmdL.png</span></p></div>
 <h4 id="assumptions-4">Assumptions</h4>
@@ -198,9 +198,9 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 <ul><li>A data warehouse such as Redshift can comfortably handle the constraint of 1 TB of new content per month</li></ul></li><li>With 40,000 average read requests per second, read traffic for popular content can be addressed by scaling the <strong>Memory Cache</strong>, which is also useful for handling the unevenly distributed traffic and traffic spikes
 <ul><li>The <strong>SQL Read Replicas</strong> might have trouble handling the cache misses, we'll probably need to employ additional SQL scaling patterns</li></ul></li><li>400 average writes per second (with presumably significantly higher peaks) might be tough for a single <strong>SQL Write Master-Slave</strong>, also pointing to a need for additional scaling techniques</li></ul>
 <p>SQL scaling patterns include:</p>
-<ul><li>Federation (<span class="url">https://github.com/donnemartin/system-design-primer#federation</span>)</li><li>Sharding (<span class="url">https://github.com/donnemartin/system-design-primer#sharding</span>)</li><li>Denormalization (<span class="url">https://github.com/donnemartin/system-design-primer#denormalization</span>)</li><li>SQL Tuning (<span class="url">https://github.com/donnemartin/system-design-primer#sql-tuning</span>)</li></ul>
-<p>To further address the high read and write requests, we should also consider moving appropriate data to a <strong>NoSQL Database</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#nosql</span>) such as DynamoDB.</p>
-<p>We can further separate out our <strong>Application Servers</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#application-layer</span>) to allow for independent scaling.  Batch processes or computations that do not need to be done in real-time can be done <strong>Asynchronously</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#asynchronism</span>) with <strong>Queues</strong> and <strong>Workers</strong>:</p>
+<ul><li><a href="../database.html#federation">Federation</a></li><li><a href="../database.html#sharding">Sharding</a></li><li><a href="../database.html#denormalization">Denormalization</a></li><li><a href="../database.html#sql-tuning">SQL Tuning</a></li></ul>
+<p>To further address the high read and write requests, we should also consider moving appropriate data to a <a href="../database.html#nosql"><strong>NoSQL Database</strong></a> such as DynamoDB.</p>
+<p>We can further separate out our <a href="../application-layer.html"><strong>Application Servers</strong></a> to allow for independent scaling.  Batch processes or computations that do not need to be done in real-time can be done <a href="../asynchronism.html"><strong>Asynchronously</strong></a> with <strong>Queues</strong> and <strong>Workers</strong>:</p>
 <ul><li>For example, in a photo service, the photo upload and the thumbnail creation can be separated:
 <ul><li><strong>Client</strong> uploads photo</li><li><strong>Application Server</strong> puts a job in a <strong>Queue</strong> such as SQS</li><li>The <strong>Worker Service</strong> on EC2 or Lambda pulls work off the <strong>Queue</strong> then:
 <ul><li>Creates a thumbnail</li><li>Updates a <strong>Database</strong></li><li>Stores the thumbnail in the <strong>Object Store</strong></li></ul></li></ul></li></ul>
@@ -209,29 +209,29 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 <h2 id="additional-talking-points">Additional talking points</h2>
 <div class="note"><p>Additional topics to dive into, depending on the problem scope and time remaining.</p></div>
 <h3 id="sql-scaling-patterns">SQL scaling patterns</h3>
-<ul><li>Read replicas (<span class="url">https://github.com/donnemartin/system-design-primer#master-slave-replication</span>)</li><li>Federation (<span class="url">https://github.com/donnemartin/system-design-primer#federation</span>)</li><li>Sharding (<span class="url">https://github.com/donnemartin/system-design-primer#sharding</span>)</li><li>Denormalization (<span class="url">https://github.com/donnemartin/system-design-primer#denormalization</span>)</li><li>SQL Tuning (<span class="url">https://github.com/donnemartin/system-design-primer#sql-tuning</span>)</li></ul>
+<ul><li><a href="../database.html#master-slave-replication">Read replicas</a></li><li><a href="../database.html#federation">Federation</a></li><li><a href="../database.html#sharding">Sharding</a></li><li><a href="../database.html#denormalization">Denormalization</a></li><li><a href="../database.html#sql-tuning">SQL Tuning</a></li></ul>
 <h4 id="nosql">NoSQL</h4>
-<ul><li>Key-value store (<span class="url">https://github.com/donnemartin/system-design-primer#key-value-store</span>)</li><li>Document store (<span class="url">https://github.com/donnemartin/system-design-primer#document-store</span>)</li><li>Wide column store (<span class="url">https://github.com/donnemartin/system-design-primer#wide-column-store</span>)</li><li>Graph database (<span class="url">https://github.com/donnemartin/system-design-primer#graph-database</span>)</li><li>SQL vs NoSQL (<span class="url">https://github.com/donnemartin/system-design-primer#sql-or-nosql</span>)</li></ul>
+<ul><li><a href="../database.html#key-value-store">Key-value store</a></li><li><a href="../database.html#document-store">Document store</a></li><li><a href="../database.html#wide-column-store">Wide column store</a></li><li><a href="../database.html#graph-database">Graph database</a></li><li><a href="../database.html#sql-or-nosql">SQL vs NoSQL</a></li></ul>
 <h3 id="caching">Caching</h3>
 <ul><li>Where to cache
-<ul><li>Client caching (<span class="url">https://github.com/donnemartin/system-design-primer#client-caching</span>)</li><li>CDN caching (<span class="url">https://github.com/donnemartin/system-design-primer#cdn-caching</span>)</li><li>Web server caching (<span class="url">https://github.com/donnemartin/system-design-primer#web-server-caching</span>)</li><li>Database caching (<span class="url">https://github.com/donnemartin/system-design-primer#database-caching</span>)</li><li>Application caching (<span class="url">https://github.com/donnemartin/system-design-primer#application-caching</span>)</li></ul></li><li>What to cache
-<ul><li>Caching at the database query level (<span class="url">https://github.com/donnemartin/system-design-primer#caching-at-the-database-query-level</span>)</li><li>Caching at the object level (<span class="url">https://github.com/donnemartin/system-design-primer#caching-at-the-object-level</span>)</li></ul></li><li>When to update the cache
-<ul><li>Cache-aside (<span class="url">https://github.com/donnemartin/system-design-primer#cache-aside</span>)</li><li>Write-through (<span class="url">https://github.com/donnemartin/system-design-primer#write-through</span>)</li><li>Write-behind (write-back) (<span class="url">https://github.com/donnemartin/system-design-primer#write-behind-write-back</span>)</li><li>Refresh ahead (<span class="url">https://github.com/donnemartin/system-design-primer#refresh-ahead</span>)</li></ul></li></ul>
+<ul><li><a href="../cache.html#client-caching">Client caching</a></li><li><a href="../cache.html#cdn-caching">CDN caching</a></li><li><a href="../cache.html#web-server-caching">Web server caching</a></li><li><a href="../cache.html#database-caching">Database caching</a></li><li><a href="../cache.html#application-caching">Application caching</a></li></ul></li><li>What to cache
+<ul><li><a href="../cache.html#caching-at-the-database-query-level">Caching at the database query level</a></li><li><a href="../cache.html#caching-at-the-object-level">Caching at the object level</a></li></ul></li><li>When to update the cache
+<ul><li><a href="../cache.html#cache-aside">Cache-aside</a></li><li><a href="../cache.html#write-through">Write-through</a></li><li><a href="../cache.html#write-behind-write-back">Write-behind (write-back)</a></li><li><a href="../cache.html#refresh-ahead">Refresh ahead</a></li></ul></li></ul>
 <h3 id="asynchronism-and-microservices">Asynchronism and microservices</h3>
-<ul><li>Message queues (<span class="url">https://github.com/donnemartin/system-design-primer#message-queues</span>)</li><li>Task queues (<span class="url">https://github.com/donnemartin/system-design-primer#task-queues</span>)</li><li>Back pressure (<span class="url">https://github.com/donnemartin/system-design-primer#back-pressure</span>)</li><li>Microservices (<span class="url">https://github.com/donnemartin/system-design-primer#microservices</span>)</li></ul>
+<ul><li><a href="../asynchronism.html#message-queues">Message queues</a></li><li><a href="../asynchronism.html#task-queues">Task queues</a></li><li><a href="../asynchronism.html#back-pressure">Back pressure</a></li><li><a href="../application-layer.html#microservices">Microservices</a></li></ul>
 <h3 id="communications">Communications</h3>
 <ul><li>Discuss tradeoffs:
-<ul><li>External communication with clients - HTTP APIs following REST (<span class="url">https://github.com/donnemartin/system-design-primer#representational-state-transfer-rest</span>)</li><li>Internal communications - RPC (<span class="url">https://github.com/donnemartin/system-design-primer#remote-procedure-call-rpc</span>)</li></ul></li><li>Service discovery (<span class="url">https://github.com/donnemartin/system-design-primer#service-discovery</span>)</li></ul>
+<ul><li>External communication with clients - <a href="../communication.html#representational-state-transfer-rest">HTTP APIs following REST</a></li><li>Internal communications - <a href="../communication.html#remote-procedure-call-rpc">RPC</a></li></ul></li><li><a href="../application-layer.html#service-discovery">Service discovery</a></li></ul>
 <h3 id="security">Security</h3>
-<p>Refer to the security section (<span class="url">https://github.com/donnemartin/system-design-primer#security</span>).</p>
+<p>Refer to the <a href="../security.html">security section</a>.</p>
 <h3 id="latency-numbers">Latency numbers</h3>
-<p>See Latency numbers every programmer should know (<span class="url">https://github.com/donnemartin/system-design-primer#latency-numbers-every-programmer-should-know</span>).</p>
+<p>See <a href="../appendix.html#latency-numbers-every-programmer-should-know">Latency numbers every programmer should know</a>.</p>
 <h3 id="ongoing">Ongoing</h3>
 <ul><li>Continue benchmarking and monitoring your system to address bottlenecks as they come up</li><li>Scaling is an iterative process</li></ul>
 <h2 id="diagrams-in-the-source">Diagrams in the source</h2>
 <figure><img src="images/scaling_aws.png" alt="scaling_aws.png"/><figcaption>scaling_aws.png</figcaption></figure><figure><img src="images/scaling_aws_1.png" alt="scaling_aws_1.png"/><figcaption>scaling_aws_1.png</figcaption></figure><figure><img src="images/scaling_aws_2.png" alt="scaling_aws_2.png"/><figcaption>scaling_aws_2.png</figcaption></figure><figure><img src="images/scaling_aws_3.png" alt="scaling_aws_3.png"/><figcaption>scaling_aws_3.png</figcaption></figure><figure><img src="images/scaling_aws_4.png" alt="scaling_aws_4.png"/><figcaption>scaling_aws_4.png</figcaption></figure><figure><img src="images/scaling_aws_5.png" alt="scaling_aws_5.png"/><figcaption>scaling_aws_5.png</figcaption></figure><figure><img src="images/scaling_aws_6.png" alt="scaling_aws_6.png"/><figcaption>scaling_aws_6.png</figcaption></figure><figure><img src="images/scaling_aws_7.png" alt="scaling_aws_7.png"/><figcaption>scaling_aws_7.png</figcaption></figure>
 <nav class="pager"><a href="sales-rank.html">← Design Amazon's sales rank by category feature</a><a href="../object-oriented/hash-table.html">Design a hash map →</a></nav>
-<footer>The System Design Primer by Donne Martin, licensed under CC BY 4.0. Imported unchanged in substance from revision <code>ae9bbd7b0</code> by <code>library/system-design-src/build.py</code>.</footer>
+<footer>The System Design Primer by Donne Martin, licensed under <a href="../license.html">CC BY 4.0</a> (creativecommons.org/licenses/by/4.0). Adapted for offline reading from revision <code>ae9bbd7b0</code> by <code>library/system-design-src/build.py</code>; see its NOTICE.md for the changes.</footer>
 </main>
 </body>
 </html>

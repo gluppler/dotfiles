@@ -61,11 +61,11 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 </style>
 </head>
 <body>
-<header class="bar"><a class="site" href="../../../../../index.html">Library</a><a href="../../system-design-reference/index.html">System Design</a><a href="../index.html">Primer</a><span class="grow"></span><a href="web-crawler.html">← previous</a><a href="social-graph.html">next →</a></header>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">System Design</a><a href="../index.html">Primer</a><span class="grow"></span><a href="web-crawler.html">← previous</a><a href="social-graph.html">next →</a></header>
 <main>
 <h1>Design Mint.com</h1>
 <ul class="toc"><li><a href="#step-1-outline-use-cases-and-constraints">Step 1: Outline use cases and constraints</a></li><li><a href="#step-2-create-a-high-level-design">Step 2: Create a high level design</a></li><li><a href="#step-3-design-core-components">Step 3: Design core components</a></li><li><a href="#step-4-scale-the-design">Step 4: Scale the design</a></li><li><a href="#additional-talking-points">Additional talking points</a></li></ul>
-<p><em>Note: This document links directly to relevant areas found in the system design topics (<span class="url">https://github.com/donnemartin/system-design-primer#index-of-system-design-topics</span>) to avoid duplication.  Refer to the linked content for general talking points, tradeoffs, and alternatives.</em></p>
+<p><em>Note: This document links directly to relevant areas found in the <a href="../index-of-system-design-topics.html">system design topics</a> to avoid duplication.  Refer to the linked content for general talking points, tradeoffs, and alternatives.</em></p>
 <h2 id="step-1-outline-use-cases-and-constraints">Step 1: Outline use cases and constraints</h2>
 <div class="note"><p>Gather requirements and scope the problem. Ask questions to clarify use cases and constraints. Discuss assumptions.</p></div>
 <p>Without an interviewer to address clarifying questions, we'll define some use cases and constraints.</p>
@@ -97,8 +97,8 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 <h2 id="step-3-design-core-components">Step 3: Design core components</h2>
 <div class="note"><p>Dive into details for each core component.</p></div>
 <h3 id="use-case-user-connects-to-a-financial-account">Use case: User connects to a financial account</h3>
-<p>We could store info on the 10 million users in a relational database (<span class="url">https://github.com/donnemartin/system-design-primer#relational-database-management-system-rdbms</span>).  We should discuss the use cases and tradeoffs between choosing SQL or NoSQL (<span class="url">https://github.com/donnemartin/system-design-primer#sql-or-nosql</span>).</p>
-<ul><li>The <strong>Client</strong> sends a request to the <strong>Web Server</strong>, running as a reverse proxy (<span class="url">https://github.com/donnemartin/system-design-primer#reverse-proxy-web-server</span>)</li><li>The <strong>Web Server</strong> forwards the request to the <strong>Accounts API</strong> server</li><li>The <strong>Accounts API</strong> server updates the <strong>SQL Database</strong> <code>accounts</code> table with the newly entered account info</li></ul>
+<p>We could store info on the 10 million users in a <a href="../database.html#relational-database-management-system-rdbms">relational database</a>.  We should discuss the <a href="../database.html#sql-or-nosql">use cases and tradeoffs between choosing SQL or NoSQL</a>.</p>
+<ul><li>The <strong>Client</strong> sends a request to the <strong>Web Server</strong>, running as a <a href="../reverse-proxy-web-server.html">reverse proxy</a></li><li>The <strong>Web Server</strong> forwards the request to the <strong>Accounts API</strong> server</li><li>The <strong>Accounts API</strong> server updates the <strong>SQL Database</strong> <code>accounts</code> table with the newly entered account info</li></ul>
 <p><strong>Clarify with your interviewer how much code you are expected to write</strong>.</p>
 <p>The <code>accounts</code> table could have the following structure:</p>
 <pre><code>id int NOT NULL AUTO_INCREMENT
@@ -110,19 +110,19 @@ account_password_hash char(64) NOT NULL
 user_id int NOT NULL
 PRIMARY KEY(id)
 FOREIGN KEY(user_id) REFERENCES users(id)</code></pre>
-<p>We'll create an index (<span class="url">https://github.com/donnemartin/system-design-primer#use-good-indices</span>) on <code>id</code>, <code>user_id </code>, and <code>created_at</code> to speed up lookups (log-time instead of scanning the entire table) and to keep the data in memory.  Reading 1 MB sequentially from memory takes about 250 microseconds, while reading from SSD takes 4x and from disk takes 80x longer. 1 (<span class="url">https://github.com/donnemartin/system-design-primer#latency-numbers-every-programmer-should-know</span>)</p>
-<p>We'll use a public <strong>REST API</strong> (<span class="url">https://github.com/donnemartin/system-design-primer#representational-state-transfer-rest</span>):</p>
+<p>We'll create an <a href="../database.html#use-good-indices">index</a> on <code>id</code>, <code>user_id </code>, and <code>created_at</code> to speed up lookups (log-time instead of scanning the entire table) and to keep the data in memory.  Reading 1 MB sequentially from memory takes about 250 microseconds, while reading from SSD takes 4x and from disk takes 80x longer. <a href="../appendix.html#latency-numbers-every-programmer-should-know">1</a></p>
+<p>We'll use a public <a href="../communication.html#representational-state-transfer-rest"><strong>REST API</strong></a>:</p>
 <pre><code>$ curl -X POST --data '{ "user_id": "foo", "account_url": "bar", \
     "account_login": "baz", "account_password": "qux" }' \
     https://mint.com/api/v1/account</code></pre>
-<p>For internal communications, we could use Remote Procedure Calls (<span class="url">https://github.com/donnemartin/system-design-primer#remote-procedure-call-rpc</span>).</p>
+<p>For internal communications, we could use <a href="../communication.html#remote-procedure-call-rpc">Remote Procedure Calls</a>.</p>
 <p>Next, the service extracts transactions from the account.</p>
 <h3 id="use-case-service-extracts-transactions-from-the-account">Use case: Service extracts transactions from the account</h3>
 <p>We'll want to extract information from an account in these cases:</p>
 <ul><li>The user first links the account</li><li>The user manually refreshes the account</li><li>Automatically each day for users who have been active in the past 30 days</li></ul>
 <p>Data flow:</p>
 <ul><li>The <strong>Client</strong> sends a request to the <strong>Web Server</strong></li><li>The <strong>Web Server</strong> forwards the request to the <strong>Accounts API</strong> server</li><li>The <strong>Accounts API</strong> server places a job on a <strong>Queue</strong> such as Amazon SQS (<span class="url">https://aws.amazon.com/sqs/</span>) or RabbitMQ (<span class="url">https://www.rabbitmq.com/</span>)
-<ul><li>Extracting transactions could take awhile, we'd probably want to do this asynchronously with a queue (<span class="url">https://github.com/donnemartin/system-design-primer#asynchronism</span>), although this introduces additional complexity</li></ul></li><li>The <strong>Transaction Extraction Service</strong> does the following:
+<ul><li>Extracting transactions could take awhile, we'd probably want to do this <a href="../asynchronism.html">asynchronously with a queue</a>, although this introduces additional complexity</li></ul></li><li>The <strong>Transaction Extraction Service</strong> does the following:
 <ul><li>Pulls from the <strong>Queue</strong> and extracts transactions for the given account from the financial institution, storing the results as raw log files in the <strong>Object Store</strong></li><li>Uses the <strong>Category Service</strong> to categorize each transaction</li><li>Uses the <strong>Budget Service</strong> to calculate aggregate monthly spending by category
 <ul><li>The <strong>Budget Service</strong> uses the <strong>Notification Service</strong> to let users know if they are nearing or have exceeded their budget</li></ul></li><li>Updates the <strong>SQL Database</strong> <code>transactions</code> table with categorized transactions</li><li>Updates the <strong>SQL Database</strong> <code>monthly_spending</code> table with aggregate monthly spending by category</li><li>Notifies the user the transactions have completed through the <strong>Notification Service</strong>:
 <ul><li>Uses a <strong>Queue</strong> (not pictured) to asynchronously send out notifications</li></ul></li></ul></li></ul>
@@ -134,7 +134,7 @@ amount decimal NOT NULL
 user_id int NOT NULL
 PRIMARY KEY(id)
 FOREIGN KEY(user_id) REFERENCES users(id)</code></pre>
-<p>We'll create an index (<span class="url">https://github.com/donnemartin/system-design-primer#use-good-indices</span>) on <code>id</code>, <code>user_id </code>, and <code>created_at</code>.</p>
+<p>We'll create an <a href="../database.html#use-good-indices">index</a> on <code>id</code>, <code>user_id </code>, and <code>created_at</code>.</p>
 <p>The <code>monthly_spending</code> table could have the following structure:</p>
 <pre><code>id int NOT NULL AUTO_INCREMENT
 month_year date NOT NULL
@@ -143,7 +143,7 @@ amount decimal NOT NULL
 user_id int NOT NULL
 PRIMARY KEY(id)
 FOREIGN KEY(user_id) REFERENCES users(id)</code></pre>
-<p>We'll create an index (<span class="url">https://github.com/donnemartin/system-design-primer#use-good-indices</span>) on <code>id</code> and <code>user_id </code>.</p>
+<p>We'll create an <a href="../database.html#use-good-indices">index</a> on <code>id</code> and <code>user_id </code>.</p>
 <h4 id="category-service">Category service</h4>
 <p>For the <strong>Category Service</strong>, we can seed a seller-to-category dictionary with the most popular sellers.  If we estimate 50,000 sellers and estimate each entry to take less than 255 bytes, the dictionary would only take about 12 MB of memory.</p>
 <p><strong>Clarify with your interviewer how much code you are expected to write</strong>.</p>
@@ -264,8 +264,8 @@ seller_category_map['Target'] = DefaultCategories.SHOPPING
 <p>State you would 1) <strong>Benchmark/Load Test</strong>, 2) <strong>Profile</strong> for bottlenecks 3) address bottlenecks while evaluating alternatives and trade-offs, and 4) repeat.  See <a href="scaling-aws.html">Design a system that scales to millions of users on AWS</a> as a sample on how to iteratively scale the initial design.</p>
 <p>It's important to discuss what bottlenecks you might encounter with the initial design and how you might address each of them.  For example, what issues are addressed by adding a <strong>Load Balancer</strong> with multiple <strong>Web Servers</strong>?  <strong>CDN</strong>?  <strong>Master-Slave Replicas</strong>?  What are the alternatives and <strong>Trade-Offs</strong> for each?</p>
 <p>We'll introduce some components to complete the design and to address scalability issues.  Internal load balancers are not shown to reduce clutter.</p>
-<p><em>To avoid repeating discussions</em>, refer to the following system design topics (<span class="url">https://github.com/donnemartin/system-design-primer#index-of-system-design-topics</span>) for main talking points, tradeoffs, and alternatives:</p>
-<ul><li>DNS (<span class="url">https://github.com/donnemartin/system-design-primer#domain-name-system</span>)</li><li>CDN (<span class="url">https://github.com/donnemartin/system-design-primer#content-delivery-network</span>)</li><li>Load balancer (<span class="url">https://github.com/donnemartin/system-design-primer#load-balancer</span>)</li><li>Horizontal scaling (<span class="url">https://github.com/donnemartin/system-design-primer#horizontal-scaling</span>)</li><li>Web server (reverse proxy) (<span class="url">https://github.com/donnemartin/system-design-primer#reverse-proxy-web-server</span>)</li><li>API server (application layer) (<span class="url">https://github.com/donnemartin/system-design-primer#application-layer</span>)</li><li>Cache (<span class="url">https://github.com/donnemartin/system-design-primer#cache</span>)</li><li>Relational database management system (RDBMS) (<span class="url">https://github.com/donnemartin/system-design-primer#relational-database-management-system-rdbms</span>)</li><li>SQL write master-slave failover (<span class="url">https://github.com/donnemartin/system-design-primer#fail-over</span>)</li><li>Master-slave replication (<span class="url">https://github.com/donnemartin/system-design-primer#master-slave-replication</span>)</li><li>Asynchronism (<span class="url">https://github.com/donnemartin/system-design-primer#asynchronism</span>)</li><li>Consistency patterns (<span class="url">https://github.com/donnemartin/system-design-primer#consistency-patterns</span>)</li><li>Availability patterns (<span class="url">https://github.com/donnemartin/system-design-primer#availability-patterns</span>)</li></ul>
+<p><em>To avoid repeating discussions</em>, refer to the following <a href="../index-of-system-design-topics.html">system design topics</a> for main talking points, tradeoffs, and alternatives:</p>
+<ul><li><a href="../domain-name-system.html">DNS</a></li><li><a href="../content-delivery-network.html">CDN</a></li><li><a href="../load-balancer.html">Load balancer</a></li><li><a href="../load-balancer.html#horizontal-scaling">Horizontal scaling</a></li><li><a href="../reverse-proxy-web-server.html">Web server (reverse proxy)</a></li><li><a href="../application-layer.html">API server (application layer)</a></li><li><a href="../cache.html">Cache</a></li><li><a href="../database.html#relational-database-management-system-rdbms">Relational database management system (RDBMS)</a></li><li><a href="../availability-patterns.html#fail-over">SQL write master-slave failover</a></li><li><a href="../database.html#master-slave-replication">Master-slave replication</a></li><li><a href="../asynchronism.html">Asynchronism</a></li><li><a href="../consistency-patterns.html">Consistency patterns</a></li><li><a href="../availability-patterns.html">Availability patterns</a></li></ul>
 <p>We'll add an additional use case: <strong>User</strong> accesses summaries and transactions.</p>
 <p>User sessions, aggregate stats by category, and recent transactions could be placed in a <strong>Memory Cache</strong> such as Redis or Memcached.</p>
 <ul><li>The <strong>Client</strong> sends a read request to the <strong>Web Server</strong></li><li>The <strong>Web Server</strong> forwards the request to the <strong>Read API</strong> server
@@ -274,31 +274,31 @@ seller_category_map['Target'] = DefaultCategories.SHOPPING
 <ul><li>If the url is in the <strong>Memory Cache</strong>, returns the cached contents</li><li>Else
 <ul><li>If the url is in the <strong>SQL Database</strong>, fetches the contents
 <ul><li>Updates the <strong>Memory Cache</strong> with the contents</li></ul></li></ul></li></ul></li></ul></li></ul>
-<p>Refer to When to update the cache (<span class="url">https://github.com/donnemartin/system-design-primer#when-to-update-the-cache</span>) for tradeoffs and alternatives.  The approach above describes cache-aside (<span class="url">https://github.com/donnemartin/system-design-primer#cache-aside</span>).</p>
+<p>Refer to <a href="../cache.html#when-to-update-the-cache">When to update the cache</a> for tradeoffs and alternatives.  The approach above describes <a href="../cache.html#cache-aside">cache-aside</a>.</p>
 <p>Instead of keeping the <code>monthly_spending</code> aggregate table in the <strong>SQL Database</strong>, we could create a separate <strong>Analytics Database</strong> using a data warehousing solution such as Amazon Redshift or Google BigQuery.</p>
 <p>We might only want to store a month of <code>transactions</code> data in the database, while storing the rest in a data warehouse or in an <strong>Object Store</strong>.  An <strong>Object Store</strong> such as Amazon S3 can comfortably handle the constraint of 250 GB of new content per month.</p>
 <p>To address the 200 <em>average</em> read requests per second (higher at peak), traffic for popular content should be handled by the <strong>Memory Cache</strong> instead of the database.  The <strong>Memory Cache</strong> is also useful for handling the unevenly distributed traffic and traffic spikes.  The <strong>SQL Read Replicas</strong> should be able to handle the cache misses, as long as the replicas are not bogged down with replicating writes.</p>
 <p>2,000 <em>average</em> transaction writes per second (higher at peak) might be tough for a single <strong>SQL Write Master-Slave</strong>.  We might need to employ additional SQL scaling patterns:</p>
-<ul><li>Federation (<span class="url">https://github.com/donnemartin/system-design-primer#federation</span>)</li><li>Sharding (<span class="url">https://github.com/donnemartin/system-design-primer#sharding</span>)</li><li>Denormalization (<span class="url">https://github.com/donnemartin/system-design-primer#denormalization</span>)</li><li>SQL Tuning (<span class="url">https://github.com/donnemartin/system-design-primer#sql-tuning</span>)</li></ul>
+<ul><li><a href="../database.html#federation">Federation</a></li><li><a href="../database.html#sharding">Sharding</a></li><li><a href="../database.html#denormalization">Denormalization</a></li><li><a href="../database.html#sql-tuning">SQL Tuning</a></li></ul>
 <p>We should also consider moving some data to a <strong>NoSQL Database</strong>.</p>
 <h2 id="additional-talking-points">Additional talking points</h2>
 <div class="note"><p>Additional topics to dive into, depending on the problem scope and time remaining.</p></div>
 <h4 id="nosql">NoSQL</h4>
-<ul><li>Key-value store (<span class="url">https://github.com/donnemartin/system-design-primer#key-value-store</span>)</li><li>Document store (<span class="url">https://github.com/donnemartin/system-design-primer#document-store</span>)</li><li>Wide column store (<span class="url">https://github.com/donnemartin/system-design-primer#wide-column-store</span>)</li><li>Graph database (<span class="url">https://github.com/donnemartin/system-design-primer#graph-database</span>)</li><li>SQL vs NoSQL (<span class="url">https://github.com/donnemartin/system-design-primer#sql-or-nosql</span>)</li></ul>
+<ul><li><a href="../database.html#key-value-store">Key-value store</a></li><li><a href="../database.html#document-store">Document store</a></li><li><a href="../database.html#wide-column-store">Wide column store</a></li><li><a href="../database.html#graph-database">Graph database</a></li><li><a href="../database.html#sql-or-nosql">SQL vs NoSQL</a></li></ul>
 <h3 id="caching">Caching</h3>
 <ul><li>Where to cache
-<ul><li>Client caching (<span class="url">https://github.com/donnemartin/system-design-primer#client-caching</span>)</li><li>CDN caching (<span class="url">https://github.com/donnemartin/system-design-primer#cdn-caching</span>)</li><li>Web server caching (<span class="url">https://github.com/donnemartin/system-design-primer#web-server-caching</span>)</li><li>Database caching (<span class="url">https://github.com/donnemartin/system-design-primer#database-caching</span>)</li><li>Application caching (<span class="url">https://github.com/donnemartin/system-design-primer#application-caching</span>)</li></ul></li><li>What to cache
-<ul><li>Caching at the database query level (<span class="url">https://github.com/donnemartin/system-design-primer#caching-at-the-database-query-level</span>)</li><li>Caching at the object level (<span class="url">https://github.com/donnemartin/system-design-primer#caching-at-the-object-level</span>)</li></ul></li><li>When to update the cache
-<ul><li>Cache-aside (<span class="url">https://github.com/donnemartin/system-design-primer#cache-aside</span>)</li><li>Write-through (<span class="url">https://github.com/donnemartin/system-design-primer#write-through</span>)</li><li>Write-behind (write-back) (<span class="url">https://github.com/donnemartin/system-design-primer#write-behind-write-back</span>)</li><li>Refresh ahead (<span class="url">https://github.com/donnemartin/system-design-primer#refresh-ahead</span>)</li></ul></li></ul>
+<ul><li><a href="../cache.html#client-caching">Client caching</a></li><li><a href="../cache.html#cdn-caching">CDN caching</a></li><li><a href="../cache.html#web-server-caching">Web server caching</a></li><li><a href="../cache.html#database-caching">Database caching</a></li><li><a href="../cache.html#application-caching">Application caching</a></li></ul></li><li>What to cache
+<ul><li><a href="../cache.html#caching-at-the-database-query-level">Caching at the database query level</a></li><li><a href="../cache.html#caching-at-the-object-level">Caching at the object level</a></li></ul></li><li>When to update the cache
+<ul><li><a href="../cache.html#cache-aside">Cache-aside</a></li><li><a href="../cache.html#write-through">Write-through</a></li><li><a href="../cache.html#write-behind-write-back">Write-behind (write-back)</a></li><li><a href="../cache.html#refresh-ahead">Refresh ahead</a></li></ul></li></ul>
 <h3 id="asynchronism-and-microservices">Asynchronism and microservices</h3>
-<ul><li>Message queues (<span class="url">https://github.com/donnemartin/system-design-primer#message-queues</span>)</li><li>Task queues (<span class="url">https://github.com/donnemartin/system-design-primer#task-queues</span>)</li><li>Back pressure (<span class="url">https://github.com/donnemartin/system-design-primer#back-pressure</span>)</li><li>Microservices (<span class="url">https://github.com/donnemartin/system-design-primer#microservices</span>)</li></ul>
+<ul><li><a href="../asynchronism.html#message-queues">Message queues</a></li><li><a href="../asynchronism.html#task-queues">Task queues</a></li><li><a href="../asynchronism.html#back-pressure">Back pressure</a></li><li><a href="../application-layer.html#microservices">Microservices</a></li></ul>
 <h3 id="communications">Communications</h3>
 <ul><li>Discuss tradeoffs:
-<ul><li>External communication with clients - HTTP APIs following REST (<span class="url">https://github.com/donnemartin/system-design-primer#representational-state-transfer-rest</span>)</li><li>Internal communications - RPC (<span class="url">https://github.com/donnemartin/system-design-primer#remote-procedure-call-rpc</span>)</li></ul></li><li>Service discovery (<span class="url">https://github.com/donnemartin/system-design-primer#service-discovery</span>)</li></ul>
+<ul><li>External communication with clients - <a href="../communication.html#representational-state-transfer-rest">HTTP APIs following REST</a></li><li>Internal communications - <a href="../communication.html#remote-procedure-call-rpc">RPC</a></li></ul></li><li><a href="../application-layer.html#service-discovery">Service discovery</a></li></ul>
 <h3 id="security">Security</h3>
-<p>Refer to the security section (<span class="url">https://github.com/donnemartin/system-design-primer#security</span>).</p>
+<p>Refer to the <a href="../security.html">security section</a>.</p>
 <h3 id="latency-numbers">Latency numbers</h3>
-<p>See Latency numbers every programmer should know (<span class="url">https://github.com/donnemartin/system-design-primer#latency-numbers-every-programmer-should-know</span>).</p>
+<p>See <a href="../appendix.html#latency-numbers-every-programmer-should-know">Latency numbers every programmer should know</a>.</p>
 <h3 id="ongoing">Ongoing</h3>
 <ul><li>Continue benchmarking and monitoring your system to address bottlenecks as they come up</li><li>Scaling is an iterative process</li></ul>
 <h2 id="mint-mapreduce-py">Source file: <code>mint_mapreduce.py</code></h2>
@@ -413,7 +413,7 @@ class Budget(object):
 <h2 id="diagrams-in-the-source">Diagrams in the source</h2>
 <figure><img src="images/mint.png" alt="mint.png"/><figcaption>mint.png</figcaption></figure><figure><img src="images/mint_basic.png" alt="mint_basic.png"/><figcaption>mint_basic.png</figcaption></figure>
 <nav class="pager"><a href="web-crawler.html">← Design a web crawler</a><a href="social-graph.html">Design the data structures for a social network →</a></nav>
-<footer>The System Design Primer by Donne Martin, licensed under CC BY 4.0. Imported unchanged in substance from revision <code>ae9bbd7b0</code> by <code>library/system-design-src/build.py</code>.</footer>
+<footer>The System Design Primer by Donne Martin, licensed under <a href="../license.html">CC BY 4.0</a> (creativecommons.org/licenses/by/4.0). Adapted for offline reading from revision <code>ae9bbd7b0</code> by <code>library/system-design-src/build.py</code>; see its NOTICE.md for the changes.</footer>
 </main>
 </body>
 </html>

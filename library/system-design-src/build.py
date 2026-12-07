@@ -22,8 +22,15 @@ RECORD = 'doc-system-design'
 REVISION = 'ae9bbd7b02d90b9866215de185217d33f39ab733'
 PREFIX = f'system-design-primer-{REVISION}/'
 TITLE = 'The System Design Primer'
-CREDIT = (f'{TITLE} by Donne Martin, licensed under CC BY 4.0. Imported unchanged in substance from revision '
-          f'<code>{REVISION[:9]}</code> by <code>library/system-design-src/build.py</code>.')
+UNIMPORTED = {'CONTRIBUTING.md', 'README-ja.md', 'README-zh-Hans.md', 'README-zh-TW.md', 'TRANSLATIONS.md'}
+UPSTREAM = re.compile(r'https?://github\.com/donnemartin/system-design-primer(?:/(?:blob|tree)/master/([^#?]*))?/?(?:#(.*))?$')
+
+
+def credit(file):
+    licence = posixpath.relpath('primer/license.html', posixpath.dirname(file))
+    return (f'{TITLE} by Donne Martin, licensed under <a href="{licence}">CC BY 4.0</a> '
+            f'(creativecommons.org/licenses/by/4.0). Adapted for offline reading from revision '
+            f'<code>{REVISION[:9]}</code> by <code>library/system-design-src/build.py</code>; see its NOTICE.md for the changes.')
 SOLUTIONS = ['pastebin', 'twitter', 'web_crawler', 'mint', 'social_graph', 'query_cache', 'sales_rank', 'scaling_aws']
 DESIGNS = ['hash_table', 'lru_cache', 'call_center', 'deck_of_cards', 'parking_lot', 'online_chat']
 IMAGE = re.compile(r'\.(png|jpe?g|gif)$', re.I)
@@ -54,9 +61,12 @@ def html_blocks(text):
         if cap:
             link = re.match(r'\s*<a href="?([^">\s]+)"?>(.*?)</a>\s*$', cap.group(1), re.S)
             caption = f'{link.group(2).strip()} <{link.group(1)}>' if link else cap.group(1).strip()
-        return f'\n::image {src.group(1) if src else ""}|{caption}\n'
+        if not src:
+            return f'\n<i>{caption}</i>\n' if caption else '\n'
+        return f'\n::image {src.group(1)}|{caption}\n'
 
     text = re.sub(r'<p align="center">(.*?)</p>', figure, text, flags=re.S)
+    text = re.sub(r'<i>(.*?) <((?:https?)://[^>\s]+)></i>', r'*\1 <\2>*', text).replace(':+1:', '\U0001F44D')
     text = re.sub(r'<sup><a href="?([^">\s]+)"?>(.*?)</a></sup>', r' [\2](\1)', text)
     text = re.sub(r'!\[([^\]]*)\]\(([^)\s]+)\)', lambda m: f'\n::image {m.group(2)}|{m.group(1)}\n', text)
     return text.replace('<br/>', '').replace('<br>', '')
@@ -123,15 +133,22 @@ class PrimerPage(notes.Page):
         return posixpath.relpath(target, posixpath.dirname(self.output))
 
     def target(self, address):
+        upstream = UPSTREAM.match(address)
+        if upstream:
+            path, frag = (upstream.group(1) or 'README.md').rstrip('/'), upstream.group(2) or ''
+            if (path, frag.lower()) in self.anchors or (not frag and path in self.files):
+                return self.local(path, frag, address)
         if re.match(r'[a-zA-Z][a-zA-Z0-9+.-]*:', address):
             return None
         path, _, frag = address.partition('#')
         if not path and frag:
             path = self.source
-        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(self.source), path))
+        return self.local(posixpath.normpath(posixpath.join(posixpath.dirname(self.source), path)), frag, address)
+
+    def local(self, resolved, frag, address):
         if frag and (resolved, frag.lower()) in self.anchors:
             page, sid = self.anchors[(resolved, frag.lower())]
-            return self.relative(page) + f'#{sid}'
+            return self.relative(page) + (f'#{sid}' if sid else '')
         if resolved in self.files:
             return self.relative(self.files[resolved])
         if resolved in self.images:
@@ -281,14 +298,15 @@ def build(archive):
         page = PrimerPage(source, file, anchors, targets, images)
         body = page.blocks(normalize(html_blocks(text)).split('\n'))
         rendered[file] = (page, body)
-    missing = [f'{file}: {addr}' for file, (page, _) in rendered.items() for addr in page.missing]
+    missing = [f'{file}: {addr}' for file, (page, _) in rendered.items() for addr in page.dropped
+               if addr.partition('#')[0].rsplit('/', 1)[-1] not in UNIMPORTED]
     if missing:
         raise ValueError('Broken local links:\n' + '\n'.join(missing))
 
-    for source in files:
-        if source.startswith('solutions/system_design/') and source.endswith('.py') and not source.endswith('__init__.py'):
-            folder = source.split('/')[2]
-            file = targets[f'solutions/system_design/{folder}']
+    for source in sorted(files):
+        if source.startswith('solutions/') and source.endswith('.py') and not source.endswith('__init__.py'):
+            folder = '/'.join(source.split('/')[:3])
+            file = targets[folder]
             page, body = rendered[file]
             rendered[file] = (page, body + f'\n<h2 id="{attr(slug(source.rsplit("/", 1)[-1]))}">Source file: <code>{esc(source.rsplit("/", 1)[-1])}</code></h2>'
                               f'\n<pre><code>{esc(files[source].decode("utf-8").rstrip())}</code></pre>')
@@ -298,6 +316,11 @@ def build(archive):
         diagrams = [n for n in sorted(files) if n.startswith(f'solutions/system_design/{name}/') and IMAGE.search(n)]
         figs = ''.join(figure_html(posixpath.relpath(images[n], posixpath.dirname(file)), esc(n.rsplit('/', 1)[-1])) for n in diagrams)
         rendered[file] = (page, body + f'\n<h2 id="diagrams-in-the-source">Diagrams in the source</h2>\n{figs}')
+
+    guide = next(f for f, h, s in order if h == 'Study guide')
+    page, body = rendered[guide]
+    rendered[guide] = (page, body + '\n' + figure_html(posixpath.relpath(images['resources/study_guide.png'], posixpath.dirname(guide)),
+                                                      'Study guide diagram from <code>resources/study_guide.png</code>'))
 
     titles = {file: (heading if source is None else page_text[file][1]) for file, heading, source in order}
     for k, (file, _, _) in enumerate(order):
@@ -311,15 +334,15 @@ def build(archive):
 
         h2 = [(sid, text) for level, sid, text in page.heads if level == 2]
         toc = '<ul class="toc">' + ''.join(f'<li><a href="#{attr(sid)}">{page.inline(t)}</a></li>' for sid, t in h2) + '</ul>' if h2 else ''
-        bar = (go('LIBRARY_ROOT', 'Library', ' class="site"') + go('system-design-reference/index.html', 'System Design')
+        bar = (go('../index.html', 'Library', ' class="site"') + go('index.html', 'System Design')
                + go('primer/index.html', 'Primer') + '<span class="grow"></span>')
         bar += (go(before, '← previous') if before else '') + (go(after, 'next →') if after else '')
         pager = ('<nav class="pager">' + (go(before, f'← {esc(titles[before])}') if before else '<span></span>')
                  + (go(after, f'{esc(titles[after])} →') if after else '<span></span>') + '</nav>')
-        pages[file] = document(title, bar, f'<h1>{page.inline(title)}</h1>\n{toc}\n{body}\n{pager}', CREDIT, css=NOTE_CSS)
+        pages[file] = document(title, bar, f'<h1>{page.inline(title)}</h1>\n{toc}\n{body}\n{pager}', credit(file), css=NOTE_CSS)
 
     index = PrimerPage('README.md', 'primer/index.html', anchors, targets, images)
-    intro_body = index.blocks(normalize(html_blocks('\n'.join(intro[1:] if intro and intro[0].startswith('# ') else intro))).split('\n'))
+    intro_body = index.blocks(normalize(html_blocks('\n'.join(l for l in intro if not l.startswith('# ')))).split('\n'))
     groups = [('Primer', [f for f, _, s in order if s is None]),
               ('System design interview solutions', [f for f, _, s in order if s and 'system_design' in s]),
               ('Object-oriented design solutions', [f for f, _, s in order if s and 'object_oriented' in s])]
@@ -327,13 +350,12 @@ def build(archive):
                        + ''.join(f'<li><a href="{attr(posixpath.relpath(f, "primer"))}">{index.inline(titles[f])}</a></li>' for f in items)
                        + '</ul>' for head, items in groups)
     pages['primer/index.html'] = document(
-        TITLE, '<a class="site" href="LIBRARY_ROOT">Library</a><a href="../index.html">System Design</a><span class="grow"></span>',
-        f'<h1>{TITLE}</h1>\n{intro_body}\n<nav class="contents">{contents}</nav>', CREDIT + f' {len(order)} pages.', css=NOTE_CSS)
+        TITLE, '<a class="site" href="../../index.html">Library</a><a href="../index.html">System Design</a><span class="grow"></span>',
+        f'<h1>{TITLE}</h1>\n{intro_body}\n<nav class="contents">{contents}</nav>', credit('primer/index.html') + f' {len(order)} pages.', css=NOTE_CSS)
 
     result = {}
     for file, text in pages.items():
-        root = posixpath.relpath('index.html', posixpath.dirname('system-design-reference/' + file))
-        result['system-design-reference/' + file] = text.replace('LIBRARY_ROOT', root).encode('utf-8')
+        result['system-design-reference/' + file] = text.encode('utf-8')
     for source, out in images.items():
         result['system-design-reference/' + out] = files[source]
     return result
