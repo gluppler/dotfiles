@@ -176,14 +176,27 @@ All agents (Claude Code, Codex CLI, Google Antigravity CLI) must enforce the fol
 
 ## 0019 — Rejection of 500+ MiB / 384–640 MiB RAM floors and mandate for KiB-level footprint overhaul (owner directive, 2026-12-07)
 
-The owner explicitly rejected treating `384–512+ MiB` idle or `640–900 MiB` active as an acceptable floor for a full-featured desktop environment:
+The owner rejected treating 500+ MiB as the lowest achievable idle or active
+memory use for the complete desktop. The earlier MiB figures are interim
+comparison baselines. Continue optimizing the same features and interaction
+quality in both idle and active workloads.
 
-- **Superseded interim baselines:** The numeric MiB ceilings in Decisions `0017` and `0018` (`384`/`512`/`640`/`900 MiB`) are **superseded interim baselines only**, never accepted floors.
-- **KiB-level accounting:** All memory measurements must report kernel footprint (`Slab`/`SReclaimable`/`SUnreclaim`, `PageTables`, `KernelStack`, `Shmem`, `MemTotal - MemAvailable`) and per-process `Pss_Anon`, `Pss_File`, and `Pss_Shmem` in **KiB**.
-- **Architectural overhaul (`phase-20-ultra-low-ram-overhaul`):** Aggressively reduce both idle and active desktop footprint far below the interim baselines with zero compromises on features, Kingdom Hearts visual fidelity, or tear-free/zero-lag interactivity:
-  1. Custom minimal Linux kernel configuration (stripping unused drivers, subsystems, debug, and slab overhead).
-  2. Eliminating always-resident background daemons (socket/on-demand `nix-daemon`, `dbus-broker`, ultra-small `journald` runtime cap, no resident Qt6 `sddm` daemon, direct netlink/sysfs power and audio events without `upowerd`/portal bloat).
-  3. Replacing resident Qt6/QML/V4 `Quickshell` (`55–76 MiB` PSS) with a lean compiled native Wayland `wlr-layer-shell` Kingdom Hearts HUD and native greeter delivering identical visual fidelity and full 12-mechanic interactivity at a fraction of the RAM.
+Report whole-system memory and the available kernel counters in KiB.
+Include `Slab`, `SReclaimable`, `SUnreclaim`, `PageTables`,
+`KernelStack`, `Shmem`, and `MemTotal - MemAvailable`.
+Capture per-process `Pss_Anon`, `Pss_File`, and `Pss_Shmem` when
+the kernel exports them.
+
+The owner confirmed that Quickshell and QML stay in the desktop redesign
+to support dynamic interaction and visual quality. Profile the running shell
+and optimize its component lifetimes, asset loading, and animation work.
+Measure the same visible interactions with the same quality settings before
+and after each change.
+
+Phase 20 can also evaluate kernel configuration and on-demand services.
+Preserve the workstation's capabilities and security protections. Replacing
+any confirmed component requires material evidence and explicit owner approval.
+[Constitution](CONSTITUTION.md)
 
 ## 0020 — Non-negotiable autonomous execution, highest-to-lowest priority ordering, and zero-stall defect queueing (owner directive, 2026-12-07)
 
@@ -210,14 +223,18 @@ The owner found that the designs for the library, the theme and the desktop fail
 1. **Dynamic motion everywhere.** Every visual surface animates its state changes with purposeful motion and has a reduced-motion path. A static render does not pass.
 2. **3D only where it carries information.** Use a third dimension only for equations, algorithms or structures whose meaning needs it. Each 3D figure is listed with its reason.
 3. **Every design must make sense.** Each element has a job a person can name, and the desktop keeps one composition.
-4. **References.** Kingdom Hearts titles and the Re:Collection pack remain the identity. [Hyper Aero](https://github.com/jotaperom/hyper-aero/blob/7a446d33397ba4d66351eae5315b8564efd60e62/assets/screenshots/desktop.png) (GPL-3.0, visual reference only) sets the look of the running desktop. [ProjectNier](https://github.com/minthiex/NierProjectLinux/blob/2dac734bf125c6ac751a3c3cb50678b443f5dbbc/docs/showcase/poster.png) (MIT) sets the menu hierarchy.
+4. **References.** Use the same three base references across all peers.
+   Hyper Aero guides workspace composition, ProjectNier guides the menu
+   hierarchy, and `space_dots` (Golden Era) guides terminal and application
+   window materials. Kingdom Hearts titles and Re:Collection supply the
+   identity. [Pinned references and acceptance checks](proposal/kingdom-hearts-visual-design.md#desktop-look-and-feel-references).
 5. **Enforcement.** [design-quality-gate.md](engineering/design-quality-gate.md) defines the rules. `tools/check_design.py` enforces them against [design-quality.json](engineering/design-quality.json). Known violations are tracked as queued tasks and can only shrink.
 
 **Peer checklist (recorded by Antigravity for the same directive).**
 
 All peers (Claude Code, Codex CLI, Google Antigravity CLI) must enforce the **[Universal Design & Library Quality Control Checklist](engineering/design-quality-checklist.md)** as a non-negotiable pre-integration gate on every library, mockup, theme, Quickshell/Wayland UI, and dotfiles deliverable:
 
-1. **Dynamic, purposeful animations:** Offline library diagrams must animate physical/signal flow with `draw.py` (`flow`, `flow_by`, `keyframes`, `sampled`, `phases`, `sweep`) honoring `#still` / `prefers-reduced-motion`; environment mockups must carry CSS `@keyframes` with `prefers-reduced-motion`; runtime UI (`modules/home/quickshell/`, native Wayland shell) must use visibility-gated, event-driven motion (`Behavior on`, `NumberAnimation`, `SequentialAnimation`) with zero always-on idle polling timers.
+1. **Dynamic, purposeful animations:** Offline library diagrams must animate physical/signal flow with `draw.py` (`flow`, `flow_by`, `keyframes`, `sampled`, `phases`, `sweep`) honoring `#still` / `prefers-reduced-motion`; environment mockups must carry CSS `@keyframes` with `prefers-reduced-motion`; runtime UI (`modules/home/quickshell/`) must use visibility-gated, event-driven motion (`Behavior on`, `NumberAnimation`, `SequentialAnimation`) with zero always-on idle polling timers.
 2. **Strictly justified Charter A12 3D models:** Include turnable `solid.Model` + `viewer.js` (`page.IN3D`) wherever equations describe spatial geometry (rotations, frames, helices, TEM cross-products, Boolean cubes, lifted `SE(2)` paths), never forcing `z = f(x, y)` paper-fold surfaces and never leaving eligible chapters `21`–`26` without justified 3D geometry.
 3. **Real Kingdom Hearts Re:Collection wallpapers & visual verification:** Mockups for wallpapered screens (`desktop`, `pause`, `greeter`, `limine`, `librewolf`) must load real `<primary_worktree>/kingdom-hearts/Kingdom Hearts ReCollection/Wallpapers/` images via relative path (with drawn fallback when absent and zero committed image bytes), rendered cleanly through `rsvg-convert` PNG inspection and guarded by `tests/test_design_quality_checklist.py`.
 

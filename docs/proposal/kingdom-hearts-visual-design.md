@@ -33,12 +33,12 @@ workloads and preserve the required behavior.
 
 ## Desktop look and feel references
 
-The owner supplied Hyper Aero and ProjectNier as desktop references. Hyper
-Aero shows how the running workspace can feel cohesive with applications
-open. ProjectNier shows how a game-inspired shell can organize real desktop
-actions. The local Kingdom Hearts references guide the Command Menu, HUD,
-typography, selection feedback and motion. Use Niri and Quickshell for the
-desktop implementation.
+Hyper Aero, ProjectNier and `space_dots` are the three base references for
+Claude Code, Codex and Antigravity. Hyper Aero guides workspace composition.
+ProjectNier guides shell navigation. The Golden Era theme in `space_dots`
+guides terminals and application windows. The local Kingdom Hearts material
+guides the Command Menu, HUD, typography, selection feedback and motion.
+Use Niri and Quickshell for the desktop implementation.
 
 **Hyper Aero.** Its desktop capture shows a navy and cyan workspace with
 illuminated edges, segmented workspace and status controls, a right-side
@@ -56,7 +56,33 @@ Keep selection apparent as focus moves between areas and return focus to
 the prior window on dismissal. [Pinned ProjectNier showcase](https://github.com/minthiex/NierProjectLinux/blob/2dac734bf125c6ac751a3c3cb50678b443f5dbbc/docs/showcase/poster.png) ·
 [Shell overview](https://github.com/minthiex/NierProjectLinux/tree/2dac734bf125c6ac751a3c3cb50678b443f5dbbc#projectnier).
 
-Hyper Aero is GPL-3.0 and ProjectNier is MIT. Both serve as visual references. Copy no code from Hyper Aero.
+**`space_dots` (Golden Era).** Use the screenshot's distinction between
+crisp terminal text and a translucent, visibly grainy backdrop. Wallpaper
+detail carries through the terminal background, and a thin edge marks the
+window. The source sets terminal background opacity separately from the
+compositor's grain. The local reference checkout is the `space_dots/`
+sibling of the canonical worktree. The full-display shader bends the
+screen image. The window theme and terminal config account for the
+translucency. Treat those as separate design controls.
+[Desktop screenshot](https://github.com/vdawg-git/space_dots/blob/c7775088bdb07824aeaaf41f25308c71b1f98996/golden%20era%20screenshot.png) ·
+[Terminal configuration](https://github.com/vdawg-git/space_dots/blob/c7775088bdb07824aeaaf41f25308c71b1f98996/kitty/kitty.conf#L1-L12) ·
+[Compositor theme](https://github.com/vdawg-git/space_dots/blob/c7775088bdb07824aeaaf41f25308c71b1f98996/hypr/theme.conf#L1-L39) ·
+[Display shader](https://github.com/vdawg-git/space_dots/blob/c7775088bdb07824aeaaf41f25308c71b1f98996/.other/orig.frag).
+
+| Base reference | Design principle | Application in this desktop |
+| --- | --- | --- |
+| Hyper Aero | Group persistent controls at the edges. Leave an open center. Use light and color to show the active surface. | Keep the workspace strip, sound deck, and telemetry in fixed regions. Give running applications the central workspace and a clear focus edge. |
+| ProjectNier | Route from a top-level section through a left action list to a result. Keep the current action and exit controls visible. | Put tab, action, explanation, and result in stable positions. Show real controls in the work area and use the footer for keyboard hints and return. |
+| `space_dots` | Make the whole display feel curved. Use restrained window borders, transparent terminal fills, material grain, and compact Japanese labels. | Bend the wallpaper, text, window edges, and menus together. Use Japanese with kanji for primary labels. Keep commands, application names, and key names literal. |
+
+Verify the display curvature, pointer alignment, and capture behavior
+in the live Niri design. Review grain and transparency in focused and
+inactive terminal windows over both bright and dark wallpaper. Preserve
+crisp text and keyboard focus when effects are reduced.
+
+Treat the three repositories as visual references. Use the local
+Re:Collection assets and shared palette for the desktop identity.
+
 Every surface must also meet the [design quality gate](../engineering/design-quality-gate.md): purposeful motion on each state change with a reduced-motion path, 3D only where it carries information, and one composition in which every element has a job.
 
 For mockup review, show the resting desktop, a working layout with
