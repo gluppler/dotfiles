@@ -8,6 +8,7 @@ import json
 import os
 import platform
 import re
+import signal
 import subprocess
 from pathlib import Path
 from typing import Any, Iterator
@@ -114,6 +115,14 @@ def parse_component_mib(paths: list[Path], component: str) -> dict[str, Any]:
     }
 
 
+def _vm_artifacts(vm_dir: Path) -> set[Path]:
+    return {
+        path for path in (
+            vm_dir / DISK_FILENAME, vm_dir / EFIVARS_FILENAME, *vm_dir.glob("*.pid"), *vm_dir.glob("*.sock"),
+        ) if path.is_file() or path.is_socket() or path.is_symlink()
+    }
+
+
 @contextmanager
 def vm_session_lock(vm_dir: Path = DEFAULT_VM_DIR, owner: str = "unknown") -> Iterator[Path]:
     vm_dir.mkdir(parents=True, exist_ok=True)
@@ -124,26 +133,30 @@ def vm_session_lock(vm_dir: Path = DEFAULT_VM_DIR, owner: str = "unknown") -> It
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             raise RuntimeError("Another NixOS VM session is already active") from exc
+        existing = _vm_artifacts(vm_dir)
         try:
             os.ftruncate(fd, 0)
             payload = json.dumps({"pid": os.getpid(), "owner": owner})
             os.write(fd, payload.encode("utf-8"))
             yield lock_path
         finally:
-            os.ftruncate(fd, 0)
+            try:
+                for artifact in _vm_artifacts(vm_dir) - existing:
+                    artifact.unlink(missing_ok=True)
+            finally:
+                os.ftruncate(fd, 0)
     finally:
         os.close(fd)
 
 
 def _cleanup_vm_files(vm_dir: Path, purge_disk: bool) -> dict[str, Any]:
     removed: list[str] = []
-    targets = [vm_dir / EFIVARS_FILENAME, *vm_dir.glob("*.pid"), *vm_dir.glob("*.sock")]
-    if purge_disk:
-        targets.append(vm_dir / DISK_FILENAME)
+    targets = _vm_artifacts(vm_dir)
+    if not purge_disk:
+        targets.discard(vm_dir / DISK_FILENAME)
     for target in targets:
-        if target.exists():
-            target.unlink()
-            removed.append(target.name)
+        target.unlink(missing_ok=True)
+        removed.append(target.name)
     return {
         "vm_dir": str(vm_dir), "removed": sorted(removed), "purged_disk": DISK_FILENAME in removed,
     }
@@ -240,6 +253,11 @@ def guest_eval_script() -> str:
     )
 
 
+def _terminate_session(signum: int, _frame: Any) -> None:
+    signal.signal(signum, signal.SIG_IGN)
+    raise SystemExit(128 + signum)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="QEMU NixOS evaluation and MiB memory parser.")
     parser.add_argument("--arch", choices=("aarch64", "x86_64"), default="x86_64")
@@ -258,7 +276,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--headless-gpu", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--cleanup", action="store_true")
-    parser.add_argument("--purge-disk", action="store_true")
+    parser.add_argument(
+        "--purge-disk", action="store_true",
+        help="Remove the disposable VM disk during cleanup or when QEMU exits",
+    )
     parser.add_argument("--parse-meminfo", type=Path)
     parser.add_argument("--parse-smaps-rollup", type=Path, action="append")
     parser.add_argument("--component", choices=tuple(COMPONENT_PSS_BUDGETS))
@@ -319,6 +340,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     with vm_session_lock(args.vm_dir):
+        previous_handler = signal.signal(signal.SIGTERM, _terminate_session)
         try:
             proc = subprocess.Popen(cmd)
             try:
@@ -332,7 +354,10 @@ def main(argv: list[str] | None = None) -> int:
                         proc.kill()
                         proc.wait()
         finally:
-            _cleanup_vm_files(args.vm_dir, purge_disk=False)
+            try:
+                _cleanup_vm_files(args.vm_dir, purge_disk=args.purge_disk)
+            finally:
+                signal.signal(signal.SIGTERM, previous_handler)
 
 
 if __name__ == "__main__":

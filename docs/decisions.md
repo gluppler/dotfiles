@@ -134,6 +134,13 @@ Only **one** NixOS VM instance and one canonical shared VM directory (`/tmp/dotf
 - **Single-VM lock:** All VM runs must serialize through `tools/qemu_eval.py` (`vm_session_lock`), never spawning duplicate NixOS VMs or additional disk images.
 - **Mandatory session cleanup:** Every QEMU session must cleanly terminate and reap its QEMU process, clear ephemeral runtime files (`nixos-efivars.fd`, stale `.pid`/`.sock` files), and verify zero stray `qemu-system-*` processes remain when finished. When a test campaign completes, purge `/tmp/dotfiles-nixos-vm/nixos-vm.qcow2` (`python3 tools/qemu_eval.py --cleanup --purge-disk`) so no orphaned VM remains.
 
+### Mandatory storage cleanup for all harnesses (owner directive, 2026-12-07)
+
+- Claude Code, Codex, Antigravity and their workers must remove task-owned temporary files when a run succeeds, fails or is cancelled. Use a task-owned temporary directory with automatic cleanup for downloads, extracted archives, separate build stores and generated previews. Put browser test profiles and application caches in that directory.
+- A VM session owns the disk, firmware and runtime files it creates under the shared lock. Reap its QEMU process before releasing the lock. Reuse the existing shared installer when suitable. Download any replacement into the task's temporary directory and keep its checksum and source in the validation record.
+- Before starting another disk-heavy run, check free space and verify that the previous run's temporary files and processes are gone. Keep review evidence in shared validation. Retain a large reusable artifact only when the owner authorizes it and record its path, size and cleanup condition.
+- After a forced interruption, inspect the task's recorded paths and live processes before deleting leftovers. Preserve existing worktrees, shared reference files and another task's active files. Record cleanup failures as blockers for the next disk-heavy run.
+
 ## 0017 — MiB-range idle & active RAM budgets, exact Kingdom Hearts visual fidelity, OpenMono Nerd Font terminal typography, and design-before-build gate (accepted by owner, 2026-12-04)
 
 All agents (Claude Code, Codex CLI, Google Antigravity CLI) must enforce the following confirmed architecture and visual design decisions before any further OS/UI/VM building:

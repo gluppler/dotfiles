@@ -1,6 +1,7 @@
 import fcntl
 import io
 import json
+import signal
 import sys
 import tempfile
 import unittest
@@ -108,6 +109,69 @@ class QemuEvalTests(unittest.TestCase):
                 self.assertEqual(qemu_eval.main(["--iso", "/tmp/nixos.iso"]), 0)
                 process.wait.assert_called_once()
                 cleanup_call.assert_called_once_with(vm_dir, purge_disk=False)
+
+                disk = vm_dir / qemu_eval.DISK_FILENAME
+                disk.write_bytes(b"disposable disk")
+                process.wait.return_value = 1
+                process.poll.return_value = 1
+                self.assertEqual(qemu_eval.main(["--disk", str(disk), "--purge-disk"]), 1)
+                self.assertFalse(disk.exists())
+                cleanup_call.assert_called_with(vm_dir, purge_disk=True)
+
+    def test_shared_vm_session_removes_new_artifacts_on_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vm_dir = Path(tmp)
+            disk = vm_dir / qemu_eval.DISK_FILENAME
+            firmware = vm_dir / qemu_eval.EFIVARS_FILENAME
+            socket = vm_dir / "qemu.sock"
+            preexisting = vm_dir / "retained.pid"
+            installer = vm_dir / "shared.iso"
+            preexisting.write_bytes(b"pre-existing file")
+            installer.write_bytes(b"installer")
+
+            with self.assertRaisesRegex(RuntimeError, "test aborted"):
+                with qemu_eval.vm_session_lock(vm_dir):
+                    for path in (disk, firmware, socket):
+                        path.write_bytes(b"disposable")
+                    raise RuntimeError("test aborted")
+
+            self.assertFalse(disk.exists())
+            self.assertFalse(firmware.exists())
+            self.assertFalse(socket.exists())
+            self.assertEqual(preexisting.read_bytes(), b"pre-existing file")
+            self.assertEqual(installer.read_bytes(), b"installer")
+            with qemu_eval.vm_session_lock(vm_dir):
+                pass
+
+    def test_sigterm_reaps_qemu_before_purging_disposable_disk(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vm_dir = Path(tmp)
+            disk = vm_dir / qemu_eval.DISK_FILENAME
+            disk.write_bytes(b"disposable")
+            previous_handler = signal.getsignal(signal.SIGTERM)
+            with (
+                patch.object(qemu_eval, "DEFAULT_VM_DIR", vm_dir),
+                patch.object(qemu_eval.subprocess, "Popen") as popen,
+            ):
+                process = popen.return_value
+                process.poll.return_value = None
+
+                def wait(timeout=None):
+                    if timeout is None:
+                        self.assertTrue(callable(signal.getsignal(signal.SIGTERM)))
+                        signal.raise_signal(signal.SIGTERM)
+                    self.assertTrue(disk.exists())
+                    process.terminate.assert_called_once_with()
+                    return 143
+
+                process.wait.side_effect = wait
+                with self.assertRaises(SystemExit) as stopped:
+                    qemu_eval.main(["--disk", str(disk), "--purge-disk"])
+                self.assertEqual(stopped.exception.code, 143)
+            self.assertFalse(disk.exists())
+            self.assertEqual(signal.getsignal(signal.SIGTERM), previous_handler)
+            with qemu_eval.vm_session_lock(vm_dir):
+                pass
 
     def test_cli_refuses_alternate_vm_paths_without_running_qemu(self) -> None:
         cases = (

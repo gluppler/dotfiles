@@ -51,7 +51,14 @@
     config.common."org.freedesktop.impl.portal.ScreenCast" = lib.mkDefault [ "wlr" ];
     config.common."org.freedesktop.impl.portal.Screenshot" = lib.mkDefault [ "wlr" ];
     extraPortals = [
-      pkgs.xdg-desktop-portal-wlr
+      (pkgs.xdg-desktop-portal-wlr.overrideAttrs (old: lib.optionalAttrs (old.version == "0.9.0") {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace src/screencast/screencast_common.c \
+            --replace-fail 'if (!(device->available_nodes' 'if (!device || !(device->available_nodes'
+          substituteInPlace src/screencast/pipewire_screencast.c \
+            --replace-fail 'if (!cast->avoid_dmabufs) {' 'if (!cast->avoid_dmabufs && cast->ctx->gbm) {'
+        '';
+      }))
       pkgs.xdg-desktop-portal-gtk
     ];
   };

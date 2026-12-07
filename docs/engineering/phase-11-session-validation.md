@@ -126,3 +126,82 @@ Per-component PSS at 60s idle: `compositor` (`niri`) `57.06 MiB`,
 `quickshell` `71.28 MiB`, core/session `services` `125.17 MiB` excluding
 `nix-daemon` (`27.28 MiB` from pre-session `nix path-info`). The disposable
 QEMU disk was purged with zero stray QEMU processes remaining.
+
+## Desktop capture portals on the nested VM
+
+Revision `a25c86e0a8abee9a6f38e06282fb6cf55ac2d2a0` booted the
+`vm-niri` profile in AArch64 QEMU. The test launched Niri 26.04 inside
+Weston with software rendering and confirmed that `graphical-session.target`
+was active. The installed configuration routed Screenshot and ScreenCast
+requests to `xdg-desktop-portal-wlr` 0.9.0 and used GTK as the default
+backend for other interfaces.
+
+The portal frontend started. The wlroots backend exited with `SIGSEGV`
+during startup. Screenshot and ScreenCast session creation both returned
+response code 2, and ScreenCast advertised no source types. A separate
+debugger run located the failure in `xdpw_gbm_device_create`. In the pinned
+source, the software-rendering fallback passes a null device when DMA-BUF
+discovery leaves the backend without a GBM device. The called function
+dereferences the device before it can report the missing render node.
+[Fallback call](https://github.com/emersion/xdg-desktop-portal-wlr/blob/v0.9.0/src/screencast/wlr_screencast.c#L591-L601)
+· [GBM device setup](https://github.com/emersion/xdg-desktop-portal-wlr/blob/v0.9.0/src/screencast/screencast_common.c#L23-L38)
+
+The VM reproduced the crash before and after restarting the original service.
+With a null-device guard in a temporary service override, the backend stayed
+active and owned `org.freedesktop.impl.portal.desktop.wlr`. The service
+inherited `WAYLAND_DISPLAY=wayland-1`, `XDG_CURRENT_DESKTOP=niri`, and
+`XDG_SESSION_TYPE=wayland`. A direct `grim` control captured a 1280 × 800 PNG.
+The non-interactive portal Screenshot request returned a request handle, then
+timed out while waiting for a response. That run had no driver for the GTK
+permission dialog described by the Screenshot frontend. It did not reach
+the ScreenCast call. [Screenshot frontend](https://github.com/flatpak/xdg-desktop-portal/blob/main/desktop-portal/screenshot.c)
+
+A later run used the normal region picker for an interactive Screenshot
+request. The portal returned a 189 × 136 PNG with a red center pixel
+`(255, 0, 0)`. ScreenCast created a session and selected the VM output with
+the default picker. `Start` returned response code 2, and systemd recorded
+a second `SIGSEGV`. The backend disconnected before the client received a
+stream.
+
+`xdg-desktop-portal-wlr` also offered DMA-BUF formats when the software
+renderer left its GBM device unset. The 0.9.0 package override now limits
+those offers to sessions with a usable GBM device. In two VM replays, the
+normal picker selected the output, `Start` returned response code 0, and
+`OpenPipeWireRemote` returned a socket and a stream node. The portal accepted
+`Session.Close` in both runs. The test receiver failed to link its video
+filters in those replays.
+[PipeWire format negotiation](https://github.com/emersion/xdg-desktop-portal-wlr/blob/v0.9.0/src/screencast/pipewire_screencast.c#L158-L192)
+
+A later replay found the ScreenCast node in the guest PipeWire graph before
+`Session.Close` and confirmed its removal after close. GStreamer reported
+`target not found` on both the portal remote and the guest session connection.
+Changing frames and ThinkPad validation remain open.
+
+
+### Changing frames and teardown in AArch64 QEMU
+
+The software-rendered Niri 26.04 session used the portal package from
+`7d13058e0fcf41f60fa65020027269396f19cbf8`. The interactive region picker
+returned a 188 × 136 PNG with center pixel `(255, 0, 0)`. The ScreenCast
+picker selected the synthetic output. CreateSession, SelectSources, and
+Start returned response code 0.
+
+A native PipeWire client connected through the file descriptor returned by
+OpenPipeWireRemote. It read three 1280 × 800 shared-memory frames from the
+reported stream node. Frame 1 had center pixel `(255, 0, 0)`. Frame 3 had
+center pixel `(0, 0, 255)` after the test window changed color. Session.Close
+returned successfully. The stream node disappeared and the receiver exited
+with code 0. The shared VM disk and firmware scratch file were removed.
+
+The earlier static test window waited for the first red sample before
+repainting. The portal trace showed a request for a copy with damage and no
+frame dequeued during that wait. The successful fixture repainted one corner
+while keeping the sampled center red until the receiver saw it. Both runs
+used the same portal package.
+[Cumulative screencopy damage contract](https://github.com/emersion/xdg-desktop-portal-wlr/blob/v0.9.0/src/screencast/wlr_screencopy.c#L159-L165)
+
+The result covers one synthetic output, the normal chooser, and shared-memory
+capture. ThinkPad hardware, DMA-BUF capture, and application-specific clients
+remain unverified. The fixture, trace, and parsed result are under
+`daily-driver-state/validation/niri-portal-native-receiver/` in the shared
+Git directory.
