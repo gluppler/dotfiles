@@ -1,10 +1,10 @@
 # Universal Design & Library Quality Control Checklist (Decision 0022)
 
-Mandatory 6-point Quality Control Gate enforced across all peers (**Claude Code**, **Codex CLI**, **Google Antigravity CLI**) and all deliverables (offline library, environment mockups, Kingdom Hearts theme, Quickshell/Wayland UI, and NixOS/dotfiles modules) before Goldfish audit and integration into canonical `main`.
+Mandatory 7-point Quality Control Gate enforced across all peers (**Claude Code**, **Codex CLI**, **Google Antigravity CLI**) and all deliverables (offline library, environment mockups, Kingdom Hearts theme, Quickshell/Wayland UI, and NixOS/dotfiles modules) before Goldfish audit and integration into canonical `main`.
 
 For workstation UI, apply the [1440p scaling requirement](../proposal/kingdom-hearts-visual-design.md#1440p-layout-and-scaling) and review all [three base design references](../proposal/kingdom-hearts-visual-design.md#desktop-look-and-feel-references).
 
-## 1. Six Mandatory Gates
+## 1. Seven Mandatory Gates
 
 | Gate | Requirement | Concrete Verification |
 | --- | --- | --- |
@@ -14,6 +14,7 @@ For workstation UI, apply the [1440p scaling requirement](../proposal/kingdom-he
 | **4. Authentic Kingdom Hearts Fidelity & Real Wallpapers** | Activate `impeccable` and `design-taste-frontend`, cross-check `<primary_worktree>/kingdom-hearts/` references (`Opening_Menu_KH.png`, `Opening_Menu_KHFM.png`, `kh-menu-reference.jpg`, `Kingdom Hearts ReCollection/`), use the white Disney pointing glove cursor, emerald `Δ` Reaction Command, KH2 curved battle HUD, and `theme/kingdom-hearts/palette.nix` tokens only (zero hardcoded hex). Every mockup screen whose live counterpart displays wallpaper art (`desktop`, `pause`, `greeter`, `limine`, `librewolf`) MUST render a real `Re:Collection` wallpaper referenced from git-ignored local assets (never committed as bytes/base64), falling back cleanly to drawn palette geometry when absent. | `class="kh-wallpaper"`, `REPO_WALLPAPER_BASE`, `wp-select`, zero committed `.jpg` or `data:image`/`base64,` |
 | **5. Multi-Language Depth & Interactive Practice** | Every law/equation explains when to use it, gives worked numbers, includes a try-it prompt, links into interactive quizzes/exams (`runtime.js`), and pairs with multi-language worked programs checked across compilers/simulators. | `library/electronics-src/build.py --check`, `build.py --check-code`, `tests/test_electronics_quizzes.py` |
 | **6. Resource & Sizecoding Discipline** | Every functional module stays `<= 65,536 B`, zero prohibited comments in implementation/test directories, `<= 1%` idle CPU (zero idle polling), driving whole-system RAM toward KiB/ultra-low-MiB range (Decision `0019`). | `tools/check_size.py --mode head`, `tools/check_policy.py` |
+| **7. Never Shorter, Arm Reference Parity (Decision 0024, non-negotiable)** | No library page, section, worked example, code listing, assembly source, figure or quiz is removed, condensed or summarised. Every shelf other than electronics uses the Arm Reference layout (`library/reference_layout.py`) and holds the complete licensed documentation of its subject at Arm Reference depth, not a summary. Only the owner can approve a removal. | `python3 -B tools/check_library.py` passes; `library/content-floor.json` never lowered in the diff |
 
 ## 2. Per-Chapter 3D Applicability Matrix (`library/electronics/` Ch. `21`–`26`)
 

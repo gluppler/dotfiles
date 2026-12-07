@@ -342,7 +342,7 @@ class Book:
             toc = '<ul class="toc">' + ''.join(f'<li><a href="#{sid}">{page.inline(t)}</a></li>' for sid, t in h2) + '</ul>'
         depth = rel.count('/')
         root = '../' * depth
-        bar = f'<a class="site" href="{root}index.html">Arm reference</a>'
+        bar = f'<a class="site" href="{root}../index.html">Library</a><a href="{root}index.html">Arm reference</a>'
         bar += ''.join(f'<a href="{html.escape(href)}">{esc(label)}</a>' for label, href in crumbs if href)
         bar += '<span class="grow"></span>'
         before, after = self.neighbours(rel, index) if index else (None, None)

@@ -20,6 +20,7 @@ TOPICS_DIR = os.path.join(HERE, 'topics')
 LIBRARY = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import figures
+from related import RELATED
 sys.path.insert(0, LIBRARY)
 from reference_layout import CSS, document
 
@@ -222,8 +223,29 @@ def load_topics():
     return topics
 
 
+CORE = [
+    ('electronics/00-contents.html', 'Electronics guide', 'Illustrated, animated guide from schematic symbols through circuits, signals, robotics, PCB design, transmission lines, and parts.'),
+    ('arm-reference/index.html', "Jon's Arm Reference", 'Every Armv8-A and Armv9-A instruction and system register (version 2026.09).'),
+    ('c-reference/index.html', 'C Reference', 'Full offline C standard library and language reference (cppreference snapshot).'),
+    ('cpp-reference/index.html', 'C++ Reference', 'Full offline C++ standard library and language reference (cppreference snapshot).'),
+    ('go-reference/index.html', 'Go Reference', 'Offline Go 1.27.4 specification, memory model, standard library, and tooling reference.'),
+    ('rust-reference/index.html', 'Rust Reference', 'Offline Rust 1.95.0 Book, Standard Library, and reference documentation.'),
+]
+
+
+def link_list(heading, items, output):
+    for target, _ in items:
+        if not os.path.exists(os.path.join(LIBRARY, target)):
+            raise ValueError(f'{output}: related reference {target} does not exist')
+    rows = ''.join(f'<li><a href="{attr(posixpath.relpath(t, posixpath.dirname(output)))}">{esc(label)}</a></li>' for t, label in items)
+    return f'<h2 id="{attr(slug(heading))}">{esc(heading)}</h2><ul>{rows}</ul>'
+
+
 def build():
     topics = load_topics()
+    directory = [(href, name) for href, name, _ in CORE]
+    directory += [(f"{m['dir_name']}/index.html", m['title']) for _, m in topics]
+    directory.append(('secret-knowledge/index.html', 'The Book of Secret Knowledge'))
     known_rel = {
         'arm-reference/index.html': 'arm-reference/index.html',
         'electronics/00-contents.html': 'electronics/00-contents.html',
@@ -278,6 +300,8 @@ def build():
                      (go(f"{dname}/{before['file'][:-3]}.html", f"← {esc(before['title'])}") if before else '<span></span>') +
                      (go(f"{dname}/{after['file'][:-3]}.html", f"{esc(after['title'])} →") if after else '<span></span>') +
                      '</nav>')
+            if RELATED.get(meta['id']):
+                body += '\n' + link_list('Full references', RELATED[meta['id']], output)
             footer = f"{esc(meta['title'])}. Offline reference built from <code>notes-src/topics/{esc(meta['id'])}/{esc(md_name)}</code>."
             pages[output] = document(pmeta['title'], bar, f"<h1>{esc(pmeta['title'])}</h1>\n{toc}\n{body}\n{pager}", footer, css=NOTE_CSS)
 
@@ -287,7 +311,11 @@ def build():
             items = ''.join(f'<li><a href="{attr(p["file"][:-3] + ".html")}">{esc(p["title"])}</a></li>' for p in sec['pages'])
             sec_html.append(f'<h2 id="{attr(sid)}">{esc(sec["heading"])}</h2><ul>{items}</ul>')
         bar = f'<a class="site" href="../index.html">Library</a><span class="grow"></span>'
-        idx_body = f"<h1>{esc(meta['title'])}</h1>\n<p class=\"lede\">{esc(meta['lede'])}</p>\n{''.join(sec_html)}"
+        idx_out = f'{dname}/index.html'
+        related_html = link_list('Full references', RELATED[meta['id']], idx_out) if RELATED.get(meta['id']) else ''
+        others = [(h, n) for h, n in directory if h != idx_out]
+        idx_body = (f"<h1>{esc(meta['title'])}</h1>\n<p class=\"lede\">{esc(meta['lede'])}</p>\n{''.join(sec_html)}"
+                    f"{related_html}{link_list('Library directory', others, idx_out)}")
         pages[f'{dname}/index.html'] = document(meta['title'], bar, idx_body, f"{esc(meta['title'])}: {len(flat_pages)} pages.")
 
     sk_titles = []
@@ -326,14 +354,7 @@ def build():
         f'<h1>The Book of Secret Knowledge</h1>\n<p class="lede">Selected chapters by trimstray under the MIT license.</p>\n<ul>{sk_shelf}</ul>',
         f'The Book of Secret Knowledge: {len(sk_titles)} pages.')
 
-    core_items = [
-        ('electronics/00-contents.html', 'Electronics guide', 'Illustrated, animated guide from schematic symbols through circuits, signals, robotics, PCB design, transmission lines, and parts.'),
-        ('arm-reference/index.html', "Jon's Arm Reference", 'Every Armv8-A and Armv9-A instruction and system register (version 2026.09).'),
-        ('c-reference/index.html', 'C Reference', 'Full offline C standard library and language reference (cppreference snapshot).'),
-        ('cpp-reference/index.html', 'C++ Reference', 'Full offline C++ standard library and language reference (cppreference snapshot).'),
-        ('go-reference/index.html', 'Go Reference', 'Offline Go 1.27.4 specification, memory model, standard library, and tooling reference.'),
-        ('rust-reference/index.html', 'Rust Reference', 'Offline Rust 1.95.0 Book, Standard Library, and reference documentation.'),
-    ]
+    core_items = CORE
     topic_by_cat = {}
     for _, meta in topics:
         topic_by_cat.setdefault(meta['category'], []).append((f"{meta['dir_name']}/index.html", meta['title'], meta['lede']))

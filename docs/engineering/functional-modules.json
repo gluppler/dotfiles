@@ -265,20 +265,41 @@
     },
     {
       "id": "library-notes-builder",
-      "responsibility": "Builds all 12 top-level library/<topic>-reference/ directories, secret-knowledge/, and library/index.html in Jon's Arm Reference layout and verifies library/reference/ is removed.",
+      "responsibility": "Builds all 17 top-level library/<topic>-reference/ note shelves, secret-knowledge/, and library/index.html in Jon's Arm Reference layout. Every shelf index carries a Full references section of deep links into the imported Arm, C, C++, Go and Rust references and the electronics guide, and a directory of every other shelf; every note page carries its shelf's Full references. Verifies library/reference/ is removed.",
       "interface": "CLI library/notes-src/build.py (--check).",
       "tests": [
-        "tests/test_library_notes_builder.py"
+        "tests/test_library_notes_builder.py",
+        "tests/test_check_library.py"
       ],
       "source": [
         "library/notes-src/build.py",
         "library/notes-src/figures.py",
+        "library/notes-src/related.py",
         "library/reference_layout.py"
       ],
       "dependencies": {
         "first_party": [],
         "upstream": [
           "python3-stdlib"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "library-content-floor",
+      "responsibility": "Decision 0024 gate: fails when any tracked library shelf loses files or words, when a page or assembly source disappears or loses more than 2% of its words, when a shelf index has no link back to the library, or when a note shelf index lacks the full directory or its Full references section. The floor only rises.",
+      "interface": "CLI tools/check_library.py [--root] [--raise-floor]; Python measure(), compare(), connections(). Floor data in library/content-floor.json.",
+      "tests": [
+        "tests/test_check_library.py"
+      ],
+      "source": [
+        "tools/check_library.py"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "python3-stdlib",
+          "git"
         ]
       },
       "outputs": []

@@ -450,7 +450,7 @@ def render(chapter, index, chapters):
 <style>{CSS}</style>
 </head>
 <body>
-<header class="bar"><a class="site" href="00-contents.html">Electronics guide</a><span class="grow"></span>{nav}<label><input type="checkbox" id="still"/>Pause motion</label></header>
+<header class="bar"><a class="site" href="../index.html">Library</a><a href="00-contents.html">Electronics guide</a><span class="grow"></span>{nav}<label><input type="checkbox" id="still"/>Pause motion</label></header>
 <main>
 <h1>{escape(chapter.TITLE)}</h1>
 <p class="lede">{mathify(chapter.LEDE)}</p>
