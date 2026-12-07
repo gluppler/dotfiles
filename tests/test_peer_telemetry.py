@@ -125,7 +125,7 @@ class PeerTelemetryTests(unittest.TestCase):
         calls = []
         report = pt.refresh(state_dir, self.sessions, NOW, run_agy=lambda: calls.append(1) or agy(0.9, NOW + timedelta(hours=1)))
         self.assertEqual(calls, [])
-        self.assertIn("latched", report[pt.AGY_ROUTE])
+        self.assertIn("skipped: blocked", report[pt.AGY_ROUTE])
 
     def test_a_future_dated_log_does_not_hide_valid_readings(self) -> None:
         resets = NOW + timedelta(days=6)

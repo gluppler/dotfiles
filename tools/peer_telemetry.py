@@ -132,13 +132,14 @@ def refresh(
     state_dir: Path, sessions: Path, now: datetime, run_agy: Callable[[], dict[str, Any]] = _run_agy,
 ) -> dict[str, Any]:
     sources = {
-        CODEX_ROUTE: (CODEX_SOURCE, lambda: codex_observations(sessions, now), _latched),
-        AGY_ROUTE: (AGY_SOURCE, lambda: agy_observations(run_agy(), now), _blocked),
+        CODEX_ROUTE: (CODEX_SOURCE, lambda: codex_observations(sessions, now), lambda d, r: _latched(d, r)),
+        AGY_ROUTE: (AGY_SOURCE, lambda: agy_observations(run_agy(), now), lambda d, r: _blocked(d, r, now)),
     }
     report: dict[str, Any] = {}
     for route, (source, read, stopped) in sources.items():
         if stopped(state_dir, route):
-            report[route] = "skipped: latched, no reads recorded until a human reactivates it"
+            report[route] = ("skipped: latched, no reads recorded until a human reactivates it" if _latched(state_dir, route)
+                             else "skipped: blocked, no status reads until the route or its pool clears")
             continue
         try:
             report[route] = _record(state_dir, route, source, read())
@@ -147,8 +148,8 @@ def refresh(
     return report
 
 
-def _blocked(state_dir: Path, route: str) -> bool:
-    return coord.evaluate_route(state_dir, route, "checkpoint")["state"] in {"blocked", "unknown_route"}
+def _blocked(state_dir: Path, route: str, now: datetime) -> bool:
+    return coord.evaluate_route(state_dir, route, "checkpoint", now_iso=now.isoformat())["state"] in {"blocked", "unknown_route"}
 
 
 def _latched(state_dir: Path, route: str) -> bool:
