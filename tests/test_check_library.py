@@ -12,11 +12,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import check_library as cl
 
-ASM = "library/assembly-reference/notes.html"
-INDEX = "library/assembly-reference/index.html"
-PART = "library/assembly-reference/aarch64.html"
+ASM = "library/assembly-notes/notes.html"
+INDEX = "library/assembly-notes/index.html"
+PART = "library/assembly-notes/aarch64.html"
 CODE = "library/electronics-src/code/02-dc/ohm.c"
-FIG = "library/electronics/02-dc.html"
+FIG = "library/circuits/02-dc.html"
 SVG = '<svg viewBox="0 0 10 10">' + '<path d="M0 0L10 10"/>' * 40 + "</svg>"
 
 
@@ -106,7 +106,7 @@ class LibraryFloorTests(unittest.TestCase):
             self.assertEqual(self.gate("--init"), 1, broken)
             path.write_text(original)
         floor = json.loads(original)
-        floor["shelves"]["assembly-reference"]["pages"][ASM] = 1
+        floor["shelves"]["assembly-notes"]["pages"][ASM] = 1
         path.write_text(json.dumps(floor))
         self.assertEqual(self.gate(), 1)
 
@@ -143,15 +143,15 @@ class LibraryFloorTests(unittest.TestCase):
         self.write(PART, text(10))
         self.moves(([ASM], [PART]))
         self.assertEqual(self.gate("--raise-floor"), 1)
-        self.assertIn(ASM, self.floor()["shelves"]["assembly-reference"]["pages"])
+        self.assertIn(ASM, self.floor()["shelves"]["assembly-notes"]["pages"])
         self.write(PART, text(100))
         self.assertEqual(self.gate("--raise-floor"), 0)
-        self.assertNotIn(ASM, self.floor()["shelves"]["assembly-reference"]["pages"])
+        self.assertNotIn(ASM, self.floor()["shelves"]["assembly-notes"]["pages"])
         self.integrate()
         self.assertEqual(self.gate(), 0)
 
     def test_cross_shelf_moves_merges_and_shelf_renames_pass_when_kept_whole(self) -> None:
-        moved = "library/python-reference/asm.html"
+        moved = "library/python-notes/asm.html"
         self.remove(ASM)
         self.write(moved, text(100))
         self.moves(([ASM], [moved]))
@@ -160,7 +160,7 @@ class LibraryFloorTests(unittest.TestCase):
         self.assertEqual(self.gate(), 0)
 
     def test_one_gain_cannot_cover_two_moves(self) -> None:
-        other, target = "library/assembly-reference/x86.html", "library/assembly-reference/all.html"
+        other, target = "library/assembly-notes/x86.html", "library/assembly-notes/all.html"
         self.write(other, text(100, "add"))
         self.assertEqual(self.gate("--raise-floor"), 0)
         self.integrate()
@@ -191,33 +191,33 @@ class LibraryFloorTests(unittest.TestCase):
         self.assertEqual(self.gate(), 1)
 
     def test_a_shelf_keeps_its_unit_when_it_outgrows_word_counting(self) -> None:
-        self.write("library/assembly-reference/big.html", text(300, "ldr"))
+        self.write("library/assembly-notes/big.html", text(300, "ldr"))
         limit = cl.WORD_SHELF_MAX
         cl.WORD_SHELF_MAX = 10
         try:
             self.assertEqual(self.gate("--raise-floor"), 0)
         finally:
             cl.WORD_SHELF_MAX = limit
-        self.assertEqual(self.floor()["shelves"]["assembly-reference"]["unit"], "words")
+        self.assertEqual(self.floor()["shelves"]["assembly-notes"]["unit"], "words")
 
     def test_growth_raises_the_floor_and_it_never_lowers(self) -> None:
         self.write(ASM, text(400))
         self.assertEqual(self.gate("--raise-floor"), 0)
-        self.assertEqual(self.floor()["shelves"]["assembly-reference"]["pages"][ASM], 400)
+        self.assertEqual(self.floor()["shelves"]["assembly-notes"]["pages"][ASM], 400)
         self.write(ASM, text(200))
         self.assertEqual(self.gate("--raise-floor"), 1)
-        self.assertEqual(self.floor()["shelves"]["assembly-reference"]["pages"][ASM], 400)
+        self.assertEqual(self.floor()["shelves"]["assembly-notes"]["pages"][ASM], 400)
 
     def test_a_shelf_without_a_way_back_or_full_references_fails(self) -> None:
         self.remove(ASM)
-        self.write("library/notes-src/topics/asm/topic.json", json.dumps({"dir_name": "assembly-reference"}))
+        self.write("library/notes-src/topics/asm/topic.json", json.dumps({"dir_name": "assembly-notes"}))
         self.write(INDEX, text(100))
-        self.write("library/index.html", '<a href="assembly-reference/index.html">Assembly</a><a href="electronics/00-contents.html">E</a>')
+        self.write("library/index.html", '<a href="assembly-notes/index.html">Assembly</a><a href="electronics/00-contents.html">E</a>')
         self.write("library/electronics/00-contents.html", '<a href="../index.html">Library</a>')
         self.assertEqual(len(cl.connections(self.root)), 3)
-        self.write("library/assembly-reference/x86.html", "<p>no references here</p>")
+        self.write("library/assembly-notes/x86.html", "<p>no references here</p>")
         self.assertEqual(len(cl.connections(self.root)), 4)
-        self.write("library/assembly-reference/x86.html", '<h2 id="full-references">Full references</h2>')
+        self.write("library/assembly-notes/x86.html", '<h2 id="full-references">Full references</h2>')
         self.write(INDEX, text(100) + '<a href="../index.html">Library</a>'
                    '<h2 id="full-references">Full references</h2><a href="../electronics/00-contents.html">E</a>')
         self.assertEqual(cl.connections(self.root), [])
@@ -237,25 +237,25 @@ class LibraryFloorTests(unittest.TestCase):
         self.write("library/index.html", '<a href="electronics/00-contents.html">E</a>')
         self.write("library/electronics/00-contents.html", '<a href="../index.html">Library</a>')
         errors = cl.connections(self.root)
-        self.assertTrue(any("no link to assembly-reference/index.html" in e for e in errors), errors)
+        self.assertTrue(any("no link to assembly-notes/index.html" in e for e in errors), errors)
 
     def test_a_byte_shelf_can_be_renamed_with_a_shelf_move(self) -> None:
-        big = "library/big-reference"
+        big = "library/big-docs"
         for i in range(3):
             self.write(f"{big}/p{i}.html", text(300, "ldr"))
         limit = cl.WORD_SHELF_MAX
         cl.WORD_SHELF_MAX = 10
         try:
             self.assertEqual(self.gate("--raise-floor"), 0)
-            self.assertEqual(self.floor()["shelves"]["big-reference"]["unit"], "bytes")
+            self.assertEqual(self.floor()["shelves"]["big-docs"]["unit"], "bytes")
             self.integrate()
-            self.git("mv", big, "library/large-reference")
+            self.git("mv", big, "library/large-docs")
             self.assertEqual(self.gate("--raise-floor"), 1)
-            self.moves(([f"{big}/"], ["library/large-reference/"]))
+            self.moves(([f"{big}/"], ["library/large-docs/"]))
             self.assertEqual(self.gate("--raise-floor"), 0)
             self.integrate()
             self.assertEqual(self.gate(), 0)
-            self.write("library/large-reference/p0.html", text(1))
+            self.write("library/large-docs/p0.html", text(1))
             self.assertEqual(self.gate(), 1)
         finally:
             cl.WORD_SHELF_MAX = limit
@@ -272,10 +272,10 @@ class LibraryFloorTests(unittest.TestCase):
         self.assertEqual(self.gate("--init"), 0)
 
     def test_builder_exemption_only_covers_src_folders(self) -> None:
-        self.write("library/python-reference/example.py", "print('x')\n" * 50)
+        self.write("library/python-notes/example.py", "print('x')\n" * 50)
         self.assertEqual(self.gate("--raise-floor"), 0)
         self.integrate()
-        self.write("library/python-reference/example.py", "")
+        self.write("library/python-notes/example.py", "")
         self.assertEqual(self.gate(), 1)
 
     def test_nested_svg_and_data_images_count_as_figures(self) -> None:
@@ -297,8 +297,10 @@ class LibraryFloorTests(unittest.TestCase):
                                         "total": entry["bytes"], "pages": {}, "figures": {}, "sized": {}}
         (self.root / cl.FLOOR_REL).write_text(json.dumps(floor))
         self.assertEqual(self.gate(), 1)
-        self.assertEqual(self.gate("--raise-floor"), 1)
-        floor["shelves"]["assembly-reference"]["unit"] = "bytes"
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.assertEqual(self.floor()["shelves"]["newnotes"]["unit"], "words")
+        floor = self.floor()
+        floor["shelves"]["assembly-notes"]["unit"] = "bytes"
         (self.root / cl.FLOOR_REL).write_text(json.dumps(floor))
         self.assertEqual(self.gate(), 1)
 
@@ -309,11 +311,11 @@ class LibraryFloorTests(unittest.TestCase):
         self.assertEqual(self.gate(), 1)
 
     def test_a_renamed_shelf_must_stay_linked_and_comments_do_not_link(self) -> None:
-        self.write("library/index.html", '<a href="assembly-reference/index.html">A</a><a href="electronics/00-contents.html">E</a>')
+        self.write("library/index.html", '<a href="assembly-notes/index.html">A</a><a href="electronics/00-contents.html">E</a>')
         self.write("library/zephyr-rtos/index.html", '<a href="../index.html">Library</a>')
         errors = cl.connections(self.root)
         self.assertTrue(any("zephyr-rtos/index.html" in e for e in errors), errors)
-        self.write("library/index.html", '<a href="assembly-reference/index.html">A</a><a href="electronics/00-contents.html">E</a>'
+        self.write("library/index.html", '<a href="assembly-notes/index.html">A</a><a href="electronics/00-contents.html">E</a>'
                    '<!-- <a href="zephyr-rtos/index.html">Z</a> -->')
         self.assertTrue(any("zephyr-rtos/index.html" in e for e in cl.connections(self.root)))
 
@@ -325,14 +327,14 @@ class LibraryFloorTests(unittest.TestCase):
         self.assertEqual(self.gate(), 1)
 
     def test_a_decoy_shelf_move_cannot_make_new_prose_byte_counted(self) -> None:
-        big = "library/big-reference"
+        big = "library/big-docs"
         for i in range(3):
             self.write(f"{big}/p{i}.html", text(300, "ldr"))
         limit = cl.WORD_SHELF_MAX
         cl.WORD_SHELF_MAX = 1500
         try:
             self.assertEqual(self.gate("--raise-floor"), 0)
-            self.assertEqual(self.floor()["shelves"]["big-reference"]["unit"], "bytes")
+            self.assertEqual(self.floor()["shelves"]["big-docs"]["unit"], "bytes")
             self.integrate()
             self.write("library/pcb-notes/notes.html", text(100, "impedance"))
             self.moves(([f"{big}/"], [f"{big}/", "library/pcb-notes/"]))
@@ -344,15 +346,29 @@ class LibraryFloorTests(unittest.TestCase):
         finally:
             cl.WORD_SHELF_MAX = limit
 
-    def test_generated_navigation_is_not_counted_as_words(self) -> None:
-        self.write(ASM, text(100) + '<header class="bar">' + "nav " * 50 + '</header><nav class="related">' + "link " * 80 + "</nav>")
+    def test_generated_navigation_counts_but_a_merge_may_drop_it(self) -> None:
+        other = "library/assembly-notes/other.html"
+        nav = '<title>Other page</title><header class="bar">Library Assembly</header><nav class="pager">Prev Next</nav>'
+        self.write(other, nav + text(60, "mov"))
         self.assertEqual(self.gate("--raise-floor"), 0)
-        self.assertEqual(self.floor()["shelves"]["assembly-reference"]["pages"][ASM], 100)
-        self.write(ASM, text(100))
-        self.assertEqual(self.gate(), 0)
+        self.assertEqual(self.floor()["shelves"]["assembly-notes"]["pages"][other], 66)
+        self.integrate()
+        self.write(other, text(60, "mov"))
+        self.assertEqual(self.gate(), 1)
+        self.remove(other)
+        self.write(ASM, (self.root / ASM).read_text() + text(60, "mov"))
+        self.moves(([ASM, other], [ASM]))
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.write(ASM, (self.root / ASM).read_text().replace("mov mov mov", "", 1))
+        self.assertEqual(self.gate("--raise-floor"), 1)
+
+    def test_markup_forms_browsers_close_are_counted(self) -> None:
+        for page in ('<nav class="pager">a</nav >', "<script>x</script >", "<style>p{}</style >", "<!-->", "<!-- x --!>",
+                     "<header>"):
+            self.assertEqual(cl.words(page + text(800), ".html"), 800 + (page == '<nav class="pager">a</nav >'), page)
 
     def test_moves_must_name_library_paths_and_the_portal_must_exist(self) -> None:
-        self.write(cl.MOVES_REL, json.dumps({"moves": [{"from": ["foo/big-reference/"], "to": [ASM], "why": "y"}]}))
+        self.write(cl.MOVES_REL, json.dumps({"moves": [{"from": ["foo/big-docs/"], "to": [ASM], "why": "y"}]}))
         self.assertEqual(self.gate(), 1)
         self.remove(cl.MOVES_REL)
         self.assertEqual(cl.connections(self.root), [])

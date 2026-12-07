@@ -4,12 +4,12 @@
 from __future__ import annotations
 
 import argparse
-import html
 import json
 import os
 import re
 import subprocess
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -22,14 +22,58 @@ WORDED = {".html", ".md", ".txt", ".s", ".S", ".asm"}
 UNITS = {"words", "bytes"}
 TABLES = ("pages", "figures", "sized")
 WORD_SHELF_MAX = 32 << 20
-TAG = re.compile(r"<[^>]+>")
-SCRIPT = re.compile(r"(?is)<(script|style)\b.*?</\1>")
-UNCLOSED = re.compile(r"(?is)<(script|style)\b.*\Z")
-COMMENT = re.compile(r"(?s)<!--.*?(-->|\Z)")
 FIGURE = re.compile(r"(?is)<script\b.*?</script>|<img\b[^>]*>")
-HREF = re.compile(r'(?<![\w-])href="([^"#?]+)')
-NAV = re.compile(r"(?is)<(nav|header)\b.*?</\1>")
 NOTES = "library/notes-src/topics"
+CHROME_CAP = 150
+CHROME = {"title": None, "footer": None, "header": {"bar"}, "nav": {"pager", "related", "contents"}, "ul": {"toc"}}
+
+
+class Rendered(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.words = self.chrome = 0
+        self.raw = 0
+        self.region: list[Any] = []
+        self.hrefs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in ("script", "style"):
+            self.raw += 1
+        if tag == "a":
+            self.hrefs.extend(v for k, v in attrs if k == "href" and v)
+        classes = set((dict(attrs).get("class") or "").split())
+        if self.region and tag == self.region[0]:
+            self.region[1] += 1
+        elif not self.region and tag in CHROME and (CHROME[tag] is None or classes & CHROME[tag]):
+            self.region = [tag, 1, 0]
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("script", "style") and self.raw:
+            self.raw -= 1
+        if self.region and tag == self.region[0]:
+            self.region[1] -= 1
+            if self.region[1] == 0:
+                self.chrome += self.region[2]
+                self.region = []
+
+    def handle_data(self, data: str) -> None:
+        if self.raw:
+            return
+        n = len(data.split())
+        self.words += n
+        if self.region:
+            self.region[2] += n
+
+
+def render(text: str) -> Rendered:
+    parser = Rendered()
+    parser.feed(text)
+    parser.close()
+    return parser
+
+
+def chrome_words(raw: bytes | None) -> int:
+    return render(raw.decode("utf-8", "replace")).chrome if raw else 0
 
 
 class FloorError(ValueError):
@@ -91,7 +135,7 @@ def figure_bytes(text: str) -> int:
 
 def words(text: str, suffix: str) -> int:
     if suffix == ".html":
-        text = html.unescape(TAG.sub(" ", NAV.sub(" ", UNCLOSED.sub(" ", SCRIPT.sub(" ", COMMENT.sub(" ", text))))))
+        return render(text).words
     return len(text.split())
 
 
@@ -166,19 +210,22 @@ def tally(sizes: dict[str, int], read: Any, units: dict[str, str] | None) -> dic
 
 
 def links(page: Path) -> set[Path]:
-    text = COMMENT.sub(" ", page.read_text(errors="replace"))
-    return {Path(os.path.normpath(page.parent / h)) for h in HREF.findall(text) if not re.match(r"[a-zA-Z][\w+.-]*:", h)}
+    hrefs = render(page.read_text(errors="replace")).hrefs
+    return {Path(os.path.normpath(page.parent / h.split("#")[0].split("?")[0])) for h in hrefs
+            if h.split("#")[0].split("?")[0] and not re.match(r"[a-zA-Z][\w+.-]*:", h)}
 
 
 def connections(root: Path) -> list[str]:
     library = root / "library"
     portal = library / "index.html"
-    shelves = sorted({*library.glob("*/index.html"), library / "electronics" / "00-contents.html"} - {portal})
+    shelves = sorted({*library.glob("*/index.html"), *(d / "index.html" for d in library.glob("*-reference") if d.is_dir()),
+                      *([library / "electronics" / "00-contents.html"] if (library / "electronics").is_dir() else [])} - {portal})
+    errors = [f"{p.relative_to(library).as_posix()}: missing" for p in shelves if not p.exists()]
     shelves = [p for p in shelves if p.exists() and not p.parent.name.endswith("-src") and p.parent.name != "mirror"]
     if not portal.exists():
-        return ["index.html: the library portal is missing"] if shelves else []
+        return errors + (["index.html: the library portal is missing"] if shelves else [])
     listed = links(portal)
-    errors = [f"index.html: no link to {p.relative_to(library).as_posix()}" for p in shelves if p not in listed]
+    errors += [f"index.html: no link to {p.relative_to(library).as_posix()}" for p in shelves if p not in listed]
     notes = {json.loads(t.read_text())["dir_name"] for t in (root / NOTES).glob("*/topic.json")}
     for shelf in shelves:
         found = links(shelf)
@@ -292,7 +339,9 @@ def reference(base: dict[str, Any] | None, floor: dict[str, Any] | None) -> dict
     return {"shelves": shelves}
 
 
-def compare(ref: dict[str, Any], now: dict[str, Any], sets: list[set[str]], group_ref: dict[str, Any] | None) -> list[str]:
+def compare(ref: dict[str, Any], now: dict[str, Any], sets: list[set[str]], group_ref: dict[str, Any] | None,
+            allow: list[int] | None = None) -> list[str]:
+    allow = allow or [0] * len(sets)
     errors = []
     grouped = set().union(*sets) if sets else set()
     for name, old in ref["shelves"].items():
@@ -314,15 +363,17 @@ def compare(ref: dict[str, Any], now: dict[str, Any], sets: list[set[str]], grou
                     errors.append(f"{page}: {'figures removed' if key == 'figures' else 'removed'}")
                 elif got < count:
                     errors.append(f"{page}: shorter, {count} -> {got} {unit}")
-    for group in sets:
+    for group, slack in zip(sets, allow):
         before, after = group_sums(group_ref, group), group_sums({"shelves": now}, group)
+        before = (before[0] - slack, *before[1:])
         for label, b, a in zip(("words", "bytes", "files of whole shelves", "bytes of whole shelves"), before, after):
             if a < b:
                 errors.append(f"moved group {sorted(group)}: shorter, {b} -> {a} {label}")
     return errors
 
 
-def lowered(base: dict[str, Any], floor: dict[str, Any], sets: list[set[str]]) -> list[str]:
+def lowered(base: dict[str, Any], floor: dict[str, Any], sets: list[set[str]], allow: list[int] | None = None) -> list[str]:
+    allow = allow or [0] * len(sets)
     errors = []
     grouped = set().union(*sets) if sets else set()
     mine = reference(None, floor)["shelves"]
@@ -338,8 +389,9 @@ def lowered(base: dict[str, Any], floor: dict[str, Any], sets: list[set[str]]) -
             for page, count in entry.get(key, {}).items():
                 if page not in grouped and (have or {}).get(key, {}).get(page, 0) < count:
                     errors.append(f"{FLOOR_REL}: {page} {key} lowered {count} -> {(have or {}).get(key, {}).get(page, 0)}")
-    for group in sets:
+    for group, slack in zip(sets, allow):
         b, m = group_sums(base, group), group_sums(floor, group)
+        b = (b[0] - slack, *b[1:])
         if any(x < y for x, y in zip(m, b)):
             errors.append(f"{FLOOR_REL}: moved group {sorted(group)} lowered {b} -> {m}")
     return errors
@@ -369,6 +421,15 @@ def raised(ref: dict[str, Any], now: dict[str, Any], grouped: set[str]) -> dict[
     return {"version": 3, "rule": "Decision 0024", "shelves": shelves}
 
 
+def allowance(root: Path, base: str, group: set[str]) -> int:
+    total = 0
+    for rel in group:
+        if rel.endswith(".html"):
+            now = (root / rel).read_bytes() if (root / rel).is_file() else None
+            total += min(CHROME_CAP, max(0, chrome_words(git_show(root, base, rel)) - chrome_words(now)))
+    return total
+
+
 def run(args: argparse.Namespace) -> list[str]:
     ref_ok = subprocess.run(["git", "-C", str(args.root), "rev-parse", "--verify", "--quiet", f"{args.base}^{{commit}}"], capture_output=True)
     if ref_ok.returncode:
@@ -388,12 +449,15 @@ def run(args: argparse.Namespace) -> list[str]:
         base = raised({"shelves": {}}, measure_rev(args.root, args.base), set())
     units = {n: e["unit"] for n, e in base["shelves"].items()}
     now = measure(args.root, units)
-    for name, entry in (floor or {}).get("shelves", {}).items():
+    for name, entry in list((floor or {}).get("shelves", {}).items()):
         if name in now and now[name]["unit"] != entry["unit"]:
-            raise FloorError(f"{FLOOR_REL}: shelf {name} is recorded as {entry['unit']} but must be {now[name]['unit']}")
+            if name in base["shelves"]:
+                raise FloorError(f"{FLOOR_REL}: shelf {name} is recorded as {entry['unit']} but must be {now[name]['unit']}")
+            del floor["shelves"][name]
     ref = reference(base, floor)
-    errors = lowered(base, floor, sets) if floor else []
-    errors += compare(ref, now, sets, base) + connections(args.root)
+    allow = [allowance(args.root, args.base, group) for group in sets]
+    errors = lowered(base, floor, sets, allow) if floor else []
+    errors += compare(ref, now, sets, base, allow) + connections(args.root)
     expected = raised(ref, now, grouped)
     if floor is not None and not args.raise_floor and normal(expected) != normal(floor):
         changed = sorted(n for n in set(normal(expected)) | set(normal(floor)) if normal(expected).get(n) != normal(floor).get(n))

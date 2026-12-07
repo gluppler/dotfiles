@@ -314,7 +314,7 @@ def build():
         idx_out = f'{dname}/index.html'
         related_html = link_list('Full references', RELATED[meta['id']], idx_out) if RELATED.get(meta['id']) else ''
         others = [(h, n) for h, n in directory if h != idx_out]
-        idx_body = (f"<h1>{esc(meta['title'])}</h1>\n<p class=\"lede\">{esc(meta['lede'])}</p>\n{''.join(sec_html)}"
+        idx_body = (f"<h1>{esc(meta['title'])}</h1>\n<p class=\"lede\">{esc(meta['lede'])}</p>\n<nav class=\"contents\">{''.join(sec_html)}</nav>"
                     f"{related_html}{link_list('Library directory', others, idx_out)}")
         pages[f'{dname}/index.html'] = document(meta['title'], bar, idx_body, f"{esc(meta['title'])}: {len(flat_pages)} pages.")
 
