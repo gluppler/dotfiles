@@ -160,6 +160,37 @@ class ScratchTests(unittest.TestCase):
             scratch.main(["renew", str(renewed / "repo"), "--owner", "claude"])
         self.assertFalse((renewed / scratch.LEASE).exists())
 
+    def test_concurrent_cleans_report_each_removal_once_and_claims_exclude_renewal(self) -> None:
+        for i in range(12):
+            self.lease(f"c{i}")
+        procs = [subprocess.Popen([sys.executable, "-B", str(scratch.ROOT / "tools" / "scratch.py"), "clean"],
+                                  stdout=subprocess.PIPE, text=True, env=os.environ.copy()) for _ in range(4)]
+        lines = sum(p.communicate()[0].count("removed expired clone") for p in procs)
+        self.assertEqual(lines, 12)
+        self.assertEqual(list(self.base.iterdir()), [])
+        live = self.lease("live", expires=time.time() + 600)
+        held = scratch.claim(live)
+        try:
+            with self.assertRaises(SystemExit):
+                scratch.main(["renew", str(live / "repo"), "--owner", "claude"])
+            self.assertIsNone(scratch.delete(live))
+        finally:
+            os.rename(held, live / scratch.LEASE)
+        before = scratch.lease_of(live)["expires"]
+        scratch.main(["renew", str(live / "repo"), "--owner", "claude", "--hours", "3"])
+        self.assertGreater(scratch.lease_of(live)["expires"], before)
+        self.assertIsNone(scratch.delete(live, expires=before))
+        self.assertTrue((live / scratch.LEASE).exists())
+        peer = self.scan / "p" / "dotfiles-scratch" / "old" / "repo"
+        subprocess.run(["git", "clone", "-q", "--no-checkout", "--shared", str(scratch.ROOT), str(peer)], check=True)
+        (peer / "library").mkdir()
+        (peer.parent / scratch.LEASE).write_text(json.dumps({"owner": "codex", "expires": OLD}))
+        for path in (peer, peer / ".git" / "HEAD", peer / ".git" / "logs" / "HEAD", peer / ".git" / "packed-refs",
+                     peer / ".git" / "refs" / "heads"):
+            if path.exists():
+                os.utime(path, (OLD, OLD))
+        self.assertEqual([r["path"] for r in scratch.unleased()], [str(peer)])
+
     def test_a_lease_outside_a_scratch_folder_does_not_hide_a_clone(self) -> None:
         clone = self.fake_clone("x/repo")
         (clone.parent / scratch.LEASE).write_text(json.dumps({"owner": "claude", "expires": time.time() + 3600}))

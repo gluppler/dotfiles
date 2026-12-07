@@ -202,7 +202,8 @@ def unleased(idle_min: float = IDLE_MIN, seen: list[str] | None = None) -> list[
             except OSError:
                 continue
             if is_clone(entries):
-                if here.name == "repo" and here.parent.parent.name == "dotfiles-scratch" and lease_of(here.parent):
+                info = lease_of(here.parent) if here.name == "repo" and here.parent.parent.name == "dotfiles-scratch" else {}
+                if info and (here.parent.parent == home.resolve() or info["expires"] > now):
                     continue
                 if mine and identity(here) == mine:
                     try:
@@ -260,13 +261,29 @@ def owned_folder(path: str, owner: str) -> Path:
     return folder
 
 
-def delete(folder: Path) -> str | None:
-    if folder.is_symlink():
-        return f"{folder} is a symbolic link; refusing"
+def claim(folder: Path) -> Path | None:
+    held = folder / f".{LEASE}.claim.{os.getpid()}"
     try:
-        (folder / LEASE).unlink()
+        os.rename(folder / LEASE, held)
     except FileNotFoundError:
         return None
+    return held
+
+
+def delete(folder: Path, expires: float | None = None) -> str | None:
+    if folder.is_symlink():
+        return f"{folder} is a symbolic link; refusing"
+    held = claim(folder)
+    if held is None:
+        return None
+    if expires is not None:
+        try:
+            current = json.loads(held.read_text()).get("expires")
+        except (OSError, ValueError, AttributeError):
+            current = None
+        if current != expires:
+            os.rename(held, folder / LEASE)
+            return None
     errors: list[str] = []
 
     def note(func: Any, name: str, exc: Any) -> None:
@@ -295,10 +312,7 @@ def clean(quiet: bool) -> int:
         again = judge(Path(row["folder"]), *users(), time.time())
         if not again or not again["deletable"]:
             continue
-        latest = lease_of(Path(row["folder"]))
-        if latest.get("expires") != again["expires"]:
-            continue
-        problem = delete(Path(row["folder"]))
+        problem = delete(Path(row["folder"]), again["expires"])
         if problem:
             failures += 1
             print(f"scratch: {problem}", file=sys.stderr)
@@ -335,16 +349,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "renew":
         hours = hours_ok(args.hours)
         folder = owned_folder(args.path, args.owner)
-        info = lease_of(folder)
-        info["expires"] = time.time() + hours * 3600
-        fresh = folder / f".{LEASE}.{os.getpid()}"
-        fresh.write_text(json.dumps(info))
+        held = claim(folder)
+        if held is None:
+            raise SystemExit(f"scratch: {args.path} is being removed or renewed by another process")
         try:
-            os.rename(fresh, folder / LEASE) if (folder / LEASE).exists() else None
+            info = json.loads(held.read_text())
+            info["expires"] = max(info["expires"], time.time() + hours * 3600)
+            held.write_text(json.dumps(info))
         finally:
-            fresh.unlink(missing_ok=True)
-        if lease_of(folder).get("expires") != info["expires"] or not (folder / "repo").is_dir():
-            raise SystemExit(f"scratch: {args.path} was removed while renewing")
+            os.rename(held, folder / LEASE)
+        if not (folder / "repo").is_dir():
+            raise SystemExit(f"scratch: {args.path} has no repo folder")
         return 0
     if args.cmd == "clean":
         return clean(args.quiet)
