@@ -19,71 +19,95 @@ class ScratchTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name).resolve()
-        self.env = os.environ.get("DOTFILES_SCRATCH_ROOTS")
-        os.environ["DOTFILES_SCRATCH_ROOTS"] = str(self.root)
+        self.base = self.root / "scratch-base"
+        self.scan = self.root / "scan"
+        self.outside = self.root / "outside"
+        for path in (self.base, self.scan, self.outside):
+            path.mkdir()
+        (self.outside / "precious.txt").write_text("keep")
+        self.saved = {k: os.environ.get(k) for k in ("DOTFILES_SCRATCH_BASE", "DOTFILES_SCRATCH_ROOTS")}
+        os.environ["DOTFILES_SCRATCH_BASE"] = str(self.base)
+        os.environ["DOTFILES_SCRATCH_ROOTS"] = str(self.scan)
 
     def tearDown(self) -> None:
-        if self.env is None:
-            os.environ.pop("DOTFILES_SCRATCH_ROOTS", None)
-        else:
-            os.environ["DOTFILES_SCRATCH_ROOTS"] = self.env
+        for key, value in self.saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
         self.tmp.cleanup()
 
-    def fake(self, rel: str, *, age: float = OLD, lease: dict | None = None) -> Path:
-        path = self.root / rel
+    def lease(self, name: str, *, owner: str = "claude", expires: float = OLD) -> Path:
+        folder = self.base / name
+        (folder / "repo").mkdir(parents=True)
+        (folder / scratch.LEASE).write_text(json.dumps({"owner": owner, "expires": expires}))
+        return folder
+
+    def fake_clone(self, rel: str) -> Path:
+        path = self.scan / rel
         subprocess.run(["git", "clone", "-q", "--no-checkout", "--shared", str(scratch.ROOT), str(path)], check=True)
-        (path / "tools").mkdir()
-        (path / "tools" / "coord.py").write_text("")
         (path / "library").mkdir()
-        if lease is not None:
-            (path / scratch.LEASE).write_text(json.dumps(lease))
-        for name in (path, path / ".git", path / ".git" / "HEAD", path / ".git" / "index", path / ".git" / "logs" / "HEAD",
-                     path / scratch.LEASE):
-            if name.exists():
-                os.utime(name, (age, age))
+        for name in (path, path / ".git" / "HEAD", path / ".git" / "logs" / "HEAD"):
+            os.utime(name, (OLD, OLD))
         return path
 
-    def test_an_idle_clone_is_a_leftover_and_clean_removes_it(self) -> None:
-        path = self.fake("review-a/repo")
-        self.assertEqual([r["path"] for r in scratch.leftovers()], [str(path)])
-        self.assertEqual(scratch.main(["check", "--quiet"]), 1)
-        self.assertEqual(scratch.main(["clean", "--quiet"]), 0)
-        self.assertFalse(path.exists())
-        self.assertEqual(scratch.main(["check"]), 0)
-
-    def test_recent_busy_and_leased_clones_are_kept(self) -> None:
-        recent = self.fake("recent/repo", age=time.time())
-        leased = self.fake("leased/repo", lease={"owner": "claude", "pid": os.getpid()})
-        busy = self.fake("busy/repo")
-        proc = subprocess.Popen(["sleep", "30"], cwd=busy)
+    def test_clean_removes_only_expired_idle_leases(self) -> None:
+        expired = self.lease("a")
+        live = self.lease("b", expires=time.time() + 3600)
+        held = self.lease("c")
+        proc = subprocess.Popen(["sleep", "30"], cwd=held / "repo")
         try:
-            self.assertEqual(scratch.leftovers(), [])
-            scratch.main(["clean", "--quiet"])
-            self.assertTrue(recent.exists() and leased.exists() and busy.exists())
+            self.assertEqual(scratch.main(["clean", "--quiet"]), 0)
         finally:
             proc.kill()
             proc.wait()
-        dead = self.fake("dead/repo", lease={"owner": "codex", "pid": 2 ** 22 + 7})
-        self.assertIn(str(dead), [r["path"] for r in scratch.leftovers()])
+        self.assertFalse(expired.exists())
+        self.assertTrue(live.exists() and held.exists())
 
-    def test_other_repositories_and_paths_outside_roots_are_left_alone(self) -> None:
-        other = self.root / "other"
-        subprocess.run(["git", "init", "-q", str(other)], check=True)
-        subprocess.run(["git", "-C", str(other), "-c", "user.email=t@e", "-c", "user.name=t", "commit", "-q",
-                        "--allow-empty", "-m", "x"], check=True)
-        (other / "tools").mkdir()
-        (other / "tools" / "coord.py").write_text("")
-        (other / "library").mkdir()
-        os.utime(other, (OLD, OLD))
-        self.assertEqual(scratch.leftovers(), [])
+    def test_release_refuses_anything_but_the_owners_lease_folder(self) -> None:
+        folder = self.lease("mine", expires=time.time() + 3600)
+        for path, owner in (("", "claude"), (str(self.outside), "claude"), (str(self.base), "claude"),
+                            (str(folder / "repo"), "codex"), (str(self.root), "claude")):
+            with self.assertRaises(SystemExit):
+                scratch.main(["release", path, "--owner", owner])
+        (self.outside / scratch.LEASE).write_text(json.dumps({"owner": "claude", "expires": OLD}))
+        (self.outside / "repo").mkdir()
+        os.symlink(self.outside, self.base / "evil")
         with self.assertRaises(SystemExit):
-            scratch.remove(Path(tempfile.gettempdir()).resolve().parent)
+            scratch.main(["release", str(self.base / "evil" / "repo"), "--owner", "claude"])
+        scratch.main(["clean", "--quiet"])
+        self.assertTrue((self.outside / "precious.txt").exists())
+        scratch.main(["release", str(folder / "repo"), "--owner", "claude"])
+        self.assertFalse(folder.exists())
+
+    def test_unleased_clones_are_reported_but_never_deleted(self) -> None:
+        clone = self.fake_clone("deep/a/b/c/d/repo")
+        worktree = self.scan / "wt"
+        subprocess.run(["git", "-C", str(clone), "worktree", "add", "-q", "--no-checkout", "--detach", str(worktree)],
+                       check=True)
+        (worktree / "library").mkdir()
+        os.utime(worktree, (OLD, OLD))
+        (self.scan / "plain").mkdir()
+        (self.scan / "plain" / scratch.LEASE).write_text("{}")
+        rows = scratch.leftovers()
+        self.assertEqual([r["path"] for r in rows], [str(clone)])
+        self.assertEqual(scratch.main(["check", "--quiet"]), 1)
+        scratch.main(["clean", "--quiet"])
+        self.assertTrue(clone.exists() and worktree.exists() and (self.scan / "plain").exists())
+
+    def test_paths_match_through_tmp_aliases_and_overrides_stay_in_temp(self) -> None:
+        self.assertIn("/tmp/x/repo", scratch.aliases("/private/tmp/x/repo"))
+        self.assertIn("/private/var/folders/q/repo", scratch.aliases("/var/folders/q/repo"))
+        os.environ["DOTFILES_SCRATCH_BASE"] = str(Path.home())
+        self.assertNotEqual(scratch.base(), Path.home())
+        os.environ["DOTFILES_SCRATCH_BASE"] = ""
+        self.assertEqual(scratch.base(), scratch.temp_home() / "dotfiles-scratch")
 
     def test_the_coordinator_refuses_claims_while_leftovers_exist(self) -> None:
-        self.fake("left/repo")
+        self.lease("left")
         out = subprocess.run([sys.executable, "-B", str(scratch.ROOT / "tools" / "coord.py"), "--state-dir",
-                              str(self.root / "state"), "claim-task", "--task", "t", "--owner", "Claude", "--spec-sha256", "0" * 64,
-                              "--baseline", "0" * 40, "--description", "d"],
+                              str(self.root / "state"), "claim-task", "--task", "t", "--owner", "Claude",
+                              "--spec-sha256", "0" * 64, "--baseline", "0" * 40, "--description", "d"],
                              capture_output=True, text=True, env=os.environ.copy())
         self.assertEqual(out.returncode, 2, out.stderr)
         self.assertIn("Decision 0025", out.stderr)

@@ -1438,8 +1438,8 @@ def main(argv: list[str] | None = None) -> int:
         stale = scratch.leftovers()
         if stale:
             for row in stale:
-                print(f"leftover scratch: {row['path']} (owner {row['owner']}, idle {row['idle_min']} min)", file=sys.stderr)
-            print("refused: remove leftover scratch first with python3 -B tools/scratch.py clean (Decision 0025)", file=sys.stderr)
+                print(f"leftover scratch: {row['path']} (owner {row['owner']})", file=sys.stderr)
+            print("refused: release your leased clones with tools/scratch.py release, run tools/scratch.py clean for expired leases, and remove any unleased clone you made (Decision 0025)", file=sys.stderr)
             return 2
     if args.cmd == "claim-task":
         res = claim_task(sdir, args.task, args.owner, args.spec_sha256, args.baseline, args.description)
