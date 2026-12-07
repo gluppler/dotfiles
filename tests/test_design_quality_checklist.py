@@ -1,8 +1,12 @@
+import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import check_design
 
 
 class DesignQualityChecklistTests(unittest.TestCase):
@@ -73,6 +77,28 @@ class DesignQualityChecklistTests(unittest.TestCase):
         hex_re = re.compile(r"#[0-9a-fA-F]{6}\b")
         for qml in (ROOT / "modules/home/quickshell").glob("*.qml"):
             self.assertIsNone(hex_re.search(qml.read_text("utf-8")), f"hardcoded hex in {qml}")
+
+    def test_chapters_13_to_20_meet_animated_figure_gate(self) -> None:
+        manifest = json.loads((ROOT / "docs/engineering/design-quality.json").read_text("utf-8"))
+        remaining_24c = [
+            entry.get("path") for entry in manifest.get("pending", [])
+            if entry.get("task") == "phase-24c-library-chapter-motion"
+        ]
+        self.assertEqual(remaining_24c, [])
+
+        chapters = (
+            "library/electronics/13-transmission-lines.html",
+            "library/electronics/14-resistors.html",
+            "library/electronics/15-capacitors.html",
+            "library/electronics/16-inductors.html",
+            "library/electronics/17-discretes.html",
+            "library/electronics/18-ics.html",
+            "library/electronics/19-memory.html",
+            "library/electronics/20-parts.html",
+        )
+        for rel in chapters:
+            html_text = (ROOT / rel).read_text("utf-8")
+            self.assertEqual(check_design.chapter_violations(rel, html_text, 0.25), [], rel)
 
 
 if __name__ == "__main__":

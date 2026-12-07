@@ -277,6 +277,8 @@ def bridge():
     wire(f, top, (220, 40), (220, 110))
     two(f, 'B', (220, 110), (220, 170), label='V', side=-1)
     wire(f, (220, 170), (220, 240), bottom)
+    flow(f, [(220, 110), (220, 40), (450, 40)], 1.2)
+    flow(f, [(450, 240), (220, 240), (220, 170)], 1.2)
     two(f, 'Vm', left, right, label='V_{out}', side=-1)
     # The gauge itself: a zig-zag foil grid on a backing.
     rect(f, 690, 70, 170, 120, 'w thin', 6)
