@@ -31,9 +31,9 @@ FOREIGN = {"svg", "math"}
 POINTS = {"foreignobject", "desc", "title", "mi", "mo", "mn", "ms", "mtext", "annotation-xml"}
 BREAKOUT = set("b big blockquote body br center code dd div dl dt em embed h1 h2 h3 h4 h5 h6 head hr i img li listing "
                "menu meta nobr ol p pre ruby s small span strong strike sub sup table tt u ul var".split())
+WHITE = "\t\n\f\r "
 TAGNAME = re.compile(r"<(/?)([A-Za-z][^\t\n\f\r />]*)")
 COMMENT_END = re.compile(r"--!?>")
-ATTR = re.compile(r"""[\s/]([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
 
 
 class Page:
@@ -42,10 +42,63 @@ class Page:
         self.chrome: list[str] = []
         self.figure = 0
         self.hrefs: list[str] = []
+        self.ambiguous: list[str] = []
 
 
-def attrs(tag: str) -> dict[str, str]:
-    return {m.group(1).lower(): next((g for g in m.groups()[1:] if g is not None), "") for m in ATTR.finditer(tag)}
+def tag_end(text: str, i: int) -> tuple[int, dict[str, str], bool]:
+    n, found, state, name, value, quote = len(text), {}, "before", "", "", ""
+    while i < n:
+        c = text[i]
+        if state == "before":
+            if c in WHITE:
+                pass
+            elif c == "/" and text.startswith("/>", i):
+                return i + 2, found, True
+            elif c == ">":
+                return i + 1, found, False
+            elif c != "/":
+                state, name = "name", c
+        elif state == "name":
+            if c in WHITE or c in "/>":
+                found.setdefault(name.lower(), "")
+                state = "after"
+                continue
+            if c == "=":
+                state = "value"
+            else:
+                name += c
+        elif state == "after":
+            if c in WHITE:
+                pass
+            elif c == "=":
+                state = "value"
+            else:
+                state = "before"
+                continue
+        elif state == "value":
+            if c in WHITE:
+                pass
+            elif c in "\"'":
+                state, quote, value = "quoted", c, ""
+            elif c == ">":
+                found.setdefault(name.lower(), "")
+                return i + 1, found, False
+            else:
+                state, value = "bare", c
+        elif state == "quoted":
+            if c == quote:
+                found.setdefault(name.lower(), value)
+                state = "before"
+            else:
+                value += c
+        elif c in WHITE or c == ">":
+            found.setdefault(name.lower(), value)
+            state = "before"
+            continue
+        else:
+            value += c
+        i += 1
+    return n, found, False
 
 
 def scan(text: str) -> Page:
@@ -62,11 +115,13 @@ def scan(text: str) -> Page:
         if span:
             span[1] += len(chunk.encode())
 
+    def odd(why: str, at: int) -> None:
+        page.ambiguous.append(f"{why} at character {at}")
+
     def close_svg(at: int) -> None:
         if span:
             page.figure += max(0, len(text[span[0]:at].encode()) - span[1])
             span.clear()
-        stack.clear()
 
     while i < n:
         j = text.find("<", i)
@@ -74,7 +129,6 @@ def scan(text: str) -> Page:
             say(text[i:])
             break
         say(text[i:j])
-        foreign = bool(stack) and stack[-1] not in POINTS
         if text.startswith("<!--", j):
             if text.startswith(("<!-->", "<!--->"), j):
                 i = j + (5 if text.startswith("<!-->", j) else 6)
@@ -98,14 +152,16 @@ def scan(text: str) -> Page:
                 say("<")
                 i = j + 1
             continue
-        k = text.find(">", m.end())
-        end = k + 1 if k >= 0 else n
-        tag, name, closing = text[j:end], m.group(2).lower(), bool(m.group(1))
+        end, found, selfclosing = tag_end(text, m.end())
+        name, closing = m.group(2).lower(), bool(m.group(1))
+        if end >= n and not text.endswith(">"):
+            odd("unfinished tag", j)
         if closing:
-            if foreign and name in ("p", "br"):
-                close_svg(j)
-            elif stack and name in stack:
-                del stack[len(stack) - 1 - stack[::-1].index(name):]
+            if stack:
+                if stack[-1] != name:
+                    odd(f"</{name}> does not close <{stack[-1]}> inside SVG or MathML", j)
+                if name in stack:
+                    del stack[len(stack) - 1 - stack[::-1].index(name):]
                 if not stack:
                     close_svg(end)
             if region and name == region[0]:
@@ -115,44 +171,38 @@ def scan(text: str) -> Page:
                     region.clear()
             i = end
             continue
-        found = attrs(tag[m.end() - j:])
-        if foreign and (name in BREAKOUT or (name == "font" and found.keys() & {"color", "face", "size"})):
-            close_svg(j)
-            foreign = False
         if name == "a" and found.get("href"):
             page.hrefs.append(found["href"])
         if region and name == region[0]:
             region[1] += 1
         elif not region and name in CHROME and (CHROME[name] is None or set(found.get("class", "").split()) & CHROME[name]):
             region[:] = [name, 1, []]
-        selfclosing = tag.endswith("/>")
-        if foreign:
+        if stack:
+            if stack[-1] in POINTS:
+                odd(f"<{name}> inside <{stack[-1]}> is parsed as HTML", j)
+            elif name in BREAKOUT or name == "font":
+                odd(f"<{name}> breaks out of SVG or MathML", j)
             if not selfclosing:
                 stack.append(name)
             i = end
             continue
         if name in FOREIGN:
-            if not stack and name == "svg":
+            if name == "svg":
                 span[:] = [j, 0]
             if selfclosing:
-                if not stack:
-                    close_svg(end)
+                close_svg(end)
             else:
                 stack.append(name)
             i = end
             continue
-        if name == "img" and not span:
-            page.figure += len(tag.encode())
-        if name in RAW and k >= 0:
+        if name in ("img", "image"):
+            page.figure += len(text[j:end].encode())
+        if name in RAW and end < n:
             close = re.compile(rf"(?i)</{name}(?=[\t\n\f\r />])").search(text, end) if name != "plaintext" else None
             stop = close.start() if close else n
-            after = text.find(">", stop)
-            after = n if not close or after < 0 else after + 1
+            after = tag_end(text, stop + 2 + len(name))[0] if close else n
             if name == "script":
-                size = len(text[j:after].encode())
-                if span:
-                    span[1] += size
-                page.figure += size
+                page.figure += len(text[j:after].encode())
             elif name != "style":
                 say(text[end:stop])
             if region and region[0] == name:
@@ -161,6 +211,8 @@ def scan(text: str) -> Page:
             i = after
             continue
         i = end
+    if stack:
+        odd(f"<{stack[0]}> is never closed", n)
     close_svg(n)
     return page
 
@@ -487,19 +539,33 @@ def raised(ref: dict[str, Any], now: dict[str, Any], grouped: set[str]) -> dict[
 
 
 def allowance(root: Path, base: str, group: set[str], units: dict[str, str]) -> int:
-    before, after, chrome, pages = Counter(), Counter(), Counter(), 0
+    before, after, chrome, kept, pages = Counter(), Counter(), Counter(), Counter(), 0
     for rel in group:
         if not rel.endswith(".html") or units.get(shelf_of(rel), "words") != "words":
             continue
         old = git_show(root, base, rel)
+        new = (root / rel).read_bytes() if (root / rel).is_file() else None
+        if old == new:
+            continue
         if old is not None:
             page = scan(old.decode("utf-8", "replace"))
             before.update(page.tokens)
             chrome.update(page.chrome)
             pages += 1
-        if (root / rel).is_file():
-            after.update(scan((root / rel).read_text(errors="replace")).tokens)
-    return min(CHROME_CAP * pages, sum(((before - after) & chrome).values()))
+        if new is not None:
+            page = scan(new.decode("utf-8", "replace"))
+            after.update(page.tokens)
+            kept.update(page.chrome)
+    return min(CHROME_CAP * pages, sum(((before - after) & (chrome - kept)).values()))
+
+
+def ambiguous(root: Path, now: dict[str, Any]) -> list[str]:
+    errors = []
+    for entry in now.values():
+        for rel in entry["pages"] if entry["unit"] == "words" else ():
+            if rel.endswith(".html"):
+                errors += [f"{rel}: {why}" for why in scan((root / rel).read_text(errors="replace")).ambiguous]
+    return errors
 
 
 def run(args: argparse.Namespace) -> list[str]:
@@ -529,7 +595,7 @@ def run(args: argparse.Namespace) -> list[str]:
     ref = reference(base, floor)
     allow = [allowance(args.root, args.base, group, units) for group in sets]
     errors = lowered(base, floor, sets, allow) if floor else []
-    errors += compare(ref, now, sets, base, allow) + connections(args.root)
+    errors += compare(ref, now, sets, base, allow) + connections(args.root) + ambiguous(args.root, now)
     expected = raised(ref, now, grouped)
     if floor is not None and not args.raise_floor and normal(expected) != normal(floor):
         changed = sorted(n for n in set(normal(expected)) | set(normal(floor)) if normal(expected).get(n) != normal(floor).get(n))

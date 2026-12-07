@@ -398,6 +398,28 @@ class LibraryFloorTests(unittest.TestCase):
         self.write(other, nav.replace("header", "div") + text(30, "prose"))
         self.assertEqual(self.gate("--raise-floor"), 1)
 
+    def test_prose_sharing_words_with_kept_navigation_is_not_excused(self) -> None:
+        nav = '<header class="bar">' + "prose " * 40 + "</header>"
+        page, spare = "library/assembly-notes/nav.html", "library/assembly-notes/spare.html"
+        self.write(page, nav + text(80, "prose"))
+        self.write(spare, nav + text(20, "x"))
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.integrate()
+        self.write(page, nav + text(40, "prose"))
+        self.moves(([page], [page, spare]))
+        self.assertEqual(self.gate("--raise-floor"), 1)
+
+    def test_quoted_attributes_and_mixed_foreign_content(self) -> None:
+        for page in ("<p title='see a><style> note'>", '<img alt="x><script>" src=a.png><p>', "<b data-x='y><!--'>"):
+            found = cl.scan(page + text(200))
+            self.assertGreaterEqual(len(found.tokens), 200, page)
+            self.assertEqual(found.ambiguous, [], page)
+        for page in ("<math><annotation-xml><style>a</annotation-xml></math>", "<svg><foreignObject><div></svg>",
+                     "<math><mi><svg><path/></svg></mi></math>", "<svg><p>x</p></svg>", "<svg><g></svg>", "<svg>"):
+            self.assertTrue(cl.scan(page + text(20)).ambiguous, page)
+        self.write(ASM, text(100) + "<svg><foreignObject><div>x</div></foreignObject></svg>")
+        self.assertEqual(self.gate("--raise-floor"), 1)
+
     def test_moves_must_name_library_paths_and_the_portal_must_exist(self) -> None:
         self.write(cl.MOVES_REL, json.dumps({"moves": [{"from": ["foo/big-docs/"], "to": [ASM], "why": "y"}]}))
         self.assertEqual(self.gate(), 1)
