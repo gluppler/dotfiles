@@ -285,6 +285,11 @@ class DesignGateTests(unittest.TestCase):
         del no_cover["coverage"]
         self.assertTrue(self.run_gate(no_cover)["errors"])
 
+    def test_one_shot_loops_and_timers_in_any_spacing_pass(self) -> None:
+        for body in ("A { loops: 1 }", "A { loops:  1 }", "A { loops:\t1}", "Timer { repeat: false }", "Timer { repeat:  false; interval: 5 }"):
+            qml = "Item {\n property bool reducedMotion\n Behavior on x { NumberAnimation {} }\n " + body + " }"
+            self.assertEqual(check_design.qml_violations("q", qml), [], body)
+
     def test_one_pending_detail_covers_one_violation(self) -> None:
         loops = "Item {\n property bool reducedMotion\n Behavior on x { NumberAnimation {} }\n" + \
             " A { loops: Animation.Infinite }\n B { loops: Animation.Infinite } }"

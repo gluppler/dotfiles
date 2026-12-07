@@ -5,7 +5,7 @@ import argparse
 import json
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
@@ -20,7 +20,6 @@ AGY_ROUTE = "gemini:antigravity-cli:ab6cc144-28aa-49a2-b2ca-ab0b37d5d7b6"
 AGY_SOURCE = "agy usage --json"
 AGY_GROUP = "Gemini Models"
 AGY_WINDOWS = {"gemini-5h": ("gemini-5h", "5h"), "gemini-weekly": ("gemini-weekly", "weekly")}
-CLOCK_SLACK = timedelta(minutes=5)
 
 
 def _parse(value: str) -> datetime:
@@ -38,25 +37,37 @@ def _obs(window: str, remaining: float, observed: datetime, resets: datetime) ->
 
 
 def _latest_rate_limits(log: Path) -> tuple[datetime, dict[str, Any]] | None:
-    for line in reversed(log.read_text("utf-8", errors="replace").splitlines()):
+    try:
+        lines = log.read_text("utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    for line in reversed(lines):
         if '"rate_limits"' not in line:
             continue
         try:
             event = json.loads(line)
             limits = event["payload"]["rate_limits"]
-            return _parse(event["timestamp"]), limits
-        except (ValueError, KeyError, TypeError):
+            if isinstance(limits, dict) and isinstance(limits.get("primary"), dict):
+                return _parse(event["timestamp"]), limits
+        except (ValueError, KeyError, TypeError, AttributeError):
             continue
     return None
 
 
+def _mtime(path: Path) -> float:
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
 def codex_observations(sessions: Path, now: datetime) -> list[dict[str, Any]]:
-    logs = sorted(sessions.glob("*/*/*/rollout-*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)[:5]
+    logs = sorted(sessions.glob("*/*/*/rollout-*.jsonl"), key=_mtime, reverse=True)[:5]
     readings = [r for r in (_latest_rate_limits(log) for log in logs) if r]
     if not readings:
         return []
     observed, limits = max(readings, key=lambda r: r[0])
-    if not observed <= now + CLOCK_SLACK or now - observed >= MAX_FRESHNESS:
+    if not observed <= now or now - observed >= MAX_FRESHNESS:
         return []
     found = []
     for slot in CODEX_SLOTS:
@@ -66,14 +77,17 @@ def codex_observations(sessions: Path, now: datetime) -> list[dict[str, Any]]:
         used, resets_epoch = _number(entry.get("used_percent")), _number(entry.get("resets_at"))
         if used is None or resets_epoch is None or not 0.0 <= used <= 100.0:
             continue
-        resets = datetime.fromtimestamp(resets_epoch, timezone.utc)
+        try:
+            resets = datetime.fromtimestamp(resets_epoch, timezone.utc)
+        except (OverflowError, OSError, ValueError):
+            continue
         if resets > observed:
             found.append(_obs(slot, 100.0 - used, observed, resets))
     return found
 
 
 def agy_observations(payload: dict[str, Any], now: datetime) -> list[dict[str, Any]]:
-    groups = payload.get("command", {}).get("data", {}).get("groups", [])
+    groups = ((payload.get("command") or {}).get("data") or {}).get("groups") or []
     found = []
     for group in groups:
         if group.get("name") != AGY_GROUP:
@@ -83,7 +97,10 @@ def agy_observations(payload: dict[str, Any], now: datetime) -> list[dict[str, A
             fraction = _number(bucket.get("remaining_fraction"))
             if not names or fraction is None or not 0.0 <= fraction <= 1.0:
                 continue
-            resets = _parse(bucket["reset_time"])
+            try:
+                resets = _parse(bucket["reset_time"])
+            except (KeyError, TypeError, ValueError):
+                continue
             if resets > now:
                 found += [_obs(name, fraction * 100.0, now, resets) for name in names]
     return found
@@ -114,16 +131,26 @@ def _record(state_dir: Path, route: str, source: str, found: list[dict[str, Any]
 def refresh(
     state_dir: Path, sessions: Path, now: datetime, run_agy: Callable[[], dict[str, Any]] = _run_agy,
 ) -> dict[str, Any]:
+    sources = {
+        CODEX_ROUTE: (CODEX_SOURCE, lambda: codex_observations(sessions, now)),
+        AGY_ROUTE: (AGY_SOURCE, lambda: agy_observations(run_agy(), now)),
+    }
     report: dict[str, Any] = {}
-    report[CODEX_ROUTE] = _record(state_dir, CODEX_ROUTE, CODEX_SOURCE, codex_observations(sessions, now))
-    if coord.evaluate_route(state_dir, AGY_ROUTE, "checkpoint")["state"] == "blocked":
-        report[AGY_ROUTE] = "skipped: latched, no status checks until a human reactivates it"
-    else:
+    for route, (source, read) in sources.items():
+        if _latched(state_dir, route):
+            report[route] = "skipped: latched, no reads recorded until a human reactivates it"
+            continue
         try:
-            report[AGY_ROUTE] = _record(state_dir, AGY_ROUTE, AGY_SOURCE, agy_observations(run_agy(), now))
-        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
-            report[AGY_ROUTE] = f"unavailable: {type(exc).__name__}"
+            report[route] = _record(state_dir, route, source, read())
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError) as exc:
+            report[route] = f"unavailable: {type(exc).__name__}"
     return report
+
+
+def _latched(state_dir: Path, route: str) -> bool:
+    with coord._state_lock(state_dir):
+        entry = coord._load_state(state_dir)["routes"].get(route)
+    return entry is None or bool(entry.get("latched_block")) or entry.get("availability") in coord.HARD_BLOCKS
 
 
 def main(argv: list[str] | None = None) -> int:

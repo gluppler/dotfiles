@@ -56,7 +56,7 @@ Every element has a job that a person can name.
 | Coverage | No unchecked surface | Every `.html` file at any depth under `library/` and `docs/`, and every `.qml` file under `modules/`, is read by a rule or sits under an exclusion with a reason. The roots must exist and cannot be empty. |
 | Open violations | Can only shrink | Each `pending` entry names one exact path, one rule and the exact violation details; one listed detail covers one violation. A new page, a new detail or a swapped detail fails. A fixed detail fails until its entry is removed. Editing the manifest itself is reviewed like code. |
 
-The 77 directories below the language shelves are reference subpages. Rust holds vendored rustdoc and mdBook output. The repo's own build scripts produce the rest: `library/arm-src/build.py` and `library/go-src/build.py` generate the Arm and Go pages, and `library/c-src/build.py` rewrites the cppreference pages for C and C++. Deeper pages are not read yet; phase-24d covers them. Until then each directory has its own written exclusion, so a new directory fails the gate, and the shelves' landing pages are checked.
+The 77 directories below the language shelves are reference subpages. The repo's own build scripts produce all of them: `library/arm-src/build.py` and `library/go-src/build.py` generate the Arm and Go pages, `library/c-src/build.py` rewrites the cppreference pages for C and C++, and `library/rust-src/build.py` imports the pinned rust-docs archive and rewrites its rustdoc and mdBook pages. Deeper pages are not read yet; phase-24d covers them. Until then each directory has its own written exclusion, so a new directory fails the gate, and the shelves' landing pages are checked.
 
 Run the checker:
 

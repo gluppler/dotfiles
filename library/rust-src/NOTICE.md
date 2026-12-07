@@ -22,7 +22,7 @@ python3 -B library/rust-src/build.py --check
 Both commands use the pinned file in `library/mirror/doc-rust-docs/` by default.
 Use `--archive /path/to/rust-docs-1.95.0-x86_64-unknown-linux-gnu.tar.xz`
 to point to another copy. The generated pages, fonts, images and indexes support local reading and
-search. The generated shelf stays outside this source candidate.
+search. The generated shelf is committed under `library/rust-reference/`.
 
 The import preserves the upstream text, examples, editions and navigation.
 It adds a link back to the library, serves matching documentation links from
