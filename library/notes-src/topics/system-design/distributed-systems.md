@@ -4,6 +4,8 @@ Over unreliable asynchronous networks, nodes experience packet loss, reordering,
 
 ## CAP & PACELC
 
+::figure raft-quorum
+
 - **CAP**: Under a network partition (`P`), a stateful service must choose between linearizable consistency (`C`) and total availability (`A`).
 - **PACELC**: Even when there is *no* partition (`E`), systems trade off latency (`L`) against consistency (`C`) (e.g., synchronous replication vs local read/write).
 

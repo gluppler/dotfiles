@@ -4,6 +4,8 @@ Selected from [The Book of Secret Knowledge](https://github.com/trimstray/the-bo
 
 ## Networks
 
+::figure packet-encap
+
 ### Tools
 
 - [CapAnalysis](https://www.capanalysis.net/ca/) - web visual tool to analyze large amounts of captured network traffic (PCAP analyzer).

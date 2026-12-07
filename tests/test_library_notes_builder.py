@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import re
 import subprocess
 import sys
@@ -85,6 +86,27 @@ class LibraryNotesBuilderTests(unittest.TestCase):
         self.assertEqual(page.target("LICENSE.md"), "LICENSE.html")
         self.assertIsNone(page.target("HTTPS://example.com"))
         self.assertEqual(mod.attr('a"b'), "a&quot;b")
+
+    def test_phase_24d_motion_figures_and_manifest_closure(self) -> None:
+        sys.path.insert(0, str(LIBRARY / "notes-src"))
+        import figures
+        rendered = figures.render("pipeline-hazards")
+        self.assertIn("<figure><svg", rendered)
+        self.assertIn("@keyframes", rendered)
+
+        for rel in (
+            "index.html",
+            "arm-reference/index.html",
+            "c-reference/reference.css",
+            "cpp-reference/reference.css",
+            "go-reference/style.css",
+            "rust-reference/reference.css",
+        ):
+            self.assertIn("prefers-reduced-motion", (LIBRARY / rel).read_text("utf-8"), rel)
+
+        manifest = json.loads((ROOT / "docs/engineering/design-quality.json").read_text("utf-8"))
+        remaining = [e for e in manifest["pending"] if e.get("task") == "phase-24d-library-notes-motion"]
+        self.assertEqual(remaining, [])
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@
 
 ## Bootloader & Filesystem Evaluation (D2 & D4)
 
+::figure nixos-boot-chain
+
 - **Primary evaluation target:** Limine UEFI (`boot.loader.limine.enable = true; boot.loader.limine.efiSupport = true;`) + LUKS2 root encryption + Btrfs (`compress=zstd`, `noatime`).
 - **Documented fallback:** GRUB + ext4 if hardware or VM boot constraints require it.
 

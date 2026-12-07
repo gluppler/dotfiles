@@ -18,6 +18,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOPICS_DIR = os.path.join(HERE, 'topics')
 LIBRARY = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import figures
 sys.path.insert(0, LIBRARY)
 from reference_layout import CSS, document
 
@@ -50,7 +52,7 @@ def plain(markdown):
 
 def starts_block(lines, i):
     line = lines[i]
-    return bool(line.startswith(('```', '>')) or HEAD.match(line) or LIST.match(line)
+    return bool(line.startswith(('```', '>', '::figure ')) or HEAD.match(line) or LIST.match(line)
                 or (line.startswith('|') and i + 1 < len(lines) and RULE.match(lines[i + 1])))
 
 
@@ -130,6 +132,10 @@ class Page:
         while i < n:
             line = lines[i]
             if not line.strip():
+                i += 1
+            elif line.startswith('::figure '):
+                key = line[len('::figure '):].strip()
+                out.append(figures.render(key))
                 i += 1
             elif line.startswith('```'):
                 i += 1

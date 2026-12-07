@@ -4,6 +4,8 @@ A classic 5-stage RISC pipeline (`IF -> ID -> EX -> MEM -> WB`) overlaps five in
 
 ## Pipeline Hazards & Forwarding
 
+::figure pipeline-hazards
+
 | Hazard Type | Cause | Hardware Mitigation | Residual Stall |
 | --- | --- | --- | --- |
 | Structural | Two stages need same resource (e.g., unified memory) | Split L1 I-Cache & D-Cache, dual-port register file | 0 cycles |

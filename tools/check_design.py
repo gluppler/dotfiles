@@ -8,6 +8,7 @@ import os
 import re
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -32,10 +33,11 @@ REDUCED_RE = re.compile(r"prefers-reduced-motion")
 VISIBILITY_RE = re.compile(r"visibilitychange|document\.hidden|IntersectionObserver")
 URL = r"(?:https?:)?//"
 NETWORK_RE = re.compile(
-    rf"""\b(?:src|srcset)\s*=\s*["']?[^"'>]*?{URL}|<link\b[^>]*\bhref\s*=\s*["']?{URL}|<image\b[^>]*\bhref\s*=\s*["']?{URL}|"""
+    rf"""\b(?:src|srcset)\s*=\s*(?:["'][^"'>\n]*?{URL}|{URL})|<link\b[^>]*\bhref\s*=\s*["']?{URL}|<image\b[^>]*\bhref\s*=\s*["']?{URL}|"""
     rf"""url\(\s*["']?{URL}|@import\s+(?:url\()?["']?{URL}|\bfetch\(\s*["'`]{URL}|\bimportScripts\(""",
     re.I,
 )
+LINK_TAG_RE = re.compile(r"<link\b([^>]*)>", re.I)
 THREE_D_RE = re.compile(
     r"webgl|webgpu|navigator\.gpu|preserve-3d|\bperspective\s*[:(]|\brotate[XY]\s*\(|\brotate3d\b|\btranslateZ\b|"
     r"\btranslate3d\b|\bscale3d\b|\bscaleZ\b|\bmatrix3d\b|\bTHREE\.|"
@@ -108,9 +110,38 @@ def _attrs(tag: str) -> dict[str, str]:
     return {name.lower(): value.strip("\"'") for name, value in ATTR_RE.findall(tag)}
 
 
-def css_of(html: str) -> str:
+def _linked_stylesheets(html: str, base_dir: Path | None) -> list[Path]:
+    if base_dir is None or "<link" not in html.lower():
+        return []
+    paths: list[Path] = []
+    for raw in LINK_TAG_RE.findall(html):
+        attrs = _attrs(raw)
+        rel = attrs.get("rel", "").lower().split()
+        href = attrs.get("href", "").strip()
+        if "stylesheet" not in rel or not href:
+            continue
+        if href.startswith(("http://", "https://", "//", "data:")):
+            continue
+        target = (base_dir / href.split("#", 1)[0].split("?", 1)[0]).resolve()
+        if target.is_file():
+            paths.append(target)
+    return paths
+
+
+def _read_css_file(path: Path, css_cache: dict[Path, str] | None) -> str:
+    if css_cache is not None and path in css_cache:
+        return css_cache[path]
+    text = BLOCK_COMMENT_RE.sub("", path.read_text("utf-8"))
+    if css_cache is not None:
+        css_cache[path] = text
+    return text
+
+
+def css_of(html: str, base_dir: Path | None = None, css_cache: dict[Path, str] | None = None) -> str:
     html = _markup(html)
     parts = STYLE_RE.findall(html) + ["[style] {" + value[1:-1] + "}" for value in STYLE_ATTR_RE.findall(html)]
+    for css_path in _linked_stylesheets(html, base_dir):
+        parts.append(_read_css_file(css_path, css_cache))
     return BLOCK_COMMENT_RE.sub("", "\n".join(parts))
 
 
@@ -224,19 +255,69 @@ def animated_figures(html: str) -> tuple[int, int]:
     return len(top), count
 
 
-def html_violations(rel: str, html: str) -> list[dict[str, str]]:
+def _eval_css(text: str, css_eval_cache: dict[str, tuple[bool, bool, bool]] | None) -> tuple[bool, bool, bool]:
+    if css_eval_cache is not None:
+        cached = css_eval_cache.get(text)
+        if cached is not None:
+            return cached
+    res = (css_motion(text, ""), bool(REDUCED_RE.search(text)), bool(THREE_D_RE.search(text)))
+    if css_eval_cache is not None:
+        css_eval_cache[text] = res
+    return res
+
+
+def html_violations(
+    rel: str,
+    html: str,
+    base_dir: Path | None = None,
+    css_cache: dict[Path, str] | None = None,
+    css_eval_cache: dict[str, tuple[bool, bool, bool]] | None = None,
+) -> list[dict[str, str]]:
     found = []
-    css, script = css_of(html), script_of(html)
-    code = css + "\n" + script
-    if not (css_motion(css, script) or SCRIPT_MOTION_RE.search(script)):
+    low = html.lower()
+    markup = _markup(html) if ("<!--" in html or "<template" in low) else html
+    motion_ok = False
+    reduced_ok = False
+    three_d_bad = False
+
+    for lp in _linked_stylesheets(markup, base_dir):
+        css_txt = _read_css_file(lp, css_cache)
+        m_ok, r_ok, td_bad = _eval_css(css_txt, css_eval_cache)
+        motion_ok = motion_ok or m_ok
+        reduced_ok = reduced_ok or r_ok
+        three_d_bad = three_d_bad or td_bad
+
+    inline_parts: list[str] = []
+    if "<style" in low:
+        inline_parts.extend(STYLE_RE.findall(markup))
+    if "style=" in low:
+        inline_parts.extend("[style] {" + v[1:-1] + "}" for v in STYLE_ATTR_RE.findall(markup))
+    if inline_parts:
+        inline_css = BLOCK_COMMENT_RE.sub("", "\n".join(inline_parts))
+        if inline_css:
+            m_ok, r_ok, td_bad = _eval_css(inline_css, css_eval_cache)
+            motion_ok = motion_ok or m_ok
+            reduced_ok = reduced_ok or r_ok
+            three_d_bad = three_d_bad or td_bad
+
+    script = script_of(markup) if "<script" in low else ""
+    if script:
+        if not motion_ok and (SCRIPT_MOTION_RE.search(script) or css_motion("", script)):
+            motion_ok = True
+        if not reduced_ok and REDUCED_RE.search(script):
+            reduced_ok = True
+        if "requestAnimationFrame" in script and not VISIBILITY_RE.search(script):
+            found.append({"path": rel, "rule": "html_motion", "detail": "animation frame loop not bound to visibility"})
+        if THREE_D_RE.search(script):
+            three_d_bad = True
+
+    if not motion_ok:
         found.append({"path": rel, "rule": "html_motion", "detail": "no transition, keyframes or animation frame"})
-    elif not REDUCED_RE.search(code):
+    elif not reduced_ok:
         found.append({"path": rel, "rule": "html_motion", "detail": "motion without a prefers-reduced-motion path"})
-    if "requestAnimationFrame" in script and not VISIBILITY_RE.search(script):
-        found.append({"path": rel, "rule": "html_motion", "detail": "animation frame loop not bound to visibility"})
-    if NETWORK_RE.search(_markup(html)):
+    if ("http" in low or "//" in low) and NETWORK_RE.search(markup):
         found.append({"path": rel, "rule": "offline", "detail": "fetches a network resource"})
-    if THREE_D_RE.search(code):
+    if three_d_bad:
         found.append({"path": rel, "rule": "three_d", "detail": "3D transform or WebGL outside a listed figure"})
     return found
 
@@ -349,7 +430,10 @@ def three_d_violations(root: Path, pages: list[Path], listed: list[dict[str, Any
     present: set[tuple[str, str]] = set()
     for page in pages:
         rel = _rel(page, root)
-        for figure in v3d_figures(page.read_text("utf-8")):
+        txt = page.read_text("utf-8")
+        if "v3d" not in txt:
+            continue
+        for figure in v3d_figures(txt):
             ident = figure["attrs"].get("id", "")
             present.add((rel, ident))
             if not _drawn(figure["html"]):
@@ -362,10 +446,11 @@ def three_d_violations(root: Path, pages: list[Path], listed: list[dict[str, Any
     return found
 
 
-def coverage_violations(root: Path, manifest: dict[str, Any]) -> list[dict[str, str]]:
+def coverage_violations(root: Path, manifest: dict[str, Any], checked: set[str] | None = None) -> list[dict[str, str]]:
     found = []
     cover = manifest["coverage"]
-    checked = {_rel(p, root) for p in _expand(root, manifest["html_surfaces"] + [manifest["chapters"]["glob"]])}
+    if checked is None:
+        checked = {_rel(p, root) for p in _expand(root, manifest["html_surfaces"] + [manifest["chapters"]["glob"]])}
     excluded = [entry["path"].rstrip("/") for entry in cover.get("excluded", [])]
     for parent in cover["html_roots"]:
         for directory, subdirs, files in os.walk(root / parent):
@@ -425,24 +510,55 @@ def validate_manifest(manifest: Any, root: Path | None = None) -> list[str]:
 
 def collect(root: Path, manifest: dict[str, Any]) -> list[dict[str, str]]:
     found: list[dict[str, str]] = []
-    surfaces = _expand(root, manifest["html_surfaces"])
-    for path in surfaces:
-        found += html_violations(_rel(path, root), path.read_text("utf-8"))
+    css_cache: dict[Path, str] = {}
+    css_eval_cache: dict[str, tuple[bool, bool, bool]] = {}
+    excluded_exact = {entry["path"] for entry in manifest["coverage"].get("excluded", [])}
+    surfaces = [p for p in _expand(root, manifest["html_surfaces"]) if _rel(p, root) not in excluded_exact]
     chapters = manifest["chapters"]
     chapter_exempt = {entry["path"] for entry in chapters.get("exempt", [])}
     chapter_pages = _expand(root, [chapters["glob"]])
+    chapter_set = set(chapter_pages)
+
+    v3d_texts: dict[Path, str] = {}
+
+    def _scan_surface(path: Path) -> tuple[list[dict[str, str]], Path | None]:
+        txt = path.read_text("utf-8")
+        vios = html_violations(
+            _rel(path, root),
+            txt,
+            base_dir=path.parent,
+            css_cache=css_cache,
+            css_eval_cache=css_eval_cache,
+        )
+        return vios, (path if "v3d" in txt else None)
+
+    for lp in {
+        p
+        for pat in ("library/c-reference/reference.css", "library/cpp-reference/reference.css", "library/go-reference/style.css", "library/rust-reference/reference.css")
+        if (p := (root / pat).resolve()).is_file()
+    }:
+        _eval_css(_read_css_file(lp, css_cache), css_eval_cache)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for vios, v3d_path in pool.map(_scan_surface, surfaces, chunksize=128):
+            found += vios
+            if v3d_path is not None and v3d_path not in chapter_set:
+                v3d_texts[v3d_path] = ""
+
     for path in chapter_pages:
         rel = _rel(path, root)
         if rel not in chapter_exempt:
             found += chapter_violations(rel, path.read_text("utf-8"), float(chapters["min_animated_share"]))
-    found += three_d_violations(root, sorted(set(chapter_pages) | set(surfaces)), manifest["three_d"])
+    v3d_pages = sorted(chapter_set | set(v3d_texts))
+    found += three_d_violations(root, v3d_pages, manifest["three_d"])
     qml = manifest["qml"]
     qml_exempt = {entry["path"] for entry in qml.get("exempt", [])}
     for path in _expand(root, [qml["glob"]]):
         rel = _rel(path, root)
         if rel not in qml_exempt:
             found += qml_violations(rel, path.read_text("utf-8"))
-    return found + coverage_violations(root, manifest)
+    checked_rel = {_rel(p, root) for p in surfaces} | {_rel(p, root) for p in chapter_pages}
+    return found + coverage_violations(root, manifest, checked_rel)
 
 
 def check_design(root: Path, manifest_path: Path) -> dict[str, Any]:

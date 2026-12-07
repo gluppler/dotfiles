@@ -4,6 +4,8 @@ Inspecting your own embedded devices starts with identifying power rails, ground
 
 ## Safe Pad Identification Workflow
 
+::figure debug-probes
+
 1. **Power off** the board and set a multimeter to continuity/diode mode.
 2. Probe suspicious 3–10 pin headers against the board shield or barrel jack outer ring (`GND`). One pin will show `~0 Ohm` to GND.
 3. Power on and measure DC voltage on remaining pins relative to GND:

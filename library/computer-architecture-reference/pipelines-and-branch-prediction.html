@@ -23,27 +23,40 @@ h3 { font-size: 13.5px; margin: 34px 0 8px; }
 h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
 p, li, td { color: var(--text); }
 .lede { color: var(--dim); max-width: 760px; }
-a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
 a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
 table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
 th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
 th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
 .wide { overflow-x: auto; }
 pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
 code { font-family: "Azeret Mono", monospace; }
-.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
 .note p { margin: 6px 0; }
 .label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 .toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
 .toc li { break-inside: avoid; padding: 2px 0; }
 figure { margin: 26px 0; }
 figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
 figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
   border-top: 1px solid var(--faint); font-size: 13px; }
 footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 @media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 .url { overflow-wrap: anywhere; }
 </style>
 </head>
@@ -54,6 +67,7 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 
 <p>A classic 5-stage RISC pipeline (<code>IF -&gt; ID -&gt; EX -&gt; MEM -&gt; WB</code>) overlaps five instructions in flight, trading single-cycle latency for throughput (<code>IPC -&gt; 1</code> in scalar in-order cores).</p>
 <h2 id="pipeline-hazards-forwarding">Pipeline Hazards &amp; Forwarding</h2>
+<figure><svg viewBox="0 0 880 175" width="880" height="175" role="img" aria-labelledby="five-stage-pipeline-with-forwarding"><title id="five-stage-pipeline-with-forwarding">Five-stage pipeline with forwarding</title><style>.nf-box{fill:#0a0a0a;stroke:var(--fg);stroke-width:1.4}.nf-sub{fill:#141414;stroke:var(--dim);stroke-width:1.1}.nf-wire{fill:none;stroke:var(--dim);stroke-width:1.4}.nf-flow{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:6 10;animation:nf-flow 1.8s linear infinite}.nf-pulse{fill:none;stroke:var(--fg);stroke-width:1.8;animation:nf-pulse 2.2s ease-in-out infinite}.nf-t{fill:var(--fg);font:12.5px monospace}.nf-s{fill:var(--dim);font:11px monospace}@keyframes nf-flow{from{stroke-dashoffset:0}to{stroke-dashoffset:-32}}@keyframes nf-pulse{0%,100%{opacity:.35}50%{opacity:1}}</style><rect class="nf-box" x="48" y="38" width="128" height="56" rx="4"/><text class="nf-t" x="112" y="62" text-anchor="middle">IF</text><text class="nf-s" x="112" y="79" text-anchor="middle">Fetch PC</text><path class="nf-flow" d="M 176 66 L 212 66"/><rect class="nf-box" x="212" y="38" width="128" height="56" rx="4"/><text class="nf-t" x="276" y="62" text-anchor="middle">ID</text><text class="nf-s" x="276" y="79" text-anchor="middle">Decode / Regs</text><path class="nf-flow" d="M 340 66 L 376 66"/><rect class="nf-box" x="376" y="38" width="128" height="56" rx="4"/><text class="nf-t" x="440" y="62" text-anchor="middle">EX</text><text class="nf-s" x="440" y="79" text-anchor="middle">ALU / Branch</text><path class="nf-flow" d="M 504 66 L 540 66"/><rect class="nf-box" x="540" y="38" width="128" height="56" rx="4"/><text class="nf-t" x="604" y="62" text-anchor="middle">MEM</text><text class="nf-s" x="604" y="79" text-anchor="middle">L1 Data</text><path class="nf-flow" d="M 668 66 L 704 66"/><rect class="nf-box" x="704" y="38" width="128" height="56" rx="4"/><text class="nf-t" x="768" y="62" text-anchor="middle">WB</text><text class="nf-s" x="768" y="79" text-anchor="middle">Writeback</text><path class="nf-flow" d="M 604 94 L 604 138 L 440 138 L 440 94"/><text class="nf-s" x="522" y="156" text-anchor="middle">EX/MEM forwarding bypass (avoids stall)</text></svg><figcaption>Instructions stream across IF -&gt; ID -&gt; EX -&gt; MEM -&gt; WB while EX/MEM forwarding returns ALU results before writeback.</figcaption></figure>
 <div class="wide"><table><thead><tr><th>Hazard Type</th><th>Cause</th><th>Hardware Mitigation</th><th>Residual Stall</th></tr></thead><tbody><tr><td>Structural</td><td>Two stages need same resource (e.g., unified memory)</td><td>Split L1 I-Cache &amp; D-Cache, dual-port register file</td><td>0 cycles</td></tr><tr><td>Data (RAW)</td><td><code>EX</code> needs result just computed by prior <code>EX</code>/<code>MEM</code></td><td><code>EX-&gt;EX</code> and <code>MEM-&gt;EX</code> forwarding muxes</td><td>0 cycles for ALU-&gt;ALU; <strong>1 cycle</strong> for Load-&gt;Use</td></tr><tr><td>Data (WAR/WAW)</td><td>Out-of-order writeback overwrites or reads out of turn</td><td>Register renaming (ROB / physical register file)</td><td>0 cycles</td></tr><tr><td>Control</td><td>Branch target &amp; taken/not-taken unknown until <code>EX</code>/<code>ID</code></td><td>Branch Target Buffer (BTB) + dynamic predictor</td><td>Flush penalty = pipeline depth to resolve</td></tr></tbody></table></div>
 <p><strong>CPU Performance Equation:</strong></p>
 <p><code>T_exec = IC * CPI * T_clk</code></p>

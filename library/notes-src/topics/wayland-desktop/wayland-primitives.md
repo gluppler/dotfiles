@@ -1,5 +1,7 @@
 # Core Wayland Protocols & Portals
 
+::figure wayland-scanout
+
 Hyprland is superseded for active implementation; MangoWM and Niri are the two approved compositor candidates.
 
 - **`xdg-shell`**: standard surface lifecycle for application windows (toplevels and popups).

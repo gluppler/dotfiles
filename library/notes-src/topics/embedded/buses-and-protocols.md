@@ -1,5 +1,7 @@
 # Hardware Buses & Protocols
 
+::figure serial-buses
+
 | Bus | Wires | Clocking / Framing | Typical Levels | Key Pitfalls |
 | --- | --- | --- | --- | --- |
 | UART | `TX`, `RX`, `GND` | Async (`115200 8N1`) | 3.3 V TTL (never raw RS-232) | Swapped `TX`/`RX`, clock skew, missing common ground |

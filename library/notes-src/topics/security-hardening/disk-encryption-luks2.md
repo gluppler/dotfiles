@@ -4,6 +4,8 @@ Never disable security protections solely to reduce memory or improve benchmark 
 
 ## Inspect Header & Keyslots
 
+::figure luks2-kdf
+
 Inspect LUKS2 header, keyslots, Argon2id parameters, and cipher configuration without modifying the block device:
 
 ```sh

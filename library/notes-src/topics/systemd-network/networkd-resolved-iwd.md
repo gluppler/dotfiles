@@ -4,6 +4,8 @@ NetworkManager is disabled; `systemd-networkd` handles DHCP/IPv4/IPv6 addressing
 
 ## Inspection Commands
 
+::figure linux-net-stack
+
 ```sh
 networkctl status
 resolvectl status

@@ -4,6 +4,8 @@ Bridging the 100x+ latency gap between a 0.25 ns CPU cycle and ~60–100 ns DRAM
 
 ## Cache Addressing & AMAT
 
+::figure mesi-hierarchy
+
 A `C`-byte cache with `B`-byte blocks and `A`-way associativity has `S = C / (B * A)` sets:
 
 - **Block offset**: `log2(B)` bits (`6 bits` for `64 B` cache line).

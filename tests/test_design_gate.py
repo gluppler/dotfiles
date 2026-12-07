@@ -300,6 +300,16 @@ class DesignGateTests(unittest.TestCase):
         two = self.run_gate(manifest(pending=[pending("qml/a.qml", "qml_motion", detail, detail)]))
         self.assertTrue(two["ok"], two)
 
+    def test_linked_stylesheet_resolution_and_pre_code_false_positives(self) -> None:
+        self.write("notes/ref.css", f".a {{ transition: opacity 150ms; }} {REDUCED}")
+        self.write("notes/a.html", '<link rel="stylesheet" href="ref.css"/><pre><code>src = `\n//</code></pre>')
+        self.assertTrue(self.run_gate(manifest())["ok"])
+        self.write("notes/ref.css", ".a { transition: opacity 150ms; }")
+        self.assertEqual(self.rules(self.run_gate(manifest())), [("notes/a.html", "html_motion")])
+        self.write("notes/ref.css", f".a {{ transition: opacity 150ms; }} {REDUCED}")
+        self.write("notes/a.html", '<link rel="stylesheet" href="ref.css"/><img src="//example.com/a.png"/>')
+        self.assertEqual(self.rules(self.run_gate(manifest())), [("notes/a.html", "offline")])
+
     def test_repository_gate_passes(self) -> None:
         res = subprocess.run([sys.executable, "-B", str(ROOT / "tools/check_design.py")], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
