@@ -6,9 +6,12 @@ from __future__ import annotations
 import contextlib
 from hashlib import sha256
 import json
+import os
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -554,16 +557,81 @@ class CoordQuotaTests(unittest.TestCase):
             digest = _write_constitution(repo)
             coord.init_state(sdir, _write_seed(base), spec_sha256=digest)
             (repo / "f.txt").write_text("base\n", encoding="utf-8")
-            subprocess.run(["git", "-C", str(repo), "add", "f.txt", "docs/CONSTITUTION.md"], check=True)
+            for script in (
+                "tools/check_policy.py", "tools/check_size.py", "tools/check_design.py",
+                "library/electronics-src/build.py", "library/notes-src/build.py",
+            ):
+                script_path = repo / script
+                script_path.parent.mkdir(parents=True, exist_ok=True)
+                script_path.write_text("")
+            (repo / "tools/build_kh_mockups.py").write_text(
+                'import os\n'
+                'import time\n'
+                'from pathlib import Path\n'
+                'if marker := os.environ.get("DAILY_DRIVER_TEST_VALIDATION_PID"):\n'
+                '    Path(marker).write_text(str(os.getpid()))\n'
+                '    time.sleep(30)\n'
+                'if Path("f.txt").read_text() == "rejected\\n":\n'
+                '    raise SystemExit("candidate generator mismatch")\n'
+            )
+            (repo / "tests").mkdir()
+            (repo / "tests/test_candidate.py").write_text(
+                "from pathlib import Path\n"
+                "from unittest import TestCase\n"
+                "class CandidateTests(TestCase):\n"
+                "    def test_candidate(self):\n"
+                "        self.assertTrue(Path('f.txt').is_file())\n"
+            )
+            subprocess.run(["git", "-C", str(repo), "add", "f.txt", "docs", "tools", "library", "tests"], check=True)
             subprocess.run(["git", "-C", str(repo), "commit", "-m", "base"], capture_output=True, check=True)
             base_sha = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
 
             wt_dir = base / "wt-agy"
             subprocess.run(["git", "-C", str(repo), "worktree", "add", "-b", "agy", str(wt_dir)], capture_output=True, check=True)
-            (wt_dir / "f.txt").write_text("updated\n", encoding="utf-8")
+            (wt_dir / "f.txt").write_text("rejected\n", encoding="utf-8")
             subprocess.run(["git", "-C", str(wt_dir), "add", "f.txt"], check=True)
             subprocess.run(["git", "-C", str(wt_dir), "commit", "-m", "cand"], capture_output=True, check=True)
             cand_sha = subprocess.run(["git", "-C", str(wt_dir), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+
+            scratch = base / "validation-scratch"
+            scratch.mkdir()
+            validate_cli = [sys.executable, "-B", str(ROOT / "tools/coord.py"), "--state-dir", str(sdir),
+                            "validate-candidate", "--repo", str(wt_dir), "--candidate"]
+            env = {**os.environ, "TMPDIR": str(scratch)}
+            rejected = subprocess.run([*validate_cli, cand_sha], capture_output=True, text=True, env=env)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("candidate generator mismatch", rejected.stderr)
+            self.assertEqual(list(scratch.iterdir()), [])
+
+            accepted = subprocess.run([*validate_cli, base_sha], capture_output=True, text=True, env=env)
+            self.assertEqual(accepted.returncode, 0, accepted.stderr)
+            self.assertEqual(json.loads(accepted.stdout)["candidate"], base_sha)
+            self.assertEqual(list(scratch.iterdir()), [])
+            self.assertEqual(subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip(), base_sha)
+
+            marker = base / "active-validator"
+            with subprocess.Popen(
+                [*validate_cli, base_sha], env={**env, "DAILY_DRIVER_TEST_VALIDATION_PID": str(marker)},
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            ) as validation:
+                try:
+                    deadline = time.monotonic() + 8
+                    while time.monotonic() < deadline and not marker.exists() and validation.poll() is None:
+                        time.sleep(0.025)
+                    self.assertTrue(marker.exists(), "validation never reached the build gate")
+                    self.assertTrue(list(scratch.iterdir()))
+                    validation.terminate()
+                    self.assertEqual(validation.wait(timeout=5), 128 + signal.SIGTERM)
+                    self.assertEqual(list(scratch.iterdir()), [])
+                    with self.assertRaises(ProcessLookupError):
+                        os.kill(int(marker.read_text()), 0)
+                    marker.unlink()
+                finally:
+                    if validation.poll() is None:
+                        validation.kill()
+                    if marker.is_file() and marker.read_text().isdigit():
+                        with contextlib.suppress(ProcessLookupError):
+                            os.kill(int(marker.read_text()), signal.SIGKILL)
 
             coord.claim_task(sdir, "t-1", "Codex", digest, base_sha, "test task")
             with self.assertRaises(RuntimeError):
@@ -622,13 +690,119 @@ class CoordQuotaTests(unittest.TestCase):
                 coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
             (repo / "dirty.txt").unlink()
 
-            res = coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
+            (wt_dir / "f.txt").write_text("updated\n", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "candidate generator mismatch"):
+                coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
+            self.assertEqual(subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip(), base_sha)
+            state = json.loads((sdir / "state.json").read_text())
+            self.assertIsNone(state["integration_lock"])
+            self.assertNotEqual(state["tasks"]["t-1"]["status"], "integrated")
+
+            subprocess.run(["git", "-C", str(wt_dir), "commit", "-am", "fix generator"], capture_output=True, check=True)
+            cand_sha = subprocess.check_output(["git", "-C", str(wt_dir), "rev-parse", "HEAD"], text=True).strip()
+            accepted_text = f"Reviewed {cand_sha}\n"
+            report.write_text(accepted_text, encoding="utf-8")
+            coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved", str(report))
+            (wt_dir / "f.txt").write_text("rejected\n", encoding="utf-8")
+
+            validate = coord._validate_integration_tree
+
+            def edit_report(*args):
+                checks = validate(*args)
+                report.write_text(accepted_text + "Revoked during validation\n", encoding="utf-8")
+                return checks
+
+            with patch.object(coord, "_validate_integration_tree", side_effect=edit_report):
+                with self.assertRaisesRegex(RuntimeError, "review report changed"):
+                    coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
+            self.assertEqual((repo / "f.txt").read_text(), "base\n")
+            report.write_text(accepted_text, encoding="utf-8")
+
+            def revoke_review(*args):
+                checks = validate(*args)
+                coord.record_review(sdir, "t-1", cand_sha, "Codex", "blocked")
+                return checks
+
+            with patch.object(coord, "_validate_integration_tree", side_effect=revoke_review):
+                with self.assertRaisesRegex(RuntimeError, "Task or specification changed during candidate validation"):
+                    coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
+            self.assertEqual((repo / "f.txt").read_text(), "base\n")
+            coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved", str(report))
+
+            integration_route = "claude:claude-code:sess-cl1"
+            with self.assertRaisesRegex(RuntimeError, "integration route"):
+                coord.integrate_candidate(sdir, repo, cand_sha, "Claude", "t-1")
+            with self.assertRaisesRegex(RuntimeError, "does not belong"):
+                coord.integrate_candidate(
+                    sdir, repo, cand_sha, "Codex", "t-1", integration_route=integration_route,
+                )
+            with self.assertRaisesRegex(RuntimeError, "No fresh trusted telemetry"):
+                coord.integrate_candidate(
+                    sdir, repo, cand_sha, "Claude", "t-1", integration_route=integration_route,
+                )
+            with patch.object(coord, "_now_iso", return_value="2026-12-04T01:00:00Z"):
+                coord.record_observation(
+                    sdir, integration_route, "weekly", 60, "2026-12-04T00:59:00Z",
+                    "2026-12-04T01:30:00Z", "fixture", reliability="verified",
+                )
+
+                def exhaust_context(*args):
+                    checks = validate(*args)
+                    coord.set_context_state(sdir, integration_route, True)
+                    return checks
+
+                with patch.object(coord, "_validate_integration_tree", side_effect=exhaust_context):
+                    with self.assertRaisesRegex(RuntimeError, "Context exhausted"):
+                        coord.integrate_candidate(
+                            sdir, repo, cand_sha, "Claude", "t-1", integration_route=integration_route,
+                        )
+                self.assertEqual((repo / "f.txt").read_text(), "base\n")
+                self.assertIsNone(coord._load_state(sdir)["integration_lock"])
+                coord.set_context_state(sdir, integration_route, False)
+                res = coord.integrate_candidate(
+                    sdir, repo, cand_sha, "Claude", "t-1", integration_route=integration_route,
+                )
             self.assertTrue(res["integrated"])
             self.assertFalse(res["already_integrated"])
+            self.assertEqual((repo / "f.txt").read_text(), "updated\n")
+            self.assertEqual((wt_dir / "f.txt").read_text(), "rejected\n")
+            state = json.loads((sdir / "state.json").read_text())
+            self.assertEqual(state["tasks"]["t-1"]["owner"], "Gemini")
+            self.assertEqual(state["tasks"]["t-1"]["integration_owner"], "Claude")
+            self.assertIsNone(state["integration_lock"])
+            self.assertIn(["tools/check_design.py"], state["tasks"]["t-1"]["integration_checks"])
 
+            subprocess.run(
+                ["git", "-C", str(repo), "commit", "--allow-empty", "-m", "unrelated main advance"],
+                capture_output=True, check=True,
+            )
+            newer_main = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
             res2 = coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
             self.assertTrue(res2["integrated"])
             self.assertTrue(res2["already_integrated"])
+            self.assertEqual(res2["main_head"], newer_main)
+            self.assertEqual(res2["integration_commit"], cand_sha)
+            state = json.loads((sdir / "state.json").read_text())
+            self.assertEqual(state["tasks"]["t-1"]["integration_commit"], cand_sha)
+
+            coord.claim_task(sdir, "t-historical", "Gemini", digest, base_sha, "record an earlier landing")
+            coord.record_review(sdir, "t-historical", cand_sha, "Codex", "approved", str(report))
+            recovered = coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-historical")
+            self.assertTrue(recovered["already_integrated"])
+            self.assertEqual(recovered["main_head"], newer_main)
+            self.assertEqual(recovered["integration_commit"], cand_sha)
+            state = json.loads((sdir / "state.json").read_text())
+            self.assertEqual(state["tasks"]["t-historical"]["integration_commit"], cand_sha)
+
+            coord.claim_task(sdir, "t-no-history", "Gemini", digest, base_sha, "reflog history expired")
+            coord.record_review(sdir, "t-no-history", cand_sha, "Codex", "approved", str(report))
+            subprocess.run(["git", "-C", str(repo), "reflog", "expire", "--expire=all", "refs/heads/main"], check=True)
+            with self.assertRaisesRegex(RuntimeError, "retained main reflog"):
+                coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-no-history")
+            state = json.loads((sdir / "state.json").read_text())
+            self.assertIsNone(state["tasks"]["t-no-history"]["integration_commit"])
+            self.assertIsNone(state["integration_lock"])
+            self.assertEqual(coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")["integration_commit"], cand_sha)
 
             historical = coord._load_state(sdir)
             historical["tasks"]["t-1"].pop("review_report_sha256")

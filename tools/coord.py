@@ -10,9 +10,11 @@ import json
 import math
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import uuid
 from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
@@ -816,6 +818,15 @@ def _read_review_report(report_path: str | None, candidate_sha: str) -> tuple[st
     return str(path), sha256(report).hexdigest()
 
 
+def _require_review_report(task: dict[str, Any], candidate_sha: str) -> None:
+    report_digest = task.get("review_report_sha256")
+    if not report_digest:
+        raise RuntimeError("Record approval again with a review report for the exact candidate")
+    _, current_digest = _read_review_report(task.get("review_report_path"), candidate_sha)
+    if current_digest != report_digest:
+        raise RuntimeError("The review report changed after approval. Record a new independent approval")
+
+
 def record_review(
     state_dir: Path,
     task_id: str,
@@ -987,6 +998,117 @@ def _git_dir(repo: Path) -> Path:
     return p if p.is_absolute() else (repo / p).resolve()
 
 
+def _clean_main_head(main_wt: Path) -> str:
+    git = ["git", "-C", str(main_wt)]
+    branch = subprocess.check_output([*git, "branch", "--show-current"], text=True).strip()
+    if branch != "main":
+        raise RuntimeError(f"Primary worktree is on {branch!r}, expected 'main'")
+    git_dir = _git_dir(main_wt)
+    for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply"):
+        if (git_dir / marker).exists():
+            raise RuntimeError(f"Main worktree has active {marker}; aborting integration")
+    if subprocess.check_output([*git, "status", "--porcelain"], text=True).strip():
+        raise RuntimeError("Main worktree has uncommitted changes; aborting integration safely")
+    return subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+
+
+
+@contextlib.contextmanager
+def _candidate_validation_signals() -> Iterator[None]:
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+
+    def cancel(signum: int, _frame: Any) -> None:
+        signal.signal(signum, signal.SIG_IGN)
+        raise SystemExit(128 + signum)
+
+    previous = signal.signal(signal.SIGTERM, cancel)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
+def _run_candidate_check(
+    args: list[str], *, cwd: Path | None = None, capture: bool = False,
+) -> subprocess.CompletedProcess[str]:
+    output = subprocess.PIPE if capture else None
+    with subprocess.Popen(args, cwd=cwd, stdout=output, stderr=output, text=True, start_new_session=True) as process:
+        try:
+            stdout, stderr = process.communicate()
+        except BaseException:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
+            raise
+        return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+
+
+def _validate_integration_tree(main_wt: Path, main_head: str, candidate_sha: str) -> list[list[str]]:
+    with _candidate_validation_signals(), tempfile.TemporaryDirectory(prefix="daily-driver-integration-") as temp:
+        tree = Path(temp) / "candidate"
+        _run_candidate_check(
+            ["git", "clone", "--quiet", "--shared", "--no-checkout", str(main_wt), str(tree)],
+        ).check_returncode()
+        git = ["git", "-C", str(tree)]
+        _run_candidate_check(
+            [*git, "-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", candidate_sha],
+        ).check_returncode()
+        checks = [
+            ["-m", "unittest", "discover", "-s", "tests", "-q"],
+            ["tools/check_policy.py", "--allow-missing-local-assets"],
+            ["tools/check_size.py", "--mode", "head"],
+            ["tools/build_kh_mockups.py", "--check"],
+            ["library/electronics-src/build.py", "--check"],
+            ["library/notes-src/build.py", "--check"],
+        ]
+        design_gate = "tools/check_design.py"
+        if any(
+            subprocess.check_output([*git, "ls-tree", commit, "--", design_gate])
+            for commit in (main_head, candidate_sha)
+        ):
+            checks.append([design_gate])
+        for args in checks:
+            result = _run_candidate_check([sys.executable, "-B", *args], cwd=tree, capture=True)
+            if result.returncode:
+                details = (result.stdout + result.stderr).strip()[-4000:]
+                raise RuntimeError(f"Integration check {' '.join(args)} failed (exit {result.returncode}): {details}")
+        head = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+        status = subprocess.check_output([*git, "status", "--porcelain", "--untracked-files=no"], text=True).strip()
+        if head != candidate_sha or status:
+            raise RuntimeError("Integration checks changed the candidate commit or tracked files")
+        return checks
+
+
+def _reflog_integration_commit(main_wt: Path, main_head: str, candidate_sha: str) -> str:
+    git = ["git", "-C", str(main_wt)]
+    containing = set(subprocess.check_output(
+        [*git, "rev-list", "--ancestry-path", f"{candidate_sha}..{main_head}"], text=True,
+    ).splitlines())
+    containing.add(candidate_sha)
+    history = subprocess.check_output([*git, "reflog", "show", "--format=%H", "refs/heads/main"], text=True).splitlines()
+    history.reverse()
+    for before, after in zip(history, history[1:]):
+        if after in containing and before not in containing:
+            return after
+    raise RuntimeError("Candidate is in main, but its landing is absent from the retained main reflog")
+
+
+def _require_integration_owner(
+    state: dict[str, Any], task: dict[str, Any], owner: str, route_id: str | None,
+) -> None:
+    if route_id is None:
+        if task.get("owner") != owner:
+            raise RuntimeError("A different peer must supply its own eligible integration route")
+        return
+    if state["routes"].get(route_id, {}).get("peer") != owner:
+        raise RuntimeError("The integration route does not belong to the named peer")
+    eligibility = _evaluate_in_state(state, route_id, "work")
+    if not eligibility["allowed"]:
+        raise RuntimeError(f"Integration route is ineligible: {eligibility['reason']}")
+
+
 def integrate_candidate(
     state_dir: Path,
     repo: Path,
@@ -995,6 +1117,8 @@ def integrate_candidate(
     task_id: str,
     no_ff: bool = False,
     expect_spec_sha256: str | None = None,
+    *,
+    integration_route: str | None = None,
 ) -> dict[str, Any]:
     if not SHA40_RE.fullmatch(candidate_sha):
         raise ValueError(f"candidate_sha must be a 40-char hex SHA: {candidate_sha!r}")
@@ -1008,8 +1132,7 @@ def integrate_candidate(
             if task_id not in state["tasks"]:
                 raise KeyError(f"Task {task_id} must be claimed before integration")
             task = state["tasks"][task_id]
-            if task.get("owner") != owner:
-                raise RuntimeError(f"Task {task_id} owned by {task.get('owner')}, not {owner}")
+            _require_integration_owner(state, task, owner, integration_route)
             if expect_spec_sha256 and state.get("spec_sha256") != expect_spec_sha256:
                 raise RuntimeError("Specification SHA-256 mismatch")
             if candidate_sha == task.get("baseline_sha"):
@@ -1024,12 +1147,7 @@ def integrate_candidate(
                 and bool(task.get("integration_commit"))
             )
             if not already_recorded:
-                report_digest = task.get("review_report_sha256")
-                if not report_digest:
-                    raise RuntimeError("Record approval again with a review report for the exact candidate")
-                _, current_digest = _read_review_report(task.get("review_report_path"), candidate_sha)
-                if current_digest != report_digest:
-                    raise RuntimeError("The review report changed after approval. Record a new independent approval")
+                _require_review_report(task, candidate_sha)
 
             state["integration_lock"] = {
                 "lock_id": lock_id,
@@ -1052,17 +1170,10 @@ def integrate_candidate(
             if verify_obj.returncode != 0:
                 raise RuntimeError(f"Invalid commit object {candidate_sha}: {verify_obj.stderr.strip()}")
 
-            branch = subprocess.run(
-                ["git", "-C", str(main_wt), "branch", "--show-current"],
-                capture_output=True,
-                text=True,
-                check=True,
-            ).stdout.strip()
-            if branch != "main":
-                raise RuntimeError(f"Primary worktree is on {branch!r}, expected 'main'")
+            main_head = _clean_main_head(main_wt)
 
             spec = subprocess.run(
-                ["git", "-C", str(main_wt), "show", "HEAD:docs/CONSTITUTION.md"],
+                ["git", "-C", str(main_wt), "show", f"{main_head}:docs/CONSTITUTION.md"],
                 capture_output=True,
                 check=False,
             )
@@ -1073,52 +1184,50 @@ def integrate_candidate(
                 raise RuntimeError("Specification SHA-256 mismatch with locked main HEAD")
 
             gd = _git_dir(main_wt)
-            for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"):
-                if (gd / marker).exists():
-                    raise RuntimeError(f"Main worktree has active {marker}; aborting integration")
-
-            st = subprocess.run(
-                ["git", "-C", str(main_wt), "status", "--porcelain"],
-                capture_output=True,
-                text=True,
-                check=True,
-            ).stdout.strip()
-            if st:
-                raise RuntimeError("Main worktree has uncommitted changes; aborting integration safely")
 
             anc = subprocess.run(
-                ["git", "-C", str(main_wt), "merge-base", "--is-ancestor", candidate_sha, "HEAD"],
+                ["git", "-C", str(main_wt), "merge-base", "--is-ancestor", candidate_sha, main_head],
                 capture_output=True,
                 check=False,
             )
             if anc.returncode == 0:
-                head_sha = subprocess.run(
-                    ["git", "-C", str(main_wt), "rev-parse", "HEAD"],
-                    capture_output=True,
-                    text=True,
-                    check=True,
-                ).stdout.strip()
+                landing = task.get("integration_commit") if task.get("candidate_sha") == candidate_sha else None
+                if not landing:
+                    landing = _reflog_integration_commit(main_wt, main_head, candidate_sha)
+                if _clean_main_head(main_wt) != main_head:
+                    raise RuntimeError("Main HEAD changed during integration reconciliation")
                 if already_recorded:
-                    return {"integrated": True, "already_integrated": True, "main_head": head_sha}
+                    return {"integrated": True, "already_integrated": True, "main_head": main_head, "integration_commit": landing}
                 with _state_lock(state_dir):
                     state = _load_state(state_dir)
-                    state["tasks"][task_id]["status"] = "integrated"
-                    state["tasks"][task_id]["candidate_sha"] = candidate_sha
-                    state["tasks"][task_id]["integration_commit"] = head_sha
+                    if state["tasks"].get(task_id) != task or state.get("spec_sha256") != current_spec:
+                        raise RuntimeError("Task or specification changed during integration reconciliation")
+                    state["tasks"][task_id].update(
+                        status="integrated", candidate_sha=candidate_sha, integration_commit=landing,
+                    )
                     _save_state(state_dir, state)
-                return {"integrated": True, "already_integrated": True, "main_head": head_sha}
+                return {"integrated": True, "already_integrated": True, "main_head": main_head, "integration_commit": landing}
 
             if already_recorded:
                 raise RuntimeError("The recorded candidate is absent from main. Obtain fresh independent review")
 
-            if no_ff:
-                ff_check = subprocess.run(
-                    ["git", "-C", str(main_wt), "merge-base", "--is-ancestor", "HEAD", candidate_sha],
-                    capture_output=True,
-                    check=False,
-                )
-                if ff_check.returncode != 0:
-                    raise RuntimeError("Main has diverged; rebase and re-review candidate before --no-ff merge")
+            ff_check = subprocess.run(
+                ["git", "-C", str(main_wt), "merge-base", "--is-ancestor", main_head, candidate_sha],
+                capture_output=True,
+                check=False,
+            )
+            if ff_check.returncode != 0:
+                raise RuntimeError("Main has diverged; rebase and re-review the candidate before integration")
+
+            checks = _validate_integration_tree(main_wt, main_head, candidate_sha)
+            if _clean_main_head(main_wt) != main_head:
+                raise RuntimeError("Main HEAD changed during candidate validation")
+            with _state_lock(state_dir):
+                latest = _load_state(state_dir)
+                if latest["tasks"].get(task_id) != task or latest.get("spec_sha256") != current_spec:
+                    raise RuntimeError("Task or specification changed during candidate validation")
+                _require_integration_owner(latest, task, owner, integration_route)
+                _require_review_report(task, candidate_sha)
 
             cmd = ["git", "-C", str(main_wt), "merge"]
             cmd.append("--no-ff" if no_ff else "--ff-only")
@@ -1153,21 +1262,24 @@ def integrate_candidate(
             if verify.returncode != 0:
                 raise RuntimeError("Ancestry verification failed after merge")
 
-            head_sha = subprocess.run(
-                ["git", "-C", str(main_wt), "rev-parse", "HEAD"],
-                capture_output=True,
+            head_sha = _clean_main_head(main_wt)
+            integrated_tree, reviewed_tree = subprocess.check_output(
+                ["git", "-C", str(main_wt), "rev-parse", f"{head_sha}^{{tree}}", f"{candidate_sha}^{{tree}}"],
                 text=True,
-                check=True,
-            ).stdout.strip()
+            ).splitlines()
+            if integrated_tree != reviewed_tree:
+                raise RuntimeError("Integrated tree differs from the validated candidate")
 
             with _state_lock(state_dir):
                 state = _load_state(state_dir)
                 state["tasks"][task_id]["status"] = "integrated"
                 state["tasks"][task_id]["candidate_sha"] = candidate_sha
                 state["tasks"][task_id]["integration_commit"] = head_sha
+                state["tasks"][task_id]["integration_owner"] = owner
+                state["tasks"][task_id]["integration_checks"] = checks
                 _save_state(state_dir, state)
 
-            return {"integrated": True, "already_integrated": False, "main_head": head_sha}
+            return {"integrated": True, "already_integrated": False, "main_head": head_sha, "integration_commit": head_sha}
         finally:
             with _state_lock(state_dir):
                 state = _load_state(state_dir)
@@ -1246,15 +1358,33 @@ def main(argv: list[str] | None = None) -> int:
     p_cp = sub.add_parser("checkpoint")
     p_cp.add_argument("--json-file", type=Path, required=True)
 
+    p_validate = sub.add_parser("validate-candidate", help="Run the integration checks on an exact commit without merging")
+    p_validate.add_argument("--repo", type=Path, default=Path("."))
+    p_validate.add_argument("--candidate", required=True)
+
     p_int = sub.add_parser("integrate-candidate")
     p_int.add_argument("--repo", type=Path, default=Path("."))
     p_int.add_argument("--candidate", required=True)
-    p_int.add_argument("--owner", required=True)
+    p_int.add_argument("--owner", required=True, help="Peer taking temporary integration ownership")
+    p_int.add_argument("--integration-route", help="Eligible route for the peer integrating another peer's task")
     p_int.add_argument("--task", required=True)
     p_int.add_argument("--no-ff", action="store_true")
     p_int.add_argument("--expect-spec-sha256", default=None)
 
     args = parser.parse_args(argv)
+    if args.cmd == "validate-candidate":
+        if not SHA40_RE.fullmatch(args.candidate):
+            parser.error("--candidate requires a full 40-character commit SHA")
+        main_wt = _primary_worktree(args.repo)
+        main_ref = ["git", "-C", str(main_wt), "rev-parse", "--verify", "refs/heads/main"]
+        lock_dir = args.state_dir or default_state_dir(main_wt)
+        with _flock_file(lock_dir / "integration.lock"):
+            baseline = subprocess.check_output(main_ref, text=True).strip()
+            checks = _validate_integration_tree(main_wt, baseline, args.candidate)
+            if subprocess.check_output(main_ref, text=True).strip() != baseline:
+                raise RuntimeError("Main advanced during candidate validation. Validate against the new baseline.")
+        print(json.dumps({"baseline": baseline, "candidate": args.candidate, "validation_checks": checks}, indent=2))
+        return 0
     sdir = args.state_dir or default_state_dir()
 
     if args.cmd == "init":
@@ -1332,6 +1462,7 @@ def main(argv: list[str] | None = None) -> int:
             args.task,
             args.no_ff,
             args.expect_spec_sha256,
+            integration_route=args.integration_route,
         )
         print(json.dumps(res, indent=2))
         return 0
