@@ -65,6 +65,10 @@ class PrimerImportTests(unittest.TestCase):
         page = primer.PrimerPage("solutions/system_design/mint/README.md", "primer/solutions/mint.html", anchors, {}, {})
         self.assertEqual(page.target("https://github.com/donnemartin/system-design-primer#sharding"), "../database.html#sharding")
         self.assertIsNone(page.target("https://github.com/donnemartin/system-design-primer/issues/28"))
+        self.assertIsNone(page.target("https://github.com/donnemartin/system-design-primer"))
+        footer = primer.credit("primer/object-oriented/lru-cache.html")
+        self.assertIn("github.com/donnemartin/system-design-primer", footer)
+        self.assertIn('href="../license.html"', footer)
 
     def test_the_notes_builder_leaves_imported_folders_alone(self) -> None:
         spec2 = importlib.util.spec_from_file_location("notes_build_t", ROOT / "library" / "notes-src" / "build.py")

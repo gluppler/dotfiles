@@ -29,7 +29,7 @@ UPSTREAM = re.compile(r'https?://github\.com/donnemartin/system-design-primer(?:
 def credit(file):
     licence = posixpath.relpath('primer/license.html', posixpath.dirname(file))
     return (f'{TITLE} by Donne Martin, licensed under <a href="{licence}">CC BY 4.0</a> '
-            f'(creativecommons.org/licenses/by/4.0). Adapted for offline reading from revision '
+            f'(creativecommons.org/licenses/by/4.0), from github.com/donnemartin/system-design-primer. Adapted for offline reading from revision '
             f'<code>{REVISION[:9]}</code> by <code>library/system-design-src/build.py</code>; see its NOTICE.md for the changes.')
 SOLUTIONS = ['pastebin', 'twitter', 'web_crawler', 'mint', 'social_graph', 'query_cache', 'sales_rank', 'scaling_aws']
 DESIGNS = ['hash_table', 'lru_cache', 'call_center', 'deck_of_cards', 'parking_lot', 'online_chat']
@@ -134,7 +134,7 @@ class PrimerPage(notes.Page):
 
     def target(self, address):
         upstream = UPSTREAM.match(address)
-        if upstream:
+        if upstream and (upstream.group(1) or upstream.group(2)):
             path, frag = (upstream.group(1) or 'README.md').rstrip('/'), upstream.group(2) or ''
             if (path, frag.lower()) in self.anchors or (not frag and path in self.files):
                 return self.local(path, frag, address)
@@ -149,6 +149,9 @@ class PrimerPage(notes.Page):
         if frag and (resolved, frag.lower()) in self.anchors:
             page, sid = self.anchors[(resolved, frag.lower())]
             return self.relative(page) + (f'#{sid}' if sid else '')
+        if frag and resolved in self.files and resolved != self.source:
+            self.dropped.append(address)
+            return False
         if resolved in self.files:
             return self.relative(self.files[resolved])
         if resolved in self.images:
@@ -261,8 +264,9 @@ def build(archive):
         lines = text.split('\n')
         if heading is None:
             heading = next((l.lstrip('# ').strip() for l in lines if l.startswith('#')), source.rsplit('/', 2)[-2])
-        if lines and lines[0].startswith('# '):
-            text = '\n'.join(lines[1:])
+        title = next((k for k, l in enumerate(lines) if l.startswith('# ')), None)
+        if title is not None:
+            text = '\n'.join(lines[:title] + lines[title + 1:])
         page_text[file] = (source, heading, text)
 
     anchors_raw = {}
