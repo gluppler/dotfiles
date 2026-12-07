@@ -48,7 +48,9 @@
         "tools/coord.py"
       ],
       "dependencies": {
-        "first_party": [],
+        "first_party": [
+          "agent-scratch-cleanup"
+        ],
         "upstream": [
           "python3-stdlib"
         ]
@@ -1132,6 +1134,24 @@
           "library-electronics-ch20-parts-figs",
           "library-electronics-quizzes"
         ],
+        "upstream": [
+          "python3-stdlib"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "agent-scratch-cleanup",
+      "responsibility": "Create leased shared-object scratch clones of the repository for agents, find leftover clones in temporary folders, and remove the ones no live process uses (Decision 0025).",
+      "interface": "CLI tools/scratch.py (clone, release, scan, check, clean) and Python leftovers(); called by tools/coord.py claim-task and integrate-candidate and by the Claude Code Stop, SubagentStop and SessionEnd hooks. Source-only Python tool; no Nix deployment output.",
+      "tests": [
+        "tests/test_scratch.py"
+      ],
+      "source": [
+        "tools/scratch.py"
+      ],
+      "dependencies": {
+        "first_party": [],
         "upstream": [
           "python3-stdlib"
         ]

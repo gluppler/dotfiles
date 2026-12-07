@@ -281,3 +281,12 @@ The owner asked for a way for the three peers to ping each other in real time ac
 
    Every peer runs the gate with the others before review and integration. A Goldfish reviewer blocks any candidate that fails it, lowers the floor, or records a move that drops text.
 5. **Queue.** The parity work is the `P0` row `phase-25-library-arm-parity` in [PROGRESS.md](PROGRESS.md), claimable one shelf at a time.
+
+## 0025 — Scratch clones are leased and cleaned up automatically, and leftovers block claims and integration (owner directive, non-negotiable, 2026-12-07)
+
+The owner found that agents left full repository clones in temporary folders after reviews and tests, gigabytes at a time, although [mandatory storage cleanup](#mandatory-storage-cleanup-for-all-harnesses-owner-directive-2026-12-07) already required removing them. Writing the rule down was not enough, so it is now enforced by tools that no agent can skip.
+
+1. **Create scratch through the tool.** Every agent and worker (Claude Code, Codex, Antigravity, reviewers and subagents) makes a scratch copy of the repository with `python3 -B tools/scratch.py clone --owner <agent> --purpose <task>`. That creates a shared-object clone, so the history is not copied again. The clone carries a lease naming its owner and process. The agent removes it with `python3 -B tools/scratch.py release <path>` as soon as the work ends, whether it succeeded, failed or was cancelled.
+2. **Leftovers block work.** `tools/coord.py claim-task` and `integrate-candidate` refuse to run while any leftover clone of this repository exists in a temporary folder. A leftover is a clone that no running process is using and that has not been touched for 30 minutes. Run `python3 -B tools/scratch.py clean` to remove leftovers, and `scan` to list them.
+3. **Automatic cleanup.** Claude Code runs `tools/scratch.py clean` in the background whenever a session or subagent stops (`.claude/settings.json` hooks). Other harnesses run it at the end of every task. The coordinator gate catches anything they miss.
+4. **Safety.** The tool deletes only clones of this repository inside temporary folders. It never deletes a clone a live process is using, a clone whose lease names a live process, the shared VM folder or anything outside the temporary roots.

@@ -3,5 +3,37 @@
     "type": "command",
     "command": "sh -c 'r=$(git rev-parse --show-toplevel 2>/dev/null) && [ -f \"$r/tools/claude_statusline.py\" ] && command -v python3 >/dev/null && exec python3 -B \"$r/tools/claude_statusline.py\"; echo \"quota telemetry unavailable\"'",
     "padding": 0
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'r=$(git rev-parse --show-toplevel 2>/dev/null) && [ -f \"$r/tools/scratch.py\" ] && (python3 -B \"$r/tools/scratch.py\" clean --quiet >/dev/null 2>&1 &); exit 0'"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'r=$(git rev-parse --show-toplevel 2>/dev/null) && [ -f \"$r/tools/scratch.py\" ] && (python3 -B \"$r/tools/scratch.py\" clean --quiet >/dev/null 2>&1 &); exit 0'"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'r=$(git rev-parse --show-toplevel 2>/dev/null) && [ -f \"$r/tools/scratch.py\" ] && (python3 -B \"$r/tools/scratch.py\" clean --quiet >/dev/null 2>&1 &); exit 0'"
+          }
+        ]
+      }
+    ]
   }
 }

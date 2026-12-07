@@ -1432,6 +1432,15 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(json.dumps(res, indent=2))
         return 0 if res["reactivated"] else 1
+    if args.cmd in ("claim-task", "integrate-candidate"):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import scratch
+        stale = scratch.leftovers()
+        if stale:
+            for row in stale:
+                print(f"leftover scratch: {row['path']} (owner {row['owner']}, idle {row['idle_min']} min)", file=sys.stderr)
+            print("refused: remove leftover scratch first with python3 -B tools/scratch.py clean (Decision 0025)", file=sys.stderr)
+            return 2
     if args.cmd == "claim-task":
         res = claim_task(sdir, args.task, args.owner, args.spec_sha256, args.baseline, args.description)
         print(json.dumps(res, indent=2))
