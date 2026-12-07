@@ -409,6 +409,26 @@ class LibraryFloorTests(unittest.TestCase):
         self.moves(([page], [page, spare]))
         self.assertEqual(self.gate("--raise-floor"), 1)
 
+    def test_relabelled_navigation_earns_nothing(self) -> None:
+        nav = '<header class="bar">' + "prose " * 40 + "</header>"
+        page, spare = "library/assembly-notes/nav.html", "library/assembly-notes/spare.html"
+        self.write(page, nav + text(80, "prose"))
+        self.write(spare, nav + text(20, "x"))
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.integrate()
+        self.moves(([page], [page, spare]))
+        for relabel in ("<footer>" + nav, nav.replace("header", "div")):
+            self.write(page, relabel + text(40, "prose"))
+            self.assertEqual(self.gate("--raise-floor"), 1, relabel[:20])
+        self.write(page, text(10, "y"))
+        self.assertEqual(self.gate("--raise-floor"), 1)
+
+    def test_non_utf8_pages_are_refused_and_media_are_figures(self) -> None:
+        self.assertTrue(cl.scan('<meta charset="windows-1252">' + text(5)).ambiguous)
+        self.assertTrue(cl.scan('<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">').ambiguous)
+        self.assertEqual(cl.scan('<meta charset="utf-8">').ambiguous, [])
+        self.assertGreater(cl.scan('<video src="a.mp4" controls></video>').figure, 20)
+
     def test_quoted_attributes_and_mixed_foreign_content(self) -> None:
         for page in ("<p title='see a><style> note'>", '<img alt="x><script>" src=a.png><p>', "<b data-x='y><!--'>"):
             found = cl.scan(page + text(200))

@@ -283,7 +283,7 @@ def build():
                 missing_links.extend(f'{output}: {addr}' for addr in page.missing)
             h2 = [(sid, text) for level, sid, text in page.heads if level == 2]
             toc = ''
-            if len(h2) >= 3:
+            if h2:
                 toc = '<ul class="toc">' + ''.join(f'<li><a href="#{attr(sid)}">{page.inline(t)}</a></li>' for sid, t in h2) + '</ul>'
 
             def go(target, label, style=''):
@@ -331,7 +331,7 @@ def build():
         if page.missing:
             missing_links.extend(f'{output}: {addr}' for addr in page.missing)
         h2 = [(sid, text) for level, sid, text in page.heads if level == 2]
-        toc = '<ul class="toc">' + ''.join(f'<li><a href="#{attr(sid)}">{page.inline(t)}</a></li>' for sid, t in h2) + '</ul>' if len(h2) >= 3 else ''
+        toc = '<ul class="toc">' + ''.join(f'<li><a href="#{attr(sid)}">{page.inline(t)}</a></li>' for sid, t in h2) + '</ul>' if h2 else ''
 
         def go_sk(target, label, style=''):
             return f'<a{style} href="{attr(posixpath.relpath(target, posixpath.dirname(output)))}">{label}</a>'

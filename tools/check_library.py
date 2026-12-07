@@ -25,12 +25,14 @@ TABLES = ("pages", "figures", "sized")
 WORD_SHELF_MAX = 32 << 20
 NOTES = "library/notes-src/topics"
 CHROME_CAP = 150
+KEPT_CAP = 20
 CHROME = {"title": None, "footer": None, "header": {"bar"}, "nav": {"pager", "related", "contents"}, "ul": {"toc"}}
 RAW = {"script", "style", "textarea", "title", "xmp", "plaintext", "iframe", "noembed", "noframes", "noscript"}
 FOREIGN = {"svg", "math"}
 POINTS = {"foreignobject", "desc", "title", "mi", "mo", "mn", "ms", "mtext", "annotation-xml"}
 BREAKOUT = set("b big blockquote body br center code dd div dl dt em embed h1 h2 h3 h4 h5 h6 head hr i img li listing "
                "menu meta nobr ol p pre ruby s small span strong strike sub sup table tt u ul var".split())
+MEDIA = {"img", "image", "video", "audio", "object", "embed", "iframe", "source", "track"}
 WHITE = "\t\n\f\r "
 TAGNAME = re.compile(r"<(/?)([A-Za-z][^\t\n\f\r />]*)")
 COMMENT_END = re.compile(r"--!?>")
@@ -195,7 +197,10 @@ def scan(text: str) -> Page:
                 stack.append(name)
             i = end
             continue
-        if name in ("img", "image"):
+        if name == "meta" and (found.get("charset", "utf-8").lower() not in ("utf-8", "utf8")
+                               or "charset=" in found.get("content", "").lower() and "utf-8" not in found.get("content", "").lower()):
+            odd("pages must be UTF-8", j)
+        if name in MEDIA:
             page.figure += len(text[j:end].encode())
         if name in RAW and end < n:
             close = re.compile(rf"(?i)</{name}(?=[\t\n\f\r />])").search(text, end) if name != "plaintext" else None
@@ -539,7 +544,7 @@ def raised(ref: dict[str, Any], now: dict[str, Any], grouped: set[str]) -> dict[
 
 
 def allowance(root: Path, base: str, group: set[str], units: dict[str, str]) -> int:
-    before, after, chrome, kept, pages = Counter(), Counter(), Counter(), Counter(), 0
+    before, after, removed, kept, pages = Counter(), Counter(), Counter(), Counter(), 0
     for rel in group:
         if not rel.endswith(".html") or units.get(shelf_of(rel), "words") != "words":
             continue
@@ -547,16 +552,21 @@ def allowance(root: Path, base: str, group: set[str], units: dict[str, str]) -> 
         new = (root / rel).read_bytes() if (root / rel).is_file() else None
         if old == new:
             continue
-        if old is not None:
-            page = scan(old.decode("utf-8", "replace"))
+        page = scan(old.decode("utf-8", "replace")) if old is not None else None
+        now = scan(new.decode("utf-8", "replace")) if new is not None else None
+        if page:
             before.update(page.tokens)
-            chrome.update(page.chrome)
-            pages += 1
-        if new is not None:
-            page = scan(new.decode("utf-8", "replace"))
-            after.update(page.tokens)
-            kept.update(page.chrome)
-    return min(CHROME_CAP * pages, sum(((before - after) & (chrome - kept)).values()))
+            if now is None:
+                removed.update(page.chrome)
+                pages += 1
+            else:
+                kept.update(Counter(page.chrome) - Counter(now.chrome))
+        if now:
+            after.update(now.tokens)
+    gone = before - after
+    credit = gone & removed
+    rest = sum(((gone - credit) & kept).values())
+    return min(CHROME_CAP * pages, sum(credit.values()) + min(KEPT_CAP * pages, rest))
 
 
 def ambiguous(root: Path, now: dict[str, Any]) -> list[str]:
