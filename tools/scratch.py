@@ -135,7 +135,7 @@ def newest_change(folder: Path) -> float:
                 newest = max(newest, entry.stat(follow_symlinks=False).st_mtime)
             except OSError:
                 continue
-            if entry.is_dir(follow_symlinks=False) and entry.name not in (".git", "objects"):
+            if entry.is_dir(follow_symlinks=False) and entry.name != ".git":
                 stack.append(Path(entry.path))
     return newest
 
@@ -202,7 +202,7 @@ def unleased(idle_min: float = IDLE_MIN, seen: list[str] | None = None) -> list[
             except OSError:
                 continue
             if is_clone(entries):
-                if here.name == "repo" and lease_of(here.parent):
+                if here.name == "repo" and here.parent.parent.name == "dotfiles-scratch" and lease_of(here.parent):
                     continue
                 if mine and identity(here) == mine:
                     try:
@@ -266,8 +266,7 @@ def delete(folder: Path) -> str | None:
     try:
         (folder / LEASE).unlink()
     except FileNotFoundError:
-        if not folder.exists():
-            return None
+        return None
     errors: list[str] = []
 
     def note(func: Any, name: str, exc: Any) -> None:
@@ -338,7 +337,14 @@ def main(argv: list[str] | None = None) -> int:
         folder = owned_folder(args.path, args.owner)
         info = lease_of(folder)
         info["expires"] = time.time() + hours * 3600
-        (folder / LEASE).write_text(json.dumps(info))
+        fresh = folder / f".{LEASE}.{os.getpid()}"
+        fresh.write_text(json.dumps(info))
+        try:
+            os.rename(fresh, folder / LEASE) if (folder / LEASE).exists() else None
+        finally:
+            fresh.unlink(missing_ok=True)
+        if lease_of(folder).get("expires") != info["expires"] or not (folder / "repo").is_dir():
+            raise SystemExit(f"scratch: {args.path} was removed while renewing")
         return 0
     if args.cmd == "clean":
         return clean(args.quiet)

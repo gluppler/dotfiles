@@ -136,6 +136,35 @@ class ScratchTests(unittest.TestCase):
         self.assertTrue(scratch.busy(Path("/private/tmp/x/repo"), ["sh -c cd /tmp/x/repo;make"]))
         self.assertTrue(scratch.busy(Path("/private/tmp/x/repo"), ["rsync a /private/tmp/x/repo:"]))
 
+    def test_nested_changes_count_and_only_real_removals_are_reported(self) -> None:
+        objects = self.lease("objects")
+        (objects / "repo" / "objects").mkdir()
+        (objects / "repo" / "objects" / "work.txt").write_text("fresh")
+        os.utime(objects / "repo" / "objects", (OLD, OLD))
+        refs = self.lease("refs")
+        nested = refs / "repo" / ".git" / "refs" / "heads" / "feature"
+        nested.mkdir(parents=True)
+        (nested / "x").write_text("0" * 40)
+        for path in (refs / "repo" / ".git" / "refs" / "heads", refs / "repo" / ".git" / "refs", refs / "repo" / ".git",
+                     refs / "repo", refs):
+            os.utime(path, (OLD, OLD))
+        scratch.main(["clean", "--quiet"])
+        self.assertTrue(objects.exists() and refs.exists())
+        taken = self.lease("taken")
+        (taken / scratch.LEASE).unlink()
+        self.assertIsNone(scratch.delete(taken))
+        self.assertTrue(taken.exists())
+        renewed = self.lease("renew", expires=time.time() + 600)
+        (renewed / scratch.LEASE).unlink()
+        with self.assertRaises(SystemExit):
+            scratch.main(["renew", str(renewed / "repo"), "--owner", "claude"])
+        self.assertFalse((renewed / scratch.LEASE).exists())
+
+    def test_a_lease_outside_a_scratch_folder_does_not_hide_a_clone(self) -> None:
+        clone = self.fake_clone("x/repo")
+        (clone.parent / scratch.LEASE).write_text(json.dumps({"owner": "claude", "expires": time.time() + 3600}))
+        self.assertEqual([r["path"] for r in scratch.unleased()], [str(clone)])
+
     def test_release_refuses_anything_but_the_owners_lease_folder(self) -> None:
         folder = self.lease("mine", expires=time.time() + 3600)
         for path, owner in (("", "claude"), (str(self.outside), "claude"), (str(self.base), "claude"),
