@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import check_library as cl
 
-ASM = "library/assembly-reference/index.html"
+ASM = "library/assembly-reference/notes.html"
+INDEX = "library/assembly-reference/index.html"
 PART = "library/assembly-reference/aarch64.html"
 CODE = "library/electronics-src/code/02-dc/ohm.c"
 FIG = "library/electronics/02-dc.html"
@@ -208,14 +209,16 @@ class LibraryFloorTests(unittest.TestCase):
         self.assertEqual(self.floor()["shelves"]["assembly-reference"]["pages"][ASM], 400)
 
     def test_a_shelf_without_a_way_back_or_full_references_fails(self) -> None:
+        self.remove(ASM)
         self.write("library/notes-src/topics/asm/topic.json", json.dumps({"dir_name": "assembly-reference"}))
+        self.write(INDEX, text(100))
         self.write("library/index.html", '<a href="assembly-reference/index.html">Assembly</a><a href="electronics/00-contents.html">E</a>')
         self.write("library/electronics/00-contents.html", '<a href="../index.html">Library</a>')
         self.assertEqual(len(cl.connections(self.root)), 3)
         self.write("library/assembly-reference/x86.html", "<p>no references here</p>")
         self.assertEqual(len(cl.connections(self.root)), 4)
         self.write("library/assembly-reference/x86.html", '<h2 id="full-references">Full references</h2>')
-        self.write(ASM, text(100) + '<a href="../index.html">Library</a>'
+        self.write(INDEX, text(100) + '<a href="../index.html">Library</a>'
                    '<h2 id="full-references">Full references</h2><a href="../electronics/00-contents.html">E</a>')
         self.assertEqual(cl.connections(self.root), [])
 
@@ -230,6 +233,7 @@ class LibraryFloorTests(unittest.TestCase):
         self.assertEqual(self.gate(), 1)
 
     def test_every_shelf_must_be_linked_from_the_library_index(self) -> None:
+        self.write(INDEX, text(5))
         self.write("library/index.html", '<a href="electronics/00-contents.html">E</a>')
         self.write("library/electronics/00-contents.html", '<a href="../index.html">Library</a>')
         errors = cl.connections(self.root)
@@ -319,6 +323,41 @@ class LibraryFloorTests(unittest.TestCase):
         self.integrate()
         self.remove("library/practice/__pycache__notes.md")
         self.assertEqual(self.gate(), 1)
+
+    def test_a_decoy_shelf_move_cannot_make_new_prose_byte_counted(self) -> None:
+        big = "library/big-reference"
+        for i in range(3):
+            self.write(f"{big}/p{i}.html", text(300, "ldr"))
+        limit = cl.WORD_SHELF_MAX
+        cl.WORD_SHELF_MAX = 1500
+        try:
+            self.assertEqual(self.gate("--raise-floor"), 0)
+            self.assertEqual(self.floor()["shelves"]["big-reference"]["unit"], "bytes")
+            self.integrate()
+            self.write("library/pcb-notes/notes.html", text(100, "impedance"))
+            self.moves(([f"{big}/"], [f"{big}/", "library/pcb-notes/"]))
+            self.assertEqual(self.gate("--raise-floor"), 0)
+            self.assertEqual(self.floor()["shelves"]["pcb-notes"]["unit"], "words")
+            self.integrate()
+            self.write("library/pcb-notes/notes.html", text(10, "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii"))
+            self.assertEqual(self.gate(), 1)
+        finally:
+            cl.WORD_SHELF_MAX = limit
+
+    def test_generated_navigation_is_not_counted_as_words(self) -> None:
+        self.write(ASM, text(100) + '<header class="bar">' + "nav " * 50 + '</header><nav class="related">' + "link " * 80 + "</nav>")
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.assertEqual(self.floor()["shelves"]["assembly-reference"]["pages"][ASM], 100)
+        self.write(ASM, text(100))
+        self.assertEqual(self.gate(), 0)
+
+    def test_moves_must_name_library_paths_and_the_portal_must_exist(self) -> None:
+        self.write(cl.MOVES_REL, json.dumps({"moves": [{"from": ["foo/big-reference/"], "to": [ASM], "why": "y"}]}))
+        self.assertEqual(self.gate(), 1)
+        self.remove(cl.MOVES_REL)
+        self.assertEqual(cl.connections(self.root), [])
+        self.write("library/home-reference/index.html", '<a href="../index.html">Library</a>')
+        self.assertIn("index.html: the library portal is missing", cl.connections(self.root))
 
     def test_the_repository_library_meets_its_floor(self) -> None:
         self.assertEqual(cl.main(["--root", str(ROOT)]), 0)

@@ -27,7 +27,8 @@ SCRIPT = re.compile(r"(?is)<(script|style)\b.*?</\1>")
 UNCLOSED = re.compile(r"(?is)<(script|style)\b.*\Z")
 COMMENT = re.compile(r"(?s)<!--.*?(-->|\Z)")
 FIGURE = re.compile(r"(?is)<script\b.*?</script>|<img\b[^>]*>")
-HREF = re.compile(r'href="([^"#?]+)')
+HREF = re.compile(r'(?<![\w-])href="([^"#?]+)')
+NAV = re.compile(r"(?is)<(nav|header)\b.*?</\1>")
 NOTES = "library/notes-src/topics"
 
 
@@ -36,8 +37,16 @@ class FloorError(ValueError):
 
 
 def tracked(root: Path) -> list[str]:
-    out = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "library"], capture_output=True, check=True).stdout
-    return sorted(p for p in out.decode().split("\0") if p and measured(p))
+    out = subprocess.run(["git", "-C", str(root), "ls-files", "-s", "-z", "library"], capture_output=True, check=True).stdout
+    found = []
+    for line in filter(None, out.decode().split("\0")):
+        meta, rel = line.split("\t", 1)
+        if not measured(rel):
+            continue
+        if meta.startswith(("160000", "120000")):
+            raise FloorError(f"{rel}: library files must be regular files, not links or submodules")
+        found.append(rel)
+    return sorted(set(found))
 
 
 def measured(rel: str) -> bool:
@@ -51,6 +60,8 @@ def shelf_of(path: str) -> str:
 
 def is_builder(path: str) -> bool:
     parts = path.split("/")
+    if len(parts) == 5 and parts[1:3] == ["notes-src", "topics"] and parts[4] == "topic.json":
+        return True
     return path.endswith((".py", ".lock")) and (len(parts) == 2 or (len(parts) == 3 and parts[1].endswith("-src")))
 
 
@@ -80,7 +91,7 @@ def figure_bytes(text: str) -> int:
 
 def words(text: str, suffix: str) -> int:
     if suffix == ".html":
-        text = html.unescape(TAG.sub(" ", UNCLOSED.sub(" ", SCRIPT.sub(" ", COMMENT.sub(" ", text)))))
+        text = html.unescape(TAG.sub(" ", NAV.sub(" ", UNCLOSED.sub(" ", SCRIPT.sub(" ", COMMENT.sub(" ", text))))))
     return len(text.split())
 
 
@@ -162,11 +173,10 @@ def links(page: Path) -> set[Path]:
 def connections(root: Path) -> list[str]:
     library = root / "library"
     portal = library / "index.html"
-    if not portal.exists():
-        return []
     shelves = sorted({*library.glob("*/index.html"), library / "electronics" / "00-contents.html"} - {portal})
-    shelves = [p for p in shelves if not p.parent.name.endswith("-src") and p.parent.name != "mirror"]
-    shelves = [p for p in shelves if p.exists()]
+    shelves = [p for p in shelves if p.exists() and not p.parent.name.endswith("-src") and p.parent.name != "mirror"]
+    if not portal.exists():
+        return ["index.html: the library portal is missing"] if shelves else []
     listed = links(portal)
     errors = [f"index.html: no link to {p.relative_to(library).as_posix()}" for p in shelves if p not in listed]
     notes = {json.loads(t.read_text())["dir_name"] for t in (root / NOTES).glob("*/topic.json")}
@@ -211,6 +221,7 @@ def parse_moves(text: str, label: str) -> list[dict[str, Any]]:
         ok = isinstance(move, dict) and isinstance(move.get("why"), str) and move["why"].strip()
         for key in ("from", "to"):
             ok = ok and isinstance(move.get(key), list) and move[key] and all(isinstance(p, str) and p for p in move[key])
+        ok = ok and all(p.startswith("library/") and ".." not in p.split("/") for p in (*move["from"], *move["to"]))
         if not ok or set(move["from"]) == set(move["to"]):
             raise FloorError(f"{label}: every move needs non-empty from and to path lists that differ, and a why")
     return moves
@@ -376,10 +387,6 @@ def run(args: argparse.Namespace) -> list[str]:
     if base is None:
         base = raised({"shelves": {}}, measure_rev(args.root, args.base), set())
     units = {n: e["unit"] for n, e in base["shelves"].items()}
-    for group in sets:
-        named = [p.split("/")[1] for p in group if p.endswith("/") and p.count("/") == 2]
-        if any(units.get(n) == "bytes" for n in named):
-            units.update({n: "bytes" for n in named if n not in units})
     now = measure(args.root, units)
     for name, entry in (floor or {}).get("shelves", {}).items():
         if name in now and now[name]["unit"] != entry["unit"]:

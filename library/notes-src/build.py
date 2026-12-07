@@ -238,7 +238,7 @@ def link_list(heading, items, output):
         if not os.path.exists(os.path.join(LIBRARY, target)):
             raise ValueError(f'{output}: related reference {target} does not exist')
     rows = ''.join(f'<li><a href="{attr(posixpath.relpath(t, posixpath.dirname(output)))}">{esc(label)}</a></li>' for t, label in items)
-    return f'<h2 id="{attr(slug(heading))}">{esc(heading)}</h2><ul>{rows}</ul>'
+    return f'<nav class="related"><h2 id="{attr(slug(heading))}">{esc(heading)}</h2><ul>{rows}</ul></nav>'
 
 
 def build():
