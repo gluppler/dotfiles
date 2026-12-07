@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Library content floor gate: no shelf, page or assembly source may get shorter or disappear."""
+"""Library content floor gate (Decision 0024): no shelf, page or assembly source may get shorter or disappear."""
 
 from __future__ import annotations
 
@@ -14,11 +14,11 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-FLOOR = ROOT / "library" / "content-floor.json"
-SKIP = ("library/mirror/", "library/content-floor.json")
+FLOOR_REL = "library/content-floor.json"
+MOVES_REL = "library/content-moves.json"
+SKIP = ("library/mirror/", FLOOR_REL, MOVES_REL)
 WORDED = {".html", ".md", ".txt", ".s", ".S", ".asm"}
 WORD_SHELF_MAX = 32 << 20
-PAGE_SLACK = 0.98
 TAG = re.compile(r"<[^>]+>")
 SCRIPT = re.compile(r"(?is)<(script|style)\b.*?</\1>")
 HREF = re.compile(r'href="([^"#?]+)')
@@ -42,12 +42,12 @@ def words(data: bytes, suffix: str) -> int:
     return len(text.split())
 
 
-def measure(root: Path) -> dict[str, Any]:
+def measure(root: Path, units: dict[str, str] | None = None) -> dict[str, Any]:
+    units = units or {}
     shelves: dict[str, dict[str, Any]] = {}
     for rel in tracked(root):
-        path = root / rel
         try:
-            size = os.lstat(path).st_size
+            size = os.lstat(root / rel).st_size
         except OSError:
             continue
         shelf = shelves.setdefault(shelf_of(rel), {"files": 0, "bytes": 0, "pages": {}})
@@ -55,14 +55,15 @@ def measure(root: Path) -> dict[str, Any]:
         shelf["bytes"] += size
         if Path(rel).suffix in WORDED:
             shelf["pages"][rel] = size
-    for shelf in shelves.values():
-        if sum(shelf["pages"].values()) > WORD_SHELF_MAX:
+    for name, shelf in shelves.items():
+        unit = units.get(name) or ("words" if sum(shelf["pages"].values()) <= WORD_SHELF_MAX else "bytes")
+        shelf["unit"] = unit
+        if unit == "bytes":
             shelf["pages"] = {}
-            shelf["words"] = None
+            shelf["total"] = shelf["bytes"]
             continue
-        counted = {rel: words((root / rel).read_bytes(), Path(rel).suffix) for rel in shelf["pages"]}
-        shelf["pages"] = counted
-        shelf["words"] = sum(counted.values())
+        shelf["pages"] = {rel: words((root / rel).read_bytes(), Path(rel).suffix) for rel in shelf["pages"]}
+        shelf["total"] = sum(shelf["pages"].values())
     return shelves
 
 
@@ -84,17 +85,33 @@ def connections(root: Path) -> list[str]:
         rel = shelf.relative_to(library).as_posix()
         if portal not in found:
             errors.append(f"{rel}: no link back to the library index")
-        if shelf.parent.name in notes:
-            missing = [s.relative_to(library).as_posix() for s in shelves if s != shelf and s not in found]
-            if missing:
-                errors.append(f"{rel}: library directory misses {', '.join(missing)}")
-            if 'id="full-references"' not in shelf.read_text(errors="replace"):
-                errors.append(f"{rel}: no Full references section linking the imported references")
+        if shelf.parent.name not in notes:
+            continue
+        missing = [s.relative_to(library).as_posix() for s in shelves if s != shelf and s not in found]
+        if missing:
+            errors.append(f"{rel}: library directory misses {', '.join(missing)}")
+        for page in sorted(shelf.parent.glob("*.html")):
+            if 'id="full-references"' not in page.read_text(errors="replace"):
+                errors.append(f"{page.relative_to(library).as_posix()}: no Full references section")
     return errors
 
 
-def compare(floor: dict[str, Any], now: dict[str, Any]) -> list[str]:
+def load_moves(root: Path) -> list[dict[str, Any]]:
+    path = root / MOVES_REL
+    if not path.exists():
+        return []
+    moves = json.loads(path.read_text()).get("moves", [])
+    for move in moves:
+        if not move.get("from") or not move.get("to") or not str(move.get("why", "")).strip():
+            raise ValueError(f"{MOVES_REL}: every move needs from, to and why")
+    return moves
+
+
+def compare(floor: dict[str, Any], now: dict[str, Any], moves: list[dict[str, Any]] = ()) -> list[str]:
     errors = []
+    grouped = {page for move in moves for page in (*move["from"], *move["to"])}
+    pages_now = {page: count for shelf in now.values() for page, count in shelf.get("pages", {}).items()}
+    pages_floor = {page: count for shelf in floor.get("shelves", {}).values() for page, count in shelf.get("pages", {}).items()}
     for name, old in floor.get("shelves", {}).items():
         new = now.get(name)
         if new is None:
@@ -102,52 +119,90 @@ def compare(floor: dict[str, Any], now: dict[str, Any]) -> list[str]:
             continue
         if new["files"] < old["files"]:
             errors.append(f"{name}: {old['files'] - new['files']} files removed ({old['files']} -> {new['files']})")
-        if old.get("words") is not None and (new.get("words") or 0) < old["words"]:
-            errors.append(f"{name}: shorter, {old['words']} -> {new.get('words') or 0} words")
-        if old.get("words") is None and new["bytes"] < old["bytes"]:
-            errors.append(f"{name}: shorter, {old['bytes']} -> {new['bytes']} bytes")
+        if new["unit"] == old["unit"] and new["total"] < old["total"]:
+            errors.append(f"{name}: shorter, {old['total']} -> {new['total']} {old['unit']}")
         for page, count in old.get("pages", {}).items():
+            if page in grouped:
+                continue
             got = new.get("pages", {}).get(page)
             if got is None:
                 errors.append(f"{page}: page or source removed")
-            elif got < count * PAGE_SLACK:
+            elif got < count:
                 errors.append(f"{page}: shorter, {count} -> {got} words")
+    for move in moves:
+        group = set(move["from"]) | set(move["to"])
+        before = sum(pages_floor.get(p, 0) for p in group)
+        after = sum(pages_now.get(p, 0) for p in group)
+        if after < before:
+            errors.append(f"move {sorted(move['from'])} -> {sorted(move['to'])}: shorter, {before} -> {after} words")
     return errors
 
 
-def raise_floor(floor: dict[str, Any], now: dict[str, Any]) -> dict[str, Any]:
-    shelves = dict(floor.get("shelves", {}))
-    for name, new in now.items():
-        old = shelves.get(name, {"files": 0, "bytes": 0, "words": 0, "pages": {}})
-        pages = dict(old.get("pages", {}))
-        for page, count in new.get("pages", {}).items():
-            pages[page] = max(count, pages.get(page, 0))
-        words_now = new.get("words")
-        shelves[name] = {
-            "files": max(new["files"], old["files"]),
-            "bytes": max(new["bytes"], old["bytes"]),
-            "words": None if words_now is None else max(words_now, old.get("words") or 0),
-            "pages": dict(sorted(pages.items())),
-        }
-    return {"version": 1, "rule": "Decision 0024", "shelves": dict(sorted(shelves.items()))}
+def merge(*floors: dict[str, Any], gone: set[str] = frozenset()) -> dict[str, Any]:
+    shelves: dict[str, Any] = {}
+    for floor in floors:
+        for name, entry in floor.get("shelves", {}).items():
+            cur = shelves.setdefault(name, {"unit": entry["unit"], "files": 0, "bytes": 0, "total": 0, "pages": {}})
+            if cur["unit"] != entry["unit"]:
+                raise ValueError(f"{name}: floor unit changed from {cur['unit']} to {entry['unit']}")
+            for key in ("files", "bytes", "total"):
+                cur[key] = max(cur[key], entry[key])
+            for page, count in entry.get("pages", {}).items():
+                if page not in gone:
+                    cur["pages"][page] = max(count, cur["pages"].get(page, 0))
+    for entry in shelves.values():
+        entry["pages"] = dict(sorted(entry["pages"].items()))
+    return {"version": 2, "rule": "Decision 0024", "shelves": dict(sorted(shelves.items()))}
+
+
+def lowered(base: dict[str, Any], floor: dict[str, Any], gone: set[str]) -> list[str]:
+    errors = []
+    for name, entry in base.get("shelves", {}).items():
+        mine = floor.get("shelves", {}).get(name)
+        if mine is None:
+            errors.append(f"{FLOOR_REL}: shelf {name} dropped from the floor")
+            continue
+        for key in ("files", "bytes", "total"):
+            if mine.get(key, 0) < entry[key]:
+                errors.append(f"{FLOOR_REL}: {name} {key} lowered {entry[key]} -> {mine.get(key, 0)}")
+        for page, count in entry.get("pages", {}).items():
+            if page not in gone and mine.get("pages", {}).get(page, 0) < count:
+                errors.append(f"{FLOOR_REL}: {page} lowered {count} -> {mine.get('pages', {}).get(page, 0)}")
+    return errors
+
+
+def base_floor(root: Path, base: str) -> dict[str, Any] | None:
+    run = subprocess.run(["git", "-C", str(root), "show", f"{base}:{FLOOR_REL}"], capture_output=True)
+    return json.loads(run.stdout) if run.returncode == 0 else None
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--base", default="main", help="revision whose floor may never be lowered")
     parser.add_argument("--raise-floor", action="store_true", help="record growth; never lowers a floor")
+    parser.add_argument("--init", action="store_true", help="write the first floor when none exists anywhere")
     args = parser.parse_args(argv)
-    floor_path = args.root / "library" / "content-floor.json"
-    floor = json.loads(floor_path.read_text()) if floor_path.exists() else {}
-    now = measure(args.root)
-    errors = compare(floor, now) + connections(args.root)
+    floor_path = args.root / FLOOR_REL
+    floor = json.loads(floor_path.read_text()) if floor_path.exists() else None
+    base = base_floor(args.root, args.base)
+    if floor is None and not (args.init and base is None):
+        print(f"library-floor: ok=False {FLOOR_REL} is missing; restore it, never regenerate it (Decision 0024)")
+        return 1
+    moves = load_moves(args.root)
+    units = {n: e["unit"] for f in (base or {}, floor or {}) for n, e in f.get("shelves", {}).items()}
+    now = measure(args.root, units)
+    gone = {p for move in moves for p in move["from"] if not any(p in s["pages"] for s in now.values())}
+    errors = lowered(base, floor, gone) if base and floor else []
+    effective = merge(*(f for f in (base, floor) if f), gone=gone)
+    errors += compare(effective, now, moves) + connections(args.root)
     if errors:
         for line in errors:
             print(f"library-floor: {line}", file=sys.stderr)
         print(f"library-floor: ok=False violations={len(errors)} (Decision 0024)")
         return 1
-    if args.raise_floor or not floor:
-        floor_path.write_text(json.dumps(raise_floor(floor, now), indent=1) + "\n")
+    if args.raise_floor or floor is None:
+        floor_path.write_text(json.dumps(merge(effective, {"shelves": now}, gone=gone), indent=1) + "\n")
     print(f"library-floor: ok=True shelves={len(now)}")
     return 0
 

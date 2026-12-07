@@ -132,7 +132,7 @@ def refresh(
     state_dir: Path, sessions: Path, now: datetime, run_agy: Callable[[], dict[str, Any]] = _run_agy,
 ) -> dict[str, Any]:
     sources = {
-        CODEX_ROUTE: (CODEX_SOURCE, lambda: codex_observations(sessions, now), lambda d, r: _latched(d, r)),
+        CODEX_ROUTE: (CODEX_SOURCE, lambda: codex_observations(sessions, now), _latched),
         AGY_ROUTE: (AGY_SOURCE, lambda: agy_observations(run_agy(), now), lambda d, r: _blocked(d, r, now)),
     }
     report: dict[str, Any] = {}
