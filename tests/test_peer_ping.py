@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -244,6 +245,26 @@ class PeerPingTests(unittest.TestCase):
         finally:
             pp._prompt = original
         self.assertEqual(report, {"claude": "skipped: RuntimeError", "gemini": "delivered"})
+
+    def test_fifos_symlinks_and_huge_files_read_as_empty_without_blocking(self) -> None:
+        messages = pp._box(self.state_dir, "claude").parent
+        messages.mkdir(parents=True, exist_ok=True)
+        os.mkfifo(pp._box(self.state_dir, "claude"))
+        os.mkfifo(pp._wake_file(self.state_dir, "gemini"))
+        real = self.root / "real.json"
+        real.write_text(json.dumps([{"id": "s1", "from": "codex", "hops": 0, "read": False}]))
+        pp._box(self.state_dir, "codex").symlink_to(real)
+        self.assertEqual(pp.inbox(self.state_dir, "claude"), [])
+        self.assertEqual(pp.inbox(self.state_dir, "codex"), [])
+        self.assertEqual(self.send(self.herdr())["live"], "delivered")
+        huge = self.root / "huge.json"
+        huge.write_text("[" + " " * (pp.MAX_FILE + 1) + "]")
+        self.assertIsNone(pp._read_json(huge))
+
+    def test_a_future_wake_time_does_not_block_wakes(self) -> None:
+        pp._wake_file(self.state_dir, "gemini").parent.mkdir(parents=True, exist_ok=True)
+        pp._wake_file(self.state_dir, "gemini").write_text(json.dumps({"woke_at": "9999-12-31T23:59:59+00:00"}))
+        self.assertEqual(self.send(self.herdr())["live"], "delivered")
 
     def test_a_naive_wake_time_does_not_block_wakes(self) -> None:
         pp._wake_file(self.state_dir, "gemini").parent.mkdir(parents=True, exist_ok=True)

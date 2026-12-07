@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shlex
+import stat
 import subprocess
 import sys
 import unicodedata
@@ -28,6 +29,7 @@ MAX_HOPS = 3
 MAX_TEXT = 800
 KEEP_READ = 50
 MAX_UNREAD = 100
+MAX_FILE = 1 << 20
 COOLDOWN = timedelta(seconds=120)
 READY = {"idle", "done"}
 TASK_RE = re.compile(r"[a-z0-9][a-z0-9.-]{0,79}")
@@ -48,11 +50,24 @@ def _wake_file(state_dir: Path, peer: str) -> Path:
     return state_dir / "messages" / f"{peer}.wake.json"
 
 
-def _load(state_dir: Path, peer: str) -> list[dict[str, Any]]:
+def _read_json(path: Path) -> Any:
     try:
-        data = json.loads(_box(state_dir, peer).read_text("utf-8"))
+        fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    except OSError:
+        return None
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return None
+        raw = os.read(fd, MAX_FILE + 1)
+        return None if len(raw) > MAX_FILE else json.loads(raw.decode("utf-8"))
     except (OSError, ValueError, RecursionError):
-        return []
+        return None
+    finally:
+        os.close(fd)
+
+
+def _load(state_dir: Path, peer: str) -> list[dict[str, Any]]:
+    data = _read_json(_box(state_dir, peer))
     if not isinstance(data, list):
         return []
     return [m for m in data if isinstance(m, dict) and isinstance(m.get("id"), str)
@@ -113,9 +128,9 @@ def _bound_pane(peer: str, agents: list[dict[str, Any]], trees: dict[str, Path],
 def _reserve(state_dir: Path, peer: str, now: datetime) -> bool:
     with coord._state_lock(state_dir):
         try:
-            last = datetime.fromisoformat(json.loads(_wake_file(state_dir, peer).read_text("utf-8"))["woke_at"])
-            last = last if last.tzinfo else None
-        except (OSError, ValueError, KeyError, TypeError, RecursionError):
+            last = datetime.fromisoformat(_read_json(_wake_file(state_dir, peer))["woke_at"])
+            last = last if last.tzinfo and last <= now else None
+        except (ValueError, KeyError, TypeError):
             last = None
         if last is not None and now - last < COOLDOWN:
             return False
