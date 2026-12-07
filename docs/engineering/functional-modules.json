@@ -774,6 +774,28 @@
         ]
       },
       "outputs": []
+    },
+    {
+      "id": "peer-ping",
+      "responsibility": "Let Claude, Codex and Antigravity ping each other across worktrees: messages persist in the shared registry inbox, and an idle recipient is woken through Herdr agent prompt only when its pane is bound by worktree folder and session ID and coord.py allows work on its route, with a 120 s cooldown and a three-hop reply limit.",
+      "interface": "Command tools/peer_ping.py [--state-dir] send|inbox|deliver; deliver runs from a user LaunchAgent every 60 seconds. Python send(), inbox(), deliver() and wake().",
+      "tests": [
+        "tests/test_peer_ping.py"
+      ],
+      "source": [
+        "tools/peer_ping.py"
+      ],
+      "dependencies": {
+        "first_party": [
+          "enforcement-coordination",
+          "peer-quota-telemetry"
+        ],
+        "upstream": [
+          "python3-stdlib",
+          "herdr"
+        ]
+      },
+      "outputs": []
     }
   ],
   "exemptions": [

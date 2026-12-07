@@ -215,3 +215,15 @@ All peers (Claude Code, Codex CLI, Google Antigravity CLI) must enforce the **[U
 3. **Real Kingdom Hearts Re:Collection wallpapers & visual verification:** Mockups for wallpapered screens (`desktop`, `pause`, `greeter`, `limine`, `librewolf`) must load real `<primary_worktree>/kingdom-hearts/Kingdom Hearts ReCollection/Wallpapers/` images via relative path (with drawn fallback when absent and zero committed image bytes), rendered cleanly through `rsvg-convert` PNG inspection and guarded by `tests/test_design_quality_checklist.py`.
 
 Both records stand: [design-quality-gate.md](engineering/design-quality-gate.md) and `tools/check_design.py` enforce the motion, 3D, coverage and composition rules mechanically, and [design-quality-checklist.md](engineering/design-quality-checklist.md) with `tests/test_design_quality_checklist.py` enforces the authoring checklist, including the Re:Collection wallpapers.
+
+## 0023 — Real-time peer pings between Claude, Codex and Antigravity (owner directive, 2026-12-07)
+
+The owner asked for a way for the three peers to ping each other in real time across worktrees, so they coordinate tasks without the owner relaying messages. Herdr `agent prompt` was disabled after recurring failure 7 because it was unbound and reached exhausted agents. `tools/peer_ping.py` is now the one automated Herdr prompt path, and it closes that cause:
+
+1. **Durable first.** Every message is written to the recipient's inbox in the shared registry (`<git-common-dir>/daily-driver-state/messages/`) before any wake, so a refused wake loses nothing.
+2. **Bound identity.** A wake goes only to the single Herdr pane of the right agent kind whose working directory is the peer's worktree folder (`claude`, `codex`, `agy`) and that reports a Herdr session ID matching the coord route's session when one is recorded. Branch names are not used, because Codex changes branch per task. Codex has no session ID until it starts a new session under the installed Herdr `SessionStart` hook; until then its messages queue.
+3. **Quota gate on the recipient.** `coord.py evaluate-route --action work` must allow the recipient's route. Latched, blocked, unverified or drained routes are never woken.
+4. **Idle only, bounded.** Only `idle` or `done` panes are woken; a working peer reads its inbox at its next loop step, and `tools/peer_ping.py deliver` wakes it once when it settles. One wake per peer per 120 s, and a reply chain stops waking after three hops.
+5. **Requests, not authority.** A peer message is a coordination request. It never carries owner approval, never overrides the Constitution, and the recipient checks its own route before acting.
+
+Task dispatch through `coord.py dispatch` keeps its non-local transport disabled.
