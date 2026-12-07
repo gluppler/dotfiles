@@ -423,10 +423,26 @@ class LibraryFloorTests(unittest.TestCase):
         self.write(page, text(10, "y"))
         self.assertEqual(self.gate("--raise-floor"), 1)
 
+    def test_unmeasured_removed_pages_earn_no_credit(self) -> None:
+        ghosts = [f"library/mirror/m{i}.html" for i in range(4)]
+        for ghost in ghosts:
+            self.write(ghost, "<title>t</title><footer>" + "word " * 149 + "</footer>")
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.integrate()
+        for ghost in ghosts:
+            self.remove(ghost)
+        self.write(ASM, text(10))
+        self.moves((ghosts + [ASM], [ASM]))
+        self.assertEqual(self.gate("--raise-floor"), 1)
+
     def test_non_utf8_pages_are_refused_and_media_are_figures(self) -> None:
         self.assertTrue(cl.scan('<meta charset="windows-1252">' + text(5)).ambiguous)
         self.assertTrue(cl.scan('<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">').ambiguous)
         self.assertEqual(cl.scan('<meta charset="utf-8">').ambiguous, [])
+        self.assertTrue(cl.scan('<meta content="text/html; charset = iso-2022-jp">').ambiguous)
+        self.write(ASM, text(100))
+        (self.root / ASM).write_bytes(b"\xff\xfe" + (self.root / ASM).read_bytes())
+        self.assertEqual(self.gate("--raise-floor"), 1)
         self.assertGreater(cl.scan('<video src="a.mp4" controls></video>').figure, 20)
 
     def test_quoted_attributes_and_mixed_foreign_content(self) -> None:

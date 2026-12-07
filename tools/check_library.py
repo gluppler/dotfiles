@@ -33,6 +33,7 @@ POINTS = {"foreignobject", "desc", "title", "mi", "mo", "mn", "ms", "mtext", "an
 BREAKOUT = set("b big blockquote body br center code dd div dl dt em embed h1 h2 h3 h4 h5 h6 head hr i img li listing "
                "menu meta nobr ol p pre ruby s small span strong strike sub sup table tt u ul var".split())
 MEDIA = {"img", "image", "video", "audio", "object", "embed", "iframe", "source", "track"}
+CHARSET = re.compile(r"(?i)charset\s*=\s*[\"']?([^\s;\"']*)")
 WHITE = "\t\n\f\r "
 TAGNAME = re.compile(r"<(/?)([A-Za-z][^\t\n\f\r />]*)")
 COMMENT_END = re.compile(r"--!?>")
@@ -197,8 +198,8 @@ def scan(text: str) -> Page:
                 stack.append(name)
             i = end
             continue
-        if name == "meta" and (found.get("charset", "utf-8").lower() not in ("utf-8", "utf8")
-                               or "charset=" in found.get("content", "").lower() and "utf-8" not in found.get("content", "").lower()):
+        declared = [found["charset"]] if "charset" in found else CHARSET.findall(found.get("content", ""))
+        if name == "meta" and any(c.strip().lower() not in ("utf-8", "utf8") for c in declared):
             odd("pages must be UTF-8", j)
         if name in MEDIA:
             page.figure += len(text[j:end].encode())
@@ -543,11 +544,13 @@ def raised(ref: dict[str, Any], now: dict[str, Any], grouped: set[str]) -> dict[
     return {"version": 3, "rule": "Decision 0024", "shelves": shelves}
 
 
-def allowance(root: Path, base: str, group: set[str], units: dict[str, str]) -> int:
-    before, after, removed, kept, pages = Counter(), Counter(), Counter(), Counter(), 0
+def allowance(root: Path, base: str, group: set[str], floor: dict[str, Any]) -> int:
+    before, after, removed, kept, cap, pages = Counter(), Counter(), Counter(), Counter(), 0, 0
     for rel in group:
-        if not rel.endswith(".html") or units.get(shelf_of(rel), "words") != "words":
+        entry = floor["shelves"].get(shelf_of(rel), {})
+        if not rel.endswith(".html"):
             continue
+        floored = measured(rel) and entry.get("unit") == "words" and rel in entry.get("pages", {})
         old = git_show(root, base, rel)
         new = (root / rel).read_bytes() if (root / rel).is_file() else None
         if old == new:
@@ -556,17 +559,18 @@ def allowance(root: Path, base: str, group: set[str], units: dict[str, str]) -> 
         now = scan(new.decode("utf-8", "replace")) if new is not None else None
         if page:
             before.update(page.tokens)
-            if now is None:
+            if now is None and floored:
                 removed.update(page.chrome)
+                cap += min(CHROME_CAP, entry["pages"][rel])
                 pages += 1
-            else:
+            elif now is not None and floored:
                 kept.update(Counter(page.chrome) - Counter(now.chrome))
         if now:
             after.update(now.tokens)
     gone = before - after
     credit = gone & removed
     rest = sum(((gone - credit) & kept).values())
-    return min(CHROME_CAP * pages, sum(credit.values()) + min(KEPT_CAP * pages, rest))
+    return min(cap, sum(credit.values()) + min(KEPT_CAP * pages, rest))
 
 
 def ambiguous(root: Path, now: dict[str, Any]) -> list[str]:
@@ -574,7 +578,15 @@ def ambiguous(root: Path, now: dict[str, Any]) -> list[str]:
     for entry in now.values():
         for rel in entry["pages"] if entry["unit"] == "words" else ():
             if rel.endswith(".html"):
-                errors += [f"{rel}: {why}" for why in scan((root / rel).read_text(errors="replace")).ambiguous]
+                raw = (root / rel).read_bytes()
+                try:
+                    text = raw.decode("utf-8")
+                except UnicodeDecodeError:
+                    errors.append(f"{rel}: pages must be valid UTF-8")
+                    continue
+                if raw.startswith((b"\xff\xfe", b"\xfe\xff", b"\xef\xbb\xbf")):
+                    errors.append(f"{rel}: pages must not start with a byte-order mark")
+                errors += [f"{rel}: {why}" for why in scan(text).ambiguous]
     return errors
 
 
@@ -603,7 +615,7 @@ def run(args: argparse.Namespace) -> list[str]:
                 raise FloorError(f"{FLOOR_REL}: shelf {name} is recorded as {entry['unit']} but must be {now[name]['unit']}")
             del floor["shelves"][name]
     ref = reference(base, floor)
-    allow = [allowance(args.root, args.base, group, units) for group in sets]
+    allow = [allowance(args.root, args.base, group, base) for group in sets]
     errors = lowered(base, floor, sets, allow) if floor else []
     errors += compare(ref, now, sets, base, allow) + connections(args.root) + ambiguous(args.root, now)
     expected = raised(ref, now, grouped)
