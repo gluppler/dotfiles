@@ -435,11 +435,27 @@ class LibraryFloorTests(unittest.TestCase):
         self.moves((ghosts + [ASM], [ASM]))
         self.assertEqual(self.gate("--raise-floor"), 1)
 
+    def test_unmeasured_pages_cannot_supply_gone_navigation(self) -> None:
+        nav = "<header class=\"bar\">" + " ".join(f"n{i}" for i in range(150)) + "</header>"
+        removed, kept, ghost = "library/assembly-notes/r.html", "library/assembly-notes/k.html", "library/mirror/m.html"
+        self.write(removed, nav + text(10, "r"))
+        self.write(kept, " ".join(f"<p>p{i}</p>" for i in range(150)) + text(10, "k"))
+        self.write(ghost, "<p>" + " ".join(f"n{i}" for i in range(150)) + "</p>")
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.integrate()
+        self.remove(removed)
+        self.remove(ghost)
+        self.write(kept, "<p>" + " ".join(f"n{i}" for i in range(150)) + "</p>" + text(10, "r") + text(10, "k"))
+        self.moves(([removed, kept, ghost], [kept]))
+        self.assertEqual(self.gate("--raise-floor"), 1)
+
     def test_non_utf8_pages_are_refused_and_media_are_figures(self) -> None:
         self.assertTrue(cl.scan('<meta charset="windows-1252">' + text(5)).ambiguous)
         self.assertTrue(cl.scan('<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">').ambiguous)
         self.assertEqual(cl.scan('<meta charset="utf-8">').ambiguous, [])
         self.assertTrue(cl.scan('<meta content="text/html; charset = iso-2022-jp">').ambiguous)
+        self.write(ASM, '<script>//<meta charset="iso-2022-jp"></script>' + text(100))
+        self.assertEqual(self.gate("--raise-floor"), 1)
         self.write(ASM, text(100))
         (self.root / ASM).write_bytes(b"\xff\xfe" + (self.root / ASM).read_bytes())
         self.assertEqual(self.gate("--raise-floor"), 1)

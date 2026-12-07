@@ -557,7 +557,7 @@ def allowance(root: Path, base: str, group: set[str], floor: dict[str, Any]) -> 
             continue
         page = scan(old.decode("utf-8", "replace")) if old is not None else None
         now = scan(new.decode("utf-8", "replace")) if new is not None else None
-        if page:
+        if page and floored:
             before.update(page.tokens)
             if now is None and floored:
                 removed.update(page.chrome)
@@ -586,6 +586,8 @@ def ambiguous(root: Path, now: dict[str, Any]) -> list[str]:
                     continue
                 if raw.startswith((b"\xff\xfe", b"\xfe\xff", b"\xef\xbb\xbf")):
                     errors.append(f"{rel}: pages must not start with a byte-order mark")
+                if any(c.lower() not in ("utf-8", "utf8") for c in CHARSET.findall(text[:1024])):
+                    errors.append(f"{rel}: a charset other than UTF-8 is declared in the first 1024 bytes")
                 errors += [f"{rel}: {why}" for why in scan(text).ambiguous]
     return errors
 
