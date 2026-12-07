@@ -63,7 +63,7 @@ def _mtime(path: Path) -> float:
 
 def codex_observations(sessions: Path, now: datetime) -> list[dict[str, Any]]:
     logs = sorted(sessions.glob("*/*/*/rollout-*.jsonl"), key=_mtime, reverse=True)[:5]
-    readings = [r for r in (_latest_rate_limits(log) for log in logs) if r]
+    readings = [r for r in (_latest_rate_limits(log) for log in logs) if r and r[0] <= now]
     if not readings:
         return []
     observed, limits = max(readings, key=lambda r: r[0])
@@ -132,12 +132,12 @@ def refresh(
     state_dir: Path, sessions: Path, now: datetime, run_agy: Callable[[], dict[str, Any]] = _run_agy,
 ) -> dict[str, Any]:
     sources = {
-        CODEX_ROUTE: (CODEX_SOURCE, lambda: codex_observations(sessions, now)),
-        AGY_ROUTE: (AGY_SOURCE, lambda: agy_observations(run_agy(), now)),
+        CODEX_ROUTE: (CODEX_SOURCE, lambda: codex_observations(sessions, now), _latched),
+        AGY_ROUTE: (AGY_SOURCE, lambda: agy_observations(run_agy(), now), _blocked),
     }
     report: dict[str, Any] = {}
-    for route, (source, read) in sources.items():
-        if _latched(state_dir, route):
+    for route, (source, read, stopped) in sources.items():
+        if stopped(state_dir, route):
             report[route] = "skipped: latched, no reads recorded until a human reactivates it"
             continue
         try:
@@ -145,6 +145,10 @@ def refresh(
         except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError) as exc:
             report[route] = f"unavailable: {type(exc).__name__}"
     return report
+
+
+def _blocked(state_dir: Path, route: str) -> bool:
+    return coord.evaluate_route(state_dir, route, "checkpoint")["state"] in {"blocked", "unknown_route"}
 
 
 def _latched(state_dir: Path, route: str) -> bool:

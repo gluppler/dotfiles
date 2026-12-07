@@ -110,6 +110,30 @@ class PeerTelemetryTests(unittest.TestCase):
         self.assertEqual([o["window"] for o in report[pt.CODEX_ROUTE]], ["primary"])
         self.assertEqual(sorted(o["window"] for o in report[pt.AGY_ROUTE]), ["5h", "gemini-5h"])
 
+    def test_agy_is_not_queried_while_its_pool_is_blocked(self) -> None:
+        seed = self.root / "seed.json"
+        seed.write_text(json.dumps({"version": 1, "routes": [
+            {"peer": "Codex", "harness": "current codex session", "availability": "available"},
+            {"peer": "Gemini", "harness": "antigravity cli", "session": pt.AGY_ROUTE.rsplit(":", 1)[1],
+             "availability": "available", "quota_pools": ["antigravity:gemini-models"]},
+            {"peer": "Gemini", "harness": "herdr", "session": "g2", "availability": "quota_exhausted",
+             "quota_pools": ["antigravity:gemini-models"]},
+        ]}))
+        state_dir = self.root / "state"
+        state_dir.mkdir()
+        coord.init_state(state_dir, seed)
+        calls = []
+        report = pt.refresh(state_dir, self.sessions, NOW, run_agy=lambda: calls.append(1) or agy(0.9, NOW + timedelta(hours=1)))
+        self.assertEqual(calls, [])
+        self.assertIn("latched", report[pt.AGY_ROUTE])
+
+    def test_a_future_dated_log_does_not_hide_valid_readings(self) -> None:
+        resets = NOW + timedelta(days=6)
+        valid = self.sessions / "2026" / "12" / "07" / "rollout-a.jsonl"
+        valid.write_text(event(NOW - timedelta(minutes=3), 13, resets) + "\n")
+        self.log(event(NOW + timedelta(hours=2), 50, resets))
+        self.assertEqual([o["remaining_pct"] for o in pt.codex_observations(self.sessions, NOW)], [87.0])
+
     def test_read_errors_are_reported_not_raised(self) -> None:
         state_dir = self.state("available", "available")
         def broken() -> dict:

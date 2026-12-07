@@ -19,7 +19,7 @@ Readings used to change only when someone recorded one, so routes went stale bet
 - **Antigravity:** runs `agy usage --json` for the Gemini pool only while `gemini:antigravity-cli:…` is not latched, and rejects any response that reports inference tokens. Results are recorded under both window spellings (`5h`/`gemini-5h`, `weekly`/`gemini-weekly`), because older readings under either name otherwise keep the route stale.
 - **Claude:** unchanged. The status line records on every redraw. With no Claude turn for 30 minutes, the Claude reading goes stale, because Claude has no local quota cache to read.
 
-Latches are never cleared by the refresher. Only a human reactivation or a trusted recovery event clears one, per [model routing](model-routing.md#trip-and-reactivation). Fresh Codex telemetry can still make `codex:current-codex-session` eligible past the stale Herdr latch through coord.py's existing recovery rule. The Herdr route itself stays latched.
+Codex is skipped only when its own route is latched, because its source is a local file. Antigravity is skipped whenever coord.py reports its route blocked, including through a shared pool, because `agy usage` is a provider query. Latches are never cleared by the refresher. Only a human reactivation or a trusted recovery event clears one, per [model routing](model-routing.md#trip-and-reactivation). Fresh Codex telemetry can still make `codex:current-codex-session` eligible past the stale Herdr latch through coord.py's existing recovery rule. The Herdr route itself stays latched.
 
 ## EGM, Pstack, and Herdr installation audit (2026-12-06)
 
