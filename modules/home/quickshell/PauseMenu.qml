@@ -72,6 +72,14 @@ Rectangle {
         forceActiveFocus()
     }
 
+    onSelectedIndexChanged: descSwap.restart()
+
+    SequentialAnimation {
+        id: descSwap
+        NumberAnimation { target: descText; property: "opacity"; to: 0.2; duration: root.reducedMotion ? 0 : 70 }
+        NumberAnimation { target: descText; property: "opacity"; to: 1; duration: root.reducedMotion ? 0 : 90 }
+    }
+
     NumberAnimation {
         id: confirmCountdown
         target: root
@@ -298,6 +306,7 @@ Rectangle {
             border.width: 1
 
             Text {
+                id: descText
                 anchors.fill: parent
                 anchors.leftMargin: 8
                 anchors.rightMargin: 8

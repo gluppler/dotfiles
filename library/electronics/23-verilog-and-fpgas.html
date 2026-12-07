@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ciK6QXguOml5jS8YZeb3AxT2TNtxN23tA5xOJ3+IDCQ='; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-uTu3bP8bAX3CYjzT92LeUsnJ71nZaqoys9kY9cMwSxM='; base-uri 'none'; form-action 'none'"/>
 <title>Verilog, FPGAs, timing and Logisim components</title>
 <style>
 :root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
@@ -175,10 +175,414 @@ html:not(.live) .exam-bar, html:not(.live) .quiz .controls button, html:not(.liv
     if (rst) q &lt;= 4'd0;
     else q &lt;= q + 4'd1;
   end
-endmodule</code></pre></section><section id="fpga"><h2>FPGA fabric and open-source toolchain</h2><p>An FPGA logic tile pairs a <math><mi>k</mi></math>-input lookup table (LUT4 or LUT6) with a D flip-flop and carry chain, surrounded by block RAM (BRAM), hardware multipliers (DSP), and PLL clock tiles. The open toolchain runs <code>yosys</code> for RTL synthesis, <code>nextpnr</code> for place-and-route and timing analysis, and <code>icepack</code> / <code>ecppack</code> + <code>openFPGALoader</code> for bitstream programming (Lattice iCE40 and ECP5).</p><table><thead><tr><th>Resource</th><th>Typical role</th><th>Synthesis tip</th></tr></thead><tbody><tr><td>LUT4 / LUT6</td><td>Any <math><mi>k</mi></math>-input Boolean function</td><td>Keep combinational depth shallow for high <math><msub><mi>F</mi><mi>max</mi></msub></math></td></tr><tr><td>Block RAM (BRAM)</td><td>FIFOs, frame buffers, ROMs</td><td>Use synchronous read (<code>@(posedge clk)</code>) to infer BRAM</td></tr><tr><td>DSP48 / MULT</td><td>MAC filters, multipliers</td><td>Pipeline inputs and outputs to match DSP registers</td></tr></tbody></table></section><section id="timing"><h2>Static timing analysis and clock-domain crossing</h2><figure><svg class="figure" viewBox="0 0 560 150" width="560" height="150" role="img" aria-labelledby="f1-title"><title id="f1-title">Two-flip-flop synchronizer isolates asynchronous inputs from downstream logic</title><rect class="w" x="30" y="50" width="95" height="42"/><text class="t s" x="77.5" y="75" text-anchor="middle">Async In</text><path class="w" d="M 125 71 L 170 71"/><rect class="w" x="170" y="50" width="100" height="42"/><text class="t s" x="220" y="75" text-anchor="middle">FF1 (meta)</text><path class="w" d="M 270 71 L 320 71"/><rect class="w" x="320" y="50" width="100" height="42"/><text class="t s" x="370" y="75" text-anchor="middle">FF2 (clean)</text><path class="w" d="M 420 71 L 465 71"/><rect class="w" x="465" y="50" width="70" height="42"/><text class="t s" x="500" y="75" text-anchor="middle">Logic</text><path class="w" d="M 220 118 L 370 118"/><path class="w thin" d="M 220 118 L 220 97.6"/><path class="fill" d="M 220 92 L 223.15 99 L 216.85 99 Z"/><path class="w thin" d="M 370 118 L 370 97.6"/><path class="fill" d="M 370 92 L 373.15 99 L 366.85 99 Z"/><text class="t s" x="295" y="134" text-anchor="middle">Shared destination clk</text></svg><figcaption>A 2-FF synchronizer gives FF1 one full clock period to resolve metastability before FF2 samples it.</figcaption></figure><div class="eq" id="eq-setup-slack"><math display="block"><msub><mi>t</mi><mrow><mi>s</mi><mi>l</mi><mi>a</mi><mi>c</mi><mi>k</mi><mo>,</mo><mi>s</mi><mi>u</mi></mrow></msub><mo>=</mo><msub><mi>T</mi><mi>clk</mi></msub><mo>−</mo><msub><mi>t</mi><mi>cq</mi></msub><mo>−</mo><msub><mi>t</mi><mi>comb</mi></msub><mo>−</mo><msub><mi>t</mi><mi>su</mi></msub></math><span class="why">Must stay &gt;= 0 for the capture flip-flop to sample stable data.</span></div><p><strong>Worked example:</strong> <span class="nowrap"><math><msub><mi>T</mi><mi>clk</mi></msub><mo>=</mo><mn>10</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> <span class="nowrap"><math><msub><mi>t</mi><mi>cq</mi></msub><mo>=</mo><mn>1.2</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> <span class="nowrap"><math><msub><mi>t</mi><mi>comb</mi></msub><mo>=</mo><mn>6.5</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> <math><msub><mi>t</mi><mi>su</mi></msub><mo>=</mo><mn>0.8</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math> gives <math><mn>1.5</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math> slack. <strong>Try:</strong> Compute <span class="nowrap"><math><msub><mi>F</mi><mi>max</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>t</mi><mi>cq</mi></msub><mo>+</mo><msub><mi>t</mi><mi>comb</mi></msub><mo>+</mo><msub><mi>t</mi><mi>su</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>/</mo><mn>8.5</mn><mspace width="0.1667em"></mspace><mi>ns</mi><mo>=</mo><mn>117.6</mn><mspace width="0.1667em"></mspace><mi>MHz</mi></math>.</span></p><div class="eq" id="eq-hold-slack"><math display="block"><msub><mi>t</mi><mrow><mi>s</mi><mi>l</mi><mi>a</mi><mi>c</mi><mi>k</mi><mo>,</mo><mi>h</mi><mi>o</mi><mi>l</mi><mi>d</mi></mrow></msub><mo>=</mo><msub><mi>t</mi><mrow><mi>c</mi><mi>q</mi><mo>,</mo><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>+</mo><msub><mi>t</mi><mrow><mi>c</mi><mi>o</mi><mi>m</mi><mi>b</mi><mo>,</mo><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>−</mo><msub><mi>t</mi><mi>hold</mi></msub><mo>−</mo><msub><mi>t</mi><mi>skew</mi></msub></math><span class="why">Must stay &gt;= 0 regardless of clock frequency.</span></div><p><strong>Worked example:</strong> Lowering <math><msub><mi>F</mi><mi>clk</mi></msub></math> never fixes a hold violation; add combinational delay or reduce skew. <strong>Try:</strong> Explain why multi-bit buses across clock domains need Gray coding or an async FIFO.</p><table><thead><tr><th>CDC pattern</th><th>Data type</th><th>Why it is safe</th></tr></thead><tbody><tr><td>2-FF synchronizer</td><td>Single-bit level / slow pulse</td><td>Resolves metastability within 1 destination clock</td></tr><tr><td>Pulse toggle + edge detect</td><td>Single-cycle strobe (fast->slow/slow->fast)</td><td>Toggles a bit so fast pulses are never missed</td></tr><tr><td>Async FIFO + Gray pointers</td><td>Multi-bit streaming data</td><td>Only 1 bit changes per Gray increment; zero multi-bit skew</td></tr></tbody></table></section><section id="logisim"><h2>Logisim component reference</h2><p>Offline schematic-capture reference for digital logic building blocks organized by library category.</p><table><thead><tr><th>Category</th><th>Components</th><th>Key behaviour</th></tr></thead><tbody><tr><td>Wiring</td><td>Pin, Probe, Tunnel, Splitter, Clock, Constant</td><td>Splitters fan out multi-bit buses; Tunnels join nets by name</td></tr><tr><td>Gates</td><td>NOT, Buffer, AND, OR, NAND, NOR, XOR, XNOR</td><td>Selectable data bits and negated input bubbles</td></tr><tr><td>Plexers</td><td>Multiplexer, Demultiplexer, Decoder, Priority Encoder</td><td>Select width <math><mi>s</mi></math> addresses <math><msup><mn>2</mn><mi>s</mi></msup></math> inputs</td></tr><tr><td>Arithmetic</td><td>Adder, Subtractor, Multiplier, Comparator, Shifter</td><td>Outputs carry-out, overflow, or <code>&lt;</code> / <code>=</code> / <code>&gt;</code> flags</td></tr><tr><td>Memory</td><td>D/T/JK/SR Flip-Flop, Register, Counter, RAM, ROM</td><td>Edge-triggered clock with synchronous or async reset</td></tr></tbody></table></section><section id="sources"><h2>Sources</h2><p>This chapter was written for the library from the books below and needs none of them: everything it teaches is on this page. Each row names a section and the chapters, sections and pages it draws on.</p><table><thead><tr><th>Section</th><th>Written from</th></tr></thead><tbody><tr><td><a href="#verilog">Synthesizable Verilog RTL rules</a></td><td><em>Digital Design</em> (Mano and Ciletti, 6th ed.) §3.9, §4.12, §5.6, §8.1–8.13; <em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.) pp. 775–778.</td></tr><tr><td><a href="#fpga">FPGA fabric and open-source toolchain</a></td><td><em>Digital Design</em> (Mano and Ciletti, 6th ed.) §9.19; <em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.) pp. 764–789.</td></tr><tr><td><a href="#timing">Static timing analysis and clock-domain crossing</a></td><td><em>CMOS Digital Integrated Circuits</em> (Kang and Leblebici, 3rd ed.) ch. 8–10; <em>Digital Design</em> (Mano and Ciletti, 6th ed.) §5.4–5.5.</td></tr><tr><td><a href="#logisim">Logisim component reference</a></td><td><em>Digital Design</em> (Mano and Ciletti, 6th ed.) ch. 4–6.</td></tr></tbody></table><ul><li><em>Digital Design</em> (Mano and Ciletti, 6th ed.)</li><li><em>CMOS Digital Integrated Circuits</em> (Kang and Leblebici, 3rd ed.)</li><li><em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.)</li></ul></section><section id="practice"><h2>Practice and timed exam</h2><p>Check individual questions immediately, or start a timed attempt.</p><div class="exam" id="exam-verilog" data-exam="{&quot;minutes&quot;: 10}"><h3>Verilog, FPGAs and Timing Timed Check</h3><div class="exam-bar"><button type="button" class="attempt">Start timed attempt (10 min)</button><span class="clock"></span><span class="score"></span></div><form class="quiz" id="vf-q1" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 1.499999999999999e-09, &quot;unit&quot;: &quot;s&quot;, &quot;tol&quot;: 0.02}"><p>With clock period <span class="nowrap"><math><msub><mi>T</mi><mi>clk</mi></msub><mo>=</mo><mn>10</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> <span class="nowrap"><math><msub><mi>t</mi><mi>cq</mi></msub><mo>=</mo><mn>1.2</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> <span class="nowrap"><math><msub><mi>t</mi><mi>comb</mi></msub><mo>=</mo><mn>6.5</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> and <span class="nowrap"><math><msub><mi>t</mi><mi>su</mi></msub><mo>=</mo><mn>0.8</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> what is the setup slack?</p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(s)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Use <span class="nowrap"><math><msub><mi>t</mi><mi>slack</mi></msub><mo>=</mo><msub><mi>T</mi><mi>clk</mi></msub><mo>−</mo><msub><mi>t</mi><mi>cq</mi></msub><mo>−</mo><msub><mi>t</mi><mi>comb</mi></msub><mo>−</mo><msub><mi>t</mi><mi>su</mi></msub></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><msub><mi>t</mi><mi>slack</mi></msub><mo>=</mo><mn>10</mn><mo>−</mo><mn>1.2</mn><mo>−</mo><mn>6.5</mn><mo>−</mo><mn>0.8</mn><mo>=</mo><mn>1.5</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>.</span></p></details></form><form class="quiz" id="vf-q2" data-quiz="{&quot;kind&quot;: &quot;choice&quot;, &quot;correct&quot;: [0]}"><p>Which assignment operator should be used inside sequential <code>always @(posedge clk)</code> blocks in Verilog?</p><ul class="choices"><li><label><input type="radio" name="answer" value="0"/><span>Non-blocking assignment (<code>&lt;=</code>).</span></label></li><li><label><input type="radio" name="answer" value="1"/><span>Blocking assignment (<code>=</code>).</span></label></li><li><label><input type="radio" name="answer" value="2"/><span>Continuous <code>assign</code> only.</span></label></li></ul><div class="controls"><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Prevent simulation race conditions across flip-flops.</p></details><details class="solution"><summary>Worked answer</summary><p>Use non-blocking <code>&lt;=</code> in sequential edge-triggered blocks and <code>=</code> in combinational blocks.</p></details></form></div></section>
+endmodule</code></pre></section><section id="fpga"><h2>FPGA fabric and open-source toolchain</h2><p>An FPGA logic tile pairs a <math><mi>k</mi></math>-input lookup table (LUT4 or LUT6) with a D flip-flop and carry chain, surrounded by block RAM (BRAM), hardware multipliers (DSP), and PLL clock tiles. The open toolchain runs <code>yosys</code> for RTL synthesis, <code>nextpnr</code> for place-and-route and timing analysis, and <code>icepack</code> / <code>ecppack</code> + <code>openFPGALoader</code> for bitstream programming (Lattice iCE40 and ECP5).</p><div class="eq" id="eq-3-input-lut-mapping"><math display="block"><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo largeop="true">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mn>7</mn></munderover><msub><mi>m</mi><mi>i</mi></msub><mspace width="0.1667em"></mspace><msub><mi>L</mi><mi>i</mi></msub></math><span class="why">An 8-bit SRAM lookup table realizes any 3-input Boolean function on the unit cube.</span></div><details class="in3d"><summary>See it in 3D</summary><figure class="v3d" id="m-eq-3-input-lut-mapping-3d"><svg viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="m-eq-3-input-lut-mapping-3d-title" tabindex="0"><title id="m-eq-3-input-lut-mapping-3d-title">3-input LUT truth table on the Boolean unit cube</title><g class="scene"></g><g class="labels"><text class="t s" x="50%" y="50%" text-anchor="middle">This view needs the page’s own script to draw.</text></g></svg><script type="application/json">{"w":900,"h":420,"az":-35,"el":24,"s":102.6,"cx":479.0,"cy":183.6,"c":[1.25,1.25,1.25],"mats":{"metal":[[112,112,112],[250,250,250],"#000"],"board":[[22,22,22],[66,66,66],"#6a6a6a"],"jacket":[[30,30,30],[82,82,82],"#808080"],"foam":[[40,40,40],[115,115,115],"#8a8a8a"],"braid":[[70,70,70],[175,175,175],"#000"],"glass":[[20,20,20],[70,70,70],"#9a9a9a"]},"items":[["l","w faint",[0,0,0.12,0,0,1.88]],["l","w faint",[0,0.12,0,0,1.88,0]],["l","w faint",[0.12,0,0,1.88,0,0]],["l","w faint",[0,0.12,2.0,0,1.88,2.0]],["l","w faint",[0.12,0,2.0,1.88,0,2.0]],["l","w faint",[0,2.0,0.12,0,2.0,1.88]],["l","w faint",[0.12,2.0,0,1.88,2.0,0]],["l","w faint",[0.12,2.0,2.0,1.88,2.0,2.0]],["l","w faint",[2.0,0,0.12,2.0,0,1.88]],["l","w faint",[2.0,0.12,0,2.0,1.88,0]],["l","w faint",[2.0,0.12,2.0,2.0,1.88,2.0]],["l","w faint",[2.0,2.0,0.12,2.0,2.0,1.88]],["a","w thin",[0,0,0,2.5,0,0]],["t","t",[2.5,0,0],"A",0,-8,"middle"],["a","w thin",[0,0,0,0,2.5,0]],["t","t",[0,2.5,0],"B",0,-8,"middle"],["a","w thin",[0,0,0,0,0,2.5]],["t","t",[0,0,2.5],"C",0,-8,"middle"]],"frames":[{"label":"Majority 0xE8","items":[["p","w hollow",[0,0,0],7],["t","t s",[0.16,0,0.16],"0",0,0,"middle"],["p","w hollow",[0,0,2.0],7],["t","t s",[0.16,0,2.16],"0",0,0,"middle"],["p","w hollow",[0,2.0,0],7],["t","t s",[0.16,2.0,0.16],"0",0,0,"middle"],["p","fill",[0,2.0,2.0],7],["t","t s",[0.16,2.0,2.16],"1",0,0,"middle"],["p","w hollow",[2.0,0,0],7],["t","t s",[2.16,0,0.16],"0",0,0,"middle"],["p","fill",[2.0,0,2.0],7],["t","t s",[2.16,0,2.16],"1",0,0,"middle"],["p","fill",[2.0,2.0,0],7],["t","t s",[2.16,2.0,0.16],"1",0,0,"middle"],["p","fill",[2.0,2.0,2.0],7],["t","t s",[2.16,2.0,2.16],"1",0,0,"middle"]]},{"label":"Odd parity 0x96","items":[["p","w hollow",[0,0,0],7],["t","t s",[0.16,0,0.16],"0",0,0,"middle"],["p","fill",[0,0,2.0],7],["t","t s",[0.16,0,2.16],"1",0,0,"middle"],["p","fill",[0,2.0,0],7],["t","t s",[0.16,2.0,0.16],"1",0,0,"middle"],["p","w hollow",[0,2.0,2.0],7],["t","t s",[0.16,2.0,2.16],"0",0,0,"middle"],["p","fill",[2.0,0,0],7],["t","t s",[2.16,0,0.16],"1",0,0,"middle"],["p","w hollow",[2.0,0,2.0],7],["t","t s",[2.16,0,2.16],"0",0,0,"middle"],["p","w hollow",[2.0,2.0,0],7],["t","t s",[2.16,2.0,0.16],"0",0,0,"middle"],["p","fill",[2.0,2.0,2.0],7],["t","t s",[2.16,2.0,2.16],"1",0,0,"middle"]]}]}</script><figcaption>Each corner is one 3-bit address (A, B, C) into an 8-bit SRAM LUT. Filled corners output 1: majority turns on vertices with weight >= 2, while XOR forms a cube checkerboard.</figcaption></figure></details><p><strong>Worked example:</strong> A 3-input majority voter sets truth bits <math><mi>L</mi><mo>=</mo><mo stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false">}</mo></math> (hex <code>0xE8</code>) so vertices with two or three ones evaluate high in zero gate stages of extra logic. <strong>Try:</strong> Write the 8-bit LUT initialization word for 3-input odd parity <span class="nowrap">(<math><mi>a</mi><mo>⊕</mo><mi>b</mi><mo>⊕</mo><mi>c</mi></math>).</span></p><table><thead><tr><th>Resource</th><th>Typical role</th><th>Synthesis tip</th></tr></thead><tbody><tr><td>LUT4 / LUT6</td><td>Any <math><mi>k</mi></math>-input Boolean function</td><td>Keep combinational depth shallow for high <math><msub><mi>F</mi><mi>max</mi></msub></math></td></tr><tr><td>Block RAM (BRAM)</td><td>FIFOs, frame buffers, ROMs</td><td>Use synchronous read (<code>@(posedge clk)</code>) to infer BRAM</td></tr><tr><td>DSP48 / MULT</td><td>MAC filters, multipliers</td><td>Pipeline inputs and outputs to match DSP registers</td></tr></tbody></table></section><section id="timing"><h2>Static timing analysis and clock-domain crossing</h2><figure><svg class="figure" viewBox="0 0 560 175" width="560" height="175" role="img" aria-labelledby="f1-title"><title id="f1-title">Two-flip-flop synchronizer resolves metastability across destination clock edges</title><style>@keyframes f1cdcClk{0.000%{transform:translateX(60px)}100.000%{transform:translateX(500px)}}.f1cdcClk{transform:translateX(60px);animation:f1cdcClk 4s linear infinite}@keyframes f1p0{0%{opacity:1}33.333%{opacity:0}100%{opacity:0}}.f1p0{animation:f1p0 6s step-end infinite}@keyframes f1p1{0%{opacity:0}33.333%{opacity:1}66.667%{opacity:0}100%{opacity:0}}.f1p1{animation:f1p1 6s step-end infinite}@keyframes f1p2{0%{opacity:0}66.667%{opacity:1}100%{opacity:1}}.f1p2{animation:f1p2 6s step-end infinite}</style><rect class="w" x="30" y="35" width="95" height="42"/><text class="t s" x="77.5" y="60" text-anchor="middle">Async In</text><path class="w" d="M 125 56 L 170 56"/><rect class="w" x="170" y="35" width="100" height="42"/><text class="t s" x="220" y="60" text-anchor="middle">FF1 (meta)</text><path class="w" d="M 270 56 L 320 56"/><rect class="w" x="320" y="35" width="100" height="42"/><text class="t s" x="370" y="60" text-anchor="middle">FF2 (clean)</text><path class="w" d="M 420 56 L 465 56"/><rect class="w" x="465" y="35" width="70" height="42"/><text class="t s" x="500" y="60" text-anchor="middle">Logic</text><path class="w" d="M 220 102 L 370 102"/><path class="w thin" d="M 220 102 L 220 82.6"/><path class="fill" d="M 220 77 L 223.15 84 L 216.85 84 Z"/><path class="w thin" d="M 370 102 L 370 82.6"/><path class="fill" d="M 370 77 L 373.15 84 L 366.85 84 Z"/><text class="t s" x="295" y="118" text-anchor="middle">Shared destination clk</text><path class="w thin faint" d="M 60 146 L 510 146"/><g class="f1cdcClk"><path class="w thin" d="M 0 128 V 164"/></g><g class="phase f1p0 first"><circle class="walker" cx="77" cy="56" r="8"/><text class="t b" x="295" y="166" text-anchor="middle">async edge arrives</text></g><g class="phase f1p1"><circle class="walker" cx="220" cy="56" r="8"/><text class="t b" x="295" y="166" text-anchor="middle">clk1: FF1 resolves</text></g><g class="phase f1p2"><circle class="walker" cx="370" cy="56" r="8"/><text class="t b" x="295" y="166" text-anchor="middle">clk2: FF2 stable</text></g></svg><figcaption>A 2-FF synchronizer gives FF1 one full clock period to resolve metastability before FF2 samples it.</figcaption></figure><div class="eq" id="eq-setup-slack"><math display="block"><msub><mi>t</mi><mrow><mi>s</mi><mi>l</mi><mi>a</mi><mi>c</mi><mi>k</mi><mo>,</mo><mi>s</mi><mi>u</mi></mrow></msub><mo>=</mo><msub><mi>T</mi><mi>clk</mi></msub><mo>−</mo><msub><mi>t</mi><mi>cq</mi></msub><mo>−</mo><msub><mi>t</mi><mi>comb</mi></msub><mo>−</mo><msub><mi>t</mi><mi>su</mi></msub></math><span class="why">Must stay &gt;= 0 for the capture flip-flop to sample stable data.</span></div><p><strong>Worked example:</strong> <span class="nowrap"><math><msub><mi>T</mi><mi>clk</mi></msub><mo>=</mo><mn>10</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> <span class="nowrap"><math><msub><mi>t</mi><mi>cq</mi></msub><mo>=</mo><mn>1.2</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> <span class="nowrap"><math><msub><mi>t</mi><mi>comb</mi></msub><mo>=</mo><mn>6.5</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> <math><msub><mi>t</mi><mi>su</mi></msub><mo>=</mo><mn>0.8</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math> gives <math><mn>1.5</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math> slack. <strong>Try:</strong> Compute <span class="nowrap"><math><msub><mi>F</mi><mi>max</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><msub><mi>t</mi><mi>cq</mi></msub><mo>+</mo><msub><mi>t</mi><mi>comb</mi></msub><mo>+</mo><msub><mi>t</mi><mi>su</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>/</mo><mn>8.5</mn><mspace width="0.1667em"></mspace><mi>ns</mi><mo>=</mo><mn>117.6</mn><mspace width="0.1667em"></mspace><mi>MHz</mi></math>.</span></p><div class="eq" id="eq-hold-slack"><math display="block"><msub><mi>t</mi><mrow><mi>s</mi><mi>l</mi><mi>a</mi><mi>c</mi><mi>k</mi><mo>,</mo><mi>h</mi><mi>o</mi><mi>l</mi><mi>d</mi></mrow></msub><mo>=</mo><msub><mi>t</mi><mrow><mi>c</mi><mi>q</mi><mo>,</mo><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>+</mo><msub><mi>t</mi><mrow><mi>c</mi><mi>o</mi><mi>m</mi><mi>b</mi><mo>,</mo><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>−</mo><msub><mi>t</mi><mi>hold</mi></msub><mo>−</mo><msub><mi>t</mi><mi>skew</mi></msub></math><span class="why">Must stay &gt;= 0 regardless of clock frequency.</span></div><p><strong>Worked example:</strong> Lowering <math><msub><mi>F</mi><mi>clk</mi></msub></math> never fixes a hold violation; add combinational delay or reduce skew. <strong>Try:</strong> Explain why multi-bit buses across clock domains need Gray coding or an async FIFO.</p><table><thead><tr><th>CDC pattern</th><th>Data type</th><th>Why it is safe</th></tr></thead><tbody><tr><td>2-FF synchronizer</td><td>Single-bit level / slow pulse</td><td>Resolves metastability within 1 destination clock</td></tr><tr><td>Pulse toggle + edge detect</td><td>Single-cycle strobe (fast->slow/slow->fast)</td><td>Toggles a bit so fast pulses are never missed</td></tr><tr><td>Async FIFO + Gray pointers</td><td>Multi-bit streaming data</td><td>Only 1 bit changes per Gray increment; zero multi-bit skew</td></tr></tbody></table></section><section id="logisim"><h2>Logisim component reference</h2><p>Offline schematic-capture reference for digital logic building blocks organized by library category.</p><table><thead><tr><th>Category</th><th>Components</th><th>Key behaviour</th></tr></thead><tbody><tr><td>Wiring</td><td>Pin, Probe, Tunnel, Splitter, Clock, Constant</td><td>Splitters fan out multi-bit buses; Tunnels join nets by name</td></tr><tr><td>Gates</td><td>NOT, Buffer, AND, OR, NAND, NOR, XOR, XNOR</td><td>Selectable data bits and negated input bubbles</td></tr><tr><td>Plexers</td><td>Multiplexer, Demultiplexer, Decoder, Priority Encoder</td><td>Select width <math><mi>s</mi></math> addresses <math><msup><mn>2</mn><mi>s</mi></msup></math> inputs</td></tr><tr><td>Arithmetic</td><td>Adder, Subtractor, Multiplier, Comparator, Shifter</td><td>Outputs carry-out, overflow, or <code>&lt;</code> / <code>=</code> / <code>&gt;</code> flags</td></tr><tr><td>Memory</td><td>D/T/JK/SR Flip-Flop, Register, Counter, RAM, ROM</td><td>Edge-triggered clock with synchronous or async reset</td></tr></tbody></table></section><section id="sources"><h2>Sources</h2><p>This chapter was written for the library from the books below and needs none of them: everything it teaches is on this page. Each row names a section and the chapters, sections and pages it draws on.</p><table><thead><tr><th>Section</th><th>Written from</th></tr></thead><tbody><tr><td><a href="#verilog">Synthesizable Verilog RTL rules</a></td><td><em>Digital Design</em> (Mano and Ciletti, 6th ed.) §3.9, §4.12, §5.6, §8.1–8.13; <em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.) pp. 775–778.</td></tr><tr><td><a href="#fpga">FPGA fabric and open-source toolchain</a></td><td><em>Digital Design</em> (Mano and Ciletti, 6th ed.) §9.19; <em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.) pp. 764–789.</td></tr><tr><td><a href="#timing">Static timing analysis and clock-domain crossing</a></td><td><em>CMOS Digital Integrated Circuits</em> (Kang and Leblebici, 3rd ed.) ch. 8–10; <em>Digital Design</em> (Mano and Ciletti, 6th ed.) §5.4–5.5.</td></tr><tr><td><a href="#logisim">Logisim component reference</a></td><td><em>Digital Design</em> (Mano and Ciletti, 6th ed.) ch. 4–6.</td></tr></tbody></table><ul><li><em>Digital Design</em> (Mano and Ciletti, 6th ed.)</li><li><em>CMOS Digital Integrated Circuits</em> (Kang and Leblebici, 3rd ed.)</li><li><em>The Art of Electronics</em> (Horowitz and Hill, 3rd ed.)</li></ul></section><section id="practice"><h2>Practice and timed exam</h2><p>Check individual questions immediately, or start a timed attempt.</p><div class="exam" id="exam-verilog" data-exam="{&quot;minutes&quot;: 10}"><h3>Verilog, FPGAs and Timing Timed Check</h3><div class="exam-bar"><button type="button" class="attempt">Start timed attempt (10 min)</button><span class="clock"></span><span class="score"></span></div><form class="quiz" id="vf-q1" data-quiz="{&quot;kind&quot;: &quot;number&quot;, &quot;value&quot;: 1.499999999999999e-09, &quot;unit&quot;: &quot;s&quot;, &quot;tol&quot;: 0.02}"><p>With clock period <span class="nowrap"><math><msub><mi>T</mi><mi>clk</mi></msub><mo>=</mo><mn>10</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> <span class="nowrap"><math><msub><mi>t</mi><mi>cq</mi></msub><mo>=</mo><mn>1.2</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> <span class="nowrap"><math><msub><mi>t</mi><mi>comb</mi></msub><mo>=</mo><mn>6.5</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> and <span class="nowrap"><math><msub><mi>t</mi><mi>su</mi></msub><mo>=</mo><mn>0.8</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>,</span> what is the setup slack?</p><div class="controls"><input type="text" name="answer" autocomplete="off" aria-label="Answer"/> <span class="dim">(s)</span><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Use <span class="nowrap"><math><msub><mi>t</mi><mi>slack</mi></msub><mo>=</mo><msub><mi>T</mi><mi>clk</mi></msub><mo>−</mo><msub><mi>t</mi><mi>cq</mi></msub><mo>−</mo><msub><mi>t</mi><mi>comb</mi></msub><mo>−</mo><msub><mi>t</mi><mi>su</mi></msub></math>.</span></p></details><details class="solution"><summary>Worked answer</summary><p><span class="nowrap"><math><msub><mi>t</mi><mi>slack</mi></msub><mo>=</mo><mn>10</mn><mo>−</mo><mn>1.2</mn><mo>−</mo><mn>6.5</mn><mo>−</mo><mn>0.8</mn><mo>=</mo><mn>1.5</mn><mspace width="0.1667em"></mspace><mi>ns</mi></math>.</span></p></details></form><form class="quiz" id="vf-q2" data-quiz="{&quot;kind&quot;: &quot;choice&quot;, &quot;correct&quot;: [0]}"><p>Which assignment operator should be used inside sequential <code>always @(posedge clk)</code> blocks in Verilog?</p><ul class="choices"><li><label><input type="radio" name="answer" value="0"/><span>Non-blocking assignment (<code>&lt;=</code>).</span></label></li><li><label><input type="radio" name="answer" value="1"/><span>Blocking assignment (<code>=</code>).</span></label></li><li><label><input type="radio" name="answer" value="2"/><span>Continuous <code>assign</code> only.</span></label></li></ul><div class="controls"><button type="submit">Check</button><span class="verdict" aria-live="polite"></span></div><details class="hint"><summary>Hint</summary><p>Prevent simulation race conditions across flip-flops.</p></details><details class="solution"><summary>Worked answer</summary><p>Use non-blocking <code>&lt;=</code> in sequential edge-triggered blocks and <code>=</code> in combinational blocks.</p></details></form></div></section>
 <nav class="pager"><a href="22-rf-and-em.html">← RF building blocks, signal integrity and electromagnetism</a><a href="24-robotics-dynamics-control.html">Robotics dynamics, trajectories and control →</a></nav>
 </main>
 <script>//<![CDATA[
+// Turnable 3D figures for the electronics guide. Each figure.v3d holds an SVG drawn when the page
+// was built and a JSON description of the same model; this redraws the model whenever the reader
+// drags it, presses an arrow key, zooms or picks a frame. It must draw exactly as solid.py does.
+// No network, no storage, nothing outside the figure.
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var RAD = Math.PI / 180;
+  var LIGHT = unit([-0.35, 0.55, 0.75]);
+
+  function unit(v) {
+    var l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  }
+
+  function num(v) {
+    var t = v.toFixed(2).replace(/\.?0+$/, '');
+    return t === '-0' || t === '' ? '0' : t;
+  }
+
+  function triples(values) {
+    var out = [];
+    for (var i = 0; i + 2 < values.length; i += 3) out.push([values[i], values[i + 1], values[i + 2]]);
+    return out;
+  }
+
+  function newell(p) {
+    var n = [0, 0, 0];
+    for (var i = 0; i < p.length; i++) {
+      var a = p[i], b = p[(i + 1) % p.length];
+      n[0] += (a[1] - b[1]) * (a[2] + b[2]);
+      n[1] += (a[2] - b[2]) * (a[0] + b[0]);
+      n[2] += (a[0] - b[0]) * (a[1] + b[1]);
+    }
+    return n;
+  }
+
+  function boxPieces(it) {
+    var m = it[1], x0 = it[2], y0 = it[3], z0 = it[4], x1 = it[5], y1 = it[6], z1 = it[7];
+    var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, out = [], normals = [];
+    [[[x0, y0, z1], [dx, 0, 0], [0, dy, 0]], [[x0, y0, z0], [0, dy, 0], [dx, 0, 0]],
+     [[x0, y0, z0], [dx, 0, 0], [0, 0, dz]], [[x0, y1, z0], [0, 0, dz], [dx, 0, 0]],
+     [[x0, y0, z0], [0, 0, dz], [0, dy, 0]], [[x1, y0, z0], [0, dy, 0], [0, 0, dz]]].forEach(function (f) {
+      var o = f[0], u = f[1], v = f[2];
+      var n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      normals.push(n);
+      out.push({k: 'poly', p: [o, [o[0] + u[0], o[1] + u[1], o[2] + u[2]],
+                               [o[0] + u[0] + v[0], o[1] + u[1] + v[1], o[2] + u[2] + v[2]],
+                               [o[0] + v[0], o[1] + v[1], o[2] + v[2]]], n: n, m: m, dbl: 0, stroke: 'self'});
+    });
+    var t = normals[0], b = normals[1], fr = normals[2], bk = normals[3], l = normals[4], r = normals[5];
+    [[[x0, y0, z1], [x1, y0, z1], t, fr], [[x0, y1, z1], [x1, y1, z1], t, bk], [[x0, y0, z1], [x0, y1, z1], t, l],
+     [[x1, y0, z1], [x1, y1, z1], t, r], [[x0, y0, z0], [x1, y0, z0], b, fr], [[x0, y1, z0], [x1, y1, z0], b, bk],
+     [[x0, y0, z0], [x0, y1, z0], b, l], [[x1, y0, z0], [x1, y1, z0], b, r], [[x0, y0, z0], [x0, y0, z1], fr, l],
+     [[x1, y0, z0], [x1, y0, z1], fr, r], [[x0, y1, z0], [x0, y1, z1], bk, l], [[x1, y1, z0], [x1, y1, z1], bk, r]
+    ].forEach(function (e) {
+      out.push({k: 'edge', p: [e[0], e[1]], n: [e[2], e[3]], m: m});
+    });
+    return out;
+  }
+
+  function cylinderPieces(it) {
+    var m = it[1], x0 = it[2], x1 = it[3], cy = it[4], cz = it[5], r = it[6], sides = it[7], ring = [], out = [], k;
+    for (k = 0; k < sides; k++) {
+      ring.push([cy + r * Math.cos(2 * Math.PI * k / sides), cz + r * Math.sin(2 * Math.PI * k / sides)]);
+    }
+    for (k = 0; k < sides; k++) {
+      var a = ring[k], b = ring[(k + 1) % sides], mid = 2 * Math.PI * (k + 0.5) / sides;
+      out.push({k: 'poly', p: [[x0, a[0], a[1]], [x0, b[0], b[1]], [x1, b[0], b[1]], [x1, a[0], a[1]]],
+                n: [0, Math.cos(mid), Math.sin(mid)], m: m, dbl: 0, stroke: 'self'});
+    }
+    out.push({k: 'poly', p: ring.map(function (q) { return [x1, q[0], q[1]]; }), n: [1, 0, 0], m: m, dbl: 0,
+              stroke: 'edge'});
+    out.push({k: 'poly', p: ring.slice().reverse().map(function (q) { return [x0, q[0], q[1]]; }), n: [-1, 0, 0],
+              m: m, dbl: 0, stroke: 'edge'});
+    return out;
+  }
+
+  // One solid, face, segment, arrow or dot, with its bounding box in model space; painted whole.
+  function group(pieces) {
+    var lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    pieces.forEach(function (d) {
+      d.p.forEach(function (q) {
+        for (var k = 0; k < 3; k++) {
+          lo[k] = Math.min(lo[k], q[k]);
+          hi[k] = Math.max(hi[k], q[k]);
+        }
+      });
+    });
+    return {lo: lo, hi: hi, pieces: pieces};
+  }
+
+  function expand(items) {
+    var out = [];
+    items.forEach(function (it) {
+      var kind = it[0], p, i;
+      if (kind === 'f') {
+        p = triples(it[3]);
+        out.push(group([{k: 'poly', p: p, n: newell(p), m: it[1], dbl: it[2], stroke: 'edge'}]));
+      } else if (kind === 'b') {
+        out.push(group(boxPieces(it)));
+      } else if (kind === 'c') {
+        out.push(group(cylinderPieces(it)));
+      } else if (kind === 'l') {
+        p = triples(it[2]);
+        for (i = 0; i + 1 < p.length; i++) out.push(group([{k: 'seg', p: [p[i], p[i + 1]], cls: it[1]}]));
+      } else if (kind === 'a') {
+        out.push(group([{k: 'arrow', p: triples(it[2]), cls: it[1]}]));
+      } else if (kind === 'p') {
+        out.push(group([{k: 'dot', p: triples(it[2]), cls: it[1], r: it[3]}]));
+      } else if (kind === 't') {
+        out.push({lo: null, text: {p: triples(it[2]), cls: it[1], html: it[3], dx: it[4], dy: it[5], anchor: it[6]}});
+      }
+    });
+    return out;
+  }
+
+  // Which of two groups hides the other, from a plane between their boxes: 0 for a, 1 for b, -1 if none.
+  function inFront(a, b, towards) {
+    for (var k = 0; k < 3; k++) {
+      if (Math.abs(towards[k]) < 1e-12) continue;
+      if (a.hi[k] <= b.lo[k] + 1e-9) return towards[k] > 0 ? 1 : 0;
+      if (b.hi[k] <= a.lo[k] + 1e-9) return towards[k] > 0 ? 0 : 1;
+    }
+    return -1;
+  }
+
+  // Painter's order: a group is painted after every group it hides; otherwise farthest first.
+  function paintOrder(drawn, towards) {
+    var n = drawn.length, later = [], waiting = [], done = [], order = [], i, j, k;
+    for (i = 0; i < n; i++) {
+      later.push([]);
+      waiting.push(0);
+      done.push(false);
+    }
+    for (i = 0; i < n; i++) {
+      for (j = i + 1; j < n; j++) {
+        var p = drawn[i].screen, q = drawn[j].screen;
+        if (p[2] < q[0] || q[2] < p[0] || p[3] < q[1] || q[3] < p[1]) continue;
+        var front = inFront(drawn[i], drawn[j], towards);
+        if (front < 0) continue;
+        var back = front === 1 ? i : j, ahead = front === 1 ? j : i;
+        later[back].push(ahead);
+        waiting[ahead] += 1;
+      }
+    }
+    for (var step = 0; step < n; step++) {
+      var best = -1;
+      for (k = 0; k < n; k++) {
+        if (!done[k] && waiting[k] === 0 && (best < 0 || drawn[k].depth > drawn[best].depth)) best = k;
+      }
+      if (best < 0) {
+        for (k = 0; k < n; k++) {
+          if (!done[k] && (best < 0 || drawn[k].depth > drawn[best].depth)) best = k;
+        }
+      }
+      done[best] = true;
+      order.push(best);
+      later[best].forEach(function (x) { waiting[x] -= 1; });
+    }
+    return order;
+  }
+
+  function make(name, attrs) {
+    var e = document.createElementNS(NS, name);
+    for (var key in attrs) if (Object.prototype.hasOwnProperty.call(attrs, key)) e.setAttribute(key, attrs[key]);
+    return e;
+  }
+
+  function polyPath(points, close) {
+    return 'M ' + points.map(function (q) { return num(q[0]) + ' ' + num(q[1]); }).join(' L ') + (close ? ' Z' : '');
+  }
+
+  function Viewer(figure) {
+    var svg = figure.querySelector('svg');
+    var data = JSON.parse(figure.querySelector('script[type="application/json"]').textContent);
+    var mats = data.mats;
+    var shared = expand(data.items);
+    var frames = (data.frames || []).map(function (f) { return expand(f.items); });
+    var state = {az: data.az, el: data.el, s: data.s, frame: 0};
+    var pending = false;
+
+    function view() {
+      var ca = Math.cos(state.az * RAD), sa = Math.sin(state.az * RAD);
+      var ce = Math.cos(state.el * RAD), se = Math.sin(state.el * RAD), c = data.c, s = state.s;
+      return {
+        P: function (p) {
+          var x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2];
+          var x1 = x * ca - y * sa, y1 = x * sa + y * ca;
+          return [data.cx + s * x1, data.cy - s * (z * ce + y1 * se), y1 * ce - z * se];
+        },
+        camera: function (n) {
+          var x1 = n[0] * ca - n[1] * sa, y1 = n[0] * sa + n[1] * ca;
+          return [x1, n[2] * ce + y1 * se, -(y1 * ce - n[2] * se)];
+        },
+        towards: [-sa * ce, -ca * ce, se]
+      };
+    }
+
+    function shade(m, normal, v, dbl) {
+      var n = unit(v.camera(normal));
+      if (n[2] <= 0) {
+        if (!dbl) return null;
+        n = [-n[0], -n[1], -n[2]];
+      }
+      var b = 0.18 + 0.82 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+      b = Math.min(b, 1);
+      var dark = mats[m][0], light = mats[m][1], hex = '#';
+      for (var i = 0; i < 3; i++) {
+        var c = Math.round(dark[i] + (light[i] - dark[i]) * b).toString(16);
+        hex += c.length === 1 ? '0' + c : c;
+      }
+      return hex;
+    }
+
+    function draw() {
+      pending = false;
+      var v = view(), list = shared.concat(frames.length ? frames[state.frame] : []);
+      var drawn = [], labels = [];
+      list.forEach(function (g) {
+        if (g.lo === null) {
+          labels.push(g.text);
+          return;
+        }
+        var elements = [];
+        g.pieces.forEach(function (d) {
+          var q = d.p.map(v.P);
+          if (d.k === 'poly') {
+            var fill = shade(d.m, d.n, v, d.dbl);
+            if (fill === null) return;
+            elements.push(make('path', {d: polyPath(q, true), fill: fill, stroke: d.stroke === 'self' ? fill : mats[d.m][2],
+                                        'stroke-width': d.stroke === 'self' ? 0.6 : 0.8, 'stroke-linejoin': 'round'}));
+          } else if (d.k === 'edge') {
+            if (!(v.camera(d.n[0])[2] > 1e-9 || v.camera(d.n[1])[2] > 1e-9)) return;
+            elements.push(make('path', {d: polyPath(q, false), fill: 'none', stroke: mats[d.m][2], 'stroke-width': 0.8}));
+          } else if (d.k === 'seg') {
+            elements.push(make('path', {'class': d.cls, d: polyPath(q, false)}));
+          } else if (d.k === 'arrow') {
+            var a = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]);
+            var tx = q[1][0] - 5.6 * Math.cos(a), ty = q[1][1] - 5.6 * Math.sin(a);
+            var bx = q[1][0] - 7 * Math.cos(a), by = q[1][1] - 7 * Math.sin(a), px = -Math.sin(a) * 3.15,
+                py = Math.cos(a) * 3.15;
+            elements.push(make('path', {'class': d.cls, d: 'M ' + num(q[0][0]) + ' ' + num(q[0][1]) + ' L ' + num(tx) +
+                                        ' ' + num(ty)}));
+            elements.push(make('path', {'class': 'fill', d: 'M ' + num(q[1][0]) + ' ' + num(q[1][1]) + ' L ' +
+                                        num(bx + px) + ' ' + num(by + py) + ' L ' + num(bx - px) + ' ' + num(by - py) +
+                                        ' Z'}));
+          } else if (d.k === 'dot') {
+            elements.push(make('circle', {'class': d.cls, cx: num(q[0][0]), cy: num(q[0][1]), r: num(d.r)}));
+          }
+        });
+        if (!elements.length) return;
+        var xs = [], ys = [];
+        [g.lo[0], g.hi[0]].forEach(function (x) {
+          [g.lo[1], g.hi[1]].forEach(function (y) {
+            [g.lo[2], g.hi[2]].forEach(function (z) {
+              var r = v.P([x, y, z]);
+              xs.push(r[0]);
+              ys.push(r[1]);
+            });
+          });
+        });
+        drawn.push({depth: v.P([(g.lo[0] + g.hi[0]) / 2, (g.lo[1] + g.hi[1]) / 2, (g.lo[2] + g.hi[2]) / 2])[2],
+                    screen: [Math.min.apply(null, xs) - 8, Math.min.apply(null, ys) - 8, Math.max.apply(null, xs) + 8,
+                             Math.max.apply(null, ys) + 8],
+                    lo: g.lo, hi: g.hi, elements: elements});
+      });
+      var scene = make('g', {'class': 'scene'}), top = make('g', {'class': 'labels'});
+      paintOrder(drawn, v.towards).forEach(function (k) {
+        drawn[k].elements.forEach(function (e) { scene.appendChild(e); });
+      });
+      labels.forEach(function (d) {
+        var r = v.P(d.p[0]), shift = 0;
+        if (d.dx || d.dy) {
+          top.appendChild(make('path', {'class': 'w faint', d: 'M ' + num(r[0]) + ' ' + num(r[1]) + ' L ' +
+                                        num(r[0] + d.dx) + ' ' + num(r[1] + d.dy)}));
+          shift = d.anchor === 'start' ? 4 : d.anchor === 'end' ? -4 : 0;
+        }
+        var t = make('text', {'class': d.cls, x: num(r[0] + d.dx + shift), y: num(r[1] + d.dy + 4),
+                              'text-anchor': d.anchor});
+        t.innerHTML = d.html;
+        top.appendChild(t);
+      });
+      Array.prototype.slice.call(svg.childNodes).forEach(function (node) {
+        if (node.nodeName !== 'title') svg.removeChild(node);
+      });
+      svg.appendChild(scene);
+      svg.appendChild(top);
+    }
+
+    function redraw() {
+      if (!pending) {
+        pending = true;
+        window.requestAnimationFrame(draw);
+      }
+    }
+
+    function turn(dAz, dEl) {
+      state.az = (state.az + dAz) % 360;
+      state.el = Math.max(-89, Math.min(89, state.el + dEl));
+      redraw();
+    }
+
+    function reset() {
+      state.az = data.az;
+      state.el = data.el;
+      state.s = data.s;
+      redraw();
+    }
+
+    function zoom(factor) {
+      state.s = Math.max(data.s / 4, Math.min(data.s * 6, state.s * factor));
+      redraw();
+    }
+
+    var dragging = null;
+    svg.addEventListener('pointerdown', function (event) {
+      dragging = {x: event.clientX, y: event.clientY};
+      svg.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    svg.addEventListener('pointermove', function (event) {
+      if (!dragging) return;
+      turn((event.clientX - dragging.x) * 0.5, (event.clientY - dragging.y) * 0.5);
+      dragging = {x: event.clientX, y: event.clientY};
+    });
+    function stop() { dragging = null; }
+    svg.addEventListener('pointerup', stop);
+    svg.addEventListener('pointercancel', stop);
+    svg.addEventListener('dblclick', reset);
+    svg.addEventListener('keydown', function (event) {
+      var keys = {ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6]};
+      if (keys[event.key]) {
+        turn(keys[event.key][0], keys[event.key][1]);
+      } else if (event.key === '+' || event.key === '=') {
+        zoom(1.2);
+      } else if (event.key === '-') {
+        zoom(1 / 1.2);
+      } else if (event.key === '0') {
+        reset();
+      } else {
+        return;
+      }
+      event.preventDefault();
+    });
+
+    var controls = document.createElement('div');
+    controls.className = 'controls';
+    function button(words, action, pressed) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = words;
+      if (pressed !== undefined) b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      b.addEventListener('click', action);
+      controls.appendChild(b);
+      return b;
+    }
+    if (frames.length > 1) {
+      var choices = [];
+      data.frames.forEach(function (f, k) {
+        choices.push(button(f.label, function () {
+          state.frame = k;
+          choices.forEach(function (c, n) { c.setAttribute('aria-pressed', n === k ? 'true' : 'false'); });
+          redraw();
+        }, k === 0));
+      });
+      var gap = document.createElement('span');
+      gap.className = 'gap';
+      controls.appendChild(gap);
+    }
+    button('−', function () { zoom(1 / 1.2); });
+    button('+', function () { zoom(1.2); });
+    button('Reset', reset);
+    var hint = document.createElement('span');
+    hint.className = 'hint';
+    hint.textContent = 'drag to turn · arrow keys · double-click resets';
+    controls.appendChild(hint);
+    svg.parentNode.insertBefore(controls, svg.nextSibling);
+    figure.classList.add('live');
+    draw();
+  }
+
+  function start(figure) {
+    try {
+      Viewer(figure);
+    } catch (error) {
+      figure.setAttribute('data-error', String(error));
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('figure.v3d'), function (figure) {
+    var details = figure.closest('details');
+    if (details && !details.open) {
+      details.addEventListener('toggle', function once() {
+        if (!details.open) return;
+        details.removeEventListener('toggle', once);
+        start(figure);
+      });
+    } else {
+      start(figure);
+    }
+  });
+}());
+
 /* The electronics guide's page script. A page works without it: every figure is
  * drawn, every answer and hint is in the page. With it, calculators recompute,
  * questions are checked, figures follow their controls and progress is kept in

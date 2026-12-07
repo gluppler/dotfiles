@@ -1,6 +1,7 @@
-{ config, lib, pkgs, inputs, khPalette, ... }:
+{ config, lib, pkgs, inputs, khPalette, osConfig ? {}, ... }:
 
 let
+  nativeEnabled = (osConfig.system or {}).ultraLowRam.disableResidentQtShell or false;
   quickshellPkg = pkgs.quickshell or inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
   cfg = config.workstation.quickshell;
 in
@@ -11,7 +12,7 @@ in
     description = "Start the shell with reduced motion: no travel, colour and state changes kept. Toggle at runtime with `qs ipc call motion toggle` or the Pause Menu.";
   };
 
-  config = {
+  config = lib.mkIf (!nativeEnabled) {
     home.packages = [ quickshellPkg ];
 
     xdg.configFile."quickshell/palette.json".text = builtins.toJSON (khPalette // { inherit (cfg) reducedMotion; });

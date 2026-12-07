@@ -29,6 +29,23 @@ class KhMockupsTests(unittest.TestCase):
         for name, html in PAGES.items():
             self.assertEqual(check_design.html_violations(name, html), [], name)
 
+    def test_pages_stay_offline_and_carry_the_recollection_wallpaper(self) -> None:
+        for name in ("index.html", "system-a-title.html", "system-b-desktop.html"):
+            html_text = (ROOT / "docs/mockups" / name).read_text("utf-8")
+            low = html_text.lower()
+            for banned in ('href="http', 'src="http', "<img", "data:image", "base64,", "file:///"):
+                self.assertNotIn(banned, low, name)
+            for token in ("surface0", "fontMono", "fontMonoFallback"):
+                self.assertIn(PALETTE[token], html_text, name)
+            self.assertIn(f"--radius:{PALETTE['radius']}", html_text, name)
+            self.assertIn("khGloveBob", html_text, name)
+            self.assertIn("prefers-reduced-motion", html_text, name)
+            if name != "index.html":
+                self.assertIn("<svg", html_text, name)
+                self.assertIn('class="kh-wallpaper"', html_text, name)
+                self.assertIn(build_kh_mockups.REPO_WALLPAPER_BASE, html_text, name)
+                self.assertIn("wp-select", html_text, name)
+
     def test_colours_and_type_come_from_the_palette(self) -> None:
         for name, html in PAGES.items():
             self.assertIn(f"--surface0:{PALETTE['surface0']};", html, name)

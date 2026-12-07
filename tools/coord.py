@@ -801,6 +801,21 @@ def claim_task(
         return task
 
 
+def _read_review_report(report_path: str | None, candidate_sha: str) -> tuple[str, str]:
+    if not report_path:
+        raise RuntimeError("Approval requires a review report file (--report)")
+    try:
+        path = Path(report_path).resolve(strict=True)
+        if not path.is_file():
+            raise RuntimeError("Approval requires a regular review report file")
+        report = path.read_bytes()
+    except OSError as exc:
+        raise RuntimeError(f"Cannot read review report: {report_path}") from exc
+    if candidate_sha.encode("ascii") not in report:
+        raise RuntimeError("The review report must name the exact candidate SHA")
+    return str(path), sha256(report).hexdigest()
+
+
 def record_review(
     state_dir: Path,
     task_id: str,
@@ -811,16 +826,25 @@ def record_review(
 ) -> dict[str, Any]:
     if verdict not in {"approved", "blocked"}:
         raise ValueError(f"Invalid review verdict: {verdict!r}")
+    if verdict == "approved" and not SHA40_RE.fullmatch(candidate_sha):
+        raise ValueError(f"candidate_sha must be a 40-char hex SHA: {candidate_sha!r}")
+    reviewer = reviewer.strip()
+    if not reviewer:
+        raise ValueError("Reviewer identity is required")
     with _state_lock(state_dir):
         state = _load_state(state_dir)
         if task_id not in state["tasks"]:
             raise KeyError(f"Unknown task: {task_id}")
         task = state["tasks"][task_id]
-        if reviewer == task.get("owner"):
+        if reviewer.casefold() == str(task.get("owner")).strip().casefold():
             raise RuntimeError("Self-approval prohibited: reviewer must differ from task owner")
+        report_digest = None
+        if verdict == "approved":
+            report_path, report_digest = _read_review_report(report_path, candidate_sha)
         task["reviewer"] = reviewer
         task["review_verdict"] = verdict
         task["review_report_path"] = report_path
+        task["review_report_sha256"] = report_digest
         task["review_approved_sha"] = candidate_sha if verdict == "approved" else None
         task["updated_at"] = _now_iso()
         _save_state(state_dir, state)
@@ -972,7 +996,7 @@ def integrate_candidate(
     no_ff: bool = False,
     expect_spec_sha256: str | None = None,
 ) -> dict[str, Any]:
-    if not SHA40_RE.match(candidate_sha):
+    if not SHA40_RE.fullmatch(candidate_sha):
         raise ValueError(f"candidate_sha must be a 40-char hex SHA: {candidate_sha!r}")
 
     lock_id = uuid.uuid4().hex
@@ -994,6 +1018,18 @@ def integrate_candidate(
                 task.get("review_verdict") != "approved" or task.get("review_approved_sha") != candidate_sha
             ):
                 raise RuntimeError(f"Candidate {candidate_sha} lacks independent review approval")
+            already_recorded = (
+                task.get("status") == "integrated"
+                and task.get("candidate_sha") == candidate_sha
+                and bool(task.get("integration_commit"))
+            )
+            if not already_recorded:
+                report_digest = task.get("review_report_sha256")
+                if not report_digest:
+                    raise RuntimeError("Record approval again with a review report for the exact candidate")
+                _, current_digest = _read_review_report(task.get("review_report_path"), candidate_sha)
+                if current_digest != report_digest:
+                    raise RuntimeError("The review report changed after approval. Record a new independent approval")
 
             state["integration_lock"] = {
                 "lock_id": lock_id,
@@ -1062,6 +1098,8 @@ def integrate_candidate(
                     text=True,
                     check=True,
                 ).stdout.strip()
+                if already_recorded:
+                    return {"integrated": True, "already_integrated": True, "main_head": head_sha}
                 with _state_lock(state_dir):
                     state = _load_state(state_dir)
                     state["tasks"][task_id]["status"] = "integrated"
@@ -1069,6 +1107,9 @@ def integrate_candidate(
                     state["tasks"][task_id]["integration_commit"] = head_sha
                     _save_state(state_dir, state)
                 return {"integrated": True, "already_integrated": True, "main_head": head_sha}
+
+            if already_recorded:
+                raise RuntimeError("The recorded candidate is absent from main. Obtain fresh independent review")
 
             if no_ff:
                 ff_check = subprocess.run(
@@ -1192,7 +1233,7 @@ def main(argv: list[str] | None = None) -> int:
     p_rev.add_argument("--candidate", required=True)
     p_rev.add_argument("--reviewer", required=True)
     p_rev.add_argument("--verdict", choices=["approved", "blocked"], required=True)
-    p_rev.add_argument("--report", default=None)
+    p_rev.add_argument("--report", help="Review report file naming the full candidate SHA, required for approval")
 
     p_xfer = sub.add_parser("transfer-task")
     p_xfer.add_argument("--task", required=True)

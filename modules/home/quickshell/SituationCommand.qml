@@ -97,7 +97,7 @@ Scope {
             sourceComponent: Rectangle {
                 color: root.palette.surface1
                 radius: root.palette.radius
-                border.color: root.palette.accentInfo
+                border.color: root.palette.gaugeHpEmerald
                 border.width: root.palette.borderWidth
                 opacity: root.shown
                 transform: Translate { x: root.reducedMotion ? 0 : (root.shown - 1) * 48 }
@@ -129,13 +129,13 @@ Scope {
                         width: 24
                         height: 24
                         radius: 4
-                        color: root.palette.surface2
-                        border.color: root.palette.accentGold
-                        border.width: 1
+                        color: root.palette.surface0
+                        border.color: root.palette.gaugeHpEmerald
+                        border.width: 1.5
                         Text {
                             anchors.centerIn: parent
                             text: "Δ"
-                            color: root.palette.accentGold
+                            color: root.palette.gaugeHpEmerald
                             font.family: root.palette.fontMenu || root.palette.fontUi
                             font.pixelSize: 14
                             font.bold: true

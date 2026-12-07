@@ -36,6 +36,7 @@
                 ./modules/home/kh-assets.nix
                 ./modules/home/kh-theme.nix
                 ./modules/home/quickshell/default.nix
+                ./modules/home/kh-native-shell/default.nix
                 compositorModule
               ];
               home.stateVersion = "24.11";

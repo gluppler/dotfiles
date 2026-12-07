@@ -1,6 +1,7 @@
-{ lib, pkgs, khPalette, ... }:
+{ lib, pkgs, khPalette, osConfig ? {}, ... }:
 
 let
+  nativeShell = (osConfig.system or {}).ultraLowRam.disableResidentQtShell or false;
   wpctl = "${pkgs.wireplumber}/bin/wpctl";
   backlight = lib.getExe pkgs.brightnessctl;
   lockSession = "${pkgs.systemd}/bin/systemctl --user start swaylock.service";
@@ -119,7 +120,7 @@ in
       slowdown 0.85
     }
 
-    spawn-at-startup "env" "QT_QPA_PLATFORMTHEME=generic" "quickshell"
+    ${if nativeShell then ''spawn-at-startup "kh-shell"'' else ''spawn-at-startup "env" "QT_QPA_PLATFORMTHEME=generic" "quickshell"''}
 
     binds {
       XF86AudioRaiseVolume allow-when-locked=true { spawn "${wpctl}" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"; }
@@ -135,6 +136,17 @@ in
       Mod+Print { spawn-sh "region=$(${lib.getExe pkgs.slurp}) && ${lib.getExe pkgs.grim} -g \"$region\""; }
 
       Mod+Return { spawn "foot"; }
+      ${if nativeShell then ''
+      Mod+Space { spawn "kh-shell-ctl" "commandMenu" "toggle"; }
+      Mod+D { spawn "kh-shell-ctl" "commandMenu" "toggle"; }
+      Mod+Escape { spawn "kh-shell-ctl" "pauseMenu" "toggle"; }
+      Mod+N { spawn "kh-shell-ctl" "notifications" "toggle"; }
+      Mod+R { spawn "kh-shell-ctl" "situation" "trigger"; }
+      Mod+Shift+R { spawn "kh-shell-ctl" "situation" "dismiss"; }
+      Mod+Shift+N { spawn "kh-shell-ctl" "dnd" "toggle"; }
+      Mod+Shift+F { spawn "kh-shell-ctl" "driveForm" "cycle"; }
+      Mod+T { spawn "kh-shell-ctl" "lockOn" "cycle"; }
+      '' else ''
       Mod+Space { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+D { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+Escape { spawn "quickshell" "ipc" "call" "pauseMenu" "toggle"; }
@@ -144,6 +156,7 @@ in
       Mod+Shift+N { spawn "quickshell" "ipc" "call" "dnd" "toggle"; }
       Mod+Shift+F { spawn "quickshell" "ipc" "call" "driveForm" "cycle"; }
       Mod+T { spawn "quickshell" "ipc" "call" "lockOn" "cycle"; }
+      ''}
       Mod+W { toggle-overview; }
       Mod+Left { focus-column-left; }
       Mod+Right { focus-column-right; }

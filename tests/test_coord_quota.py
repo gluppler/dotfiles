@@ -311,7 +311,9 @@ class CoordQuotaTests(unittest.TestCase):
             git("commit", "--allow-empty", "-m", "Reviewed fixture candidate")
             candidate = git("rev-parse", "HEAD")
             git("switch", "main")
-            coord.record_review(state, "t", candidate, "Claude", "approved")
+            report = root / "review.md"
+            report.write_text(f"Reviewed {candidate}\n", encoding="utf-8")
+            coord.record_review(state, "t", candidate, "Claude", "approved", str(report))
 
             for expected in (None, original_spec):
                 with self.subTest(expected=expected):
@@ -580,14 +582,40 @@ class CoordQuotaTests(unittest.TestCase):
                 capture_output=True,
             )
             self.assertNotEqual(bypass.returncode, 0)
-            with self.assertRaises(RuntimeError):
-                coord.record_review(sdir, "t-1", cand_sha, "Gemini", "approved")
+            report = base / "review.md"
+            with self.assertRaisesRegex(RuntimeError, "review report"):
+                coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved")
+            with self.assertRaisesRegex(RuntimeError, "review report"):
+                coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved", "Goldfish approved")
+            report.write_text(f"Reviewed {base_sha}\n", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "exact candidate"):
+                coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved", str(report))
 
-            coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved")
+            accepted_text = f"Reviewed {cand_sha}\n"
+            report.write_text(accepted_text, encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "Self-approval"):
+                coord.record_review(sdir, "t-1", cand_sha, " gemini ", "approved", str(report))
+            coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved", str(report))
             coord.record_review(sdir, "t-1", cand_sha, "Codex", "blocked")
             with self.assertRaises(RuntimeError):
                 coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
-            coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved")
+            approval = coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved", str(report))
+            self.assertEqual(approval["review_report_sha256"], sha256(accepted_text.encode()).hexdigest())
+
+            legacy = coord._load_state(sdir)
+            legacy["tasks"]["t-1"].pop("review_report_sha256")
+            coord._save_state(sdir, legacy)
+            with self.assertRaisesRegex(RuntimeError, "review report"):
+                coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
+            coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved", str(report))
+
+            report.write_text(accepted_text + "Changed after approval\n", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "review report changed"):
+                coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
+            report.unlink()
+            with self.assertRaisesRegex(RuntimeError, "review report"):
+                coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
+            report.write_text(accepted_text, encoding="utf-8")
 
             (repo / "dirty.txt").write_text("user work\n", encoding="utf-8")
             with self.assertRaises(RuntimeError):
@@ -601,6 +629,14 @@ class CoordQuotaTests(unittest.TestCase):
             res2 = coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
             self.assertTrue(res2["integrated"])
             self.assertTrue(res2["already_integrated"])
+
+            historical = coord._load_state(sdir)
+            historical["tasks"]["t-1"].pop("review_report_sha256")
+            historical["tasks"]["t-1"]["review_report_path"] = "Legacy review record"
+            coord._save_state(sdir, historical)
+            report.unlink()
+            self.assertTrue(coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")["already_integrated"])
+            self.assertEqual(coord._load_state(sdir)["tasks"]["t-1"], historical["tasks"]["t-1"])
 
     def test_conflicting_merge_aborts_safely(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -630,7 +666,9 @@ class CoordQuotaTests(unittest.TestCase):
             subprocess.run(["git", "-C", str(repo), "commit", "-m", "main-advance"], capture_output=True, check=True)
 
             coord.claim_task(sdir, "t-conf", "Gemini", digest, base_sha, "conflict")
-            coord.record_review(sdir, "t-conf", cand_sha, "Codex", "approved")
+            report = base / "review.md"
+            report.write_text(f"Reviewed {cand_sha}\n", encoding="utf-8")
+            coord.record_review(sdir, "t-conf", cand_sha, "Codex", "approved", str(report))
             with self.assertRaises(RuntimeError):
                 coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-conf", no_ff=False)
             with self.assertRaises(RuntimeError):

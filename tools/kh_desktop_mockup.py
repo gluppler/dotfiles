@@ -83,6 +83,7 @@ background:linear-gradient(90deg,#0f1d38f0,#13264af0);border-top:1px solid #76b5
 background:linear-gradient(90deg,#3b82f6,#76b5ed 70%,#bfe6ff);clip-path:polygon(0 0,100% 0,94% 100%,0 100%);box-shadow:inset 0 1px 0 #ffffff88}
 .glove{position:absolute;z-index:9;width:3.2cqw;height:2.2cqw;left:-3cqw;top:0;transition:transform var(--fast) var(--ease);
 filter:drop-shadow(0 .2cqw .3cqw #00000080)}
+.glove{animation:khGloveBob 1.1s ease-in-out infinite}
 .glove.tap{animation:tap var(--fast) ease-out}
 @keyframes tap{50%{translate:.6cqw 0}}
 .cmd .sub{position:absolute;left:19.6cqw;bottom:0;width:17cqw;opacity:0;transform:translateX(-1cqw);pointer-events:none;
@@ -189,7 +190,7 @@ PANES = {
         '<span class="c">NORMAL  CommandMenu.qml  ln 7  WS 01</span>'
     ),
     "yazi": "  library/\n  modules/\n<span class=\"g\">› theme/</span>\n  tools/\n  flake.nix\n  flake.lock\n\n<span class=\"c\">4 dirs · 2 files</span>",
-    "web": "<span class=\"g\">Journal</span>  file:///library/index.html\n\n  Electronics guide\n  Wayland desktop notes\n  NixOS reference\n  Rust reference",
+    "web": "<span class=\"g\">Journal</span>  Offline Portal · /library/index.html\n\n  Electronics guide\n  Wayland desktop notes\n  NixOS reference\n  Rust reference",
     "sh": "<span class=\"s\">❯</span> nix flake check\n<span class=\"c\">checking flake output 'nixosConfigurations'…</span>\n<span class=\"s\">❯</span> ",
     "btop": "cpu  <span class=\"g\">▁▂▁▁▃▁▁</span>  6%\nmem  <span class=\"k\">█████░░░░░</span> 5.6 / 24 GiB\nswap 0 B",
     "doc": "Wayland protocol\n\n  wlr-layer-shell-unstable-v1\n  xdg-shell\n  ext-session-lock-v1",

@@ -1,5 +1,7 @@
+import math
+
 from books import AOE, sources
-from draw import Figure, arrow, circle, dot, line, rect, text, wire
+from draw import Figure, arrow, circle, dot, flow, line, num, rect, sampled, text, wire
 from page import eq, fig, p, table
 
 LYNCH = '<em>Modern Robotics</em> (Lynch and Park)'
@@ -24,17 +26,27 @@ def box(f, x, y, w, h, label):
 
 
 def jacobian_diagram():
-    f = Figure(540, 190, '2-DOF planar arm mapping joint torque tau = J^T F to end-effector force F')
-    dot(f, 80, 150)
-    text(f, 80, 170, 'base q1', 'middle', 't s')
-    line(f, 80, 150, 200, 95)
-    dot(f, 200, 95)
-    text(f, 200, 82, 'elbow q2', 'middle', 't s')
-    line(f, 200, 95, 340, 75)
-    dot(f, 340, 75)
-    arrow(f, 340, 75, 420, 45)
-    text(f, 430, 48, 'F, v = J qdot', 'start', 't s')
-    text(f, 280, 145, 'Singular when sin(q2) = 0: rank(J) drops', 'middle', 't s')
+    f = Figure(560, 210, '2-DOF planar arm sweeping from well-conditioned q2=90 deg to near-singular q2=10 deg')
+    bx, by, l1, l2 = 120, 155, 130, 110
+    jx, jy = bx + l1 * math.cos(math.radians(30)), by - l1 * math.sin(math.radians(30))
+    dot(f, bx, by, 5)
+    text(f, bx, by + 18, 'base q1', 'middle', 't s')
+    line(f, bx, by, jx, jy, 'w bold')
+    circle(f, jx, jy, 5, 'walker')
+    text(f, jx, jy - 14, 'elbow q2 sweeps 90 -> 10 deg', 'middle', 't s')
+    elbow_spin = sampled(
+        f, 'elbowSweep',
+        lambda t: f'transform:rotate({num(40 * (1 - math.cos(2 * math.pi * t / 6.0)))}deg)',
+        6.0, samples=48, base='transform:rotate(0deg)',
+    )
+    f.add(f'<g class="{elbow_spin}" style="transform-origin:{num(jx)}px {num(jy)}px">')
+    ex, ey = jx + l2 * math.cos(math.radians(-60)), jy - l2 * math.sin(math.radians(-60))
+    line(f, jx, jy, ex, ey, 'w bold')
+    dot(f, ex, ey, 5)
+    arrow(f, ex, ey, ex + 52, ey - 28, 'w thin', 7)
+    text(f, ex + 56, ey - 26, 'F, v = J qdot', 'start', 't s')
+    f.add('</g>')
+    text(f, 310, 190, 'Singular as sin(q2) -> 0: manipulability sqrt(det(J J^T)) collapses', 'middle', 't s')
     return f
 
 
@@ -50,6 +62,7 @@ def control_diagram():
     line(f, 500, 92, 500, 125)
     line(f, 500, 125, 210, 125)
     arrow(f, 210, 125, 210, 92)
+    flow(f, [(500, 92), (500, 125), (210, 125), (210, 92)], period=1.5)
     text(f, 355, 138, 'State feedback (q, qdot)', 'middle', 't s')
     return f
 

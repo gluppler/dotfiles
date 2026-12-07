@@ -1,6 +1,7 @@
 { config, lib, pkgs, khPalette, ... }:
 
 let
+  khNativeShell = pkgs.callPackage ../../pkgs/kh-native-shell { };
   hex = c: lib.removePrefix "#" c;
   khPlymouthTheme = pkgs.runCommand "kh-plymouth-theme" { } ''
     dir="$out/share/plymouth/themes/kingdom-hearts"
@@ -320,7 +321,7 @@ in
       };
     }
 
-    (lib.mkIf config.workstation.khBoot.enableGreeter {
+    (lib.mkIf (config.workstation.khBoot.enableGreeter && !config.system.ultraLowRam.disableResidentQtShell) {
       services.displayManager.sddm = {
         enable = lib.mkDefault true;
         wayland.enable = true;
@@ -329,6 +330,18 @@ in
         extraPackages = [ khSddmTheme ];
       };
       environment.systemPackages = [ khSddmTheme ];
+    })
+
+    (lib.mkIf (config.workstation.khBoot.enableGreeter && config.system.ultraLowRam.disableResidentQtShell) {
+      environment.etc."kh-shell/palette.json".text = builtins.toJSON khPalette;
+      environment.systemPackages = [ khNativeShell ];
+      services.greetd = {
+        enable = lib.mkDefault true;
+        settings.default_session = {
+          command = "${pkgs.cage}/bin/cage -s -- ${khNativeShell}/bin/kh-greeter";
+          user = "greeter";
+        };
+      };
     })
   ];
 }

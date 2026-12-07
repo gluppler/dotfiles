@@ -6,6 +6,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kh_desktop_mockup
@@ -14,6 +15,50 @@ ROOT = Path(__file__).resolve().parents[1]
 PALETTE_PATH = ROOT / "theme/kingdom-hearts/palette.nix"
 OUT_DIR = ROOT / "docs/mockups"
 FONT_DIR = "../../kingdom-hearts/Kingdom%20Hearts%20ReCollection/Fonts/Optimised%20for%20Websites"
+REPO_WALLPAPER_BASE = "../../kingdom-hearts/Kingdom%20Hearts%20ReCollection/Wallpapers/"
+WALLPAPERS = (
+    "KH2FM Title Wallpaper.jpg",
+    "Classic Style Wallpaper.jpg",
+    "ReMix Style Wallpaper.jpg",
+    "Dream Drop Style Wallpaper.jpg",
+    "Sleep Style Wallpaper.jpg",
+    "Tres Style Wallpaper.jpg",
+    "Anniversary Style Wallpaper.jpg",
+    "Melody Style Wallpaper.jpg",
+    "Elaborate Style Wallpaper.jpg",
+    "KH2FM Boxart Wallpaper.jpg",
+)
+DEFAULT_WALLPAPER = "KH2FM Title Wallpaper.jpg"
+WALLPAPER_CSS = (
+    ':root{--wp:url("__WP__")}'
+    ".kh-wallpaper{position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--wp) center/cover no-repeat;"
+    "transition:opacity var(--slow) var(--ease)}"
+    ".kh-wallpaper::after{content:\"\";position:absolute;inset:0}"
+    ".kh-wallpaper.swap{opacity:0;transition-duration:var(--fast)}"
+    ".wp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;font-size:14px;color:var(--text-muted)}"
+    ".wp select{font:inherit;color:var(--text-primary);background:var(--surface1);border:1px solid var(--border);border-radius:var(--r);padding:6px 10px}"
+    "@keyframes khGloveBob{50%{translate:14% 0}}"
+)
+WALLPAPER_JS = (
+    "(()=>{const s=document.getElementById('wp-select'),w=document.querySelector('.kh-wallpaper');if(!s||!w)return;"
+    "s.addEventListener('change',()=>{w.classList.add('swap');setTimeout(()=>{document.documentElement.style.setProperty('--wp',"
+    "'url(\"'+'__BASE__'+encodeURIComponent(s.value)+'\")');w.classList.remove('swap')},140)})})();"
+)
+
+
+def wallpaper_picker() -> str:
+    options = "".join(
+        f'<option{" selected" if name == DEFAULT_WALLPAPER else ""}>{name}</option>' for name in WALLPAPERS
+    )
+    return (
+        '<label class="wp"><span>Re:Collection wallpaper</span>'
+        f'<select id="wp-select">{options}</select>'
+        "<small>Loads from the local, git-ignored <code>kingdom-hearts/</code> folder in the primary worktree. "
+        "The drawn sky shows when it is absent.</small></label>"
+    )
+
+
+WALLPAPER_LAYER = '<div class="kh-wallpaper" aria-hidden="true"></div>'
 PAGES = (
     ("index.html", "Overview"),
     ("system-a-title.html", "Title screens"),
@@ -118,9 +163,9 @@ def page(p: dict[str, str], name: str, title: str, body: str, css: str = "", scr
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        f"<title>{title}</title><style>{base}{css}</style></head><body>"
+        f"<title>{title}</title><style>{base}{WALLPAPER_CSS.replace('__WP__', REPO_WALLPAPER_BASE + quote(DEFAULT_WALLPAPER))}{css}</style></head><body>"
         f'{glove_symbol(p)}<header class="site"><b>NixOS · Niri · Kingdom Hearts</b><nav aria-label="Mockups">{links}</nav></header>'
-        f"{body}<script>document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('away',document.hidden));{script}</script></body></html>\n"
+        f"{body}<script>document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('away',document.hidden));{WALLPAPER_JS.replace('__BASE__', REPO_WALLPAPER_BASE)}{script}</script></body></html>\n"
     )
 
 
@@ -210,6 +255,10 @@ def render_index(p: dict[str, str]) -> str:
 
 def render_system_b(p: dict[str, str]) -> str:
     body, css, script = kh_desktop_mockup.render(p)
+    sky = '<div class="sky" aria-hidden="true">'
+    assert body.count(sky) == 1
+    body = body.replace(sky, WALLPAPER_LAYER + sky).replace('<div class="scroller">', wallpaper_picker() + '<div class="scroller">', 1)
+    css += ".stage .kh-wallpaper::after{background:linear-gradient(180deg,#081329cc 0%,#0d2a5299 50%,#08172de6 100%)}"
     return page(p, "system-b-desktop.html", "Desktop mockup", body, css, script)
 
 
@@ -377,13 +426,15 @@ def render_system_a(p: dict[str, str]) -> str:
         '<main class="tpage"><h1>Title screens</h1><p class="lede">The light system from the Kingdom Hearts title screens: '
         "a pale canvas, faint emblems, a sky-blue selection bar that sweeps to the chosen entry, a glowing cursor and a description strip. "
         "Boot runs on into the splash and the greeter, as it will on the machine.</p>"
-        f'<div class="seg" role="tablist">{seg}</div>'
-        f'<div class="scroller"><section class="screen" id="screen" tabindex="0" aria-label="Title screen mockup">{boot}{splash}{login}{start}</section></div>'
+        f'<div class="seg" role="tablist">{seg}</div>{wallpaper_picker()}'
+        f'<div class="scroller"><section class="screen" id="screen" tabindex="0" aria-label="Title screen mockup">{WALLPAPER_LAYER}{boot}{splash}{login}{start}</section></div>'
         '<p class="hint"><kbd>↑</kbd><kbd>↓</kbd> move. <kbd>Enter</kbd> boots or signs in. Any key stops the Limine timeout. '
         "Type to fill the password, then <kbd>Enter</kbd> opens the desktop mockup.</p></main>"
     )
     script = TITLE_JS.replace("__DATA__", json.dumps(data, ensure_ascii=False))
-    return page(p, "system-a-title.html", "Title screen mockup", body, TITLE_CSS, script)
+    css = TITLE_CSS + (".screen .kh-wallpaper::after{background:linear-gradient(90deg,var(--light-canvas) 0%,"
+                       "color-mix(in srgb,var(--light-canvas) 94%,transparent) 58%,transparent 79%)}")
+    return page(p, "system-a-title.html", "Title screen mockup", body, css, script)
 
 
 def build_pages(p: dict[str, str]) -> dict[str, str]:

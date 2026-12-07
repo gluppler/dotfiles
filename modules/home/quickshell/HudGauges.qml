@@ -17,14 +17,14 @@ Item {
     property real driveLoad: adapter ? adapter.driveGauge : 0.0
     readonly property string lockedId: adapter && adapter.lockOnTargetId ? adapter.lockOnTargetId : ""
     readonly property bool lowHp: onBattery && hpRatio < 0.2
-    property real hpShown: hpRatio
+    property real animatedHp: hpRatio
     property real hpTrail: hpRatio
-    property real mpShown: mpRatio
-    property real drShown: driveLoad
+    property real animatedMp: mpRatio
+    property real animatedDrive: driveLoad
     property real pulse: 0
     property real flash: 0
 
-    Behavior on hpShown {
+    Behavior on animatedHp {
         NumberAnimation { duration: root.reducedMotion ? 0 : 200; easing.type: Easing.OutCubic }
     }
     Behavior on hpTrail {
@@ -33,10 +33,10 @@ Item {
             NumberAnimation { duration: root.reducedMotion ? 0 : 600; easing.type: Easing.InOutCubic }
         }
     }
-    Behavior on mpShown {
+    Behavior on animatedMp {
         NumberAnimation { duration: root.reducedMotion ? 0 : 420; easing.type: Easing.OutCubic }
     }
-    Behavior on drShown {
+    Behavior on animatedDrive {
         NumberAnimation { duration: root.reducedMotion ? 0 : 420; easing.type: Easing.OutCubic }
     }
 
@@ -92,10 +92,10 @@ Item {
             var ringY = cy + ringR
             var tailLeft = 40
             var totalHpLen = (cx - tailLeft) + Math.PI * ringR
-            var hpClamp = Math.min(1.0, Math.max(0.0, root.hpShown))
+            var hpClamp = Math.min(1.0, Math.max(0.0, root.animatedHp))
             var trailClamp = Math.min(1.0, Math.max(0.0, root.hpTrail))
-            var mpClamp = Math.min(1.0, Math.max(0.0, root.mpShown))
-            var drClamp = Math.min(1.0, Math.max(0.0, root.drShown))
+            var mpClamp = Math.min(1.0, Math.max(0.0, root.animatedMp))
+            var drClamp = Math.min(1.0, Math.max(0.0, root.animatedDrive))
 
             var bevelGrad = ctx.createLinearGradient(0, cy - ringR - 10, 0, ringY + 12)
             bevelGrad.addColorStop(0.0, pal.lightCanvas)

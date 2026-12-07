@@ -1,5 +1,7 @@
+import math
+
 from books import AOE, BOGATIN, JOHNSON, LUDWIG, OTT, POZAR, sources
-from draw import Figure, arrow, line, rect, text, wire
+from draw import Figure, arrow, flow, line, num, path, rect, sampled, sweep, text, wire
 from page import eq, fig, p, table
 
 
@@ -23,12 +25,27 @@ SOURCES = (
 def return_diagram():
     f = Figure(560, 180, 'High-speed return current hugs directly beneath the signal trace')
     rect(f, 40, 35, 480, 14)
-    text(f, 280, 25, 'signal trace (+I)', 'middle', 't s')
+    flow(f, [(50, 42), (510, 42)], period=1.4)
+    text(f, 280, 25, 'signal trace (+I forward)', 'middle', 't s')
     rect(f, 40, 95, 480, 22)
+    flow(f, [(50, 106), (510, 106)], period=1.4, reverse=True)
     text(f, 280, 138, 'continuous ground plane (-I returns directly underneath)', 'middle', 't s')
-    arrow(f, 90, 42, 220, 42)
-    arrow(f, 470, 106, 340, 106)
     box(f, 40, 148, 480, 22, 'Minimize loop area A: induced V = -dPhi/dt drops and crosstalk falls')
+    return f
+
+
+def wave_diagram():
+    f = Figure(560, 175, 'Propagating TEM wave carrying energy flux S = E x H along +z')
+    line(f, 40, 88, 520, 88, 'w thin faint')
+    text(f, 526, 92, '+z', 'start', 't s')
+    pts = [(40 + k * 4.5, 88 - 44 * math.sin(2 * math.pi * k / 32)) for k in range(100)]
+    path(f, 'M ' + ' L '.join(f'{num(x)} {num(y)}' for x, y in pts), 'w curve')
+    for k in range(0, 96, 8):
+        xk, yk = pts[k]
+        if abs(yk - 88) > 8:
+            arrow(f, xk, 88, xk, yk, 'w thin', 5)
+    sweep(f, 'wavefront', 40, 500, 36, 140, 4.0)
+    text(f, 280, 158, 'Wavefront sweeps right: orthogonal E(z) and H(z) transport S = E x H', 'middle', 't s')
     return f
 
 
@@ -41,6 +58,9 @@ def rf_chain_diagram():
     box(f, 300, 50, 100, 40, 'Mixer F2')
     wire(f, (400, 70), (440, 70))
     box(f, 440, 50, 90, 40, 'IF / ADC')
+    flow(f, [(120, 70), (160, 70)], period=1.2)
+    flow(f, [(260, 70), (300, 70)], period=1.2)
+    flow(f, [(400, 70), (440, 70)], period=1.2)
     text(f, 280, 115, 'High G1 suppresses mixer noise F2 in Friis formula', 'middle', 't s')
     return f
 
@@ -49,9 +69,17 @@ def sections():
     out = [
         ('em', 'Maxwell equations in board layout and skin depth', [
             fig(return_diagram(), 'At frequencies above ~100 kHz return current takes the path of lowest inductance, not lowest DC resistance.'),
+            fig(wave_diagram(), 'Energy propagates alongside traces as guided E and H fields carrying Poynting flux S = E x H.'),
             p('Faraday’s law ($\\nabla \\times \\mathbf{E} = -\\partial \\mathbf{B}/\\partial t$) explains ground bounce and '
               'inductive crosstalk: any slot in a reference plane forces return current to detour, expanding loop area $A$ '
               'and raising radiated emissions.'),
+            eq('\\mathbf{S} = \\mathbf{E} \\times \\mathbf{H}',
+               'Poynting vector',
+               'Instantaneous electromagnetic power flux density perpendicular to E and H.'),
+            p('<strong>Worked example:</strong> In free space ($\\eta_0 = 377\\,\\Omega$), an electric field peak of '
+              '$E_0 = 10\\,\\mathrm{V/m}$ pairs with $H_0 = E_0 / \\eta_0 = 26.5\\,\\mathrm{mA/m}$, yielding peak flux '
+              '$S_0 = 0.265\\,\\mathrm{W/m^2}$ (average $0.133\\,\\mathrm{W/m^2}$). '
+              '<strong>Try:</strong> Show why a continuous ground plane keeps E and H tightly bound beneath the trace.'),
             eq('\\delta = \\sqrt{\\frac{2}{\\omega \\mu \\sigma}}',
                'Skin depth',
                'Current crowds near the copper surface as frequency rises.'),
