@@ -23,7 +23,7 @@ TABLES = ("pages", "figures", "sized")
 WORD_SHELF_MAX = 32 << 20
 TAG = re.compile(r"<[^>]+>")
 SCRIPT = re.compile(r"(?is)<(script|style)\b.*?</\1>")
-FIGURE = re.compile(r"(?is)<svg\b.*?</svg>|<script[^>]*application/json[^>]*>.*?</script>")
+FIGURE = re.compile(r"(?is)<script\b.*?</script>|<img\b[^>]*>")
 HREF = re.compile(r'href="([^"#?]+)')
 NOTES = "library/notes-src/topics"
 
@@ -43,7 +43,32 @@ def shelf_of(path: str) -> str:
 
 
 def is_builder(path: str) -> bool:
-    return len(path.split("/")) <= 3 and path.endswith((".py", ".lock"))
+    parts = path.split("/")
+    return path.endswith((".py", ".lock")) and (len(parts) == 2 or (len(parts) == 3 and parts[1].endswith("-src")))
+
+
+def svg_bytes(text: str) -> int:
+    low, total, i = text.lower(), 0, 0
+    while (start := low.find("<svg", i)) >= 0:
+        depth, j, end = 0, start, len(text)
+        while True:
+            opening, closing = low.find("<svg", j), low.find("</svg>", j)
+            if closing < 0:
+                break
+            if 0 <= opening < closing:
+                depth, j = depth + 1, opening + 4
+                continue
+            depth, j = depth - 1, closing + 6
+            if depth == 0:
+                end = j
+                break
+        total += len(text[start:end].encode())
+        i = end
+    return total
+
+
+def figure_bytes(text: str) -> int:
+    return svg_bytes(text) + sum(len(m.group(0).encode()) for m in FIGURE.finditer(text))
 
 
 def words(text: str, suffix: str) -> int:
@@ -53,16 +78,46 @@ def words(text: str, suffix: str) -> int:
 
 
 def measure(root: Path, units: dict[str, str] | None = None) -> dict[str, Any]:
-    units = units or {}
-    shelves: dict[str, dict[str, Any]] = {}
+    sizes = {}
     for rel in tracked(root):
         path = root / rel
         if path.is_symlink():
             raise FloorError(f"{rel}: library files must be regular files, not links")
         try:
-            size = os.lstat(path).st_size
+            sizes[rel] = os.lstat(path).st_size
         except OSError:
             continue
+    return tally(sizes, lambda rels: {rel: (root / rel).read_bytes() for rel in rels}, units)
+
+
+def measure_rev(root: Path, rev: str, units: dict[str, str] | None = None) -> dict[str, Any]:
+    out = subprocess.run(["git", "-C", str(root), "ls-tree", "-r", "-l", "-z", rev, "--", "library"],
+                         capture_output=True, check=True).stdout.decode()
+    sizes, blobs = {}, {}
+    for line in filter(None, out.split("\0")):
+        meta, rel = line.split("\t", 1)
+        _, kind, sha, size = meta.split()
+        if kind == "blob" and not rel.startswith(SKIP) and "__pycache__" not in rel:
+            sizes[rel], blobs[rel] = int(size), sha
+
+    def read(rels: list[str]) -> dict[str, bytes]:
+        feed = "".join(blobs[r] + "\n" for r in rels).encode()
+        data = subprocess.run(["git", "-C", str(root), "cat-file", "--batch"], input=feed, capture_output=True, check=True).stdout
+        found, at = {}, 0
+        for rel in rels:
+            head_end = data.index(b"\n", at)
+            length = int(data[at:head_end].split()[2])
+            found[rel] = data[head_end + 1:head_end + 1 + length]
+            at = head_end + 2 + length
+        return found
+
+    return tally(sizes, read, units)
+
+
+def tally(sizes: dict[str, int], read: Any, units: dict[str, str] | None) -> dict[str, Any]:
+    units = units or {}
+    shelves: dict[str, dict[str, Any]] = {}
+    for rel, size in sorted(sizes.items()):
         shelf = shelves.setdefault(shelf_of(rel), {"files": 0, "bytes": 0, "pages": {}, "figures": {}, "sized": {}})
         shelf["files"] += 1
         shelf["bytes"] += size
@@ -77,13 +132,13 @@ def measure(root: Path, units: dict[str, str] | None = None) -> dict[str, Any]:
             shelf["total"] = shelf["bytes"]
             continue
         counted = {}
-        for rel in shelf["pages"]:
-            text = (root / rel).read_bytes().decode("utf-8", "replace")
+        for rel, raw in read(list(shelf["pages"])).items():
+            text = raw.decode("utf-8", "replace")
             counted[rel] = words(text, Path(rel).suffix)
-            figure = sum(len(m.group(0).encode()) for m in FIGURE.finditer(text)) if rel.endswith(".html") else 0
+            figure = figure_bytes(text) if rel.endswith(".html") else 0
             if figure:
                 shelf["figures"][rel] = figure
-        shelf["pages"] = counted
+        shelf["pages"] = dict(sorted(counted.items()))
         shelf["total"] = sum(counted.values())
     return shelves
 
@@ -98,9 +153,12 @@ def connections(root: Path) -> list[str]:
     portal = library / "index.html"
     if not portal.exists():
         return []
-    shelves = sorted(p for p in links(portal) if p != portal and p.exists())
+    shelves = sorted([*library.glob("*-reference/index.html"), library / "secret-knowledge" / "index.html",
+                      library / "electronics" / "00-contents.html"])
+    shelves = [p for p in shelves if p.exists()]
+    listed = links(portal)
+    errors = [f"index.html: no link to {p.relative_to(library).as_posix()}" for p in shelves if p not in listed]
     notes = {json.loads(t.read_text())["dir_name"] for t in (root / NOTES).glob("*/topic.json")}
-    errors = []
     for shelf in shelves:
         found = links(shelf)
         rel = shelf.relative_to(library).as_posix()
@@ -179,9 +237,22 @@ def table(floor: dict[str, Any] | None, key: str) -> dict[str, int]:
     return {p: n for shelf in floor["shelves"].values() for p, n in shelf.get(key, {}).items()}
 
 
-def group_sums(source: dict[str, Any] | None, group: set[str]) -> tuple[int, int]:
+def shelf_dir(name: str) -> str:
+    return f"library/{name}/"
+
+
+def group_sums(source: dict[str, Any] | None, group: set[str]) -> tuple[int, int, int, int]:
     pages, figures, sized = (table(source, k) for k in TABLES)
-    return sum(pages.get(p, 0) for p in group), sum(figures.get(p, 0) + sized.get(p, 0) for p in group)
+    shelves = (source or {}).get("shelves", {})
+    whole = [shelves[p.split("/")[1]] for p in group if p.endswith("/") and p.count("/") == 2 and p.split("/")[1] in shelves]
+    whole = [e for e in whole if e["unit"] == "bytes"]
+    return (sum(pages.get(p, 0) for p in group), sum(figures.get(p, 0) + sized.get(p, 0) for p in group),
+            sum(e["files"] for e in whole), sum(e["total"] for e in whole))
+
+
+def normal(floor: dict[str, Any]) -> dict[str, Any]:
+    return {name: (e["unit"], e["files"], e["total"]) if e["unit"] == "bytes" else (e["unit"], *(e.get(k, {}) for k in TABLES))
+            for name, e in floor["shelves"].items()}
 
 
 def reference(base: dict[str, Any] | None, floor: dict[str, Any] | None) -> dict[str, Any]:
@@ -205,6 +276,8 @@ def compare(ref: dict[str, Any], now: dict[str, Any], sets: list[set[str]], grou
     for name, old in ref["shelves"].items():
         new = now.get(name)
         if old["unit"] == "bytes":
+            if shelf_dir(name) in grouped:
+                continue
             if new is None:
                 errors.append(f"{name}: shelf removed")
             elif new["files"] < old["files"] or new["total"] < old["total"]:
@@ -221,7 +294,7 @@ def compare(ref: dict[str, Any], now: dict[str, Any], sets: list[set[str]], grou
                     errors.append(f"{page}: shorter, {count} -> {got} {unit}")
     for group in sets:
         before, after = group_sums(group_ref, group), group_sums({"shelves": now}, group)
-        for label, b, a in (("words", before[0], after[0]), ("bytes", before[1], after[1])):
+        for label, b, a in zip(("words", "bytes", "files of whole shelves", "bytes of whole shelves"), before, after):
             if a < b:
                 errors.append(f"moved group {sorted(group)}: shorter, {b} -> {a} {label}")
     return errors
@@ -234,6 +307,8 @@ def lowered(base: dict[str, Any], floor: dict[str, Any], sets: list[set[str]]) -
     for name, entry in base["shelves"].items():
         have = mine.get(name)
         if entry["unit"] == "bytes":
+            if shelf_dir(name) in grouped:
+                continue
             if have is None or have["files"] < entry["files"] or have["total"] < entry["total"]:
                 errors.append(f"{FLOOR_REL}: byte shelf {name} lowered or dropped")
             continue
@@ -243,7 +318,7 @@ def lowered(base: dict[str, Any], floor: dict[str, Any], sets: list[set[str]]) -
                     errors.append(f"{FLOOR_REL}: {page} {key} lowered {count} -> {(have or {}).get(key, {}).get(page, 0)}")
     for group in sets:
         b, m = group_sums(base, group), group_sums(floor, group)
-        if m[0] < b[0] or m[1] < b[1]:
+        if any(x < y for x, y in zip(m, b)):
             errors.append(f"{FLOOR_REL}: moved group {sorted(group)} lowered {b} -> {m}")
     return errors
 
@@ -253,6 +328,10 @@ def raised(ref: dict[str, Any], now: dict[str, Any], grouped: set[str]) -> dict[
     for name in sorted(set(ref["shelves"]) | set(now)):
         old, new = ref["shelves"].get(name), now.get(name)
         unit = (old or new)["unit"]
+        if unit == "bytes" and shelf_dir(name) in grouped:
+            if new is not None:
+                shelves[name] = {"unit": unit, **{k: new[k] for k in ("files", "bytes", "total")}, **{k: {} for k in TABLES}}
+            continue
         if unit == "bytes":
             shelves[name] = {"unit": unit, **{k: max((old or {}).get(k, 0), (new or {}).get(k, 0)) for k in ("files", "bytes", "total")},
                              **{k: {} for k in TABLES}}
@@ -282,19 +361,21 @@ def run(args: argparse.Namespace) -> list[str]:
     else:
         floor = check_floor(json.loads(floor_path.read_bytes().decode("utf-8")), FLOOR_REL)
     sets = groups(active_moves(args.root, args.base))
+    grouped = set().union(*sets) if sets else set()
     units = {n: e["unit"] for f in (base, floor) if f for n, e in f["shelves"].items()}
+    if base is None:
+        base = raised({"shelves": {}}, measure_rev(args.root, args.base, units), set())
+        units = {**{n: e["unit"] for n, e in base["shelves"].items()}, **units}
     now = measure(args.root, units)
     ref = reference(base, floor)
-    errors = lowered(base, floor, sets) if base and floor else []
-    errors += compare(ref, now, sets, base or floor) + connections(args.root)
-    if sets and floor is not None and not args.raise_floor:
-        current = {k: table({"shelves": now}, k) for k in TABLES}
-        stale = sorted(p for g in sets for p in g for k in TABLES if table(floor, k).get(p) != current[k].get(p))
-        if stale:
-            errors.append(f"recorded moves are not in {FLOOR_REL}; run --raise-floor in the same commit ({', '.join(stale[:5])})")
+    errors = lowered(base, floor, sets) if floor else []
+    errors += compare(ref, now, sets, base) + connections(args.root)
+    expected = raised(ref, now, grouped)
+    if floor is not None and not args.raise_floor and normal(expected) != normal(floor):
+        changed = sorted(n for n in set(normal(expected)) | set(normal(floor)) if normal(expected).get(n) != normal(floor).get(n))
+        errors.append(f"library changed but {FLOOR_REL} was not raised; run --raise-floor in the same commit ({', '.join(changed[:6])})")
     if not errors and (args.raise_floor or floor is None):
-        grouped = set().union(*sets) if sets else set()
-        floor_path.write_text(json.dumps(raised(ref, now, grouped), indent=1) + "\n")
+        floor_path.write_text(json.dumps(expected, indent=1) + "\n")
     return errors
 
 

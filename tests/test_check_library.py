@@ -219,6 +219,71 @@ class LibraryFloorTests(unittest.TestCase):
                    '<h2 id="full-references">Full references</h2><a href="../electronics/00-contents.html">E</a>')
         self.assertEqual(cl.connections(self.root), [])
 
+    def test_growth_that_was_not_raised_fails_so_it_cannot_be_deleted_later(self) -> None:
+        self.write(ASM, text(400))
+        self.write(PART, text(100))
+        self.assertEqual(self.gate(), 1)
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.integrate()
+        self.write(ASM, text(100))
+        self.remove(PART)
+        self.assertEqual(self.gate(), 1)
+
+    def test_every_shelf_must_be_linked_from_the_library_index(self) -> None:
+        self.write("library/index.html", '<a href="electronics/00-contents.html">E</a>')
+        self.write("library/electronics/00-contents.html", '<a href="../index.html">Library</a>')
+        errors = cl.connections(self.root)
+        self.assertTrue(any("no link to assembly-reference/index.html" in e for e in errors), errors)
+
+    def test_a_byte_shelf_can_be_renamed_with_a_shelf_move(self) -> None:
+        big = "library/big-reference"
+        for i in range(3):
+            self.write(f"{big}/p{i}.html", text(300, "ldr"))
+        limit = cl.WORD_SHELF_MAX
+        cl.WORD_SHELF_MAX = 10
+        try:
+            self.assertEqual(self.gate("--raise-floor"), 0)
+            self.assertEqual(self.floor()["shelves"]["big-reference"]["unit"], "bytes")
+            self.integrate()
+            self.git("mv", big, "library/large-reference")
+            self.assertEqual(self.gate("--raise-floor"), 1)
+            self.moves(([f"{big}/"], ["library/large-reference/"]))
+            self.assertEqual(self.gate("--raise-floor"), 0)
+            self.integrate()
+            self.assertEqual(self.gate(), 0)
+            self.write("library/large-reference/p0.html", text(1))
+            self.assertEqual(self.gate(), 1)
+        finally:
+            cl.WORD_SHELF_MAX = limit
+
+    def test_the_first_floor_cannot_be_weaker_than_main(self) -> None:
+        self.git("checkout", "-q", "main")
+        self.git("rm", "-q", cl.FLOOR_REL)
+        self.git("commit", "-qm", "no floor")
+        self.git("checkout", "-q", "-B", "cand")
+        self.remove(cl.FLOOR_REL) if (self.root / cl.FLOOR_REL).exists() else None
+        self.write(ASM, text(10))
+        self.assertEqual(self.gate("--init"), 1)
+        self.write(ASM, text(100))
+        self.assertEqual(self.gate("--init"), 0)
+
+    def test_builder_exemption_only_covers_src_folders(self) -> None:
+        self.write("library/python-reference/example.py", "print('x')\n" * 50)
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.integrate()
+        self.write("library/python-reference/example.py", "")
+        self.assertEqual(self.gate(), 1)
+
+    def test_nested_svg_and_data_images_count_as_figures(self) -> None:
+        nested = text(50) + '<svg><svg><path d="M0"/></svg>' + '<path d="M1 1"/>' * 80 + '</svg><img src="data:image/png;base64,AAAA"/>'
+        self.write(FIG, nested)
+        self.assertEqual(self.gate("--raise-floor"), 0)
+        self.integrate()
+        self.write(FIG, nested.replace('<path d="M1 1"/>' * 80, ""))
+        self.assertEqual(self.gate(), 1)
+        self.write(FIG, nested.replace('<img src="data:image/png;base64,AAAA"/>', ""))
+        self.assertEqual(self.gate(), 1)
+
     def test_the_repository_library_meets_its_floor(self) -> None:
         self.assertEqual(cl.main(["--root", str(ROOT)]), 0)
 

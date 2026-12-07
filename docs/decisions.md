@@ -264,19 +264,20 @@ The owner asked for a way for the three peers to ping each other in real time ac
 1. **Never shorter.** No change may remove, condense or summarise library content: no page, section, explanation, worked example, code listing, assembly source, figure, quiz or exam. A rewrite or split must keep everything the old version taught. Content may move between files, or between shelves, only when the move is recorded, and the moved text is never less than before. Only the owner can approve a removal, in their own words, and it is recorded in this file first.
 2. **Arm Reference parity.** Every shelf other than electronics uses the Arm Reference layout through `library/reference_layout.py`: the same shell, navigation, search, page structure and offline behaviour as the Arm, C, C++, Go and Rust shelves. It also reaches the Arm Reference's depth: the complete documentation of its subject, page for page, not a summary. A subject with several manuals imports each one. Where no licensed upstream exists, original pages are written to the same depth and the reason is recorded in `library/INVENTORY.md`.
 3. **Licensed sources only.** Each import is pinned in `library/books.lock` with its licence and checksum, like the existing imports.
-4. **Gate.** `tools/check_library.py` compares every tracked library file with `library/content-floor.json`. That floor must be a valid, non-empty floor and can never be lower than the one on `main`, and the base revision must resolve. The gate fails in any of these cases:
+4. **Gate.** `tools/check_library.py` compares every tracked library file with `library/content-floor.json`. That floor must be valid and non-empty, and never lower than the one on `main`; while `main` has no floor, the gate measures `main`'s files instead. The base revision must resolve. Every commit that changes the library raises the floor with `--raise-floor`, so new content is protected from the moment it lands. The gate fails in any of these cases:
    - a word-counted page or assembly source disappears or loses even one word;
-   - a page's inline figures (`<svg>` drawings and embedded 3D models) lose a byte;
-   - a code listing, standalone figure or data file disappears or loses a byte (only builder scripts and lockfiles at a shelf's top level are exempt; the pages they build are counted);
+   - a page's figures (inline `<svg>` drawings, embedded 3D models and scripts, and `data:` images) lose a byte;
+   - a code listing, standalone figure or data file disappears or loses a byte (only `.py` and `.lock` files directly inside a `*-src` builder folder or at the library's top level are exempt; the pages they build are counted);
    - a library file is a symbolic link;
-   - a shelf has no link back to the library;
+   - the library changed but the floor was not raised;
+   - `library/index.html` does not link every shelf, or a shelf has no link back to the library;
    - a note shelf page lacks its Full references, or a note shelf index lacks the full directory.
 
-   **Moves.** A move is recorded in `library/content-moves.json` with a reason, in the same commit that raises the floor with `--raise-floor`. Moves that share a page are checked as one group. The group's words and bytes, counted from `main`'s floor including pages moved away, must not drop. A move applies only to the change that records it: once `main` contains it, its pages are checked one by one again.
+   **Moves.** A move is recorded in `library/content-moves.json` with a reason, in the same commit that raises the floor. A whole byte-counted shelf is named as `library/<name>/`. Moves that share a page are checked as one group. The group's words, bytes, and whole-shelf files and bytes, counted from `main` including pages moved away, must not drop. A move applies only to the change that records it: once `main` contains it, its pages are checked one by one again. Sums cannot tell prose from filler, so the Goldfish reviewer reads the diff of every recorded move.
 
    **Units.** Each shelf keeps the unit it started with. The three largest imports (`arm-reference` output, `cpp-reference` and `rust-reference`) are guarded only by file count and total bytes. Changes to them must come from rerunning their pinned importer, and the Goldfish reviewer diffs them.
 
-   **Floor file.** A missing floor fails the gate; only `--init`, run when `main` has no floor, writes a new one. The floor only rises, except that recorded moves reset their own pages within the group total.
+   **Floor file.** A missing floor fails the gate; only `--init`, run while `main` has no floor, writes a new one, and never below `main`'s files. The floor only rises, except that recorded moves reset their own pages within the group total.
 
    Every peer runs the gate with the others before review and integration. A Goldfish reviewer blocks any candidate that fails it, lowers the floor, or records a move that drops text.
 5. **Queue.** The parity work is the `P0` row `phase-25-library-arm-parity` in [PROGRESS.md](PROGRESS.md), claimable one shelf at a time.
