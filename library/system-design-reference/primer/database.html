@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Database</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../system-design-reference/index.html">System Design</a><a href="index.html">Primer</a><span class="grow"></span><a href="application-layer.html">← previous</a><a href="cache.html">next →</a></header>
+<main>
+<h1>Database</h1>
+
+<figure><img src="images/Xkm5CXz.png" alt="Source: Scaling up to your first 10 million users https://www.youtube.com/watch?v=kKjm4ehYiMs"/><figcaption>Source: Scaling up to your first 10 million users <span class="url">https://www.youtube.com/watch?v=kKjm4ehYiMs</span></figcaption></figure>
+<h3 id="relational-database-management-system-rdbms">Relational database management system (RDBMS)</h3>
+<p>A relational database like SQL is a collection of data items organized in tables.</p>
+<p><strong>ACID</strong> is a set of properties of relational database transactions (<span class="url">https://en.wikipedia.org/wiki/Database_transaction</span>).</p>
+<ul><li><strong>Atomicity</strong> - Each transaction is all or nothing</li><li><strong>Consistency</strong> - Any transaction will bring the database from one valid state to another</li><li><strong>Isolation</strong> - Executing transactions concurrently has the same results as if the transactions were executed serially</li><li><strong>Durability</strong> - Once a transaction has been committed, it will remain so</li></ul>
+<p>There are many techniques to scale a relational database: <strong>master-slave replication</strong>, <strong>master-master replication</strong>, <strong>federation</strong>, <strong>sharding</strong>, <strong>denormalization</strong>, and <strong>SQL tuning</strong>.</p>
+<h4 id="master-slave-replication">Master-slave replication</h4>
+<p>The master serves reads and writes, replicating writes to one or more slaves, which serve only reads.  Slaves can also replicate to additional slaves in a tree-like fashion.  If the master goes offline, the system can continue to operate in read-only mode until a slave is promoted to a master or a new master is provisioned.</p>
+<figure><img src="images/C9ioGtn.png" alt="Source: Scalability, availability, stability, patterns http://www.slideshare.net/jboner/scalability-availability-stability-patterns/"/><figcaption>Source: Scalability, availability, stability, patterns <span class="url">http://www.slideshare.net/jboner/scalability-availability-stability-patterns/</span></figcaption></figure>
+<h5 id="disadvantage-s-master-slave-replication">Disadvantage(s): master-slave replication</h5>
+<ul><li>Additional logic is needed to promote a slave to a master.</li><li>See <a href="database.html#disadvantage-s-replication">Disadvantage(s): replication</a> for points related to <strong>both</strong> master-slave and master-master.</li></ul>
+<h4 id="master-master-replication">Master-master replication</h4>
+<p>Both masters serve reads and writes and coordinate with each other on writes.  If either master goes down, the system can continue to operate with both reads and writes.</p>
+<figure><img src="images/krAHLGg.png" alt="Source: Scalability, availability, stability, patterns http://www.slideshare.net/jboner/scalability-availability-stability-patterns/"/><figcaption>Source: Scalability, availability, stability, patterns <span class="url">http://www.slideshare.net/jboner/scalability-availability-stability-patterns/</span></figcaption></figure>
+<h5 id="disadvantage-s-master-master-replication">Disadvantage(s): master-master replication</h5>
+<ul><li>You'll need a load balancer or you'll need to make changes to your application logic to determine where to write.</li><li>Most master-master systems are either loosely consistent (violating ACID) or have increased write latency due to synchronization.</li><li>Conflict resolution comes more into play as more write nodes are added and as latency increases.</li><li>See <a href="database.html#disadvantage-s-replication">Disadvantage(s): replication</a> for points related to <strong>both</strong> master-slave and master-master.</li></ul>
+<h5 id="disadvantage-s-replication">Disadvantage(s): replication</h5>
+<ul><li>There is a potential for loss of data if the master fails before any newly written data can be replicated to other nodes.</li><li>Writes are replayed to the read replicas.  If there are a lot of writes, the read replicas can get bogged down with replaying writes and can't do as many reads.</li><li>The more read slaves, the more you have to replicate, which leads to greater replication lag.</li><li>On some systems, writing to the master can spawn multiple threads to write in parallel, whereas read replicas only support writing sequentially with a single thread.</li><li>Replication adds more hardware and additional complexity.</li></ul>
+<h5 id="source-s-and-further-reading-replication">Source(s) and further reading: replication</h5>
+<ul><li>Scalability, availability, stability, patterns (<span class="url">http://www.slideshare.net/jboner/scalability-availability-stability-patterns/</span>)</li><li>Multi-master replication (<span class="url">https://en.wikipedia.org/wiki/Multi-master_replication</span>)</li></ul>
+<h4 id="federation">Federation</h4>
+<figure><img src="images/U3qV33e.png" alt="Source: Scaling up to your first 10 million users https://www.youtube.com/watch?v=kKjm4ehYiMs"/><figcaption>Source: Scaling up to your first 10 million users <span class="url">https://www.youtube.com/watch?v=kKjm4ehYiMs</span></figcaption></figure>
+<p>Federation (or functional partitioning) splits up databases by function.  For example, instead of a single, monolithic database, you could have three databases: <strong>forums</strong>, <strong>users</strong>, and <strong>products</strong>, resulting in less read and write traffic to each database and therefore less replication lag.  Smaller databases result in more data that can fit in memory, which in turn results in more cache hits due to improved cache locality.  With no single central master serializing writes you can write in parallel, increasing throughput.</p>
+<h5 id="disadvantage-s-federation">Disadvantage(s): federation</h5>
+<ul><li>Federation is not effective if your schema requires huge functions or tables.</li><li>You'll need to update your application logic to determine which database to read and write.</li><li>Joining data from two databases is more complex with a server link (<span class="url">http://stackoverflow.com/questions/5145637/querying-data-by-joining-two-tables-in-two-database-on-different-servers</span>).</li><li>Federation adds more hardware and additional complexity.</li></ul>
+<h5 id="source-s-and-further-reading-federation">Source(s) and further reading: federation</h5>
+<ul><li>Scaling up to your first 10 million users (<span class="url">https://www.youtube.com/watch?v=kKjm4ehYiMs</span>)</li></ul>
+<h4 id="sharding">Sharding</h4>
+<figure><img src="images/wU8x5Id.png" alt="Source: Scalability, availability, stability, patterns http://www.slideshare.net/jboner/scalability-availability-stability-patterns/"/><figcaption>Source: Scalability, availability, stability, patterns <span class="url">http://www.slideshare.net/jboner/scalability-availability-stability-patterns/</span></figcaption></figure>
+<p>Sharding distributes data across different databases such that each database can only manage a subset of the data.  Taking a users database as an example, as the number of users increases, more shards are added to the cluster.</p>
+<p>Similar to the advantages of <a href="database.html#federation">federation</a>, sharding results in less read and write traffic, less replication, and more cache hits.  Index size is also reduced, which generally improves performance with faster queries.  If one shard goes down, the other shards are still operational, although you'll want to add some form of replication to avoid data loss.  Like federation, there is no single central master serializing writes, allowing you to write in parallel with increased throughput.</p>
+<p>Common ways to shard a table of users is either through the user's last name initial or the user's geographic location.</p>
+<h5 id="disadvantage-s-sharding">Disadvantage(s): sharding</h5>
+<ul><li>You'll need to update your application logic to work with shards, which could result in complex SQL queries.</li><li>Data distribution can become lopsided in a shard.  For example, a set of power users on a shard could result in increased load to that shard compared to others.
+<ul><li>Rebalancing adds additional complexity.  A sharding function based on consistent hashing (<span class="url">http://www.paperplanes.de/2011/12/9/the-magic-of-consistent-hashing.html</span>) can reduce the amount of transferred data.</li></ul></li><li>Joining data from multiple shards is more complex.</li><li>Sharding adds more hardware and additional complexity.</li></ul>
+<h5 id="source-s-and-further-reading-sharding">Source(s) and further reading: sharding</h5>
+<ul><li>The coming of the shard (<span class="url">http://highscalability.com/blog/2009/8/6/an-unorthodox-approach-to-database-design-the-coming-of-the.html</span>)</li><li>Shard database architecture (<span class="url">https://en.wikipedia.org/wiki/Shard_(database_architecture</span>))</li><li>Consistent hashing (<span class="url">http://www.paperplanes.de/2011/12/9/the-magic-of-consistent-hashing.html</span>)</li></ul>
+<h4 id="denormalization">Denormalization</h4>
+<p>Denormalization attempts to improve read performance at the expense of some write performance.  Redundant copies of the data are written in multiple tables to avoid expensive joins.  Some RDBMS such as PostgreSQL (<span class="url">https://en.wikipedia.org/wiki/PostgreSQL</span>) and Oracle support materialized views (<span class="url">https://en.wikipedia.org/wiki/Materialized_view</span>) which handle the work of storing redundant information and keeping redundant copies consistent.</p>
+<p>Once data becomes distributed with techniques such as <a href="database.html#federation">federation</a> and <a href="database.html#sharding">sharding</a>, managing joins across data centers further increases complexity.  Denormalization might circumvent the need for such complex joins.</p>
+<p>In most systems, reads can heavily outnumber writes 100:1 or even 1000:1.  A read resulting in a complex database join can be very expensive, spending a significant amount of time on disk operations.</p>
+<h5 id="disadvantage-s-denormalization">Disadvantage(s): denormalization</h5>
+<ul><li>Data is duplicated.</li><li>Constraints can help redundant copies of information stay in sync, which increases complexity of the database design.</li><li>A denormalized database under heavy write load might perform worse than its normalized counterpart.</li></ul>
+<h5 id="source-s-and-further-reading-denormalization">Source(s) and further reading: denormalization</h5>
+<ul><li>Denormalization (<span class="url">https://en.wikipedia.org/wiki/Denormalization</span>)</li></ul>
+<h4 id="sql-tuning">SQL tuning</h4>
+<p>SQL tuning is a broad topic and many books (<span class="url">https://www.amazon.com/s/ref=nb_sb_noss_2?url=search-alias%3Daps&amp;field-keywords=sql+tuning</span>) have been written as reference.</p>
+<p>It's important to <strong>benchmark</strong> and <strong>profile</strong> to simulate and uncover bottlenecks.</p>
+<ul><li><strong>Benchmark</strong> - Simulate high-load situations with tools such as ab (<span class="url">http://httpd.apache.org/docs/2.2/programs/ab.html</span>).</li><li><strong>Profile</strong> - Enable tools such as the slow query log (<span class="url">http://dev.mysql.com/doc/refman/5.7/en/slow-query-log.html</span>) to help track performance issues.</li></ul>
+<p>Benchmarking and profiling might point you to the following optimizations.</p>
+<h5 id="tighten-up-the-schema">Tighten up the schema</h5>
+<ul><li>MySQL dumps to disk in contiguous blocks for fast access.</li><li>Use <code>CHAR</code> instead of <code>VARCHAR</code> for fixed-length fields.
+<ul><li><code>CHAR</code> effectively allows for fast, random access, whereas with <code>VARCHAR</code>, you must find the end of a string before moving onto the next one.</li></ul></li><li>Use <code>TEXT</code> for large blocks of text such as blog posts.  <code>TEXT</code> also allows for boolean searches.  Using a <code>TEXT</code> field results in storing a pointer on disk that is used to locate the text block.</li><li>Use <code>INT</code> for larger numbers up to 2^32 or 4 billion.</li><li>Use <code>DECIMAL</code> for currency to avoid floating point representation errors.</li><li>Avoid storing large <code>BLOBS</code>, store the location of where to get the object instead.</li><li><code>VARCHAR(255)</code> is the largest number of characters that can be counted in an 8 bit number, often maximizing the use of a byte in some RDBMS.</li><li>Set the <code>NOT NULL</code> constraint where applicable to improve search performance (<span class="url">http://stackoverflow.com/questions/1017239/how-do-null-values-affect-performance-in-a-database-search</span>).</li></ul>
+<h5 id="use-good-indices">Use good indices</h5>
+<ul><li>Columns that you are querying (<code>SELECT</code>, <code>GROUP BY</code>, <code>ORDER BY</code>, <code>JOIN</code>) could be faster with indices.</li><li>Indices are usually represented as self-balancing B-tree (<span class="url">https://en.wikipedia.org/wiki/B-tree</span>) that keeps data sorted and allows searches, sequential access, insertions, and deletions in logarithmic time.</li><li>Placing an index can keep the data in memory, requiring more space.</li><li>Writes could also be slower since the index also needs to be updated.</li><li>When loading large amounts of data, it might be faster to disable indices, load the data, then rebuild the indices.</li></ul>
+<h5 id="avoid-expensive-joins">Avoid expensive joins</h5>
+<ul><li><a href="database.html#denormalization">Denormalize</a> where performance demands it.</li></ul>
+<h5 id="partition-tables">Partition tables</h5>
+<ul><li>Break up a table by putting hot spots in a separate table to help keep it in memory.</li></ul>
+<h5 id="tune-the-query-cache">Tune the query cache</h5>
+<ul><li>In some cases, the query cache (<span class="url">https://dev.mysql.com/doc/refman/5.7/en/query-cache.html</span>) could lead to performance issues (<span class="url">https://www.percona.com/blog/2016/10/12/mysql-5-7-performance-tuning-immediately-after-installation/</span>).</li></ul>
+<h5 id="source-s-and-further-reading-sql-tuning">Source(s) and further reading: SQL tuning</h5>
+<ul><li>Tips for optimizing MySQL queries (<span class="url">http://aiddroid.com/10-tips-optimizing-mysql-queries-dont-suck/</span>)</li><li>Is there a good reason i see VARCHAR(255) used so often? (<span class="url">http://stackoverflow.com/questions/1217466/is-there-a-good-reason-i-see-varchar255-used-so-often-as-opposed-to-another-l</span>)</li><li>How do null values affect performance? (<span class="url">http://stackoverflow.com/questions/1017239/how-do-null-values-affect-performance-in-a-database-search</span>)</li><li>Slow query log (<span class="url">http://dev.mysql.com/doc/refman/5.7/en/slow-query-log.html</span>)</li></ul>
+<h3 id="nosql">NoSQL</h3>
+<p>NoSQL is a collection of data items represented in a <strong>key-value store</strong>, <strong>document store</strong>, <strong>wide column store</strong>, or a <strong>graph database</strong>.  Data is denormalized, and joins are generally done in the application code.  Most NoSQL stores lack true ACID transactions and favor <a href="consistency-patterns.html#eventual-consistency">eventual consistency</a>.</p>
+<p><strong>BASE</strong> is often used to describe the properties of NoSQL databases.  In comparison with the <a href="availability-vs-consistency.html#cap-theorem">CAP Theorem</a>, BASE chooses availability over consistency.</p>
+<ul><li><strong>Basically available</strong> - the system guarantees availability.</li><li><strong>Soft state</strong> - the state of the system may change over time, even without input.</li><li><strong>Eventual consistency</strong> - the system will become consistent over a period of time, given that the system doesn't receive input during that period.</li></ul>
+<p>In addition to choosing between <a href="database.html#sql-or-nosql">SQL or NoSQL</a>, it is helpful to understand which type of NoSQL database best fits your use case(s).  We'll review <strong>key-value stores</strong>, <strong>document stores</strong>, <strong>wide column stores</strong>, and <strong>graph databases</strong> in the next section.</p>
+<h4 id="key-value-store">Key-value store</h4>
+<div class="note"><p>Abstraction: hash table</p></div>
+<p>A key-value store generally allows for O(1) reads and writes and is often backed by memory or SSD.  Data stores can maintain keys in lexicographic order (<span class="url">https://en.wikipedia.org/wiki/Lexicographical_order</span>), allowing efficient retrieval of key ranges.  Key-value stores can allow for storing of metadata with a value.</p>
+<p>Key-value stores provide high performance and are often used for simple data models or for rapidly-changing data, such as an in-memory cache layer.  Since they offer only a limited set of operations, complexity is shifted to the application layer if additional operations are needed.</p>
+<p>A key-value store is the basis for more complex systems such as a document store, and in some cases, a graph database.</p>
+<h5 id="source-s-and-further-reading-key-value-store">Source(s) and further reading: key-value store</h5>
+<ul><li>Key-value database (<span class="url">https://en.wikipedia.org/wiki/Key-value_database</span>)</li><li>Disadvantages of key-value stores (<span class="url">http://stackoverflow.com/questions/4056093/what-are-the-disadvantages-of-using-a-key-value-table-over-nullable-columns-or</span>)</li><li>Redis architecture (<span class="url">http://qnimate.com/overview-of-redis-architecture/</span>)</li><li>Memcached architecture (<span class="url">https://adayinthelifeof.nl/2011/02/06/memcache-internals/</span>)</li></ul>
+<h4 id="document-store">Document store</h4>
+<div class="note"><p>Abstraction: key-value store with documents stored as values</p></div>
+<p>A document store is centered around documents (XML, JSON, binary, etc), where a document stores all information for a given object.  Document stores provide APIs or a query language to query based on the internal structure of the document itself.  <em>Note, many key-value stores include features for working with a value's metadata, blurring the lines between these two storage types.</em></p>
+<p>Based on the underlying implementation, documents are organized by collections, tags, metadata, or directories.  Although documents can be organized or grouped together, documents may have fields that are completely different from each other.</p>
+<p>Some document stores like MongoDB (<span class="url">https://www.mongodb.com/mongodb-architecture</span>) and CouchDB (<span class="url">https://blog.couchdb.org/2016/08/01/couchdb-2-0-architecture/</span>) also provide a SQL-like language to perform complex queries.  DynamoDB (<span class="url">http://www.read.seas.harvard.edu/~kohler/class/cs239-w08/decandia07dynamo.pdf</span>) supports both key-values and documents.</p>
+<p>Document stores provide high flexibility and are often used for working with occasionally changing data.</p>
+<h5 id="source-s-and-further-reading-document-store">Source(s) and further reading: document store</h5>
+<ul><li>Document-oriented database (<span class="url">https://en.wikipedia.org/wiki/Document-oriented_database</span>)</li><li>MongoDB architecture (<span class="url">https://www.mongodb.com/mongodb-architecture</span>)</li><li>CouchDB architecture (<span class="url">https://blog.couchdb.org/2016/08/01/couchdb-2-0-architecture/</span>)</li><li>Elasticsearch architecture (<span class="url">https://www.elastic.co/blog/found-elasticsearch-from-the-bottom-up</span>)</li></ul>
+<h4 id="wide-column-store">Wide column store</h4>
+<figure><img src="images/n16iOGk.png" alt="Source: SQL &amp;amp; NoSQL, a brief history http://blog.grio.com/2015/11/sql-nosql-a-brief-history.html"/><figcaption>Source: SQL &amp; NoSQL, a brief history <span class="url">http://blog.grio.com/2015/11/sql-nosql-a-brief-history.html</span></figcaption></figure>
+<div class="note"><p>Abstraction: nested map <code>ColumnFamily&lt;RowKey, Columns&lt;ColKey, Value, Timestamp&gt;&gt;</code></p></div>
+<p>A wide column store's basic unit of data is a column (name/value pair).  A column can be grouped in column families (analogous to a SQL table).  Super column families further group column families.  You can access each column independently with a row key, and columns with the same row key form a row.  Each value contains a timestamp for versioning and for conflict resolution.</p>
+<p>Google introduced Bigtable (<span class="url">http://www.read.seas.harvard.edu/~kohler/class/cs239-w08/chang06bigtable.pdf</span>) as the first wide column store, which influenced the open-source HBase (<span class="url">https://www.edureka.co/blog/hbase-architecture/</span>) often-used in the Hadoop ecosystem, and Cassandra (<span class="url">http://docs.datastax.com/en/cassandra/3.0/cassandra/architecture/archIntro.html</span>) from Facebook.  Stores such as BigTable, HBase, and Cassandra maintain keys in lexicographic order, allowing efficient retrieval of selective key ranges.</p>
+<p>Wide column stores offer high availability and high scalability.  They are often used for very large data sets.</p>
+<h5 id="source-s-and-further-reading-wide-column-store">Source(s) and further reading: wide column store</h5>
+<ul><li>SQL &amp; NoSQL, a brief history (<span class="url">http://blog.grio.com/2015/11/sql-nosql-a-brief-history.html</span>)</li><li>Bigtable architecture (<span class="url">http://www.read.seas.harvard.edu/~kohler/class/cs239-w08/chang06bigtable.pdf</span>)</li><li>HBase architecture (<span class="url">https://www.edureka.co/blog/hbase-architecture/</span>)</li><li>Cassandra architecture (<span class="url">http://docs.datastax.com/en/cassandra/3.0/cassandra/architecture/archIntro.html</span>)</li></ul>
+<h4 id="graph-database">Graph database</h4>
+<figure><img src="images/fNcl65g.png" alt="Source: Graph database https://en.wikipedia.org/wiki/File:GraphDatabase_PropertyGraph.png"/><figcaption>Source: Graph database <span class="url">https://en.wikipedia.org/wiki/File:GraphDatabase_PropertyGraph.png</span></figcaption></figure>
+<div class="note"><p>Abstraction: graph</p></div>
+<p>In a graph database, each node is a record and each arc is a relationship between two nodes.  Graph databases are optimized to represent complex relationships with many foreign keys or many-to-many relationships.</p>
+<p>Graphs databases offer high performance for data models with complex relationships, such as a social network.  They are relatively new and are not yet widely-used; it might be more difficult to find development tools and resources.  Many graphs can only be accessed with <a href="communication.html#representational-state-transfer-rest">REST APIs</a>.</p>
+<h5 id="source-s-and-further-reading-graph">Source(s) and further reading: graph</h5>
+<ul><li>Graph database (<span class="url">https://en.wikipedia.org/wiki/Graph_database</span>)</li><li>Neo4j (<span class="url">https://neo4j.com/</span>)</li><li>FlockDB (<span class="url">https://blog.twitter.com/2010/introducing-flockdb</span>)</li></ul>
+<h4 id="source-s-and-further-reading-nosql">Source(s) and further reading: NoSQL</h4>
+<ul><li>Explanation of base terminology (<span class="url">http://stackoverflow.com/questions/3342497/explanation-of-base-terminology</span>)</li><li>NoSQL databases a survey and decision guidance (<span class="url">https://medium.com/baqend-blog/nosql-databases-a-survey-and-decision-guidance-ea7823a822d#.wskogqenq</span>)</li><li>Scalability (<span class="url">https://web.archive.org/web/20220602114024/https://www.lecloud.net/post/7994751381/scalability-for-dummies-part-2-database</span>)</li><li>Introduction to NoSQL (<span class="url">https://www.youtube.com/watch?v=qI_g07C_Q5I</span>)</li><li>NoSQL patterns (<span class="url">http://horicky.blogspot.com/2009/11/nosql-patterns.html</span>)</li></ul>
+<h3 id="sql-or-nosql">SQL or NoSQL</h3>
+<figure><img src="images/wXGqG5f.png" alt="Source: Transitioning from RDBMS to NoSQL https://www.infoq.com/articles/Transition-RDBMS-NoSQL/"/><figcaption>Source: Transitioning from RDBMS to NoSQL <span class="url">https://www.infoq.com/articles/Transition-RDBMS-NoSQL/</span></figcaption></figure>
+<p>Reasons for <strong>SQL</strong>:</p>
+<ul><li>Structured data</li><li>Strict schema</li><li>Relational data</li><li>Need for complex joins</li><li>Transactions</li><li>Clear patterns for scaling</li><li>More established: developers, community, code, tools, etc</li><li>Lookups by index are very fast</li></ul>
+<p>Reasons for <strong>NoSQL</strong>:</p>
+<ul><li>Semi-structured data</li><li>Dynamic or flexible schema</li><li>Non-relational data</li><li>No need for complex joins</li><li>Store many TB (or PB) of data</li><li>Very data intensive workload</li><li>Very high throughput for IOPS</li></ul>
+<p>Sample data well-suited for NoSQL:</p>
+<ul><li>Rapid ingest of clickstream and log data</li><li>Leaderboard or scoring data</li><li>Temporary data, such as a shopping cart</li><li>Frequently accessed ('hot') tables</li><li>Metadata/lookup tables</li></ul>
+<h5 id="source-s-and-further-reading-sql-or-nosql">Source(s) and further reading: SQL or NoSQL</h5>
+<ul><li>Scaling up to your first 10 million users (<span class="url">https://www.youtube.com/watch?v=kKjm4ehYiMs</span>)</li><li>SQL vs NoSQL differences (<span class="url">https://www.sitepoint.com/sql-vs-nosql-differences/</span>)</li></ul>
+<nav class="pager"><a href="application-layer.html">← Application layer</a><a href="cache.html">Cache →</a></nav>
+<footer>The System Design Primer by Donne Martin, licensed under CC BY 4.0. Imported unchanged in substance from revision <code>ae9bbd7b0</code> by <code>library/system-design-src/build.py</code>.</footer>
+</main>
+</body>
+</html>

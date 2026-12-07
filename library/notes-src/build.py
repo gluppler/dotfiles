@@ -310,6 +310,14 @@ def build():
             sid = slug(sec['heading'])
             items = ''.join(f'<li><a href="{attr(p["file"][:-3] + ".html")}">{esc(p["title"])}</a></li>' for p in sec['pages'])
             sec_html.append(f'<h2 id="{attr(sid)}">{esc(sec["heading"])}</h2><ul>{items}</ul>')
+        imports = []
+        for imp in meta.get('imports', []):
+            target = f"{dname}/{imp['dir']}/index.html"
+            if not os.path.exists(os.path.join(LIBRARY, target)):
+                raise ValueError(f'{dname}/index.html: imported manual {target} does not exist; run {imp["builder"]}')
+            imports.append(f'<li><a href="{attr(imp["dir"] + "/index.html")}">{esc(imp["title"])}</a> <span class="lede">{esc(imp["lede"])}</span></li>')
+        if imports:
+            sec_html.insert(0, f'<h2 id="imported-manuals">Imported manuals</h2><ul>{"".join(imports)}</ul>')
         bar = f'<a class="site" href="../index.html">Library</a><span class="grow"></span>'
         idx_out = f'{dname}/index.html'
         related_html = link_list('Full references', RELATED[meta['id']], idx_out) if RELATED.get(meta['id']) else ''
@@ -384,6 +392,7 @@ def build():
 
 
 def find_stale(managed_dirs, pages):
+    imported = tuple(f"{m['dir_name']}/{imp['dir']}/" for _, m in load_topics() for imp in m.get('imports', []))
     stale = []
     for d in managed_dirs:
         dpath = os.path.join(LIBRARY, d)
@@ -393,7 +402,7 @@ def find_stale(managed_dirs, pages):
             for fn in fns:
                 if fn.endswith('.html'):
                     rel = os.path.relpath(os.path.join(root_dir, fn), LIBRARY).replace(os.sep, '/')
-                    if rel not in pages:
+                    if rel not in pages and not rel.startswith(imported):
                         stale.append(rel)
     return sorted(stale)
 

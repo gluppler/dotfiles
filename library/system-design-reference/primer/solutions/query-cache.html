@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Design a key-value cache to save the results of the most recent web server queries</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../../../index.html">Library</a><a href="../../system-design-reference/index.html">System Design</a><a href="../index.html">Primer</a><span class="grow"></span><a href="social-graph.html">← previous</a><a href="sales-rank.html">next →</a></header>
+<main>
+<h1>Design a key-value cache to save the results of the most recent web server queries</h1>
+<ul class="toc"><li><a href="#step-1-outline-use-cases-and-constraints">Step 1: Outline use cases and constraints</a></li><li><a href="#step-2-create-a-high-level-design">Step 2: Create a high level design</a></li><li><a href="#step-3-design-core-components">Step 3: Design core components</a></li><li><a href="#step-4-scale-the-design">Step 4: Scale the design</a></li><li><a href="#additional-talking-points">Additional talking points</a></li></ul>
+<p><em>Note: This document links directly to relevant areas found in the system design topics (<span class="url">https://github.com/donnemartin/system-design-primer#index-of-system-design-topics</span>) to avoid duplication.  Refer to the linked content for general talking points, tradeoffs, and alternatives.</em></p>
+<h2 id="step-1-outline-use-cases-and-constraints">Step 1: Outline use cases and constraints</h2>
+<div class="note"><p>Gather requirements and scope the problem. Ask questions to clarify use cases and constraints. Discuss assumptions.</p></div>
+<p>Without an interviewer to address clarifying questions, we'll define some use cases and constraints.</p>
+<h3 id="use-cases">Use cases</h3>
+<h4 id="we-ll-scope-the-problem-to-handle-only-the-following-use-cases">We'll scope the problem to handle only the following use cases</h4>
+<ul><li><strong>User</strong> sends a search request resulting in a cache hit</li><li><strong>User</strong> sends a search request resulting in a cache miss</li><li><strong>Service</strong> has high availability</li></ul>
+<h3 id="constraints-and-assumptions">Constraints and assumptions</h3>
+<h4 id="state-assumptions">State assumptions</h4>
+<ul><li>Traffic is not evenly distributed
+<ul><li>Popular queries should almost always be in the cache</li><li>Need to determine how to expire/refresh</li></ul></li><li>Serving from cache requires fast lookups</li><li>Low latency between machines</li><li>Limited memory in cache
+<ul><li>Need to determine what to keep/remove</li><li>Need to cache millions of queries</li></ul></li><li>10 million users</li><li>10 billion queries per month</li></ul>
+<h4 id="calculate-usage">Calculate usage</h4>
+<p><strong>Clarify with your interviewer if you should run back-of-the-envelope usage calculations.</strong></p>
+<ul><li>Cache stores ordered list of key: query, value: results
+<ul><li><code>query</code> - 50 bytes</li><li><code>title</code> - 20 bytes</li><li><code>snippet</code> - 200 bytes</li><li>Total: 270 bytes</li></ul></li><li>2.7 TB of cache data per month if all 10 billion queries are unique and all are stored
+<ul><li>270 bytes per search * 10 billion searches per month</li><li>Assumptions state limited memory, need to determine how to expire contents</li></ul></li><li>4,000 requests per second</li></ul>
+<p>Handy conversion guide:</p>
+<ul><li>2.5 million seconds per month</li><li>1 request per second = 2.5 million requests per month</li><li>40 requests per second = 100 million requests per month</li><li>400 requests per second = 1 billion requests per month</li></ul>
+<h2 id="step-2-create-a-high-level-design">Step 2: Create a high level design</h2>
+<div class="note"><p>Outline a high level design with all important components.</p></div>
+<div class="note"><p>Imgur. Diagram not included in the source archive: <span class="url">http://i.imgur.com/KqZ3dSx.png</span></p></div>
+<h2 id="step-3-design-core-components">Step 3: Design core components</h2>
+<div class="note"><p>Dive into details for each core component.</p></div>
+<h3 id="use-case-user-sends-a-request-resulting-in-a-cache-hit">Use case: User sends a request resulting in a cache hit</h3>
+<p>Popular queries can be served from a <strong>Memory Cache</strong> such as Redis or Memcached to reduce read latency and to avoid overloading the <strong>Reverse Index Service</strong> and <strong>Document Service</strong>.  Reading 1 MB sequentially from memory takes about 250 microseconds, while reading from SSD takes 4x and from disk takes 80x longer. 1 (<span class="url">https://github.com/donnemartin/system-design-primer#latency-numbers-every-programmer-should-know</span>)</p>
+<p>Since the cache has limited capacity, we'll use a least recently used (LRU) approach to expire older entries.</p>
+<ul><li>The <strong>Client</strong> sends a request to the <strong>Web Server</strong>, running as a reverse proxy (<span class="url">https://github.com/donnemartin/system-design-primer#reverse-proxy-web-server</span>)</li><li>The <strong>Web Server</strong> forwards the request to the <strong>Query API</strong> server</li><li>The <strong>Query API</strong> server does the following:
+<ul><li>Parses the query
+<ul><li>Removes markup</li><li>Breaks up the text into terms</li><li>Fixes typos</li><li>Normalizes capitalization</li><li>Converts the query to use boolean operations</li></ul></li><li>Checks the <strong>Memory Cache</strong> for the content matching the query
+<ul><li>If there's a hit in the <strong>Memory Cache</strong>, the <strong>Memory Cache</strong> does the following:
+<ul><li>Updates the cached entry's position to the front of the LRU list</li><li>Returns the cached contents</li></ul></li><li>Else, the <strong>Query API</strong> does the following:
+<ul><li>Uses the <strong>Reverse Index Service</strong> to find documents matching the query
+<ul><li>The <strong>Reverse Index Service</strong> ranks the matching results and returns the top ones</li></ul></li><li>Uses the <strong>Document Service</strong> to return titles and snippets</li><li>Updates the <strong>Memory Cache</strong> with the contents, placing the entry at the front of the LRU list</li></ul></li></ul></li></ul></li></ul>
+<h4 id="cache-implementation">Cache implementation</h4>
+<p>The cache can use a doubly-linked list: new items will be added to the head while items to expire will be removed from the tail.  We'll use a hash table for fast lookups to each linked list node.</p>
+<p><strong>Clarify with your interviewer how much code you are expected to write</strong>.</p>
+<p><strong>Query API Server</strong> implementation:</p>
+<pre><code>class QueryApi(object):
+
+    def __init__(self, memory_cache, reverse_index_service):
+        self.memory_cache = memory_cache
+        self.reverse_index_service = reverse_index_service
+
+    def parse_query(self, query):
+        """Remove markup, break text into terms, deal with typos,
+        normalize capitalization, convert to use boolean operations.
+        """
+        ...
+
+    def process_query(self, query):
+        query = self.parse_query(query)
+        results = self.memory_cache.get(query)
+        if results is None:
+            results = self.reverse_index_service.process_search(query)
+            self.memory_cache.set(query, results)
+        return results</code></pre>
+<p><strong>Node</strong> implementation:</p>
+<pre><code>class Node(object):
+
+    def __init__(self, query, results):
+        self.query = query
+        self.results = results</code></pre>
+<p><strong>LinkedList</strong> implementation:</p>
+<pre><code>class LinkedList(object):
+
+    def __init__(self):
+        self.head = None
+        self.tail = None
+
+    def move_to_front(self, node):
+        ...
+
+    def append_to_front(self, node):
+        ...
+
+    def remove_from_tail(self):
+        ...</code></pre>
+<p><strong>Cache</strong> implementation:</p>
+<pre><code>class Cache(object):
+
+    def __init__(self, MAX_SIZE):
+        self.MAX_SIZE = MAX_SIZE
+        self.size = 0
+        self.lookup = {}  # key: query, value: node
+        self.linked_list = LinkedList()
+
+    def get(self, query)
+        """Get the stored query result from the cache.
+
+        Accessing a node updates its position to the front of the LRU list.
+        """
+        node = self.lookup[query]
+        if node is None:
+            return None
+        self.linked_list.move_to_front(node)
+        return node.results
+
+    def set(self, results, query):
+        """Set the result for the given query key in the cache.
+
+        When updating an entry, updates its position to the front of the LRU list.
+        If the entry is new and the cache is at capacity, removes the oldest entry
+        before the new entry is added.
+        """
+        node = self.lookup[query]
+        if node is not None:
+            # Key exists in cache, update the value
+            node.results = results
+            self.linked_list.move_to_front(node)
+        else:
+            # Key does not exist in cache
+            if self.size == self.MAX_SIZE:
+                # Remove the oldest entry from the linked list and lookup
+                self.lookup.pop(self.linked_list.tail.query, None)
+                self.linked_list.remove_from_tail()
+            else:
+                self.size += 1
+            # Add the new key and value
+            new_node = Node(query, results)
+            self.linked_list.append_to_front(new_node)
+            self.lookup[query] = new_node</code></pre>
+<h4 id="when-to-update-the-cache">When to update the cache</h4>
+<p>The cache should be updated when:</p>
+<ul><li>The page contents change</li><li>The page is removed or a new page is added</li><li>The page rank changes</li></ul>
+<p>The most straightforward way to handle these cases is to simply set a max time that a cached entry can stay in the cache before it is updated, usually referred to as time to live (TTL).</p>
+<p>Refer to When to update the cache (<span class="url">https://github.com/donnemartin/system-design-primer#when-to-update-the-cache</span>) for tradeoffs and alternatives.  The approach above describes cache-aside (<span class="url">https://github.com/donnemartin/system-design-primer#cache-aside</span>).</p>
+<h2 id="step-4-scale-the-design">Step 4: Scale the design</h2>
+<div class="note"><p>Identify and address bottlenecks, given the constraints.</p></div>
+<figure><img src="../images/4j99mhe.png" alt="Imgur"/><figcaption>Imgur</figcaption></figure>
+<p><strong>Important: Do not simply jump right into the final design from the initial design!</strong></p>
+<p>State you would 1) <strong>Benchmark/Load Test</strong>, 2) <strong>Profile</strong> for bottlenecks 3) address bottlenecks while evaluating alternatives and trade-offs, and 4) repeat.  See <a href="scaling-aws.html">Design a system that scales to millions of users on AWS</a> as a sample on how to iteratively scale the initial design.</p>
+<p>It's important to discuss what bottlenecks you might encounter with the initial design and how you might address each of them.  For example, what issues are addressed by adding a <strong>Load Balancer</strong> with multiple <strong>Web Servers</strong>?  <strong>CDN</strong>?  <strong>Master-Slave Replicas</strong>?  What are the alternatives and <strong>Trade-Offs</strong> for each?</p>
+<p>We'll introduce some components to complete the design and to address scalability issues.  Internal load balancers are not shown to reduce clutter.</p>
+<p><em>To avoid repeating discussions</em>, refer to the following system design topics (<span class="url">https://github.com/donnemartin/system-design-primer#index-of-system-design-topics</span>) for main talking points, tradeoffs, and alternatives:</p>
+<ul><li>DNS (<span class="url">https://github.com/donnemartin/system-design-primer#domain-name-system</span>)</li><li>Load balancer (<span class="url">https://github.com/donnemartin/system-design-primer#load-balancer</span>)</li><li>Horizontal scaling (<span class="url">https://github.com/donnemartin/system-design-primer#horizontal-scaling</span>)</li><li>Web server (reverse proxy) (<span class="url">https://github.com/donnemartin/system-design-primer#reverse-proxy-web-server</span>)</li><li>API server (application layer) (<span class="url">https://github.com/donnemartin/system-design-primer#application-layer</span>)</li><li>Cache (<span class="url">https://github.com/donnemartin/system-design-primer#cache</span>)</li><li>Consistency patterns (<span class="url">https://github.com/donnemartin/system-design-primer#consistency-patterns</span>)</li><li>Availability patterns (<span class="url">https://github.com/donnemartin/system-design-primer#availability-patterns</span>)</li></ul>
+<h3 id="expanding-the-memory-cache-to-many-machines">Expanding the Memory Cache to many machines</h3>
+<p>To handle the heavy request load and the large amount of memory needed, we'll scale horizontally.  We have three main options on how to store the data on our <strong>Memory Cache</strong> cluster:</p>
+<ul><li><strong>Each machine in the cache cluster has its own cache</strong> - Simple, although it will likely result in a low cache hit rate.</li><li><strong>Each machine in the cache cluster has a copy of the cache</strong> - Simple, although it is an inefficient use of memory.</li><li><strong>The cache is sharded (<span class="url">https://github.com/donnemartin/system-design-primer#sharding</span>) across all machines in the cache cluster</strong> - More complex, although it is likely the best option.  We could use hashing to determine which machine could have the cached results of a query using <code>machine = hash(query)</code>.  We'll likely want to use consistent hashing (<span class="url">https://github.com/donnemartin/system-design-primer#under-development</span>).</li></ul>
+<h2 id="additional-talking-points">Additional talking points</h2>
+<div class="note"><p>Additional topics to dive into, depending on the problem scope and time remaining.</p></div>
+<h3 id="sql-scaling-patterns">SQL scaling patterns</h3>
+<ul><li>Read replicas (<span class="url">https://github.com/donnemartin/system-design-primer#master-slave-replication</span>)</li><li>Federation (<span class="url">https://github.com/donnemartin/system-design-primer#federation</span>)</li><li>Sharding (<span class="url">https://github.com/donnemartin/system-design-primer#sharding</span>)</li><li>Denormalization (<span class="url">https://github.com/donnemartin/system-design-primer#denormalization</span>)</li><li>SQL Tuning (<span class="url">https://github.com/donnemartin/system-design-primer#sql-tuning</span>)</li></ul>
+<h4 id="nosql">NoSQL</h4>
+<ul><li>Key-value store (<span class="url">https://github.com/donnemartin/system-design-primer#key-value-store</span>)</li><li>Document store (<span class="url">https://github.com/donnemartin/system-design-primer#document-store</span>)</li><li>Wide column store (<span class="url">https://github.com/donnemartin/system-design-primer#wide-column-store</span>)</li><li>Graph database (<span class="url">https://github.com/donnemartin/system-design-primer#graph-database</span>)</li><li>SQL vs NoSQL (<span class="url">https://github.com/donnemartin/system-design-primer#sql-or-nosql</span>)</li></ul>
+<h3 id="caching">Caching</h3>
+<ul><li>Where to cache
+<ul><li>Client caching (<span class="url">https://github.com/donnemartin/system-design-primer#client-caching</span>)</li><li>CDN caching (<span class="url">https://github.com/donnemartin/system-design-primer#cdn-caching</span>)</li><li>Web server caching (<span class="url">https://github.com/donnemartin/system-design-primer#web-server-caching</span>)</li><li>Database caching (<span class="url">https://github.com/donnemartin/system-design-primer#database-caching</span>)</li><li>Application caching (<span class="url">https://github.com/donnemartin/system-design-primer#application-caching</span>)</li></ul></li><li>What to cache
+<ul><li>Caching at the database query level (<span class="url">https://github.com/donnemartin/system-design-primer#caching-at-the-database-query-level</span>)</li><li>Caching at the object level (<span class="url">https://github.com/donnemartin/system-design-primer#caching-at-the-object-level</span>)</li></ul></li><li>When to update the cache
+<ul><li>Cache-aside (<span class="url">https://github.com/donnemartin/system-design-primer#cache-aside</span>)</li><li>Write-through (<span class="url">https://github.com/donnemartin/system-design-primer#write-through</span>)</li><li>Write-behind (write-back) (<span class="url">https://github.com/donnemartin/system-design-primer#write-behind-write-back</span>)</li><li>Refresh ahead (<span class="url">https://github.com/donnemartin/system-design-primer#refresh-ahead</span>)</li></ul></li></ul>
+<h3 id="asynchronism-and-microservices">Asynchronism and microservices</h3>
+<ul><li>Message queues (<span class="url">https://github.com/donnemartin/system-design-primer#message-queues</span>)</li><li>Task queues (<span class="url">https://github.com/donnemartin/system-design-primer#task-queues</span>)</li><li>Back pressure (<span class="url">https://github.com/donnemartin/system-design-primer#back-pressure</span>)</li><li>Microservices (<span class="url">https://github.com/donnemartin/system-design-primer#microservices</span>)</li></ul>
+<h3 id="communications">Communications</h3>
+<ul><li>Discuss tradeoffs:
+<ul><li>External communication with clients - HTTP APIs following REST (<span class="url">https://github.com/donnemartin/system-design-primer#representational-state-transfer-rest</span>)</li><li>Internal communications - RPC (<span class="url">https://github.com/donnemartin/system-design-primer#remote-procedure-call-rpc</span>)</li></ul></li><li>Service discovery (<span class="url">https://github.com/donnemartin/system-design-primer#service-discovery</span>)</li></ul>
+<h3 id="security">Security</h3>
+<p>Refer to the security section (<span class="url">https://github.com/donnemartin/system-design-primer#security</span>).</p>
+<h3 id="latency-numbers">Latency numbers</h3>
+<p>See Latency numbers every programmer should know (<span class="url">https://github.com/donnemartin/system-design-primer#latency-numbers-every-programmer-should-know</span>).</p>
+<h3 id="ongoing">Ongoing</h3>
+<ul><li>Continue benchmarking and monitoring your system to address bottlenecks as they come up</li><li>Scaling is an iterative process</li></ul>
+<h2 id="query-cache-snippets-py">Source file: <code>query_cache_snippets.py</code></h2>
+<pre><code># -*- coding: utf-8 -*-
+
+
+class QueryApi(object):
+
+    def __init__(self, memory_cache, reverse_index_cluster):
+        self.memory_cache = memory_cache
+        self.reverse_index_cluster = reverse_index_cluster
+
+    def parse_query(self, query):
+        """Remove markup, break text into terms, deal with typos,
+        normalize capitalization, convert to use boolean operations.
+        """
+        ...
+
+    def process_query(self, query):
+        query = self.parse_query(query)
+        results = self.memory_cache.get(query)
+        if results is None:
+            results = self.reverse_index_cluster.process_search(query)
+            self.memory_cache.set(query, results)
+        return results
+
+
+class Node(object):
+
+    def __init__(self, query, results):
+        self.query = query
+        self.results = results
+
+
+class LinkedList(object):
+
+    def __init__(self):
+        self.head = None
+        self.tail = None
+
+    def move_to_front(self, node):
+        ...
+
+    def append_to_front(self, node):
+        ...
+
+    def remove_from_tail(self):
+        ...
+
+
+class Cache(object):
+
+    def __init__(self, MAX_SIZE):
+        self.MAX_SIZE = MAX_SIZE
+        self.size = 0
+        self.lookup = {}
+        self.linked_list = LinkedList()
+
+    def get(self, query):
+        """Get the stored query result from the cache.
+
+        Accessing a node updates its position to the front of the LRU list.
+        """
+        node = self.lookup[query]
+        if node is None:
+            return None
+        self.linked_list.move_to_front(node)
+        return node.results
+
+    def set(self, results, query):
+        """Set the result for the given query key in the cache.
+
+        When updating an entry, updates its position to the front of the LRU list.
+        If the entry is new and the cache is at capacity, removes the oldest entry
+        before the new entry is added.
+        """
+        node = self.map[query]
+        if node is not None:
+            # Key exists in cache, update the value
+            node.results = results
+            self.linked_list.move_to_front(node)
+        else:
+            # Key does not exist in cache
+            if self.size == self.MAX_SIZE:
+                # Remove the oldest entry from the linked list and lookup
+                self.lookup.pop(self.linked_list.tail.query, None)
+                self.linked_list.remove_from_tail()
+            else:
+                self.size += 1
+            # Add the new key and value
+            new_node = Node(query, results)
+            self.linked_list.append_to_front(new_node)
+            self.lookup[query] = new_node</code></pre>
+<h2 id="diagrams-in-the-source">Diagrams in the source</h2>
+<figure><img src="images/query_cache.png" alt="query_cache.png"/><figcaption>query_cache.png</figcaption></figure><figure><img src="images/query_cache_basic.png" alt="query_cache_basic.png"/><figcaption>query_cache_basic.png</figcaption></figure>
+<nav class="pager"><a href="social-graph.html">← Design the data structures for a social network</a><a href="sales-rank.html">Design Amazon's sales rank by category feature →</a></nav>
+<footer>The System Design Primer by Donne Martin, licensed under CC BY 4.0. Imported unchanged in substance from revision <code>ae9bbd7b0</code> by <code>library/system-design-src/build.py</code>.</footer>
+</main>
+</body>
+</html>

@@ -124,6 +124,15 @@ The C, C++, Go and Rust importers and their source notices are tracked.
 They use the local Arm reference page layout. The generated full reference
 trees stay local pending license and shelf integration review.
 
+## Note-shelf imports for Arm Reference parity (Decision 0024)
+
+Each note shelf keeps its original pages and gains the complete licensed manuals
+for its subject. The notes builder links each import from the shelf's own index.
+
+| Shelf | Imported manual | Source and licence | Builder |
+| --- | --- | --- | --- |
+| `system-design-reference` | The System Design Primer (`primer/`) | Pinned `doc-system-design` archive, revision `ae9bbd7`, CC BY 4.0. Details: [NOTICE](system-design-src/NOTICE.md) | `system-design-src/build.py` |
+
 ## Gaps against the requirements
 
 | Requirement | State |

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Load balancer</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../system-design-reference/index.html">System Design</a><a href="index.html">Primer</a><span class="grow"></span><a href="content-delivery-network.html">← previous</a><a href="reverse-proxy-web-server.html">next →</a></header>
+<main>
+<h1>Load balancer</h1>
+
+<figure><img src="images/h81n9iK.png" alt="Source: Scalable system design patterns http://horicky.blogspot.com/2010/10/scalable-system-design-patterns.html"/><figcaption>Source: Scalable system design patterns <span class="url">http://horicky.blogspot.com/2010/10/scalable-system-design-patterns.html</span></figcaption></figure>
+<p>Load balancers distribute incoming client requests to computing resources such as application servers and databases.  In each case, the load balancer returns the response from the computing resource to the appropriate client.  Load balancers are effective at:</p>
+<ul><li>Preventing requests from going to unhealthy servers</li><li>Preventing overloading resources</li><li>Helping to eliminate a single point of failure</li></ul>
+<p>Load balancers can be implemented with hardware (expensive) or with software such as HAProxy.</p>
+<p>Additional benefits include:</p>
+<ul><li><strong>SSL termination</strong> - Decrypt incoming requests and encrypt server responses so backend servers do not have to perform these potentially expensive operations
+<ul><li>Removes the need to install X.509 certificates (<span class="url">https://en.wikipedia.org/wiki/X.509</span>) on each server</li></ul></li><li><strong>Session persistence</strong> - Issue cookies and route a specific client's requests to same instance if the web apps do not keep track of sessions</li></ul>
+<p>To protect against failures, it's common to set up multiple load balancers, either in <a href="availability-patterns.html#active-passive">active-passive</a> or <a href="availability-patterns.html#active-active">active-active</a> mode.</p>
+<p>Load balancers can route traffic based on various metrics, including:</p>
+<ul><li>Random</li><li>Least loaded</li><li>Session/cookies</li><li>Round robin or weighted round robin (<span class="url">https://www.g33kinfo.com/info/round-robin-vs-weighted-round-robin-lb</span>)</li><li><a href="load-balancer.html#layer-4-load-balancing">Layer 4</a></li><li><a href="load-balancer.html#layer-7-load-balancing">Layer 7</a></li></ul>
+<h3 id="layer-4-load-balancing">Layer 4 load balancing</h3>
+<p>Layer 4 load balancers look at info at the <a href="communication.html#">transport layer</a> to decide how to distribute requests.  Generally, this involves the source, destination IP addresses, and ports in the header, but not the contents of the packet.  Layer 4 load balancers forward network packets to and from the upstream server, performing Network Address Translation (NAT) (<span class="url">https://web.archive.org/web/20240117134735/https://www.nginx.com/resources/glossary/layer-4-load-balancing/</span>).</p>
+<h3 id="layer-7-load-balancing">Layer 7 load balancing</h3>
+<p>Layer 7 load balancers look at the <a href="communication.html#">application layer</a> to decide how to distribute requests.  This can involve contents of the header, message, and cookies.  Layer 7 load balancers terminate network traffic, reads the message, makes a load-balancing decision, then opens a connection to the selected server.  For example, a layer 7 load balancer can direct video traffic to servers that host videos while directing more sensitive user billing traffic to security-hardened servers.</p>
+<p>At the cost of flexibility, layer 4 load balancing requires less time and computing resources than Layer 7, although the performance impact can be minimal on modern commodity hardware.</p>
+<h3 id="horizontal-scaling">Horizontal scaling</h3>
+<p>Load balancers can also help with horizontal scaling, improving performance and availability.  Scaling out using commodity machines is more cost efficient and results in higher availability than scaling up a single server on more expensive hardware, called <strong>Vertical Scaling</strong>.  It is also easier to hire for talent working on commodity hardware than it is for specialized enterprise systems.</p>
+<h4 id="disadvantage-s-horizontal-scaling">Disadvantage(s): horizontal scaling</h4>
+<ul><li>Scaling horizontally introduces complexity and involves cloning servers
+<ul><li>Servers should be stateless: they should not contain any user-related data like sessions or profile pictures</li><li>Sessions can be stored in a centralized data store such as a <a href="database.html#">database</a> (SQL, NoSQL) or a persistent <a href="cache.html#">cache</a> (Redis, Memcached)</li></ul></li><li>Downstream servers such as caches and databases need to handle more simultaneous connections as upstream servers scale out</li></ul>
+<h3 id="disadvantage-s-load-balancer">Disadvantage(s): load balancer</h3>
+<ul><li>The load balancer can become a performance bottleneck if it does not have enough resources or if it is not configured properly.</li><li>Introducing a load balancer to help eliminate a single point of failure results in increased complexity.</li><li>A single load balancer is a single point of failure, configuring multiple load balancers further increases complexity.</li></ul>
+<h3 id="source-s-and-further-reading">Source(s) and further reading</h3>
+<ul><li>NGINX architecture (<span class="url">https://www.nginx.com/blog/inside-nginx-how-we-designed-for-performance-scale/</span>)</li><li>HAProxy architecture guide (<span class="url">http://www.haproxy.org/download/1.2/doc/architecture.txt</span>)</li><li>Scalability (<span class="url">https://web.archive.org/web/20220530193911/https://www.lecloud.net/post/7295452622/scalability-for-dummies-part-1-clones</span>)</li><li>Wikipedia (<span class="url">https://en.wikipedia.org/wiki/Load_balancing_(computing</span>))</li><li>Layer 4 load balancing (<span class="url">https://www.nginx.com/resources/glossary/layer-4-load-balancing/</span>)</li><li>Layer 7 load balancing (<span class="url">https://www.nginx.com/resources/glossary/layer-7-load-balancing/</span>)</li><li>ELB listener config (<span class="url">http://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-listener-config.html</span>)</li></ul>
+<nav class="pager"><a href="content-delivery-network.html">← Content delivery network</a><a href="reverse-proxy-web-server.html">Reverse proxy (web server) →</a></nav>
+<footer>The System Design Primer by Donne Martin, licensed under CC BY 4.0. Imported unchanged in substance from revision <code>ae9bbd7b0</code> by <code>library/system-design-src/build.py</code>.</footer>
+</main>
+</body>
+</html>

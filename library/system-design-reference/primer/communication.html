@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Communication</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../system-design-reference/index.html">System Design</a><a href="index.html">Primer</a><span class="grow"></span><a href="asynchronism.html">← previous</a><a href="security.html">next →</a></header>
+<main>
+<h1>Communication</h1>
+
+<figure><img src="images/5KeocQs.jpg" alt="Source: OSI 7 layer model http://www.escotal.com/osilayer.html"/><figcaption>Source: OSI 7 layer model <span class="url">http://www.escotal.com/osilayer.html</span></figcaption></figure>
+<h3 id="hypertext-transfer-protocol-http">Hypertext transfer protocol (HTTP)</h3>
+<p>HTTP is a method for encoding and transporting data between a client and a server.  It is a request/response protocol: clients issue requests and servers issue responses with relevant content and completion status info about the request.  HTTP is self-contained, allowing requests and responses to flow through many intermediate routers and servers that perform load balancing, caching, encryption, and compression.</p>
+<p>A basic HTTP request consists of a verb (method) and a resource (endpoint).  Below are common HTTP verbs:</p>
+<div class="wide"><table><thead><tr><th>Verb</th><th>Description</th><th>Idempotent*</th><th>Safe</th><th>Cacheable</th></tr></thead><tbody><tr><td>GET</td><td>Reads a resource</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>POST</td><td>Creates a resource or trigger a process that handles data</td><td>No</td><td>No</td><td>Yes if response contains freshness info</td></tr><tr><td>PUT</td><td>Creates or replace a resource</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>PATCH</td><td>Partially updates a resource</td><td>No</td><td>No</td><td>Yes if response contains freshness info</td></tr><tr><td>DELETE</td><td>Deletes a resource</td><td>Yes</td><td>No</td><td>No</td></tr></tbody></table></div>
+<p>*Can be called many times without different outcomes.</p>
+<p>HTTP is an application layer protocol relying on lower-level protocols such as <strong>TCP</strong> and <strong>UDP</strong>.</p>
+<h4 id="source-s-and-further-reading-http">Source(s) and further reading: HTTP</h4>
+<ul><li>What is HTTP? (<span class="url">https://www.nginx.com/resources/glossary/http/</span>)</li><li>Difference between HTTP and TCP (<span class="url">https://www.quora.com/What-is-the-difference-between-HTTP-protocol-and-TCP-protocol</span>)</li><li>Difference between PUT and PATCH (<span class="url">https://laracasts.com/discuss/channels/general-discussion/whats-the-differences-between-put-and-patch?page=1</span>)</li></ul>
+<h3 id="transmission-control-protocol-tcp">Transmission control protocol (TCP)</h3>
+<figure><img src="images/JdAsdvG.jpg" alt="Source: How to make a multiplayer game http://www.wildbunny.co.uk/blog/2012/10/09/how-to-make-a-multi-player-game-part-1/"/><figcaption>Source: How to make a multiplayer game <span class="url">http://www.wildbunny.co.uk/blog/2012/10/09/how-to-make-a-multi-player-game-part-1/</span></figcaption></figure>
+<p>TCP is a connection-oriented protocol over an IP network (<span class="url">https://en.wikipedia.org/wiki/Internet_Protocol</span>).  Connection is established and terminated using a handshake (<span class="url">https://en.wikipedia.org/wiki/Handshaking</span>).  All packets sent are guaranteed to reach the destination in the original order and without corruption through:</p>
+<ul><li>Sequence numbers and checksum fields (<span class="url">https://en.wikipedia.org/wiki/Transmission_Control_Protocol#Checksum_computation</span>) for each packet</li><li>Acknowledgement (<span class="url">https://en.wikipedia.org/wiki/Acknowledgement_(data_networks</span>)) packets and automatic retransmission</li></ul>
+<p>If the sender does not receive a correct response, it will resend the packets.  If there are multiple timeouts, the connection is dropped.  TCP also implements flow control (<span class="url">https://en.wikipedia.org/wiki/Flow_control_(data</span>)) and congestion control (<span class="url">https://en.wikipedia.org/wiki/Network_congestion#Congestion_control</span>).  These guarantees cause delays and generally result in less efficient transmission than UDP.</p>
+<p>To ensure high throughput, web servers can keep a large number of TCP connections open, resulting in high memory usage.  It can be expensive to have a large number of open connections between web server threads and say, a memcached (<span class="url">https://memcached.org/</span>) server.  Connection pooling (<span class="url">https://en.wikipedia.org/wiki/Connection_pool</span>) can help in addition to switching to UDP where applicable.</p>
+<p>TCP is useful for applications that require high reliability but are less time critical.  Some examples include web servers, database info, SMTP, FTP, and SSH.</p>
+<p>Use TCP over UDP when:</p>
+<ul><li>You need all of the data to arrive intact</li><li>You want to automatically make a best estimate use of the network throughput</li></ul>
+<h3 id="user-datagram-protocol-udp">User datagram protocol (UDP)</h3>
+<figure><img src="images/yzDrJtA.jpg" alt="Source: How to make a multiplayer game http://www.wildbunny.co.uk/blog/2012/10/09/how-to-make-a-multi-player-game-part-1/"/><figcaption>Source: How to make a multiplayer game <span class="url">http://www.wildbunny.co.uk/blog/2012/10/09/how-to-make-a-multi-player-game-part-1/</span></figcaption></figure>
+<p>UDP is connectionless.  Datagrams (analogous to packets) are guaranteed only at the datagram level.  Datagrams might reach their destination out of order or not at all.  UDP does not support congestion control.  Without the guarantees that TCP support, UDP is generally more efficient.</p>
+<p>UDP can broadcast, sending datagrams to all devices on the subnet.  This is useful with DHCP (<span class="url">https://en.wikipedia.org/wiki/Dynamic_Host_Configuration_Protocol</span>) because the client has not yet received an IP address, thus preventing a way for TCP to stream without the IP address.</p>
+<p>UDP is less reliable but works well in real time use cases such as VoIP, video chat, streaming, and realtime multiplayer games.</p>
+<p>Use UDP over TCP when:</p>
+<ul><li>You need the lowest latency</li><li>Late data is worse than loss of data</li><li>You want to implement your own error correction</li></ul>
+<h4 id="source-s-and-further-reading-tcp-and-udp">Source(s) and further reading: TCP and UDP</h4>
+<ul><li>Networking for game programming (<span class="url">https://gafferongames.com/post/udp_vs_tcp/</span>)</li><li>Key differences between TCP and UDP protocols (<span class="url">http://www.cyberciti.biz/faq/key-differences-between-tcp-and-udp-protocols/</span>)</li><li>Difference between TCP and UDP (<span class="url">http://stackoverflow.com/questions/5970383/difference-between-tcp-and-udp</span>)</li><li>Transmission control protocol (<span class="url">https://en.wikipedia.org/wiki/Transmission_Control_Protocol</span>)</li><li>User datagram protocol (<span class="url">https://en.wikipedia.org/wiki/User_Datagram_Protocol</span>)</li><li>Scaling memcache at Facebook (<span class="url">http://www.cs.bu.edu/~jappavoo/jappavoo.github.com/451/papers/memcache-fb.pdf</span>)</li></ul>
+<h3 id="remote-procedure-call-rpc">Remote procedure call (RPC)</h3>
+<figure><img src="images/iF4Mkb5.png" alt="Source: Crack the system design interview http://www.puncsky.com/blog/2016-02-13-crack-the-system-design-interview"/><figcaption>Source: Crack the system design interview <span class="url">http://www.puncsky.com/blog/2016-02-13-crack-the-system-design-interview</span></figcaption></figure>
+<p>In an RPC, a client causes a procedure to execute on a different address space, usually a remote server.  The procedure is coded as if it were a local procedure call, abstracting away the details of how to communicate with the server from the client program.  Remote calls are usually slower and less reliable than local calls so it is helpful to distinguish RPC calls from local calls.  Popular RPC frameworks include Protobuf (<span class="url">https://developers.google.com/protocol-buffers/</span>), Thrift (<span class="url">https://thrift.apache.org/</span>), and Avro (<span class="url">https://avro.apache.org/docs/current/</span>).</p>
+<p>RPC is a request-response protocol:</p>
+<ul><li><strong>Client program</strong> - Calls the client stub procedure.  The parameters are pushed onto the stack like a local procedure call.</li><li><strong>Client stub procedure</strong> - Marshals (packs) procedure id and arguments into a request message.</li><li><strong>Client communication module</strong> - OS sends the message from the client to the server.</li><li><strong>Server communication module</strong> - OS passes the incoming packets to the server stub procedure.</li><li><strong>Server stub procedure</strong> -  Unmarshalls the results, calls the server procedure matching the procedure id and passes the given arguments.</li><li>The server response repeats the steps above in reverse order.</li></ul>
+<p>Sample RPC calls:</p>
+<pre><code>GET /someoperation?data=anId
+
+POST /anotheroperation
+{
+  "data":"anId";
+  "anotherdata": "another value"
+}</code></pre>
+<p>RPC is focused on exposing behaviors.  RPCs are often used for performance reasons with internal communications, as you can hand-craft native calls to better fit your use cases.</p>
+<p>Choose a native library (aka SDK) when:</p>
+<ul><li>You know your target platform.</li><li>You want to control how your "logic" is accessed.</li><li>You want to control how error control happens off your library.</li><li>Performance and end user experience is your primary concern.</li></ul>
+<p>HTTP APIs following <strong>REST</strong> tend to be used more often for public APIs.</p>
+<h4 id="disadvantage-s-rpc">Disadvantage(s): RPC</h4>
+<ul><li>RPC clients become tightly coupled to the service implementation.</li><li>A new API must be defined for every new operation or use case.</li><li>It can be difficult to debug RPC.</li><li>You might not be able to leverage existing technologies out of the box.  For example, it might require additional effort to ensure RPC calls are properly cached (<span class="url">https://web.archive.org/web/20170608193645/http://etherealbits.com/2012/12/debunking-the-myths-of-rpc-rest/</span>) on caching servers such as Squid (<span class="url">http://www.squid-cache.org/</span>).</li></ul>
+<h3 id="representational-state-transfer-rest">Representational state transfer (REST)</h3>
+<p>REST is an architectural style enforcing a client/server model where the client acts on a set of resources managed by the server.  The server provides a representation of resources and actions that can either manipulate or get a new representation of resources.  All communication must be stateless and cacheable.</p>
+<p>There are four qualities of a RESTful interface:</p>
+<ul><li><strong>Identify resources (URI in HTTP)</strong> - use the same URI regardless of any operation.</li><li><strong>Change with representations (Verbs in HTTP)</strong> - use verbs, headers, and body.</li><li><strong>Self-descriptive error message (status response in HTTP)</strong> - Use status codes, don't reinvent the wheel.</li><li><strong>HATEOAS (<span class="url">http://restcookbook.com/Basics/hateoas/</span>) (HTML interface for HTTP)</strong> - your web service should be fully accessible in a browser.</li></ul>
+<p>Sample REST calls:</p>
+<pre><code>GET /someresources/anId
+
+PUT /someresources/anId
+{"anotherdata": "another value"}</code></pre>
+<p>REST is focused on exposing data.  It minimizes the coupling between client/server and is often used for public HTTP APIs.  REST uses a more generic and uniform method of exposing resources through URIs, representation through headers (<span class="url">https://github.com/for-GET/know-your-http-well/blob/master/headers.md</span>), and actions through verbs such as GET, POST, PUT, DELETE, and PATCH.  Being stateless, REST is great for horizontal scaling and partitioning.</p>
+<h4 id="disadvantage-s-rest">Disadvantage(s): REST</h4>
+<ul><li>With REST being focused on exposing data, it might not be a good fit if resources are not naturally organized or accessed in a simple hierarchy.  For example, returning all updated records from the past hour matching a particular set of events is not easily expressed as a path.  With REST, it is likely to be implemented with a combination of URI path, query parameters, and possibly the request body.</li><li>REST typically relies on a few verbs (GET, POST, PUT, DELETE, and PATCH) which sometimes doesn't fit your use case.  For example, moving expired documents to the archive folder might not cleanly fit within these verbs.</li><li>Fetching complicated resources with nested hierarchies requires multiple round trips between the client and server to render single views, e.g. fetching content of a blog entry and the comments on that entry. For mobile applications operating in variable network conditions, these multiple roundtrips are highly undesirable.</li><li>Over time, more fields might be added to an API response and older clients will receive all new data fields, even those that they do not need, as a result, it bloats the payload size and leads to larger latencies.</li></ul>
+<h3 id="rpc-and-rest-calls-comparison">RPC and REST calls comparison</h3>
+<div class="wide"><table><thead><tr><th>Operation</th><th>RPC</th><th>REST</th></tr></thead><tbody><tr><td>Signup</td><td><strong>POST</strong> /signup</td><td><strong>POST</strong> /persons</td></tr><tr><td>Resign</td><td><strong>POST</strong> /resign<br/>{<br/>"personid": "1234"<br/>}</td><td><strong>DELETE</strong> /persons/1234</td></tr><tr><td>Read a person</td><td><strong>GET</strong> /readPerson?personid=1234</td><td><strong>GET</strong> /persons/1234</td></tr><tr><td>Read a person’s items list</td><td><strong>GET</strong> /readUsersItemsList?personid=1234</td><td><strong>GET</strong> /persons/1234/items</td></tr><tr><td>Add an item to a person’s items</td><td><strong>POST</strong> /addItemToUsersItemsList<br/>{<br/>"personid": "1234";<br/>"itemid": "456"<br/>}</td><td><strong>POST</strong> /persons/1234/items<br/>{<br/>"itemid": "456"<br/>}</td></tr><tr><td>Update an item</td><td><strong>POST</strong> /modifyItem<br/>{<br/>"itemid": "456";<br/>"key": "value"<br/>}</td><td><strong>PUT</strong> /items/456<br/>{<br/>"key": "value"<br/>}</td></tr><tr><td>Delete an item</td><td><strong>POST</strong> /removeItem<br/>{<br/>"itemid": "456"<br/>}</td><td><strong>DELETE</strong> /items/456</td></tr></tbody></table></div>
+<div class="note"><p>Source: Do you really know why you prefer REST over RPC <span class="url">https://apihandyman.io/do-you-really-know-why-you-prefer-rest-over-rpc/</span>. Diagram not included in the source archive: <span class="url"></span></p></div>
+<h4 id="source-s-and-further-reading-rest-and-rpc">Source(s) and further reading: REST and RPC</h4>
+<ul><li>Do you really know why you prefer REST over RPC (<span class="url">https://apihandyman.io/do-you-really-know-why-you-prefer-rest-over-rpc/</span>)</li><li>When are RPC-ish approaches more appropriate than REST? (<span class="url">http://programmers.stackexchange.com/a/181186</span>)</li><li>REST vs JSON-RPC (<span class="url">http://stackoverflow.com/questions/15056878/rest-vs-json-rpc</span>)</li><li>Debunking the myths of RPC and REST (<span class="url">https://web.archive.org/web/20170608193645/http://etherealbits.com/2012/12/debunking-the-myths-of-rpc-rest/</span>)</li><li>What are the drawbacks of using REST (<span class="url">https://www.quora.com/What-are-the-drawbacks-of-using-RESTful-APIs</span>)</li><li>Crack the system design interview (<span class="url">http://www.puncsky.com/blog/2016-02-13-crack-the-system-design-interview</span>)</li><li>Thrift (<span class="url">https://code.facebook.com/posts/1468950976659943/</span>)</li><li>Why REST for internal use and not RPC (<span class="url">http://arstechnica.com/civis/viewtopic.php?t=1190508</span>)</li></ul>
+<nav class="pager"><a href="asynchronism.html">← Asynchronism</a><a href="security.html">Security →</a></nav>
+<footer>The System Design Primer by Donne Martin, licensed under CC BY 4.0. Imported unchanged in substance from revision <code>ae9bbd7b0</code> by <code>library/system-design-src/build.py</code>.</footer>
+</main>
+</body>
+</html>

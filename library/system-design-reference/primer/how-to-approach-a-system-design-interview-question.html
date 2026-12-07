@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>How to approach a system design interview question</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../system-design-reference/index.html">System Design</a><a href="index.html">Primer</a><span class="grow"></span><a href="study-guide.html">← previous</a><a href="system-design-interview-questions-with-solutions.html">next →</a></header>
+<main>
+<h1>How to approach a system design interview question</h1>
+
+<div class="note"><p>How to tackle a system design interview question.</p></div>
+<p>The system design interview is an <strong>open-ended conversation</strong>.  You are expected to lead it.</p>
+<p>You can use the following steps to guide the discussion.  To help solidify this process, work through the <a href="system-design-interview-questions-with-solutions.html#">System design interview questions with solutions</a> section using the following steps.</p>
+<h3 id="step-1-outline-use-cases-constraints-and-assumptions">Step 1: Outline use cases, constraints, and assumptions</h3>
+<p>Gather requirements and scope the problem.  Ask questions to clarify use cases and constraints.  Discuss assumptions.</p>
+<ul><li>Who is going to use it?</li><li>How are they going to use it?</li><li>How many users are there?</li><li>What does the system do?</li><li>What are the inputs and outputs of the system?</li><li>How much data do we expect to handle?</li><li>How many requests per second do we expect?</li><li>What is the expected read to write ratio?</li></ul>
+<h3 id="step-2-create-a-high-level-design">Step 2: Create a high level design</h3>
+<p>Outline a high level design with all important components.</p>
+<ul><li>Sketch the main components and connections</li><li>Justify your ideas</li></ul>
+<h3 id="step-3-design-core-components">Step 3: Design core components</h3>
+<p>Dive into details for each core component.  For example, if you were asked to <a href="solutions/pastebin.html">design a url shortening service</a>, discuss:</p>
+<ul><li>Generating and storing a hash of the full url
+<ul><li><a href="solutions/pastebin.html">MD5</a> and <a href="solutions/pastebin.html">Base62</a></li><li>Hash collisions</li><li>SQL or NoSQL</li><li>Database schema</li></ul></li><li>Translating a hashed url to the full url
+<ul><li>Database lookup</li></ul></li><li>API and object-oriented design</li></ul>
+<h3 id="step-4-scale-the-design">Step 4: Scale the design</h3>
+<p>Identify and address bottlenecks, given the constraints.  For example, do you need the following to address scalability issues?</p>
+<ul><li>Load balancer</li><li>Horizontal scaling</li><li>Caching</li><li>Database sharding</li></ul>
+<p>Discuss potential solutions and trade-offs.  Everything is a trade-off.  Address bottlenecks using <a href="index-of-system-design-topics.html#">principles of scalable system design</a>.</p>
+<h3 id="back-of-the-envelope-calculations">Back-of-the-envelope calculations</h3>
+<p>You might be asked to do some estimates by hand.  Refer to the <a href="appendix.html#">Appendix</a> for the following resources:</p>
+<ul><li>Use back of the envelope calculations (<span class="url">http://highscalability.com/blog/2011/1/26/google-pro-tip-use-back-of-the-envelope-calculations-to-choo.html</span>)</li><li><a href="appendix.html#powers-of-two-table">Powers of two table</a></li><li><a href="appendix.html#latency-numbers-every-programmer-should-know">Latency numbers every programmer should know</a></li></ul>
+<h3 id="source-s-and-further-reading">Source(s) and further reading</h3>
+<p>Check out the following links to get a better idea of what to expect:</p>
+<ul><li>How to ace a systems design interview (<span class="url">https://web.archive.org/web/20210505130322/https://www.palantir.com/2011/10/how-to-rock-a-systems-design-interview/</span>)</li><li>The system design interview (<span class="url">http://www.hiredintech.com/system-design</span>)</li><li>Intro to Architecture and Systems Design Interviews (<span class="url">https://www.youtube.com/watch?v=ZgdS0EUmn70</span>)</li><li>System design template (<span class="url">https://leetcode.com/discuss/career/229177/My-System-Design-Template</span>)</li></ul>
+<nav class="pager"><a href="study-guide.html">← Study guide</a><a href="system-design-interview-questions-with-solutions.html">System design interview questions with solutions →</a></nav>
+<footer>The System Design Primer by Donne Martin, licensed under CC BY 4.0. Imported unchanged in substance from revision <code>ae9bbd7b0</code> by <code>library/system-design-src/build.py</code>.</footer>
+</main>
+</body>
+</html>
