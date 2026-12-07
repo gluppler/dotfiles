@@ -55,8 +55,9 @@ def _load(state_dir: Path, peer: str) -> list[dict[str, Any]]:
         return []
     if not isinstance(data, list):
         return []
-    return [m for m in data if isinstance(m, dict) and isinstance(m.get("id"), str) and m.get("from") in PEERS
-            and type(m.get("hops", 0)) is int]
+    return [m for m in data if isinstance(m, dict) and isinstance(m.get("id"), str)
+            and isinstance(m.get("from"), str) and m["from"] in PEERS
+            and type(m.get("hops", 0)) is int and m.get("hops", 0) >= 0]
 
 
 def _save(state_dir: Path, peer: str, box: list[dict[str, Any]]) -> None:
