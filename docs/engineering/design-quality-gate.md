@@ -1,6 +1,6 @@
 # Design quality gate
 
-The owner set this bar on 2026-12-07 in [Decision 0022](../decisions.md#0022--design-quality-gate-dynamic-motion-justified-3d-and-coherent-composition-owner-directive-2026-12-07).
+The owner set this bar on 2026-12-07 in [Decision 0022](../decisions.md#0022--universal-design--library-quality-control-gate-across-all-peers-owner-directive-2026-12-07).
 It applies to every visual surface: the desktop mockups, the Quickshell shell, the theme and the offline library.
 `tools/check_design.py` enforces the parts that a program can check.
 [`design-quality.json`](design-quality.json) lists the surfaces, the justified 3D figures and the open violations.

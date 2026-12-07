@@ -16,6 +16,7 @@ Rectangle {
     signal hidden()
     property int selectedIndex: 0
     property int pendingConfirmIndex: -1
+    property string shownDesc: slots[0].desc
     property bool keyMapOpen: false
     readonly property var slots: [
         { label: "Lock", desc: "Lock the session", confirm: false, command: ["systemctl", "--user", "start", "swaylock.service"] },
@@ -76,7 +77,8 @@ Rectangle {
 
     SequentialAnimation {
         id: descSwap
-        NumberAnimation { target: descText; property: "opacity"; to: 0.2; duration: root.reducedMotion ? 0 : 70 }
+        NumberAnimation { target: descText; property: "opacity"; to: 0; duration: root.reducedMotion ? 0 : 70 }
+        ScriptAction { script: root.shownDesc = root.slots[root.selectedIndex].desc }
         NumberAnimation { target: descText; property: "opacity"; to: 1; duration: root.reducedMotion ? 0 : 90 }
     }
 
@@ -312,7 +314,7 @@ Rectangle {
                 anchors.rightMargin: 8
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
-                text: root.pendingConfirmIndex >= 0 ? "Press Enter again within 3 s, or Esc to cancel" : root.slots[root.selectedIndex].desc
+                text: root.pendingConfirmIndex >= 0 ? "Press Enter again within 3 s, or Esc to cancel" : root.shownDesc
                 color: root.pendingConfirmIndex >= 0 ? root.palette.stateDanger : root.palette.accentInfo
                 font.family: root.palette.fontUi
                 font.pixelSize: 11

@@ -11,6 +11,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class HomeQuickshellTests(unittest.TestCase):
+    def test_every_change_handler_names_a_real_property(self) -> None:
+        builtin = {"running", "visible", "width", "height", "opacity", "text", "x", "y", "enabled", "focus", "status"}
+        for qml in sorted((ROOT / "modules/home/quickshell").glob("*.qml")):
+            src = qml.read_text("utf-8")
+            declared = set(re.findall(r"\bproperty\s+[\w.<>]+\s+(\w+)", src)) | builtin
+            for name in re.findall(r"\bon([A-Z]\w*)Changed\s*:", src):
+                self.assertIn(name[0].lower() + name[1:], declared, f"{qml.name}: on{name}Changed has no property")
+
     def test_pause_menu_suspend_requires_successful_lock(self) -> None:
         pause = (ROOT / "modules/home/quickshell/PauseMenu.qml").read_text("utf-8")
         command = json.loads(re.search(r'label: "Suspend".*?command: (\[[^]]+\])', pause, re.S)[1])

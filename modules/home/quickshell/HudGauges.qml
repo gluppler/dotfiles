@@ -61,10 +61,10 @@ Item {
     width: 360
     height: 160
 
-    onHpShownChanged: hudCanvas.requestPaint()
+    onAnimatedHpChanged: hudCanvas.requestPaint()
     onHpTrailChanged: hudCanvas.requestPaint()
-    onMpShownChanged: hudCanvas.requestPaint()
-    onDrShownChanged: hudCanvas.requestPaint()
+    onAnimatedMpChanged: hudCanvas.requestPaint()
+    onAnimatedDriveChanged: hudCanvas.requestPaint()
     onPulseChanged: hudCanvas.requestPaint()
     onFlashChanged: hudCanvas.requestPaint()
     onDriveFormChanged: {

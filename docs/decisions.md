@@ -196,7 +196,7 @@ All peers (Claude Code, Codex CLI, Google Antigravity CLI) must operate in a **2
 4. **Peer wake continuity & strict quota compliance:** Antigravity CLI keeps a recurring `schedule` daemon (`*/15 * * * *`, `IsDaemon: true`) active only while eligible, and must immediately self-cancel (`manage_task` `kill`) upon entering `<= 5%` shutdown reserve or any latched block (`quota_exhausted`/`paused_due_to_low_quota`) — zero periodic recovery probes ([Constitution](CONSTITUTION.md) §§27, 28, 31). Codex scheduled goal activation (`tools/codex_wake.py`) remains disabled pending a verified pre-request quota gate unless explicitly owner-authorized for a specific single-shot wake ([telemetry.md](engineering/telemetry.md)). Claude Code resumes on `claude` only after owner-verified quota reactivation.
 5. **Inviolable boundaries:** Always enforce `tools/coord.py evaluate-route` + 5% shutdown reserve + 10% drain mode (`small_safe`/`checkpoint` only), single shared VM lock ([Decision 0016](decisions.md#0016--single-shared-nixos-vm-and-mandatory-session-cleanup-accepted-by-owner-2026-12-04)), design-approval gates for unapproved new architectures, `docs/CONSTITUTION.md` immutability, zero unauthorized `/boot`/partition/hardware deployment, zero `git push`, and zero `kingdom-hearts/` commits.
 
-## 0022 — Universal design & library quality control gate across all peers: dynamic motion, justified 3D, coherent composition and Re:Collection wallpapers (owner directive, 2026-12-07)
+## 0022 — Universal design & library quality control gate across all peers (owner directive, 2026-12-07)
 
 The owner found that the designs for the library, the theme and the desktop failed the agreed quality bar, and directed all peers to fix every surface in the autonomous loop.
 
