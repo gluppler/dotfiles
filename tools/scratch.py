@@ -36,7 +36,9 @@ def inside_temp(name: str) -> Path | None:
         return None
     path = Path(name).resolve()
     home = temp_home()
-    return path if path != home and home in path.parents else None
+    if path == home or home not in path.parents:
+        raise SystemExit(f"scratch: {name} is not inside the temporary folder {home}; refusing")
+    return path
 
 
 def base() -> Path:
@@ -91,7 +93,7 @@ def users() -> tuple[list[str], bool]:
 
 
 def busy(path: Path, seen: list[str]) -> bool:
-    pattern = re.compile("|".join(re.escape(form) + r"(?=$|[/\s'\"])" for form in sorted(aliases(str(path)))))
+    pattern = re.compile("|".join(re.escape(form) + r"(?![A-Za-z0-9._-])" for form in sorted(aliases(str(path)))))
     return any(pattern.search(line) for line in seen)
 
 
@@ -103,12 +105,16 @@ def lease_of(folder: Path) -> dict[str, Any]:
     if not isinstance(data, dict) or isinstance(data.get("expires"), bool):
         return {}
     expires = data.get("expires")
-    return data if isinstance(expires, (int, float)) and math.isfinite(expires) else {}
+    try:
+        ok = isinstance(expires, (int, float)) and math.isfinite(float(expires))
+    except OverflowError:
+        ok = False
+    return data if ok else {}
 
 
 def touched(path: Path) -> float:
     newest = path.lstat().st_mtime
-    for name in (".git/index", ".git/HEAD", ".git/logs/HEAD", ".git/FETCH_HEAD"):
+    for name in (".git/index", ".git/HEAD", ".git/logs/HEAD", ".git/FETCH_HEAD", ".git/packed-refs", ".git/refs/heads"):
         try:
             newest = max(newest, (path / name).lstat().st_mtime)
         except OSError:
@@ -134,10 +140,17 @@ def newest_change(folder: Path) -> float:
     return newest
 
 
-def judge(folder: Path, seen: list[str], complete: bool, now: float) -> dict[str, Any]:
+def judge(folder: Path, seen: list[str], complete: bool, now: float) -> dict[str, Any] | None:
+    try:
+        return assess(folder, seen, complete, now)
+    except FileNotFoundError:
+        return None
+
+
+def assess(folder: Path, seen: list[str], complete: bool, now: float) -> dict[str, Any]:
     info = lease_of(folder)
     row = {"path": str(folder / "repo"), "folder": str(folder), "owner": info.get("owner", "damaged lease"),
-           "valid": bool(info), "busy": busy(folder, seen), "deletable": False}
+           "valid": bool(info), "busy": busy(folder, seen), "deletable": False, "expires": info.get("expires")}
     if not info:
         row["leftover"] = (now - folder.lstat().st_mtime) / 60 >= IDLE_MIN
         return row
@@ -156,7 +169,9 @@ def leased(seen: list[str] | None = None, complete: bool = True) -> list[dict[st
         seen, complete = users()
     for entry in os.scandir(home):
         if entry.is_dir(follow_symlinks=False):
-            rows.append(judge(Path(entry.path), seen, complete, now))
+            row = judge(Path(entry.path), seen, complete, now)
+            if row:
+                rows.append(row)
     return rows
 
 
@@ -175,7 +190,7 @@ def unleased(idle_min: float = IDLE_MIN, seen: list[str] | None = None) -> list[
         stack = [(start, 0)]
         while stack:
             here, level = stack.pop()
-            if here == home or str(here) in NEVER or here in visited:
+            if here == home or here.name == "dotfiles-scratch" or str(here) in NEVER or here in visited:
                 continue
             visited.add(here)
             try:
@@ -184,7 +199,10 @@ def unleased(idle_min: float = IDLE_MIN, seen: list[str] | None = None) -> list[
                 continue
             if is_clone(entries):
                 if mine and identity(here) == mine:
-                    idle = (now - touched(here)) / 60
+                    try:
+                        idle = (now - touched(here)) / 60
+                    except FileNotFoundError:
+                        continue
                     rows.append({"path": str(here), "owner": "unleased", "idle_min": round(idle, 1),
                                  "busy": busy(here, seen), "leftover": idle >= idle_min and not busy(here, seen)})
                 continue
@@ -267,7 +285,10 @@ def clean(quiet: bool) -> int:
         if not row["deletable"]:
             continue
         again = judge(Path(row["folder"]), *users(), time.time())
-        if not again["deletable"]:
+        if not again or not again["deletable"]:
+            continue
+        latest = lease_of(Path(row["folder"]))
+        if latest.get("expires") != again["expires"]:
             continue
         problem = delete(Path(row["folder"]))
         if problem:

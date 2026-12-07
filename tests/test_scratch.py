@@ -49,8 +49,10 @@ class ScratchTests(unittest.TestCase):
         path = self.scan / rel
         subprocess.run(["git", "clone", "-q", "--no-checkout", "--shared", str(scratch.ROOT), str(path)], check=True)
         (path / "library").mkdir()
-        for name in (path, path / ".git" / "HEAD", path / ".git" / "logs" / "HEAD"):
-            os.utime(name, (OLD, OLD))
+        for name in (path, path / ".git" / "HEAD", path / ".git" / "logs" / "HEAD", path / ".git" / "packed-refs",
+                     path / ".git" / "refs" / "heads"):
+            if name.exists():
+                os.utime(name, (OLD, OLD))
         return path
 
     def test_clean_removes_only_expired_idle_leases(self) -> None:
@@ -100,6 +102,36 @@ class ScratchTests(unittest.TestCase):
         self.assertTrue(scratch.busy(path, ["python3 /tmp/x/repo4/tools/coord.py"]))
         self.assertTrue(scratch.busy(path, ["/private/tmp/x/repo4"]))
 
+    def test_vanished_folders_renewed_leases_and_peer_bases(self) -> None:
+        gone = self.base / "gone"
+        self.assertIsNone(scratch.judge(gone, [], True, time.time()))
+        renewed = self.lease("renewed")
+        original = scratch.newest_change
+
+        def renew_during_walk(folder: Path) -> float:
+            value = original(folder)
+            (renewed / scratch.LEASE).write_text(json.dumps({"owner": "claude", "expires": time.time() + 3600}))
+            os.utime(renewed / scratch.LEASE, (OLD, OLD))
+            return value
+
+        scratch.newest_change = renew_during_walk
+        try:
+            scratch.main(["clean", "--quiet"])
+        finally:
+            scratch.newest_change = original
+        self.assertTrue(renewed.exists())
+        peer = self.scan / "other" / "dotfiles-scratch" / "codex-live-x" / "repo"
+        subprocess.run(["git", "clone", "-q", "--no-checkout", "--shared", str(scratch.ROOT), str(peer)], check=True)
+        (peer / "library").mkdir()
+        for path in (peer, peer / ".git" / "HEAD", peer / ".git" / "logs" / "HEAD"):
+            os.utime(path, (OLD, OLD))
+        self.assertEqual(scratch.unleased(), [])
+        (self.base / "huge").mkdir()
+        (self.base / "huge" / scratch.LEASE).write_text('{"expires": 1' + "0" * 400 + "}")
+        self.assertEqual(scratch.lease_of(self.base / "huge"), {})
+        self.assertTrue(scratch.busy(Path("/private/tmp/x/repo"), ["sh -c cd /tmp/x/repo;make"]))
+        self.assertTrue(scratch.busy(Path("/private/tmp/x/repo"), ["rsync a /private/tmp/x/repo:"]))
+
     def test_release_refuses_anything_but_the_owners_lease_folder(self) -> None:
         folder = self.lease("mine", expires=time.time() + 3600)
         for path, owner in (("", "claude"), (str(self.outside), "claude"), (str(self.base), "claude"),
@@ -139,7 +171,8 @@ class ScratchTests(unittest.TestCase):
         self.assertIn("/tmp/x/repo", scratch.aliases("/private/tmp/x/repo"))
         self.assertIn("/private/var/folders/q/repo", scratch.aliases("/var/folders/q/repo"))
         os.environ["DOTFILES_SCRATCH_BASE"] = str(Path.home())
-        self.assertNotEqual(scratch.base(), Path.home())
+        with self.assertRaises(SystemExit):
+            scratch.base()
         os.environ["DOTFILES_SCRATCH_BASE"] = ""
         self.assertEqual(scratch.base(), scratch.temp_home() / "dotfiles-scratch")
 
