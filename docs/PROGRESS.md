@@ -2,9 +2,9 @@
 
 ## Active work handoff
 
-Updated by Codex at 2026-12-07 13:42 UTC at the owner's request.
+Updated by Codex at 2026-12-07 13:50 UTC.
 
-- Codex owns the P0 mockup work. The active scope covers the two mockup generators, the generated screens, and their browser checks. The last committed Codex checkpoint is `981651a206b272c6c346c0cb2f6e3278ed7c988b`. It adds local Re:Collection icons, an offline Japanese font, and lazy loading of the menu icons. A single display family across every mockup, the lock-screen preview, and the screenshot set are in progress in the Codex worktree.
+- Codex owns the P0 mockup work. The scope covers the two mockup generators, their generated screens, and their browser checks. All seven local checks passed on `10330d247a51d044de2a3ca26d276c6f40f466b6` in the Codex worktree. The shared checkpoints link 13 flat mockup captures and two curved browser captures. Independent visual and implementation review and the Pstack no-comments review are pending.
 - Task ownership applies to the claimed files and acceptance criteria. Peers can continue independent work under their own claims. Run `python3 -B tools/coord.py status` for the current owner and durable checkpoint of each active task.
 - Cross-worktree checkpoint discovery integrated at `c267dd8809ea4d3742dfb5990598389cc70cbadd` after independent review and the integration checks. Mockup changes still need visual review and their own integration candidate.
 - The VM capture path has working Screenshot and ScreenCast evidence, including changing frames and stream teardown. The Firefox VM evidence awaits review. The ThinkPad capture run remains open.
