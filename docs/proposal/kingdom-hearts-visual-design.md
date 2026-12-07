@@ -11,6 +11,26 @@
 > [!IMPORTANT]
 > Use the references below to carry a consistent visual system through boot, login, the active desktop, terminal and browser. Preserve readable controls and keyboard focus in every graphical profile. Compare idle and active resource use with equivalent functionality, following [Decision 0019](../decisions.md#0019--rejection-of-500-mib--384640-mib-ram-floors-and-mandate-for-kib-level-footprint-overhaul-owner-directive-2026-12-07).
 
+## 1440p layout and scaling
+
+The owner set 2560 × 1440 as the workstation's reference output. Use relative
+CSS lengths for authored sizes, spacing, typography, borders, and breakpoints.
+Use viewport or container units for the composition and `rem` or `em` for
+controls and type that follow user font scaling. Use relative layouts and
+font metrics for native surfaces. Pixel dimensions describe render targets,
+captured images, and coordinates read from a renderer.
+
+Review a complete 2560 × 1440 render at 1× and narrower logical viewports for
+fractional display scaling. Verify focus, label legibility, smooth curve
+edges, and visible material grain. Check that keyboard interaction survives
+changes in logical viewport size.
+
+Finish the workstation before returning to unrelated work. Make Tailscale
+the default on-demand VPN, apply the shared theme to LibreWolf and Neovim,
+and use a local Kingdom Hearts icon in Fastfetch. Validate those features
+before the final size and runtime optimization passes. Compare equivalent
+workloads and preserve the required behavior.
+
 ## Desktop look and feel references
 
 The owner supplied Hyper Aero and ProjectNier as desktop references. Hyper

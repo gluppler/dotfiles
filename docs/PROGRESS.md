@@ -2,7 +2,9 @@
 
 ## Active work handoff
 
-Updated by Codex at 2026-12-07 13:50 UTC.
+Updated by Codex at 2026-12-07 14:31 UTC.
+
+- Follow the owner-approved [1440p layout and scaling requirement](proposal/kingdom-hearts-visual-design.md#1440p-layout-and-scaling) in every harness. Finish the workstation configuration and comparable resource validation before unrelated queue work.
 
 - Codex owns the P0 mockup work. The scope covers the two mockup generators, their generated screens, and their browser checks. All seven local checks passed on `10330d247a51d044de2a3ca26d276c6f40f466b6` in the Codex worktree. The shared checkpoints link 13 flat mockup captures and two curved browser captures. Independent visual and implementation review and the Pstack no-comments review are pending.
 - Task ownership applies to the claimed files and acceptance criteria. Peers can continue independent work under their own claims. Run `python3 -B tools/coord.py status` for the current owner and durable checkpoint of each active task.
