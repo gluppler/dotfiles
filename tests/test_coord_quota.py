@@ -241,6 +241,50 @@ class CoordQuotaTests(unittest.TestCase):
                     self.assertFalse(result["allowed"])
                     self.assertEqual(result["effective_remaining_pct"], 5.5)
 
+    def test_status_keeps_checkpoint_paths_for_each_of_a_peers_tasks(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            codex = root / "codex"
+            other = root / "agy"
+            codex.mkdir()
+            git = ["git", "-C", str(codex)]
+            subprocess.run([*git, "init", "-q", "-b", "main"], check=True)
+            subprocess.run(
+                [*git, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "commit", "-q", "--allow-empty", "-m", "Fixture baseline"],
+                check=True,
+            )
+            subprocess.run([*git, "worktree", "add", "-q", "-b", "review", str(other)], check=True)
+            state = coord.default_state_dir(codex)
+            coord.init_state(state, _write_seed(root), spec_sha256="spec")
+            paths = {}
+            for task, candidate in (("quickshell", "b" * 40), ("key-map", "c" * 40)):
+                coord.claim_task(state, task, "Codex", "spec", "a" * 40, "fixture")
+                payload = _cp_payload(task, str(codex), "a" * 40, candidate)
+                payload["pending_reviews"] = [f"{task} independent review"]
+                paths[task] = coord.write_checkpoint(state, payload)
+
+            raw = subprocess.check_output(
+                [sys.executable, "-B", str(ROOT / "tools/coord.py"), "status"],
+                cwd=other, text=True,
+            )
+            ledger = json.loads(raw)
+            for task, expected in paths.items():
+                checkpoint = Path(ledger["tasks"][task]["checkpoint_path"])
+                self.assertTrue(checkpoint.is_absolute())
+                self.assertEqual(checkpoint, expected)
+                self.assertEqual(json.loads(checkpoint.read_text())["pending_reviews"], [f"{task} independent review"])
+            self.assertEqual(ledger["checkpoints"]["codex"]["path"], str(paths["key-map"]))
+            relative = Path("..") / paths["quickshell"].relative_to(root.resolve())
+            raw = subprocess.check_output(
+                [sys.executable, "-B", str(ROOT / "tools/coord.py"), "transfer-task",
+                 "--task", "quickshell", "--new-owner", "Gemini", "--checkpoint", str(relative)],
+                cwd=other, text=True,
+            )
+            transferred = json.loads(raw)
+            self.assertNotIn("checkpoint_path", transferred)
+            self.assertEqual(transferred["transferred_from_checkpoint"], str(paths["quickshell"]))
+
     def test_delayed_previous_owner_checkpoint_keeps_current_candidate(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -251,15 +295,18 @@ class CoordQuotaTests(unittest.TestCase):
             old_payload = _cp_payload("t", str(root), baseline, old_candidate)
             old = coord.write_checkpoint(state, old_payload)
             transferred = coord.transfer_task(state, "t", "Claude", old)
+            self.assertNotIn("checkpoint_path", transferred)
+            self.assertEqual(transferred["transferred_from_checkpoint"], str(old))
             new_payload = dict(
                 old_payload, agent_identity="Claude", claim_id=transferred["claim_id"], candidate_sha=new_candidate,
             )
-            coord.write_checkpoint(state, new_payload)
+            current = coord.write_checkpoint(state, new_payload)
 
             delayed = coord.write_checkpoint(state, old_payload)
             self.assertTrue(delayed.is_file())
             ledger = coord._load_state(state)
             self.assertEqual(ledger["tasks"]["t"]["candidate_sha"], new_candidate)
+            self.assertEqual(ledger["tasks"]["t"]["checkpoint_path"], str(current))
             self.assertEqual(ledger["checkpoints"]["codex"]["path"], str(old))
             with self.assertRaisesRegex(RuntimeError, "does not match the current claim"):
                 coord.transfer_task(state, "t", "Gemini", delayed)
@@ -286,6 +333,7 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertTrue(delayed.is_file())
             ledger = coord._load_state(state)
             self.assertEqual(ledger["tasks"]["t"]["candidate_sha"], new_candidate)
+            self.assertEqual(ledger["tasks"]["t"]["checkpoint_path"], str(latest))
             self.assertEqual(ledger["checkpoints"]["codex"]["path"], str(latest))
 
     def test_integrate_rejects_claim_on_superseded_main_constitution(self) -> None:

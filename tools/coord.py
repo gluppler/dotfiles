@@ -868,6 +868,7 @@ def transfer_task(
     new_owner: str,
     checkpoint_path: Path,
 ) -> dict[str, Any]:
+    checkpoint_path = checkpoint_path.resolve()
     if not checkpoint_path.is_file():
         raise FileNotFoundError(f"Durable checkpoint required for transfer: {checkpoint_path}")
     cp = json.loads(checkpoint_path.read_text(encoding="utf-8"))
@@ -886,6 +887,7 @@ def transfer_task(
         task["owner"] = new_owner
         task["claim_id"] = uuid.uuid4().hex
         task["transferred_from_checkpoint"] = str(checkpoint_path)
+        task.pop("checkpoint_path", None)
         task["updated_at"] = _now_iso()
         _save_state(state_dir, state)
         return task
@@ -942,7 +944,7 @@ def write_checkpoint(state_dir: Path, payload: dict[str, Any]) -> Path:
     peer = re.sub(r"[^a-z0-9_-]+", "-", raw_peer).strip("-") or "peer"
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     suffix = uuid.uuid4().hex[:6]
-    cp_path = state_dir / "checkpoints" / f"{peer}-{ts}-{suffix}.json"
+    cp_path = (state_dir / "checkpoints" / f"{peer}-{ts}-{suffix}.json").resolve()
 
     with _state_lock(state_dir):
         state = _load_state(state_dir)
@@ -968,6 +970,7 @@ def write_checkpoint(state_dir: Path, payload: dict[str, Any]) -> Path:
         }
         if task and task.get("status") != "integrated":
             task["status"] = "checkpointed"
+            task["checkpoint_path"] = str(cp_path)
             if payload.get("candidate_sha"):
                 task["candidate_sha"] = payload["candidate_sha"]
         _save_state(state_dir, state)

@@ -31,6 +31,13 @@ Include it in subsequent checkpoint JSON alongside `agent_identity` and
 `baseline_sha`. A checkpoint outside the current claim stays on disk for
 recovery and cannot replace the task candidate or the peer's current checkpoint.
 
+Use `tools/coord.py status` to find a task's `checkpoint_path`. The task
+retains its own path when the same peer checkpoints another task. Read
+the packet's `pending_reviews` for the exact candidate. After an ownership
+transfer, use `transferred_from_checkpoint` until the new owner writes a
+checkpoint. Older records acquire the task path on the next checkpoint
+from the current claim.
+
 Use explicit unknown values when information is unavailable. Publish the
 checkpoint before releasing task or integration ownership. Update the ledger
 and mark the affected agent paused due to low quota. Deliver the concise
