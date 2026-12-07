@@ -11,6 +11,16 @@ cached and locally observed evidence only.
 | Antigravity CLI 1.5.25 (updated from 1.5.23) | `agy usage --json` verified locally on 2026-12-06T16:02:30Z (zero inference tokens). | Exposes `Gemini Models` pool (`gemini-weekly` 97.49%, `gemini-5h` 89.95%, resets `2026-12-13T15:56:59Z` and `2026-12-06T20:56:59Z`) and `Claude and GPT models` pool (`3p-weekly` 100%, `3p-5h` 100%). Pre-launch veto hooks on automatic native subagents remain unverified. [Commands](https://antigravity.google/docs/slash-commands/), [plugins and hooks](https://antigravity.google/docs/cli/plugins) |
 | Herdr 0.9.5 | Installed `agent --help` and socket API (`herdr status` verified compatible, protocol 22). | `agent.prompt` binds by live pane/name at server resolution time, not pre-checked session identity. Automated prompt transport stays disabled in `tools/coord.py`. [Agents](https://herdr.dev/tui/docs/agents/), [socket API](https://herdr.dev/tui/docs/socket-api/) |
 
+## Continuous refresh (2026-12-07)
+
+Readings used to change only when someone recorded one, so routes went stale between turns and expired latches blocked live sessions. `tools/peer_telemetry.py` now runs every 5 minutes from the user LaunchAgent `dev.dotfiles.peer-telemetry`:
+
+- **Codex:** reads the newest `~/.codex/sessions/**/rollout-*.jsonl` `token_count` `rate_limits`. This is a local file read with no provider request. The observation keeps the log's own timestamp, so an idle Codex goes stale instead of looking fresh.
+- **Antigravity:** runs `agy usage --json` for the Gemini pool only while `gemini:antigravity-cli:…` is not latched, and rejects any response that reports inference tokens. Results are recorded under both window spellings (`5h`/`gemini-5h`, `weekly`/`gemini-weekly`), because older readings under either name otherwise keep the route stale.
+- **Claude:** unchanged. The status line records on every redraw. With no Claude turn for 30 minutes, the Claude reading goes stale, because Claude has no local quota cache to read.
+
+Latches are never cleared by the refresher. Only a human reactivation or a trusted recovery event clears one, per [model routing](model-routing.md#trip-and-reactivation). Fresh Codex telemetry can still make `codex:current-codex-session` eligible past the stale Herdr latch through coord.py's existing recovery rule. The Herdr route itself stays latched.
+
 ## EGM, Pstack, and Herdr installation audit (2026-12-06)
 
 - Claude Code, Codex, and Antigravity have EGM 0.2.0 and Pstack 0.9.176
