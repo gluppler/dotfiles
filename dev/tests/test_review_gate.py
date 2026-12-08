@@ -316,6 +316,36 @@ class CarriedApprovalTests(unittest.TestCase):
         self.assertEqual((task["approval_carried_from"], task["carried_change_id"]),
                          (self.approved, gate.change_id(self.approved, self.repo)))
 
+    def test_a_failed_or_superseded_landing_attempt_is_not_credited(self) -> None:
+        self.commit_files({"g.txt": "unrelated\n"}, "main moves on")
+        rebased = self.rebase_onto_main("same", self.approved)
+        real = subprocess.run
+
+        def merge_fails(cmd, *args, **kwargs):
+            if "merge" in cmd and "--ff-only" in cmd:
+                return subprocess.CompletedProcess(cmd, 1, "", "injected merge failure")
+            return real(cmd, *args, **kwargs)
+
+        with mock.patch.object(coord.subprocess, "run", side_effect=merge_fails), \
+                self.assertRaisesRegex(RuntimeError, "failed safely"):
+            self.integrate(rebased)
+        self.assertNotIn("landing_attempt", coord._load_state(self.state_dir)["tasks"]["t"])
+
+        base = self.git("rev-parse", "main")
+        with coord._state_lock(self.state_dir):
+            state = coord._load_state(self.state_dir)
+            state["tasks"]["t"]["landing_attempt"] = {"owner": "Claude", "candidate": rebased, "from": base}
+            coord._save_state(self.state_dir, state)
+        descendant = self.branch_commit("other-task", rebased, {"h.txt": "another task\n"}, "another task")
+        self.git("merge", "-q", "--ff-only", descendant)
+        now = datetime.now(timezone.utc)
+        coord.record_observation(self.state_dir, "codex:current-codex-session", "5h", 80.0, iso(now), iso(now + timedelta(minutes=30)),
+                                 "fixture")
+        self.assertTrue(self.integrate(rebased, "Codex", "codex:current-codex-session")["already_integrated"])
+        task = coord._load_state(self.state_dir)["tasks"]["t"]
+        self.assertEqual((task["status"], task["integration_commit"], task["reconciled_by"]), ("integrated", descendant, "Codex"))
+        self.assertNotIn("integration_owner", task)
+
     def test_a_changed_or_stacked_rebase_still_needs_review(self) -> None:
         self.commit_files({"g.txt": "unrelated\n"}, "main moves on")
         changed = self.branch_commit("changed", self.git("rev-parse", "main"), {"f.txt": self.lines(10, "ten edited")}, "x")

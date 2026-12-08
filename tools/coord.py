@@ -1112,6 +1112,16 @@ def _reflog_integration_commit(main_wt: Path, main_head: str, candidate_sha: str
     raise RuntimeError("Candidate is in main, but its landing is absent from the retained main reflog")
 
 
+def _proven_lander(main_wt: Path, attempt: Any, candidate_sha: str, landing: str) -> str | None:
+    """The peer whose recorded attempt moved main straight from its base to this exact candidate."""
+    if not isinstance(attempt, dict) or attempt.get("candidate") != candidate_sha or landing != candidate_sha:
+        return None
+    history = subprocess.run(["git", "-C", str(main_wt), "reflog", "show", "--format=%H", "refs/heads/main"],
+                             capture_output=True, text=True, check=False).stdout.splitlines()[::-1]
+    steps = list(zip(history, history[1:]))
+    return attempt.get("owner") if steps.count((attempt.get("from"), candidate_sha)) == 1 else None
+
+
 def _require_integration_owner(
     state: dict[str, Any], task: dict[str, Any], owner: str, route_id: str | None,
 ) -> None:
@@ -1223,9 +1233,11 @@ def integrate_candidate(
                     if state["tasks"].get(task_id) != task or state.get("spec_sha256") != current_spec:
                         raise RuntimeError("Task or specification changed during integration reconciliation")
                     state["tasks"][task_id].update(
-                        status="integrated", candidate_sha=candidate_sha, integration_commit=landing,
-                        integration_owner=task.get("landing_owner") or owner,
+                        status="integrated", candidate_sha=candidate_sha, integration_commit=landing, reconciled_by=owner,
                     )
+                    lander = _proven_lander(main_wt, task.get("landing_attempt"), candidate_sha, landing)
+                    if lander:
+                        state["tasks"][task_id]["integration_owner"] = lander
                     if carried:
                         state["tasks"][task_id].update(approval_carried_from=approved, carried_change_id=carried)
                     _save_state(state_dir, state)
@@ -1255,7 +1267,7 @@ def integrate_candidate(
                     raise RuntimeError("Task or specification changed during candidate validation")
                 _require_integration_owner(latest, task, owner, integration_route)
                 _require_review_report(task, approved)
-                latest["tasks"][task_id]["landing_owner"] = owner
+                latest["tasks"][task_id]["landing_attempt"] = {"owner": owner, "candidate": candidate_sha, "from": main_head}
                 _save_state(state_dir, latest)
 
             cmd = ["git", "-C", str(main_wt), "merge"]
@@ -1281,6 +1293,11 @@ def integrate_candidate(
                     if ab.returncode != 0 or post_st:
                         raise RuntimeError(f"Merge failed and abort left dirty state: {ab.stderr.strip()}")
                 details = (mg.stdout + "\n" + mg.stderr).strip()
+                with _state_lock(state_dir):
+                    failed = _load_state(state_dir)
+                    if failed["tasks"].get(task_id, {}).get("landing_attempt", {}).get("from") == main_head:
+                        failed["tasks"][task_id].pop("landing_attempt")
+                        _save_state(state_dir, failed)
                 raise RuntimeError(f"Integration merge failed safely: {details}")
 
             verify = subprocess.run(
