@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +27,14 @@ def _in_main(sha: str, repo: Path) -> bool:
         done = git("cherry", "main", sha)
         if done.returncode == 0 and all(line.startswith("-") for line in done.stdout.splitlines()):
             return True
-        merged, tree = git("merge-tree", "--write-tree", "main", sha), git("rev-parse", "main^{tree}")
+        objects = git("rev-parse", "--path-format=absolute", "--git-path", "objects")
+        if objects.returncode:
+            return False
+        with tempfile.TemporaryDirectory(prefix="review-gate-objects-") as scratch:
+            env = {**os.environ, "GIT_OBJECT_DIRECTORY": scratch, "GIT_ALTERNATE_OBJECT_DIRECTORIES": objects.stdout.strip()}
+            merged = subprocess.run(["git", "-C", str(repo), "merge-tree", "--write-tree", "main", sha],
+                                    capture_output=True, text=True, timeout=30, env=env)
+        tree = git("rev-parse", "main^{tree}")
     except (OSError, subprocess.SubprocessError):
         return False
     return merged.returncode == 0 == tree.returncode and merged.stdout.split("\n", 1)[0] == tree.stdout.strip()

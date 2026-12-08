@@ -152,7 +152,10 @@ class ReviewGateTests(unittest.TestCase):
         self.task("codex-squashed", "Codex", squashed)
         self.task("codex-pending", "Codex", pending)
         self.task("codex-clashing", "Codex", clashing)
+        store = self.repo / ".git" / "objects"
+        before = sorted(p.relative_to(store) for p in store.rglob("*") if p.is_file())
         self.assertEqual(self.owed("Claude"), ["codex-clashing", "codex-pending"])
+        self.assertEqual(sorted(p.relative_to(store) for p in store.rglob("*") if p.is_file()), before)
 
     def test_claim_can_continue_while_both_peers_wait_for_review(self) -> None:
         self.task("codex-open", "Codex", self.side)
