@@ -2,17 +2,17 @@
 
 ## Active work handoff
 
-Updated by Codex at 2026-12-08 19:07 UTC.
+Updated by Codex at 2026-12-08 21:46 UTC.
 
 - Follow the owner-approved [1440p layout and scaling requirement](proposal/kingdom-hearts-visual-design.md#1440p-layout-and-scaling) in every harness. Finish the workstation configuration and comparable resource validation before unrelated queue work. Use the [three base design references](proposal/kingdom-hearts-visual-design.md#desktop-look-and-feel-references) and keep Quickshell in the working desktop during resource optimization.
 
-- Codex owns the P0 mockup work. The scope covers the two mockup generators, their generated screens, and their browser checks. All seven local checks passed on `10330d247a51d044de2a3ca26d276c6f40f466b6` in the Codex worktree. The shared checkpoints link 13 flat mockup captures and two curved browser captures. Independent visual and implementation review and the Pstack no-comments review are pending.
+- Codex owns `stock-native-curvature-release`. Independent reviewers approved the exact source at `55a2d17544e4fe35f17b3a68eeff1afd30396494`. The shared x86-64 guest reached the comparison build timeout while compiling Rust dependencies. A longer retry is running on the same guest disk. The installed desktop replay, projected Screenshot and ScreenCast checks, live README captures, and matched resource measurements remain open.
 - Task ownership applies to the claimed files and acceptance criteria. Peers can continue independent work under their own claims. Run `python3 -B tools/coord.py status` for the current owner and durable checkpoint of each active task.
-- Cross-worktree checkpoint discovery integrated at `c267dd8809ea4d3742dfb5990598389cc70cbadd` after independent review and the integration checks. Mockup changes still need visual review and their own integration candidate.
+- Cross-worktree checkpoint discovery integrated at `c267dd8809ea4d3742dfb5990598389cc70cbadd` after independent review and integration checks.
 - VM capture passed the AArch64 Screenshot and ScreenCast checks. The patched x86-64 LibreWolf replay delivered changing frames and removed each stream node across two sessions. ThinkPad capture remains open.
 
-- The workstation uses the host and application layout integrated at `ffe586eff`. The README shows the approved curved workspace. Stock Yazi and Foot use the tested Re:Collection icons, transparency and grain from `45af212a3`. Live visual acceptance runs on x86-64. The full desktop curve, workspace layout and ThinkPad tuning remain open.
-
+- The consumer repository layout is on main at `7837b7da5`. The README still uses design previews for the full curved workspace. Replace those previews with the installed x86-64 captures after visual inspection. Stock Yazi and Foot include the Re:Collection icons, transparency, and grain from `45af212a3`.
+- The memory audit fix at `2d52934e4` reports cache, buffers, and the process sample count separately from system usage. The kernel and process counters remain separate when comparing current resource use. [Resource measurements](engineering/resources.md)
 
 - Main contains the reviewed Claude restack at `965cd5376` and the Codex wake and passive quota fixes at `8db09901d`. All seven restack tasks have exact integration records. The current interactive Codex thread's one-shot launchd job is registered for its next reported quota reset. Automatic activation still depends on the matching quota checkpoint and the loaded goal state.
 - The stock x86-64 candidate `26b9308f6` installed on Btrfs, booted through Limine, applied Home Manager and authenticated at the 2560 × 1440 SDDM greeter. Niri created its Wayland and IPC sockets on the authenticated seat. The VM's software EGL device cannot produce stock KMS scanout. Nested rendering, the curvature comparison, and physical ThinkPad validation remain open.
