@@ -8,18 +8,74 @@ let
     wg_unit="wg-quick-${cfg.wireguard.interface}.service"
     ovpn_unit="openvpn-${cfg.openvpn.profileName}.service"
 
-    stop_all_vpns() {
-      local unit
-      while IFS= read -r unit; do
-        if [ -n "$unit" ]; then
-          systemctl stop "$unit"
-        fi
-      done < <(systemctl list-units --type=service --state=active,activating --no-legend --plain 'wg-quick-*.service' 'openvpn-*.service' 'tailscaled.service' | awk '{print $1}')
+    list_active_vpns() {
+      systemctl list-units --type=service --state=active,activating --no-legend --plain 'wg-quick-*.service' 'openvpn-*.service' 'tailscaled.service' | awk '{print $1}'
     }
 
+    switch_vpn() (
+      local target="$1" load_state units unit
+      local attempted=false already_active=false
+      local displaced=()
+      shift
+
+      if ! ${pkgs.util-linux}/bin/flock --nonblock 9; then
+        printf 'Another VPN switch is in progress.\n' >&2
+        return 1
+      fi
+      if [ -n "$target" ]; then
+        load_state=$(systemctl show --property=LoadState --value "$target")
+        if [ "$load_state" != loaded ]; then
+          printf 'VPN service unavailable: %s (%s)\n' "$target" "$load_state" >&2
+          return 1
+        fi
+      fi
+      units=$(list_active_vpns)
+
+      restore_vpns() {
+        local status=$?
+        if [ "$status" -eq 0 ]; then return; fi
+        if "$attempted" && ! "$already_active" && ! systemctl stop "$target"; then
+          printf 'Cannot restore the previous VPN until %s is stopped.\n' "$target" >&2
+          exit "$status"
+        fi
+        if [ -n "''${displaced[*]-}" ] && ! systemctl start "''${displaced[@]}"; then
+          printf 'Failed to restore the previous VPN service.\n' >&2
+        fi
+        exit "$status"
+      }
+      trap restore_vpns EXIT
+      trap 'exit 130' INT
+      trap 'exit 143' TERM
+      while IFS= read -r unit; do
+        if [ -z "$unit" ]; then continue; fi
+        if [ "$unit" = "$target" ]; then
+          already_active=true
+        else
+          displaced+=("$unit")
+          systemctl stop "$unit"
+        fi
+      done <<< "$units"
+      if [ -n "$target" ]; then
+        attempted=true
+        systemctl start "$target"
+        if [ "$#" -gt 0 ]; then "$@"; fi
+      fi
+    ) 9>"/run/vpn-switch.lock"
+
     case "$cmd" in
+      menu)
+        "$0" status
+        printf '\n1  Tailscale 接続\n2  切断\nEnter  閉じる\n'
+        read -r -p 'VPN 選択: ' selection || exit 0
+        case "$selection" in
+          1) exec "$0" on ;;
+          2) exec "$0" off ;;
+          "") exit 0 ;;
+          *) printf '1、2、または Enter を選択してください。\n' >&2; exit 2 ;;
+        esac
+        ;;
       status)
-        active_units=$(systemctl list-units --type=service --state=active,activating --no-legend --plain 'wg-quick-*.service' 'openvpn-*.service' 'tailscaled.service' | awk '{print $1}')
+        active_units=$(list_active_vpns)
         if [ -n "$active_units" ]; then
           printf "%s\n" "$active_units"
         else
@@ -33,33 +89,29 @@ let
           exec sudo "$0" "$@"
         fi
         iface="''${2:-${cfg.wireguard.interface}}"
-        stop_all_vpns
-        systemctl start "wg-quick-$iface.service"
+        switch_vpn "wg-quick-$iface.service"
         ;;
-      tailscale)
+      on|tailscale)
         if [ "$(id -u)" -ne 0 ]; then
           exec sudo "$0" "$@"
         fi
-        stop_all_vpns
-        systemctl start tailscaled.service
-        tailscale status || true
+        switch_vpn tailscaled.service tailscale up
         ;;
       openvpn)
         if [ "$(id -u)" -ne 0 ]; then
           exec sudo "$0" "$@"
         fi
         profile="''${2:-${cfg.openvpn.profileName}}"
-        stop_all_vpns
-        systemctl start "openvpn-$profile.service"
+        switch_vpn "openvpn-$profile.service"
         ;;
       off)
         if [ "$(id -u)" -ne 0 ]; then
           exec sudo "$0" "$@"
         fi
-        stop_all_vpns
+        switch_vpn ""
         ;;
       *)
-        printf "usage: vpn-switch {status|wireguard [iface]|tailscale|openvpn [profile]|off}\n" >&2
+        printf "usage: vpn-switch {menu|on|status|tailscale|wireguard [iface]|openvpn [profile]|off}\n" >&2
         exit 2
         ;;
     esac

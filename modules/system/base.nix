@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, khPalette, ... }:
 
 {
   imports = [
@@ -6,6 +6,7 @@
     ./ultra-low-ram.nix
     ./vpn.nix
     ./kh-boot.nix
+    ./removable-boot.nix
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -26,6 +27,10 @@
   security.pam.services.swaylock = { };
   security.rtkit.enable = true;
   hardware.graphics.enable = lib.mkDefault true;
+
+  fonts.packages = [ (pkgs.callPackage ../../pkgs/recollection-stock-typography { }) ];
+  fonts.fontconfig.aliases = lib.genAttrs (with khPalette; [ fontMenu fontGummi fontData fontTitle ])
+    (_: { accept = [ "M PLUS 1 Code" ]; });
 
   services.displayManager.sessionPackages = [ pkgs.niri ];
   systemd.packages = [ pkgs.niri ];

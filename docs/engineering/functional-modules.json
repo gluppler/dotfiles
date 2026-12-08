@@ -84,13 +84,15 @@
     {
       "id": "flake-entrypoint",
       "responsibility": "Wire nixpkgs, Home Manager, and Quickshell into the workstation and the evaluation guests.",
-      "interface": "Workstation targets nixosConfigurations.{niri,nixos}. Guest system derivations at checks.aarch64-linux.vm-niri and checks.x86_64-linux.vm-niri-x86_64.",
+      "interface": "Workstation targets nixosConfigurations.{niri,nixos}. Guest system derivations at checks.aarch64-linux.vm-niri and checks.x86_64-linux.vm-niri-x86_64. Stock desktop output sizes at checks.x86_64-linux.desktop-config-size. Developer Niri at packages.x86_64-linux.niri-projection.",
       "tests": [
-        "dev/tests/test_prototype_modules.py"
+        "dev/tests/test_prototype_modules.py",
+        "dev/tests/test_desktop_config_size.py"
       ],
       "source": [
         "flake.nix",
-        "dev/nixos-checks.nix"
+        "dev/nixos-checks.nix",
+        "dev/desktop-config-size.sh"
       ],
       "dependencies": {
         "first_party": [
@@ -101,9 +103,8 @@
           "home-kh-assets",
           "home-kh-theme",
           "home-quickshell",
-          "kh-native-shell",
-          "kh-native-greeter",
-          "compositor-niri"
+          "compositor-niri",
+          "niri-projection-developer-package"
         ],
         "upstream": [
           "nixpkgs",
@@ -121,11 +122,18 @@
         "dev/tests/test_theme_kh.py"
       ],
       "source": [
-        "theme/kingdom-hearts/palette.nix"
+        "theme/kingdom-hearts/palette.nix",
+        "theme/kingdom-hearts/workspace-wallpaper.nix",
+        "theme/kingdom-hearts/menu-glove.nix",
+        "theme/kingdom-hearts/menu-glove-cursor.nix",
+        "theme/kingdom-hearts/workspace-emblem.nix"
       ],
       "dependencies": {
         "first_party": [],
-        "upstream": []
+        "upstream": [
+          "nixpkgs",
+          "Re:Collection"
+        ]
       },
       "outputs": []
     },
@@ -144,7 +152,9 @@
           "system-memory",
           "system-ultra-low-ram",
           "system-vpn",
-          "system-kh-boot"
+          "system-kh-boot",
+          "recollection-stock-typography",
+          "system-removable-boot"
         ],
         "upstream": [
           "nixpkgs"
@@ -154,7 +164,7 @@
     },
     {
       "id": "system-vpn",
-      "responsibility": "Mutually-exclusive multi-VPN client alternatives (WireGuard primary, Tailscale secondary fallback, OpenVPN tertiary fallback) with on-demand vpn-switch switcher.",
+      "responsibility": "On-demand mutually exclusive VPN switching. Tailscale is the default; WireGuard and OpenVPN are explicit alternatives.",
       "interface": "NixOS options under networking.vpnAlternatives.* and vpn-switch CLI wrapper.",
       "tests": [
         "dev/tests/test_system_vpn.py"
@@ -262,18 +272,45 @@
         "config/quickshell/TargetModel.qml",
         "config/quickshell/CommandMenu.qml",
         "config/quickshell/HudGauges.qml",
-        "config/quickshell/PauseMenu.qml",
         "config/quickshell/Notifications.qml",
         "config/quickshell/SoundCue.qml",
         "config/quickshell/SituationCommand.qml"
       ],
       "dependencies": {
         "first_party": [
-          "theme-kingdom-hearts"
+          "theme-kingdom-hearts",
+          "quickshell-workspace-chrome",
+          "quickshell-pause"
         ],
         "upstream": [
           "home-manager",
           "quickshell"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "quickshell-pause",
+      "responsibility": "Keyboard-driven Pause control center for session power, devices, network and display.",
+      "interface": "Lazy PauseMenu QML item using the shell palette, clock, compositor adapter and stock service commands.",
+      "tests": [
+        "dev/tests/test_home_pause_menu.py"
+      ],
+      "source": [
+        "config/quickshell/PauseMenu.qml"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts"
+        ],
+        "upstream": [
+          "quickshell",
+          "qt",
+          "pipewire",
+          "bluez",
+          "iwd",
+          "systemd",
+          "coreutils"
         ]
       },
       "outputs": []
@@ -492,9 +529,7 @@
       "dependencies": {
         "first_party": [
           "theme-kingdom-hearts",
-          "system-ultra-low-ram",
-          "kh-native-greeter",
-          "kh-native-shell"
+          "recollection-stock-typography"
         ],
         "upstream": [
           "nixpkgs"
@@ -523,7 +558,7 @@
     },
     {
       "id": "home-kh-theme",
-      "responsibility": "Declarative Kingdom Hearts GTK3/4 CSS, Bibata-Modern-Amber cursor, Qt stylesheet, and LibreWolf userChrome/userContent.",
+      "responsibility": "Declarative Kingdom Hearts GTK3/4 CSS, Re:Collection pointing glove cursor, Qt stylesheet, and LibreWolf userChrome/userContent.",
       "interface": "Home Manager module consuming khPalette.",
       "tests": [
         "dev/tests/test_home_kh_theme.py"
@@ -793,21 +828,19 @@
     },
     {
       "id": "kh-native-shell",
-      "responsibility": "Compiled native C11 Wayland wlr-layer-shell Kingdom Hearts desktop daemon (kh-shell), control CLI (kh-shell-ctl), Nix derivation, and Home Manager integration replacing resident Qt6/QML/V4 Quickshell when system.ultraLowRam.disableResidentQtShell is true.",
-      "interface": "pkgs/kh-native-shell/default.nix and modules/home/kh-native-shell/default.nix.",
+      "responsibility": "Standalone C11 Wayland desktop shell prototype for historical comparison.",
+      "interface": "pkgs/kh-native-shell/default.nix builds kh-shell and kh-shell-ctl.",
       "tests": [
         "dev/tests/test_kh_native_shell.py"
       ],
       "source": [
         "pkgs/kh-native-shell/default.nix",
         "pkgs/kh-native-shell/kh_wayland_main.c",
-        "pkgs/kh-native-shell/kh_ctl.c",
-        "modules/home/kh-native-shell/default.nix"
+        "pkgs/kh-native-shell/kh_ctl.c"
       ],
       "dependencies": {
         "first_party": [
-          "kh-native-core",
-          "system-ultra-low-ram"
+          "kh-native-core"
         ],
         "upstream": [
           "nixpkgs"
@@ -817,8 +850,8 @@
     },
     {
       "id": "kh-native-greeter",
-      "responsibility": "Compiled native C11 Wayland wlr-layer-shell Kingdom Hearts greetd greeter replacing resident Qt6 sddm when system.ultraLowRam.disableResidentQtShell is true.",
-      "interface": "kh-greeter binary launched via services.greetd in modules/system/kh-boot.nix.",
+      "responsibility": "Standalone C11 Wayland greetd greeter prototype for historical comparison.",
+      "interface": "pkgs/kh-native-shell/default.nix builds kh-greeter.",
       "tests": [
         "dev/tests/test_kh_native_greeter.py"
       ],
@@ -827,8 +860,7 @@
       ],
       "dependencies": {
         "first_party": [
-          "kh-native-core",
-          "system-ultra-low-ram"
+          "kh-native-core"
         ],
         "upstream": [
           "nixpkgs"
@@ -1276,6 +1308,105 @@
         ]
       },
       "outputs": []
+    },
+    {
+      "id": "recollection-stock-typography",
+      "responsibility": "Install the Re:Collection display faces and the compact approved Japanese fallback in stock NixOS profiles.",
+      "interface": "Nix font package exposing OpenType and TrueType faces under share/fonts.",
+      "tests": [
+        "dev/tests/test_recollection_stock_typography.py"
+      ],
+      "source": [
+        "pkgs/recollection-stock-typography/default.nix"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "nixpkgs",
+          "fonttools",
+          "brotli",
+          "Re:Collection"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "quickshell-workspace-chrome",
+      "responsibility": "Show live workspace navigation, time and operating system status in the x86-64 desktop frame.",
+      "interface": "WorkspaceBar and WorkspaceStatus QML items parameterized by the session palette, clock, existing gauges and Niri adapter.",
+      "tests": [
+        "dev/tests/test_workspace_chrome.py"
+      ],
+      "source": [
+        "modules/home/quickshell/workspace-status.nix",
+        "config/quickshell/WorkspaceBar.qml",
+        "config/quickshell/WorkspaceStatus.qml",
+        "config/quickshell/WorkspaceMetrics.qml"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts"
+        ],
+        "upstream": [
+          "quickshell",
+          "upower",
+          "pipewire",
+          "coreutils",
+          "linux-procfs",
+          "linux-sysfs"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "system-removable-boot",
+      "responsibility": "Verify attached live USB media and select the verified ThinkPad firmware entry for one immediate reboot.",
+      "interface": "kh-boot-usb launches a read-only picker until an authenticated confirmation.",
+      "tests": [
+        "dev/tests/test_removable_boot.py"
+      ],
+      "source": [
+        "modules/system/removable-boot.nix",
+        "modules/system/removable-boot.py"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "nixpkgs",
+          "python3-stdlib",
+          "efibootmgr",
+          "mtools",
+          "systemd",
+          "util-linux"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "niri-projection-developer-package",
+      "responsibility": "Build the pinned Niri workspace projection prototype for x86-64 comparison.",
+      "interface": "Flake package packages.x86_64-linux.niri-projection.",
+      "tests": [
+        "dev/tests/test_niri_projection_package.py"
+      ],
+      "source": [
+        "pkgs/niri-projection/inputs.json",
+        "pkgs/niri-projection/niri-v26.04-grab-and-warp-input.patch",
+        "pkgs/niri-projection/niri-v26.04-render-remedies.patch",
+        "pkgs/niri-projection/niri-v26.04-scene-input.patch",
+        "pkgs/niri-projection/niri-v26.04-workspace-projection.patch",
+        "pkgs/niri-projection/override.nix",
+        "pkgs/niri-projection/smithay-ff5fa7d-scene-input.patch"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "nixpkgs",
+          "niri",
+          "smithay"
+        ]
+      },
+      "outputs": []
     }
   ],
   "exemptions": [
@@ -1326,5 +1457,14 @@
       "reason": "Gemini onboarding prose"
     }
   ],
-  "asset_budgets": []
+  "asset_budgets": [
+    {
+      "category": "stock Japanese display subset and license",
+      "paths": [
+        "theme/kingdom-hearts/fonts/datascape-jp.woff2",
+        "theme/kingdom-hearts/fonts/OFL-datascape-jp.txt"
+      ],
+      "maximum_bytes": 49152
+    }
+  ]
 }

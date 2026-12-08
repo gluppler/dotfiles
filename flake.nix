@@ -16,7 +16,8 @@
   outputs = { self, nixpkgs, home-manager, quickshell, ... }@inputs:
     let
       khPalette = import ./theme/kingdom-hearts/palette.nix;
-      mkSystem = { hostModule, compositorModule, system, desktopUser ? "gluppler" }: nixpkgs.lib.nixosSystem {
+      desktopUser = "gluppler";
+      mkSystem = { hostModule, compositorModule, system }: nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs khPalette desktopUser; };
         modules = [
           {
@@ -36,7 +37,6 @@
                 ./modules/home/kh-assets.nix
                 ./modules/home/kh-theme.nix
                 ./modules/home/quickshell/default.nix
-                ./modules/home/kh-native-shell/default.nix
                 compositorModule
               ];
               home.stateVersion = "24.11";
@@ -45,7 +45,6 @@
         ];
       };
       niriSystem = mkSystem {
-        desktopUser = "gluppler";
         hostModule = ./hosts/nixos/default.nix;
         compositorModule = ./modules/home/compositor/niri/default.nix;
         system = "x86_64-linux";
@@ -56,8 +55,10 @@
       };
     in {
       inherit nixosConfigurations;
+      packages.x86_64-linux.niri-projection =
+        nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/niri-projection/override.nix { };
       checks = import ./dev/nixos-checks.nix {
-        inherit mkSystem nixosConfigurations;
+        inherit desktopUser mkSystem nixosConfigurations;
         inherit (nixpkgs) lib;
       };
     };

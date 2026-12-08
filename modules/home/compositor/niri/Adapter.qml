@@ -1,35 +1,51 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
 QtObject {
     id: root
     readonly property string compositorName: "niri"
-    property int activeWorkspace: 0
+    readonly property var focusedWorkspace: workspaces.find(workspace => workspace.is_focused)
+    readonly property int activeWorkspace: focusedWorkspace?.idx ?? 0
+    readonly property string focusedOutput: focusedWorkspace?.output ?? ""
+    readonly property bool workspaceSnapshotReady: _workspacesReady
+    readonly property string socketPath: Quickshell.env("NIRI_SOCKET") ?? ""
     property var workspaces: []
-    property string focusedWindowTitle: ""
+    readonly property string focusedWindowTitle: windows.find(window => window.id === _focusedWindowId)?.title ?? ""
     property var windows: []
     property real driveGauge: 0.0
     property bool commandMenuOpen: false
-    property string lockOnTargetId: ""
+    property alias lockOnTargetId: targetModel.lockOnTargetId
+    readonly property var lockOnTarget: targetModel.window
+    property string _focusedWindowId: ""
+    readonly property TargetModel _targetModel: TargetModel {
+        id: targetModel
+        windows: root.windows
+    }
     property var _actionQueue: []
+    property bool _actionPending: false
     property bool _windowsReady: false
     property bool _workspacesReady: false
 
     property var _reconnectTimer: Timer {
         interval: 1000
         repeat: false
-        onTriggered: {
-            _streamProc.running = true
-        }
+        onTriggered: _stream.connected = true
     }
 
-    property var _streamProc: Process {
-        command: ["niri", "msg", "--json", "event-stream"]
-        running: true
-        onExited: function(code, status) {
-            root._disconnect()
+    property var _stream: Socket {
+        path: root.socketPath
+        Component.onCompleted: if (path) connected = true
+        onConnectedChanged: {
+            if (connected) {
+                write('"EventStream"\n')
+                flush()
+            } else {
+                root._disconnect()
+            }
         }
-        stdout: SplitParser {
+        onError: root._disconnect()
+        parser: SplitParser {
             onRead: function(line) {
                 if (!line || line.length === 0) return
                 try {
@@ -37,22 +53,8 @@ QtObject {
                     if (ev.WorkspacesChanged && ev.WorkspacesChanged.workspaces) {
                         root.workspaces = ev.WorkspacesChanged.workspaces
                         root._workspacesReady = true
-                        root.activeWorkspace = 0
-                        for (var i = 0; i < root.workspaces.length; i++) {
-                            if (root.workspaces[i].is_focused) {
-                                root.activeWorkspace = root.workspaces[i].idx
-                                break
-                            }
-                        }
-                    } else if (ev.WorkspaceActivated && ev.WorkspaceActivated.focused) {
-                        var targetId = ev.WorkspaceActivated.id
-                        root.activeWorkspace = 0
-                        for (var w = 0; w < root.workspaces.length; w++) {
-                            if (root.workspaces[w].id === targetId) {
-                                root.activeWorkspace = root.workspaces[w].idx
-                                break
-                            }
-                        }
+                    } else if (ev.WorkspaceActivated) {
+                        root._activateWorkspace(ev.WorkspaceActivated)
                     } else if (ev.WindowsChanged && ev.WindowsChanged.windows) {
                         root.windows = ev.WindowsChanged.windows
                         root._windowsReady = true
@@ -60,13 +62,7 @@ QtObject {
                             root.lockOnTargetId = ""
                         }
                         root.driveGauge = Math.min(1.0, root.windows.length / 8.0)
-                        root.focusedWindowTitle = ""
-                        for (var j = 0; j < root.windows.length; j++) {
-                            if (root.windows[j].is_focused) {
-                                root.focusedWindowTitle = root.windows[j].title || ""
-                                break
-                            }
-                        }
+                        root._focusedWindowId = root.windows.find(window => window.is_focused)?.id ?? ""
                     } else if (ev.WindowOpenedOrChanged && ev.WindowOpenedOrChanged.window) {
                         var win = ev.WindowOpenedOrChanged.window
                         var nextWins = root.windows.slice()
@@ -83,9 +79,8 @@ QtObject {
                         }
                         root.windows = nextWins
                         root.driveGauge = Math.min(1.0, root.windows.length / 8.0)
-                        if (win.is_focused) {
-                            root.focusedWindowTitle = win.title || ""
-                        }
+                        if (win.is_focused) root._focusedWindowId = win.id
+                        else if (win.id === root._focusedWindowId) root._focusedWindowId = ""
                     } else if (ev.WindowClosed) {
                         var closedId = ev.WindowClosed.id
                         var filtered = []
@@ -96,18 +91,10 @@ QtObject {
                         }
                         root.windows = filtered
                         root.driveGauge = Math.min(1.0, root.windows.length / 8.0)
-                        if (String(closedId) === root.lockOnTargetId) {
-                            root.lockOnTargetId = ""
-                        }
+                        if (closedId === root.lockOnTargetId) root.lockOnTargetId = ""
+                        if (closedId === root._focusedWindowId) root._focusedWindowId = ""
                     } else if (ev.WindowFocusChanged) {
-                        var fid = ev.WindowFocusChanged.id
-                        root.focusedWindowTitle = ""
-                        for (var p = 0; p < root.windows.length; p++) {
-                            if (root.windows[p].id === fid) {
-                                root.focusedWindowTitle = root.windows[p].title || ""
-                                break
-                            }
-                        }
+                        root._focusedWindowId = ev.WindowFocusChanged.id ?? ""
                     }
                 } catch (e) {
                 }
@@ -115,11 +102,38 @@ QtObject {
         }
     }
 
-    property var _actionProc: Process {
-        running: false
-        onExited: function(code, status) {
-            root._drainQueue()
+    property var _commands: Socket {
+        path: root.socketPath
+        onConnectedChanged: {
+            if (connected) root._drainQueue()
+            else root._dropCommands()
         }
+        onError: root._dropCommands()
+        parser: SplitParser {
+            onRead: function(line) {
+                const reply = JSON.parse(line)
+                if (reply.Err) console.warn("Niri action:", reply.Err)
+                root._actionPending = false
+                root._drainQueue()
+            }
+        }
+    }
+
+    function _activateWorkspace(event) {
+        const target = workspaces.find(workspace => workspace.id === event.id)
+        if (!target) return
+        workspaces = workspaces.map(workspace => Object.assign({}, workspace, {
+            is_active: workspace.output === target.output ? workspace.id === target.id : workspace.is_active,
+            is_focused: event.focused ? workspace.id === target.id : workspace.is_focused
+        }))
+    }
+
+    function activeWorkspaceOn(output) {
+        return workspaces.find(workspace => workspace.output === output && workspace.is_active)?.idx ?? 0
+    }
+
+    function workspaceOn(output, index) {
+        return workspaces.find(workspace => workspace.output === output && workspace.idx === index)
     }
 
     function _parseEvent(line) {
@@ -134,67 +148,94 @@ QtObject {
         return windows.some(function(window) { return window.id === id })
     }
 
+    function _dropCommands() {
+        _actionQueue = []
+        _actionPending = false
+    }
+
     function _disconnect() {
         _windowsReady = false
         _workspacesReady = false
-        _actionQueue = []
         lockOnTargetId = ""
-        activeWorkspace = 0
         workspaces = []
         windows = []
-        focusedWindowTitle = ""
+        _focusedWindowId = ""
         driveGauge = 0
-        _actionProc.running = false
+        _dropCommands()
+        _commands.connected = false
         _reconnectTimer.restart()
     }
 
     function _drainQueue() {
-        while (!_actionProc.running && _actionQueue.length > 0) {
-            var next = _actionQueue.shift()
-            if (!next.targetId || (_windowsReady && _workspacesReady && _hasWindow(next.targetId))) {
-                _actionProc.command = next.args
-                _actionProc.running = true
-                return
-            }
+        if (!_commands.connected || _actionPending) return
+        while (_actionQueue.length > 0) {
+            const next = _actionQueue.shift()
+            if (next.valid && !next.valid()) continue
+            _actionPending = true
+            _commands.write('{"Action":' + next.action + '}\n')
+            _commands.flush()
+            return
         }
     }
 
-    function _exec(args, targetId) {
-        _actionQueue.push({ args: args, targetId: targetId })
-        _drainQueue()
+    function _exec(action, valid) {
+        if (!_stream.connected) return
+        _actionQueue.push({ action, valid })
+        if (_commands.connected) _drainQueue()
+        else _commands.connected = true
     }
 
-    function focusWorkspace(id) {
-        _exec(["niri", "msg", "action", "focus-workspace", String(id)])
+    function openOverview() {
+        if (!_stream.connected) return false
+        _exec(JSON.stringify({OpenOverview: {}}))
+        return true
+    }
+
+    function focusWorkspace(index) {
+        _exec(JSON.stringify({FocusWorkspace: {reference: {Index: index}}}))
+    }
+
+    function focusWorkspaceOn(output, index) {
+        const workspace = workspaceOn(output, index)
+        if (!workspace || !/^\d+$/.test(workspace.id)) return
+        const id = workspace.id
+        _exec('{"FocusWorkspace":{"reference":{"Id":' + id + '}}}',
+              () => workspaceOn(output, index)?.id === id)
     }
 
     function focusWindow(id) {
-        if (_windowsReady && _workspacesReady && _hasWindow(id)) {
-            _exec(["niri", "msg", "action", "focus-window", "--id", id], id)
+        if (_windowsReady && _workspacesReady && _hasWindow(id) && /^\d+$/.test(id)) {
+            _exec('{"FocusWindow":{"id":' + id + '}}', () => _hasWindow(id))
         }
     }
 
     function spawnCommand(cmd) {
-        var argv = Array.isArray(cmd) ? cmd : [String(cmd)]
-        _exec(["niri", "msg", "action", "spawn", "--"].concat(argv))
+        const command = Array.isArray(cmd) ? cmd : [String(cmd)]
+        _exec(JSON.stringify({Spawn: {command}}))
     }
 
     function toggleCommandMenu() {
         commandMenuOpen = !commandMenuOpen
     }
 
-    function cycleTarget(delta) {
-        if (!_windowsReady || !_workspacesReady || windows.length === 0) return
-        var idx = 0
-        for (var i = 0; i < windows.length; i++) {
-            if (String(windows[i].id) === lockOnTargetId) {
-                idx = i
-                break
-            }
+    function toggleTarget() {
+        if (lockOnTargetId) lockOnTargetId = ""
+        else if (_windowsReady && _workspacesReady && _hasWindow(_focusedWindowId)) {
+            lockOnTargetId = _focusedWindowId
         }
-        var next = (idx + delta) % windows.length
-        if (next < 0) next += windows.length
-        lockOnTargetId = String(windows[next].id)
-        focusWindow(windows[next].id)
+    }
+
+    function focusTarget() {
+        focusWindow(lockOnTargetId)
+    }
+
+    function cycleTarget(delta) {
+        if (!_windowsReady || !_workspacesReady) return
+        const current = lockOnTargetId || _focusedWindowId
+        const index = windows.findIndex(window => window.id === current)
+        if (index < 0) return
+        const next = (index + delta + windows.length) % windows.length
+        lockOnTargetId = windows[next].id
+        focusTarget()
     }
 }

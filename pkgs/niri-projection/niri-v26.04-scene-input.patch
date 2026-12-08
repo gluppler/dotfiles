@@ -1,0 +1,346 @@
+diff --git a/src/handlers/mod.rs b/src/handlers/mod.rs
+index 3532078..c9ea7ce 100644
+--- a/src/handlers/mod.rs
++++ b/src/handlers/mod.rs
+@@ -107,6 +107,10 @@ impl SeatHandler for State {
+         &mut self.niri.seat_state
+     }
+ 
++    fn surface_event_location(&self, location: Point<f64, Logical>) -> Point<f64, Logical> {
++        self.niri.scene_position(location)
++    }
++
+     fn cursor_image(&mut self, _seat: &Seat<Self>, mut image: CursorImageStatus) {
+         // FIXME: this hack should be removable once the screenshot UI is tracked with a
+         // PointerFocus properly.
+@@ -208,7 +212,7 @@ impl PointerConstraintsHandler for State {
+                 output_geometry.size -= (1, 1).into();
+                 (origin + location).constrain(output_geometry.to_f64())
+             });
+-        pointer.set_location(target);
++        pointer.set_location(self.niri.display_position(target));
+ 
+         // Redraw to update the cursor position if it's visible.
+         if self.niri.pointer_visibility.is_visible() {
+diff --git a/src/input/mod.rs b/src/input/mod.rs
+index f1ad493..3ff2cac 100644
+--- a/src/input/mod.rs
++++ b/src/input/mod.rs
+@@ -2416,7 +2416,7 @@ impl State {
+             // No need to check if the pointer focus surface matches, because here we're checking
+             // for an already-active constraint, and the constraint is deactivated when the focused
+             // surface changes.
+-            let pos_within_surface = pos - under.1;
++            let pos_within_surface = self.niri.scene_position(pos) - under.1;
+ 
+             let mut pointer_locked = false;
+             with_pointer_constraint(&under.0, &pointer, |constraint| {
+@@ -2534,7 +2534,7 @@ impl State {
+         }
+ 
+         if let Some(mru_output) = self.niri.window_mru_ui.output() {
+-            if let Some((output, pos_within_output)) = self.niri.output_under(new_pos) {
++            if let Some((output, pos_within_output)) = self.niri.scene_output_under(new_pos) {
+                 if mru_output == output {
+                     self.niri.window_mru_ui.pointer_motion(pos_within_output);
+                 }
+@@ -2545,20 +2545,13 @@ impl State {
+ 
+         // Handle confined pointer.
+         if let Some((focus_surface, region)) = pointer_confined {
+-            let mut prevent = false;
+-
+-            // Prevent the pointer from leaving the focused surface.
+-            if Some(&focus_surface.0) != under.surface.as_ref().map(|(s, _)| s) {
+-                prevent = true;
+-            }
+-
+-            // Prevent the pointer from leaving the confine region, if any.
+-            if let Some(region) = region {
+-                let new_pos_within_surface = new_pos - focus_surface.1;
+-                if !region.contains(new_pos_within_surface.to_i32_round()) {
+-                    prevent = true;
+-                }
+-            }
++            let prevent = under.surface.as_ref().is_none_or(|(surface, origin)| {
++                surface != &focus_surface.0
++                    || region.as_ref().is_some_and(|region| {
++                        let local = self.niri.scene_position(new_pos) - *origin;
++                        !region.contains(local.to_i32_round())
++                    })
++            });
+ 
+             if prevent {
+                 pointer.relative_motion(
+@@ -2624,7 +2617,7 @@ impl State {
+             .with_grab(|_, grab| Self::is_dnd_grab(grab.as_any()))
+             .unwrap_or(false);
+         if is_dnd_grab {
+-            if let Some((output, pos_within_output)) = self.niri.output_under(new_pos) {
++            if let Some((output, pos_within_output)) = self.niri.scene_output_under(new_pos) {
+                 let output = output.clone();
+                 self.niri.layout.dnd_update(output, pos_within_output);
+             }
+@@ -2671,7 +2664,7 @@ impl State {
+         }
+ 
+         if let Some(mru_output) = self.niri.window_mru_ui.output() {
+-            if let Some((output, pos_within_output)) = self.niri.output_under(pos) {
++            if let Some((output, pos_within_output)) = self.niri.scene_output_under(pos) {
+                 if mru_output == output {
+                     self.niri.window_mru_ui.pointer_motion(pos_within_output);
+                 }
+@@ -2722,7 +2715,7 @@ impl State {
+             .with_grab(|_, grab| Self::is_dnd_grab(grab.as_any()))
+             .unwrap_or(false);
+         if is_dnd_grab {
+-            if let Some((output, pos_within_output)) = self.niri.output_under(pos) {
++            if let Some((output, pos_within_output)) = self.niri.scene_output_under(pos) {
+                 let output = output.clone();
+                 self.niri.layout.dnd_update(output, pos_within_output);
+             }
+@@ -2760,10 +2753,11 @@ impl State {
+                 is_mru_open = true;
+                 if let Some(MouseButton::Left) = button {
+                     let location = pointer.current_location();
+-                    let (output, pos_within_output) = self.niri.output_under(location).unwrap();
+-                    if mru_output == output {
+-                        let id = self.niri.window_mru_ui.pointer_motion(pos_within_output);
+-                        if id.is_some() {
++                    if let Some((output, pos_within_output)) = self.niri.scene_output_under(location)
++                    {
++                        if mru_output == output
++                            && self.niri.window_mru_ui.pointer_motion(pos_within_output).is_some()
++                        {
+                             self.confirm_mru();
+                         } else {
+                             self.niri.cancel_mru();
+@@ -2916,7 +2910,8 @@ impl State {
+                     let mod_down = modifiers_from_state(mods).contains(mod_key.to_modifiers());
+                     if mod_down {
+                         let location = pointer.current_location();
+-                        let (output, pos_within_output) = self.niri.output_under(location).unwrap();
++                        let (output, pos_within_output) =
++                            self.niri.scene_output_under(location).unwrap();
+                         let edges = self
+                             .niri
+                             .layout
+@@ -3528,7 +3523,7 @@ impl State {
+         }
+ 
+         if let Some(mru_output) = self.niri.window_mru_ui.output() {
+-            if let Some((output, pos_within_output)) = self.niri.output_under(pos) {
++            if let Some((output, pos_within_output)) = self.niri.scene_output_under(pos) {
+                 if mru_output == output {
+                     self.niri.window_mru_ui.pointer_motion(pos_within_output);
+                 }
+@@ -3561,7 +3556,7 @@ impl State {
+             }
+ 
+             tool.motion(
+-                pos,
++                self.niri.scene_position(pos),
+                 under.surface,
+                 &tablet,
+                 SERIAL_COUNTER.next_serial(),
+@@ -3613,7 +3608,7 @@ impl State {
+                             }
+                         }
+                     } else if let Some(mru_output) = self.niri.window_mru_ui.output() {
+-                        if let Some((output, pos_within_output)) = self.niri.output_under(pos) {
++                        if let Some((output, pos_within_output)) = self.niri.scene_output_under(pos) {
+                             if mru_output == output {
+                                 let id = self.niri.window_mru_ui.pointer_motion(pos_within_output);
+                                 if id.is_some() {
+@@ -4093,7 +4088,7 @@ impl State {
+                 }
+             }
+         } else if let Some(mru_output) = self.niri.window_mru_ui.output() {
+-            if let Some((output, pos_within_output)) = self.niri.output_under(pos) {
++            if let Some((output, pos_within_output)) = self.niri.scene_output_under(pos) {
+                 if mru_output == output {
+                     let id = self.niri.window_mru_ui.pointer_motion(pos_within_output);
+                     if id.is_some() {
+@@ -4115,7 +4110,9 @@ impl State {
+                 && under.layer.is_none()
+                 && under.output.is_some()
+             {
+-                let (output, pos_within_output) = self.niri.output_under(pos).unwrap();
++                let Some((output, pos_within_output)) = self.niri.scene_output_under(pos) else {
++                    return;
++                };
+                 let output = output.clone();
+ 
+                 let mut matched_narrow = true;
+@@ -4252,7 +4249,7 @@ impl State {
+             .with_grab(|_, grab| Self::is_dnd_grab(grab.as_any()))
+             .unwrap_or(false);
+         if is_dnd_grab {
+-            if let Some((output, pos_within_output)) = self.niri.output_under(pos) {
++            if let Some((output, pos_within_output)) = self.niri.scene_output_under(pos) {
+                 let output = output.clone();
+                 self.niri.layout.dnd_update(output, pos_within_output);
+             }
+diff --git a/src/niri.rs b/src/niri.rs
+index 2a9f836..dfc6463 100644
+--- a/src/niri.rs
++++ b/src/niri.rs
+@@ -152,7 +152,7 @@ use crate::protocols::output_management::OutputManagementManagerState;
+ use crate::protocols::screencopy::{Screencopy, ScreencopyBuffer, ScreencopyManagerState};
+ use crate::protocols::virtual_pointer::VirtualPointerManagerState;
+ use crate::render_helpers::framebuffer_effect::{
+-    project_workspace_point, FramebufferEffect, FramebufferEffectElement,
++    workspace_display_point, workspace_scene_point, FramebufferEffect, FramebufferEffectElement,
+ };
+ use crate::render_helpers::blur::BlurOptions;
+ use crate::render_helpers::debug::push_opaque_regions;
+@@ -3061,6 +3061,47 @@ impl Niri {
+         Some((output, pos_within_output))
+     }
+ 
++    fn scene_position_on_output(
++        &self,
++        output: &Output,
++        display: Point<f64, Logical>,
++    ) -> Point<f64, Logical> {
++        if self.output_state[output].projection_displayed.get() {
++            workspace_scene_point(output_size(output), display)
++        } else {
++            display
++        }
++    }
++
++    pub fn scene_position(&self, display: Point<f64, Logical>) -> Point<f64, Logical> {
++        let Some((output, relative)) = self.output_under(display) else {
++            return display;
++        };
++        display + (self.scene_position_on_output(output, relative) - relative)
++    }
++
++    pub fn display_position(&self, scene: Point<f64, Logical>) -> Point<f64, Logical> {
++        let Some((output, relative)) = self.output_under(scene) else {
++            return scene;
++        };
++        if self.output_state[output].projection_displayed.get() {
++            scene + (workspace_display_point(output_size(output), relative) - relative)
++        } else {
++            scene
++        }
++    }
++
++    pub fn scene_output_under(
++        &self,
++        display: Point<f64, Logical>,
++    ) -> Option<(&Output, Point<f64, Logical>)> {
++        let (output, relative) = self.output_under(display)?;
++        let scene = self.scene_position_on_output(output, relative);
++        Rectangle::from_size(output_size(output))
++            .contains(scene)
++            .then_some((output, scene))
++    }
++
+     fn is_inside_hot_corner(&self, output: &Output, pos: Point<f64, Logical>) -> bool {
+         let config = self.config.borrow();
+         let hot_corners = output
+@@ -3214,7 +3255,7 @@ impl Niri {
+             return None;
+         }
+ 
+-        let (output, pos_within_output) = self.output_under(pos)?;
++        let (output, pos_within_output) = self.scene_output_under(pos)?;
+ 
+         if self.is_sticky_obscured_under(output, pos_within_output) {
+             return None;
+@@ -3251,7 +3292,7 @@ impl Niri {
+             return None;
+         }
+ 
+-        let (output, pos_within_output) = self.output_under(pos)?;
++        let (output, pos_within_output) = self.scene_output_under(pos)?;
+ 
+         if self.is_sticky_obscured_under(output, pos_within_output) {
+             return None;
+@@ -3294,16 +3335,10 @@ impl Niri {
+             return rv;
+         };
+         rv.output = Some(output.clone());
+-        let displayed_position = pos_within_output;
+-        let pos_within_output = if self.output_state[output].projection_displayed.get() {
+-            let Some(position) = project_workspace_point(output_size(output), displayed_position) else {
+-                return rv;
+-            };
+-            position
+-        } else {
+-            displayed_position
+-        };
+-        let surface_origin_adjustment = displayed_position - pos_within_output;
++        let pos_within_output = self.scene_position_on_output(output, pos_within_output);
++        if !Rectangle::from_size(output_size(output)).contains(pos_within_output) {
++            return rv;
++        }
+         let output_pos_in_global_space = self.global_space.output_geometry(output).unwrap().loc;
+ 
+         // The ordering here must be consistent with the ordering in render() so that input is
+@@ -3329,7 +3364,7 @@ impl Niri {
+             .map(|(surface, pos_within_output)| {
+                 (
+                     surface,
+-                    (pos_within_output + output_pos_in_global_space).to_f64() + surface_origin_adjustment,
++                    (pos_within_output + output_pos_in_global_space).to_f64(),
+                 )
+             });
+ 
+@@ -3465,7 +3500,7 @@ impl Niri {
+         };
+ 
+         if let Some((_, surface_pos)) = &mut surface_and_pos {
+-            *surface_pos += output_pos_in_global_space.to_f64() + surface_origin_adjustment;
++            *surface_pos += output_pos_in_global_space.to_f64();
+         }
+ 
+         rv.surface = surface_and_pos;
+@@ -6118,7 +6153,7 @@ impl Niri {
+ 
+             // Constraint does not apply if not within region.
+             if let Some(region) = constraint.region() {
+-                let pointer_pos = pointer.current_location();
++                let pointer_pos = self.scene_position(pointer.current_location());
+                 let pos_within_surface = pointer_pos - *surface_loc;
+                 if !region.contains(pos_within_surface.to_i32_round()) {
+                     return;
+diff --git a/src/render_helpers/framebuffer_effect.rs b/src/render_helpers/framebuffer_effect.rs
+index db47b54..3235ab4 100644
+--- a/src/render_helpers/framebuffer_effect.rs
++++ b/src/render_helpers/framebuffer_effect.rs
+@@ -121,18 +121,26 @@ fn workspace_curvature(width: f64, height: f64) -> (f64, f64) {
+     (0.035 * 92. / 255., 0.035 * 52. * width / height / 255.)
+ }
+ 
+-pub fn project_workspace_point(
++pub fn workspace_scene_point(
+     size: Size<f64, Logical>,
+     display: Point<f64, Logical>,
+-) -> Option<Point<f64, Logical>> {
++) -> Point<f64, Logical> {
+     let uv = (display.x / size.w, display.y / size.h);
+     let (x, y) = (2. * uv.0 - 1., 2. * uv.1 - 1.);
+     let (cx, cy) = workspace_curvature(size.w, size.h);
+     let scene = (uv.0 + cx * x * y * y, uv.1 + cy * y * x * x);
+-    if !(0. ..1.).contains(&scene.0) || !(0. ..1.).contains(&scene.1) {
+-        return None;
++    Point::from((scene.0 * size.w, scene.1 * size.h))
++}
++
++pub fn workspace_display_point(
++    size: Size<f64, Logical>,
++    scene: Point<f64, Logical>,
++) -> Point<f64, Logical> {
++    let mut display = scene;
++    for _ in 0..8 {
++        display += scene - workspace_scene_point(size, display);
+     }
+-    Some(Point::from((scene.0 * size.w, scene.1 * size.h)))
++    display
+ }
+ 
+ impl FramebufferEffectElement {

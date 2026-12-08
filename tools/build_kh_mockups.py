@@ -153,7 +153,7 @@ def glove_symbol(p: dict[str, str]) -> str:
 
 
 BASE_CSS = """
-@font-face{font-family:"Kingdom Hearts Display";src:url("assets/datascape-jp.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Kingdom Hearts Display";src:url("../../theme/kingdom-hearts/fonts/datascape-jp.woff2") format("woff2");font-weight:100 900;font-display:swap}
 __FACES__
 :root{__TOKENS__
 --f-kh:"Kingdom Hearts Display","Noto Sans CJK JP","Hiragino Sans",sans-serif;

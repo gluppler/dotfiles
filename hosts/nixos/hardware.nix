@@ -13,6 +13,11 @@
     ];
   };
 
+  services.logind.settings.Login = {
+    HandleLidSwitch = lib.mkDefault "suspend";
+    HandleLidSwitchDocked = lib.mkDefault "ignore";
+  };
+
   services.thermald.enable = lib.mkDefault true;
   services.fwupd.enable = lib.mkDefault true;
   services.power-profiles-daemon.enable = lib.mkDefault false;

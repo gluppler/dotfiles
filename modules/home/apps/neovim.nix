@@ -9,6 +9,12 @@
     withRuby = false;
     withPython3 = false;
     initLua = ''
+      vim.g.mapleader = " "
+      vim.keymap.set("n", "<leader>w", "<cmd>update<CR>", { desc = "Write buffer" })
+      vim.keymap.set("n", "<leader>q", "<cmd>quit<CR>", { desc = "Close window" })
+      vim.keymap.set("n", "<leader>e", "<cmd>Explore<CR>", { desc = "Browse files" })
+      vim.keymap.set("n", "<leader>b", "<cmd>buffers<CR>", { desc = "List buffers" })
+
       vim.opt.number = true
       vim.opt.relativenumber = true
       vim.opt.termguicolors = true
@@ -24,7 +30,7 @@
       vim.opt.visualbell = false
       vim.opt.errorbells = false
       local hi = vim.api.nvim_set_hl
-      hi(0, "Normal", { fg = "${khPalette.textPrimary}", bg = "${khPalette.surface0}" })
+      hi(0, "Normal", { fg = "${khPalette.textPrimary}", bg = "NONE" })
       hi(0, "NormalFloat", { fg = "${khPalette.textPrimary}", bg = "${khPalette.surface1}" })
       hi(0, "FloatBorder", { fg = "${khPalette.accentGold}", bg = "${khPalette.surface1}" })
       hi(0, "CursorLine", { bg = "${khPalette.surface2}" })

@@ -19,6 +19,225 @@ class HomeQuickshellTests(unittest.TestCase):
             for name in re.findall(r"\bon([A-Z]\w*)Changed\s*:", src):
                 self.assertIn(name[0].lower() + name[1:], declared, f"{qml.name}: on{name}Changed has no property")
 
+    def test_fresh_workspace_loads_the_wallpaper_from_the_approved_preview(self) -> None:
+        from urllib.parse import unquote
+
+        preview = (ROOT / "docs/mockups/system-b-desktop.html").read_text("utf-8")
+        settings = (ROOT / "modules/home/quickshell/default.nix").read_text("utf-8")
+        niri = (ROOT / "modules/home/compositor/niri/default.nix").read_text("utf-8")
+        artwork = (ROOT / "theme/kingdom-hearts/workspace-wallpaper.nix").read_text("utf-8")
+        self.assertIn("workspace-wallpaper.nix", settings)
+        self.assertIn("workspace-wallpaper.nix", niri)
+        self.assertIn("image = toString wallpaper", niri)
+        preview_name = re.search(r'/Wallpapers/([^"]+\.jpg)"', preview)[1]
+        stock_name = re.search(r'/Wallpapers/([^"]+\.jpg)"', artwork)[1]
+        self.assertEqual(unquote(preview_name), unquote(stock_name))
+        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        self.assertIn("onStatusChanged: if (status === Image.Error) useDefaultWallpaper = true", shell)
+        self.assertIn("root.palette.defaultWallpaper", shell)
+
+    def test_wallpaper_decodes_to_physical_output_coverage(self) -> None:
+        code = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const text = require("node:fs").readFileSync(0, "utf8");
+const expression = text.match(/sourceSize\.width:\s*([\s\S]*?)\n\s*asynchronous:/)[1];
+const decode = (width, height, devicePixelRatio, useDefaultWallpaper = true) =>
+    vm.runInNewContext(expression, {width, height, wallpaperWindow: {devicePixelRatio}, useDefaultWallpaper});
+assert.equal(decode(960, 540, 2), 1920, "a 2x 1080p output must not load half-width wallpaper");
+assert.equal(decode(1707, 960, 1.5), 2561);
+assert.equal(decode(900, 1600, 1), 2667);
+assert.equal(decode(960, 540, 2, false), 0);
+"""
+        result = subprocess.run(
+            ["node", "-e", code], text=True, capture_output=True,
+            input=(ROOT / "config/quickshell/shell.qml").read_text("utf-8"),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_command_menu_categories_execute_and_release_focus(self) -> None:
+        code = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const fs = require("node:fs");
+const [menu, adapter, shell] = process.argv.slice(1).map(path => fs.readFileSync(path, "utf8"));
+const calls = [];
+const id = "18446744073709551615";
+const state = {
+    open: true, category: -1, selectedIndex: 0, errorText: "", soundCue: null,
+    tap: {restart() {}},
+    pauseRequested() { calls.push("pause"); state.adapter.toggleCommandMenu(); },
+    driveFormRequested() { calls.push("drive"); },
+    adapter: {
+        windows: [{id}], lockOnTargetId: "", workspaceSnapshotReady: true,
+        focusedOutput: "DP-1", activeWorkspace: 2,
+        spawnCommand(command) { calls.push(Array.from(command)); },
+        cycleTarget(delta) { calls.push(delta); },
+        focusWindow(id) { calls.push(id); },
+        workspaceOn(output, index) { return output === "DP-1" && index === 3; },
+        focusWorkspaceOn(output, index) { calls.push([output, index]); },
+        toggleCommandMenu() { state.open = !state.open; },
+    },
+    _stream: {connected: true},
+    _exec(action) { calls.push(JSON.parse(action)); },
+};
+const context = vm.createContext(state);
+const readFunction = (source, name) => {
+    const start = source.indexOf("    function " + name + "(");
+    assert.ok(start >= 0, name);
+    return source.slice(start, source.indexOf("\n    }", start) + 6);
+};
+const categories = menu.match(/categories: (\[[\s\S]+?\n    \])/)[1];
+state.categories = vm.runInContext(categories, context);
+Object.defineProperty(state, "slots", {
+    get() { return state.category < 0 ? state.categories : state.categories[state.category].entries; },
+});
+for (const name of ["select", "move", "back", "cycleTarget", "focusTarget", "nextWorkspace", "activateSlot"]) {
+    vm.runInContext(readFunction(menu, name), context);
+}
+state.adapter.openOverview = vm.runInContext("(" + readFunction(adapter, "openOverview") + ")", context);
+
+const reopen = () => {
+    assert.equal(state.open, false);
+    state.open = true;
+    state.select(-1, 0);
+};
+assert.deepEqual(Array.from(state.categories, row => row.label), ["Launch", "Windows", "Workspaces", "System"]);
+state.move(-1);
+assert.equal(state.selectedIndex, 3);
+state.activateSlot(1);
+state.activateSlot(2);
+assert.equal(state.selectedIndex, 2);
+assert.equal(state.errorText, "No eligible window target");
+assert.equal(state.open, true);
+assert.deepEqual(calls, []);
+state.back();
+assert.equal(state.selectedIndex, 1);
+state.activateSlot(1);
+state.adapter.lockOnTargetId = id;
+state.activateSlot(2);
+assert.equal(calls.at(-1), id);
+
+reopen();
+state.activateSlot(0);
+state.adapter.workspaceSnapshotReady = false;
+state.activateSlot(1);
+assert.equal(state.errorText, "Compositor unavailable");
+assert.equal(state.open, true);
+state.adapter.workspaceSnapshotReady = true;
+state.activateSlot(1);
+assert.deepEqual(calls.at(-1), ["foot", "-e", "yazi"]);
+
+reopen();
+state.activateSlot(2);
+state.activateSlot(0);
+assert.deepEqual(calls.at(-1), {OpenOverview: {}});
+reopen();
+state.activateSlot(2);
+state.activateSlot(1);
+assert.deepEqual(calls.at(-1), ["DP-1", 3]);
+reopen();
+state.activateSlot(3);
+state.activateSlot(0);
+assert.equal(calls.at(-1), "pause");
+reopen();
+state.activateSlot(3);
+state.activateSlot(1);
+assert.equal(calls.at(-1), "drive");
+
+assert.match(menu, /focus: open/);
+assert.match(shell, /keyboardFocus: compositorAdapter\.commandMenuOpen \? WlrKeyboardFocus\.Exclusive : WlrKeyboardFocus\.None/);
+assert.match(shell, /onPauseRequested: root\.togglePauseMenu\(\)/);
+assert.match(shell, /onDriveFormRequested: root\.applyDriveForm\(root\.driveFormIndex \+ 1\)/);
+"""
+        result = subprocess.run(["node", "-e", code,
+            ROOT / "config/quickshell/CommandMenu.qml",
+            ROOT / "modules/home/compositor/niri/Adapter.qml",
+            ROOT / "config/quickshell/shell.qml",
+        ], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_shortcut_menu_labels_match_direct_niri_bindings(self) -> None:
+        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        niri = (ROOT / "modules/home/compositor/niri/default.nix").read_text("utf-8")
+        deck = shell.split("id: shortcutWindow", 1)[1].split("    PanelWindow {", 1)[0]
+        labels = json.loads(re.search(r"model: (\[[^]]+\])", deck)[1])
+        commands = re.findall(r'Mod\+Alt\+([1-4]) repeat=false \{ spawn (.*?); \}', niri)
+        self.assertEqual(len(labels), len(commands))
+        self.assertEqual(list(zip(labels, commands)), [
+            ("foot", ("1", '"foot"')),
+            ("Yazi", ("2", '"foot" "-e" "yazi"')),
+            ("LibreWolf", ("3", '"librewolf"')),
+            ("Audio mute", ("4", '"${wpctl}" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"')),
+        ])
+        self.assertIn(
+            'Mod+Alt+Space repeat=false { spawn "quickshell" "ipc" "call" "shortcutMenu" "toggle"; }',
+            niri,
+        )
+        self.assertIn('target: "shortcutMenu"', shell)
+        self.assertIn('WlrLayershell.keyboardFocus: WlrKeyboardFocus.None', deck)
+        self.assertIn('mask: Region {}', deck)
+        self.assertIn('active: shortcutWindow.visible', deck)
+
+    def test_shortcut_menu_cannot_reappear_during_dock_or_inbox_changes(self) -> None:
+        code = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const shell = require("node:fs").readFileSync(0, "utf8");
+const panel = shell.split("id: shortcutWindow")[1].split("    PanelWindow {")[0];
+const toggle = shell.match(/target: "shortcutMenu"\s*function toggle\(\): void \{([^}]+)\}/)[1];
+const dismiss = shell.match(/onShortcutMenuBlockedChanged: ([^\n]+)/)[1];
+const screens = [{name: "eDP-1"}, {name: "DP-1"}];
+const compositorAdapter = {focusedOutput: "DP-1", workspaceSnapshotReady: true};
+const state = {
+    Quickshell: {screens}, compositorAdapter, paletteReady: true, shortcutMenuOpen: false,
+    shortcutMenuShown: 0, pauseShowing: false, cmdShowing: false, notifications: {open: false},
+};
+state.root = state;
+const context = vm.createContext(state);
+const evaluate = expression => vm.runInContext(expression, context);
+for (const name of ["focusedScreen", "interactionScreen", "shortcutMenuBlocked"]) {
+    const match = shell.match(new RegExp("readonly property (?:ShellScreen|bool) " + name +
+        ":([^]*?)\\n    (?:readonly )?property "));
+    if (match) Object.defineProperty(state, name, {get: () => evaluate(match[1])});
+}
+const screen = panel.match(/\bscreen: ([^\n]+)/)[1];
+const visible = panel.match(/\bvisible: ([^]*?)\n        implicitWidth:/)[1];
+Object.defineProperty(state, "screen", {get: () => evaluate(screen)});
+
+if (process.argv[1] === "dock") {
+    evaluate(toggle);
+    assert.equal(state.screen, screens[1]);
+    compositorAdapter.workspaceSnapshotReady = false;
+    evaluate(dismiss);
+    assert.equal(evaluate(visible), false, "losing the snapshot must hide the deck");
+    compositorAdapter.focusedOutput = "";
+    evaluate(toggle);
+    assert.equal(evaluate(visible), false, "the deck must wait for a workspace snapshot");
+    compositorAdapter.workspaceSnapshotReady = true;
+    evaluate(toggle);
+    assert.equal(evaluate(visible), false, "an unmatched output must never show the deck");
+    compositorAdapter.focusedOutput = "DP-1";
+    assert.equal(evaluate(visible), false, "recovering focus must not reopen the deck");
+} else {
+    evaluate(toggle);
+    assert.equal(evaluate(visible), true);
+    state.shortcutMenuShown = 0.5;
+    state.notifications.open = true;
+    evaluate(dismiss);
+    assert.equal(evaluate(visible), false);
+    state.notifications.open = false;
+    assert.equal(evaluate(visible), false, "closing the inbox must not resurrect the deck");
+}
+"""
+        for event in ("dock", "inbox"):
+            with self.subTest(event=event):
+                result = subprocess.run(
+                    ["node", "-e", code, event], text=True, capture_output=True,
+                    input=(ROOT / "config/quickshell/shell.qml").read_text("utf-8"),
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_pause_menu_suspend_requires_successful_lock(self) -> None:
         pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
         command = json.loads(re.search(r'label: "Suspend".*?command: (\[[^]]+\])', pause, re.S)[1])
@@ -83,13 +302,14 @@ class HomeQuickshellTests(unittest.TestCase):
         menu_src = (ROOT / "config/quickshell/CommandMenu.qml").read_text("utf-8")
         for token in (
             '["foot", "-e", "yazi"]',
-            '["foot", "-e", "tmux"]',
+            '["foot", "-e", "tmux", "new-session", "-A", "-s", "workstation"]',
             "forceActiveFocus()",
             "gloveCursor",
             "lightCanvas",
             "lightTextActive",
             "lightSelectBarStart",
-            "COMMAND",
+            "指令",
+            "root.palette.menuGlove",
         ):
             self.assertIn(token, menu_src)
 
@@ -106,14 +326,16 @@ class HomeQuickshellTests(unittest.TestCase):
             "gaugeDriveCyan",
             "Canvas {",
             "requestPaint()",
-            "DRIVE FORM",
+            "形態",
             "bevelGrad",
-            "width: 360",
-            "height: 160",
+            "designScale: width / 360",
+            "ctx.scale(root.designScale, root.designScale)",
         ):
             self.assertIn(token, hud_src)
-        self.assertIn("implicitWidth: 360", shell_src)
-        self.assertIn("implicitHeight: 160", shell_src)
+        self.assertIn('WlrLayershell.namespace: "workstation-status-rail"', shell_src)
+        self.assertIn("gauges: hudComp", shell_src)
+        self.assertNotIn("compositorName", hud_src)
+        self.assertNotRegex(hud_src, r"font\.pixelSize:\s*\d+")
         self.assertNotIn("Timer {", hud_src)
         self.assertNotIn("Timer {", shell_src)
 
@@ -133,7 +355,7 @@ class HomeQuickshellTests(unittest.TestCase):
             qml = (ROOT / f"config/quickshell/{name}.qml").read_text("utf-8")
             self.assertEqual(check_design.qml_violations(name, qml), [], name)
         shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
-        self.assertEqual(shell.count("reducedMotion: root.reducedMotion"), 5)
+        self.assertEqual(shell.count("reducedMotion: root.reducedMotion"), 7)
         self.assertIn("root.reducedMotion = root.palette.reducedMotion === true", shell)
         self.assertIn('target: "motion"', shell)
         nix = (ROOT / "modules/home/quickshell/default.nix").read_text("utf-8")
@@ -143,7 +365,7 @@ class HomeQuickshellTests(unittest.TestCase):
     def test_panels_outlive_their_exit_and_exit_faster(self) -> None:
         shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
         self.assertIn("onHidden: root.cmdShowing = false", shell)
-        self.assertIn("onHidden: root.pauseShowing = false", shell)
+        self.assertRegex(shell, r"onHidden: \{\s*root\.pauseShowing = false")
         for name in ("CommandMenu", "PauseMenu", "Notifications", "SituationCommand"):
             qml = (ROOT / f"config/quickshell/{name}.qml").read_text("utf-8")
             entry, exit_ = re.search(r"\? \(root\.reducedMotion \? 120 : (\d+)\) : \(root\.reducedMotion \? 90 : (\d+)\)", qml).groups()

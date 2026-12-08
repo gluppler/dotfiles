@@ -4,15 +4,16 @@ let
   cfg = config.system.ultraLowRam;
 in
 {
+  imports = [
+    (lib.mkRemovedOptionModule [ "system" "ultraLowRam" "disableResidentQtShell" ]
+      "Remove this setting. The workstation uses Quickshell and QML in every desktop profile.")
+  ];
+
   options.system.ultraLowRam = {
     enable = lib.mkEnableOption "ultra-low KiB-oriented RAM footprint defaults" // {
       default = true;
     };
     minimalKernel = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-    };
-    disableResidentQtShell = lib.mkOption {
       type = lib.types.bool;
       default = false;
     };
@@ -23,10 +24,6 @@ in
       services.dbus.implementation = lib.mkDefault "broker";
       services.lvm.enable = lib.mkDefault false;
       services.udisks2.enable = lib.mkDefault false;
-      services.logrotate.enable = lib.mkDefault false;
-      security.audit.enable = lib.mkDefault false;
-      security.auditd.enable = lib.mkDefault false;
-      systemd.coredump.enable = lib.mkDefault false;
 
       services.journald.settings.Journal = {
         RuntimeMaxUse = lib.mkOverride 900 "4M";

@@ -8,6 +8,8 @@ Scope {
     id: root
     required property var palette
     required property bool ready
+    required property ShellScreen screen
+    required property real viewportScale
     required property bool menuOpen
     property bool dnd: false
     property bool reducedMotion: false
@@ -87,12 +89,13 @@ Scope {
     }
 
     PanelWindow {
+        screen: root.screen
         id: notificationWindow
         anchors { top: true; right: true }
-        margins { top: 16; right: 16 }
-        implicitWidth: 320
-        implicitHeight: root.open ? 150 : 116
-        visible: root.ready && (root.wanted || root.shown > 0)
+        margins { top: Math.round(16 * root.viewportScale); right: Math.round(16 * root.viewportScale) }
+        implicitWidth: 320 * root.viewportScale
+        implicitHeight: (root.open ? 150 : 116) * root.viewportScale
+        visible: root.screen !== null && root.ready && (root.wanted || root.shown > 0)
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         mask: Region {}
@@ -111,7 +114,7 @@ Scope {
                 border.width: root.palette.borderWidth
                 focus: true
                 opacity: root.shown
-                transform: Translate { x: root.reducedMotion ? 0 : (1 - root.shown) * 48 }
+                transform: Translate { x: root.reducedMotion ? 0 : (1 - root.shown) * 48 * root.viewportScale }
 
                 Keys.onUpPressed: root.move(-1)
                 Keys.onDownPressed: root.move(1)
@@ -120,27 +123,27 @@ Scope {
 
                 Column {
                     anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 5
+                    anchors.margins: 12 * root.viewportScale
+                    spacing: 5 * root.viewportScale
 
                     Text {
                         width: parent.width
-                        text: root.current?.appName.slice(0, 128) || "Notifications"
+                        text: root.current?.appName.slice(0, 128) || "通知"
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: root.palette.accentGold
                         font.family: root.palette.fontUi
-                        font.pixelSize: 13
+                        font.pixelSize: 13 * root.viewportScale
                     }
 
                     Text {
                         width: parent.width
-                        text: root.current?.summary.slice(0, 256) || (root.current ? "" : "No pending notifications")
+                        text: root.current?.summary.slice(0, 256) || (root.current ? "" : "通知なし")
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: root.palette.textPrimary
                         font.family: root.palette.fontUi
-                        font.pixelSize: 15
+                        font.pixelSize: 15 * root.viewportScale
                         font.bold: true
                     }
 
@@ -153,22 +156,24 @@ Scope {
                         elide: Text.ElideRight
                         color: root.palette.textPrimary
                         font.family: root.palette.fontUi
-                        font.pixelSize: 13
+                        font.pixelSize: 13 * root.viewportScale
                     }
 
                     Rectangle {
                         visible: !root.open
                         width: parent.width * root.ttlLeft
-                        height: 2
+                        height: 2 * root.viewportScale
                         color: root.palette.accentInfo
                     }
 
                     Text {
                         visible: root.open && root.current !== null
-                        text: (root.index + 1) + "/" + root.inbox.length + "   ↑/↓ Browse   Del Dismiss   Esc Close"
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: (root.index + 1) + "/" + root.inbox.length + "   ↑/↓ 切替   Del 消去   Esc 閉じる"
                         color: root.palette.textMuted
                         font.family: root.palette.fontUi
-                        font.pixelSize: 12
+                        font.pixelSize: 12 * root.viewportScale
                     }
                 }
             }

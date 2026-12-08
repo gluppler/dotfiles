@@ -10,7 +10,7 @@ class HomeKhThemeTests(unittest.TestCase):
         for token in (
             "gtk3",
             "gtk4",
-            "Bibata-Modern-Amber",
+            "menu-glove-cursor.nix",
             "kingdom-hearts/qt.qss",
             "toolkit.legacyUserProfileCustomizations.stylesheets",
             "userChrome",

@@ -1,0 +1,544 @@
+diff --git a/src/backend/tty.rs b/src/backend/tty.rs
+--- a/src/backend/tty.rs
++++ b/src/backend/tty.rs
+@@ -64,7 +64,7 @@
+ use super::{IpcOutputMap, RenderResult};
+ use crate::backend::OutputId;
+ use crate::frame_clock::FrameClock;
+-use crate::niri::{Niri, RedrawState, State};
++use crate::niri::{Niri, OutputRenderElements, RedrawState, State};
+ use crate::render_helpers::debug::draw_damage;
+ use crate::render_helpers::renderer::AsGlesRenderer;
+ use crate::render_helpers::{resources, shaders, RenderCtx, RenderTarget};
+@@ -123,7 +123,7 @@
+ type GbmDrmCompositor = DrmCompositor<
+     GbmAllocator<DrmDeviceFd>,
+     GbmFramebufferExporter<DrmDeviceFd>,
+-    (OutputPresentationFeedback, Duration),
++    (OutputPresentationFeedback, Duration, bool),
+     DrmDeviceFd,
+ >;
+ 
+@@ -1732,7 +1732,8 @@
+ 
+         // Mark the last frame as submitted.
+         match surface.compositor.frame_submitted() {
+-            Ok(Some((mut feedback, target_presentation_time))) => {
++            Ok(Some((mut feedback, target_presentation_time, projected))) => {
++                output_state.projection_displayed.set(projected);
+                 let refresh = match refresh_interval {
+                     Some(refresh) => {
+                         if output_state.frame_clock.vrr() {
+@@ -1888,6 +1889,9 @@
+             xray: None,
+         };
+         let mut elements = niri.render_to_vec(ctx, output, true);
++        let projected = elements
++            .iter()
++            .any(|element| matches!(element, OutputRenderElements::WorkspaceProjection(_)));
+ 
+         // Visualize the damage, if enabled.
+         if niri.debug_draw_damage {
+@@ -1910,7 +1914,7 @@
+             if debug.enable_overlay_planes {
+                 flags.insert(FrameFlags::ALLOW_OVERLAY_PLANE_SCANOUT);
+             }
+-            if debug.disable_direct_scanout {
++            if debug.disable_direct_scanout || projected {
+                 flags.remove(primary_scanout_flag);
+                 flags.remove(FrameFlags::ALLOW_OVERLAY_PLANE_SCANOUT);
+             }
+@@ -1954,7 +1958,7 @@
+                 if !res.is_empty {
+                     let presentation_feedbacks =
+                         niri.take_presentation_feedbacks(output, &res.states);
+-                    let data = (presentation_feedbacks, target_presentation_time);
++                    let data = (presentation_feedbacks, target_presentation_time, projected);
+ 
+                     match drm_compositor.queue_frame(data) {
+                         Ok(()) => {
+diff --git a/src/backend/winit.rs b/src/backend/winit.rs
+--- a/src/backend/winit.rs
++++ b/src/backend/winit.rs
+@@ -22,7 +22,7 @@
+ use smithay::wayland::presentation::Refresh;
+ 
+ use super::{IpcOutputMap, OutputId, RenderResult};
+-use crate::niri::{Niri, RedrawState, State};
++use crate::niri::{Niri, OutputRenderElements, RedrawState, State};
+ use crate::render_helpers::debug::draw_damage;
+ use crate::render_helpers::{resources, shaders, RenderCtx, RenderTarget};
+ use crate::utils::{get_monotonic_time, logical_output};
+@@ -231,6 +231,9 @@
+             xray: None,
+         };
+         let mut elements = niri.render_to_vec(ctx, output, true);
++        let projected = elements
++            .iter()
++            .any(|element| matches!(element, OutputRenderElements::WorkspaceProjection(_)));
+ 
+         // Visualize the damage, if enabled.
+         if niri.debug_draw_damage {
+@@ -267,6 +270,9 @@
+             }
+ 
+             self.backend.submit(Some(damage)).unwrap();
++            niri.output_state[output]
++                .projection_displayed
++                .set(projected);
+ 
+             let mut presentation_feedbacks = niri.take_presentation_feedbacks(output, &res.states);
+             presentation_feedbacks.presented::<_, smithay::utils::Monotonic>(
+diff --git a/src/niri.rs b/src/niri.rs
+--- a/src/niri.rs
++++ b/src/niri.rs
+@@ -51,7 +51,7 @@
+     GrabStartData as PointerGrabStartData, MotionEvent,
+ };
+ use smithay::input::{Seat, SeatState};
+-use smithay::output::{self, Output, OutputModeSource, PhysicalProperties, Subpixel, WeakOutput};
++use smithay::output::{self, Output, PhysicalProperties, Subpixel, WeakOutput};
+ use smithay::reexports::calloop::generic::Generic;
+ use smithay::reexports::calloop::timer::{TimeoutAction, Timer};
+ use smithay::reexports::calloop::{
+@@ -151,16 +151,16 @@
+ use crate::protocols::output_management::OutputManagementManagerState;
+ use crate::protocols::screencopy::{Screencopy, ScreencopyBuffer, ScreencopyManagerState};
+ use crate::protocols::virtual_pointer::VirtualPointerManagerState;
++use crate::render_helpers::blur::BlurOptions;
++use crate::render_helpers::debug::push_opaque_regions;
+ use crate::render_helpers::framebuffer_effect::{
+     workspace_display_point, workspace_scene_point, FramebufferEffect, FramebufferEffectElement,
+ };
+-use crate::render_helpers::blur::BlurOptions;
+-use crate::render_helpers::debug::push_opaque_regions;
+ use crate::render_helpers::primary_gpu_texture::PrimaryGpuTextureRenderElement;
+ use crate::render_helpers::renderer::NiriRenderer;
+ use crate::render_helpers::solid_color::{SolidColorBuffer, SolidColorRenderElement};
+ use crate::render_helpers::surface::push_elements_from_surface_tree;
+-use crate::render_helpers::texture::TextureBuffer;
++use crate::render_helpers::texture::{TextureBuffer, TextureRenderElement};
+ use crate::render_helpers::xray::{Xray, XrayPos};
+ use crate::render_helpers::{
+     encompassing_geo, render_to_dmabuf, render_to_encompassing_texture, render_to_shm,
+@@ -448,8 +448,8 @@
+ }
+ 
+ pub struct OutputState {
+-    workspace_projection: RefCell<FramebufferEffect>,
+-    projection_displayed: std::cell::Cell<bool>,
++    workspace_projection: FramebufferEffect,
++    pub(crate) projection_displayed: Cell<bool>,
+     pub global: GlobalId,
+     pub frame_clock: FrameClock,
+     pub redraw_state: RedrawState,
+@@ -2865,8 +2865,8 @@
+ 
+         let size = output_size(&output);
+         let state = OutputState {
+-            workspace_projection: RefCell::new(FramebufferEffect::new()),
+-            projection_displayed: std::cell::Cell::new(false),
++            workspace_projection: FramebufferEffect::new(),
++            projection_displayed: Cell::new(false),
+             global,
+             redraw_state: RedrawState::Idle,
+             on_demand_vrr_enabled: false,
+@@ -4241,6 +4241,22 @@
+         self.clear_xray_elements(output);
+     }
+ 
++    fn workspace_projection_enabled(
++        &self,
++        renderer: &mut impl NiriRenderer,
++        output: &Output,
++    ) -> bool {
++        static PROJECTION_ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        *PROJECTION_ENABLED.get_or_init(|| {
++            std::env::var_os("NIRI_WORKSPACE_PROJECTION").is_some_and(|value| value == "1")
++        }) && output.current_transform() == Transform::Normal
++            && self.output_state[output].screen_transition.is_none()
++            && !self.screenshot_ui.is_open()
++            && shaders::Shaders::get(renderer)
++                .workspace_projection
++                .is_some()
++    }
++
+     fn render_inner<R: NiriRenderer>(
+         &self,
+         mut ctx: RenderCtx<R>,
+@@ -4265,19 +4281,8 @@
+             self.render_pointer(ctx.renderer, output, &mut |elem| push(elem.into()));
+         }
+ 
+-        static PROJECTION_ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+-        let project_workspace = *PROJECTION_ENABLED.get_or_init(|| {
+-            std::env::var_os("NIRI_WORKSPACE_PROJECTION").is_some_and(|value| value == "1")
+-        }) && output.current_transform() == Transform::Normal
+-            && state.screen_transition.is_none()
+-            && !self.screenshot_ui.is_open()
+-            && shaders::Shaders::get(ctx.renderer).workspace_projection.is_some();
+-
+-        if ctx.target == RenderTarget::Output {
+-            state.projection_displayed.set(project_workspace);
+-        }
+-        if project_workspace {
+-            let element = state.workspace_projection.borrow_mut().render_workspace_projection(
++        if self.workspace_projection_enabled(ctx.renderer, output) {
++            let element = state.workspace_projection.render_workspace_projection(
+                 output_size(output),
+                 output.current_scale().fractional_scale(),
+             );
+@@ -5325,6 +5330,40 @@
+         feedback
+     }
+ 
++    fn screencopy_scene(
++        &self,
++        renderer: &mut GlesRenderer,
++        screencopy: &Screencopy,
++    ) -> (
++        Vec<RelocateRenderElement<OutputRenderElements<GlesRenderer>>>,
++        Option<Rectangle<i32, Physical>>,
++    ) {
++        let output = screencopy.output();
++        let region = Rectangle::new(screencopy.region_loc(), screencopy.buffer_size());
++        let projected_crop = (region != Rectangle::from_size(output.current_mode().unwrap().size)
++            && self.workspace_projection_enabled(renderer, output))
++        .then_some(region);
++        let offset = if projected_crop.is_some() {
++            Point::default()
++        } else {
++            region.loc.upscale(-1)
++        };
++        let ctx = RenderCtx {
++            renderer,
++            target: RenderTarget::ScreenCapture,
++            xray: None,
++        };
++        let mut elements = Vec::new();
++        self.render(ctx, output, screencopy.overlay_cursor(), &mut |elem| {
++            elements.push(RelocateRenderElement::from_element(
++                elem,
++                offset,
++                Relocate::Relative,
++            ));
++        });
++        (elements, projected_crop)
++    }
++
+     pub fn render_for_screencopy_with_damage(
+         &mut self,
+         renderer: &mut GlesRenderer,
+@@ -5338,36 +5377,35 @@
+             let (damage_tracker, screencopy) = queue.split();
+             if let Some(screencopy) = screencopy {
+                 if screencopy.output() == output {
+-                    let ctx = RenderCtx {
+-                        renderer,
+-                        target: RenderTarget::ScreenCapture,
+-                        xray: None,
++                    let (elements, projected_crop) = self.screencopy_scene(renderer, screencopy);
++                    let Some(damage_tracker) = damage_tracker.for_frame(screencopy, projected_crop)
++                    else {
++                        queue.pop();
++                        return;
+                     };
+-                    let offset = screencopy.region_loc().upscale(-1);
+-                    let mut elements = Vec::new();
+-                    self.render(ctx, output, screencopy.overlay_cursor(), &mut |elem| {
+-                        let elem =
+-                            RelocateRenderElement::from_element(elem, offset, Relocate::Relative);
+-                        elements.push(elem);
+-                    });
+-
+-                    let (damages, states) = Self::damage_screencopy_internal(
+-                        output,
+-                        &elements,
+-                        damage_tracker,
+-                        screencopy,
+-                    );
++                    let (damages, states) = damage_tracker.damage_output(1, &elements).unwrap();
+                     if let Some(damages) = damages {
+                         // Convert from Physical coordinates back to Buffer coordinates.
+                         let transform = output.current_transform();
+                         let physical_size = transform.transform_size(screencopy.buffer_size());
+-                        let damages = damages.iter().map(|dmg| {
+-                            dmg.to_logical(1).to_buffer(
+-                                1,
+-                                transform.invert(),
+-                                &physical_size.to_logical(1),
+-                            )
+-                        });
++                        let mut damages = damages
++                            .iter()
++                            .filter_map(|dmg| {
++                                let mut dmg = *dmg;
++                                if let Some(region) = projected_crop {
++                                    dmg = dmg.intersection(region)?;
++                                    dmg.loc -= region.loc;
++                                }
++                                Some(dmg.to_logical(1).to_buffer(
++                                    1,
++                                    transform.invert(),
++                                    &physical_size.to_logical(1),
++                                ))
++                            })
++                            .peekable();
++                        if damages.peek().is_none() {
++                            return;
++                        }
+ 
+                         screencopy.damage(damages);
+ 
+@@ -5377,6 +5415,7 @@
+                             &elements,
+                             states,
+                             screencopy,
++                            projected_crop,
+                         );
+                         match render_result {
+                             Ok(sync) => {
+@@ -5416,31 +5455,24 @@
+ 
+         self.update_render_elements(Some(output));
+ 
+-        let ctx = RenderCtx {
+-            renderer,
+-            target: RenderTarget::ScreenCapture,
+-            xray: None,
+-        };
+-        let offset = screencopy.region_loc().upscale(-1);
+-        let mut elements = Vec::new();
+-        self.render(ctx, output, screencopy.overlay_cursor(), &mut |elem| {
+-            let elem = RelocateRenderElement::from_element(elem, offset, Relocate::Relative);
+-            elements.push(elem);
+-        });
++        let (elements, projected_crop) = self.screencopy_scene(renderer, &screencopy);
+ 
+         let Some(damage_tracker) = self.screencopy_state.damage_tracker(manager) else {
+             error!("screencopy queue must not be deleted as long as frames exist");
+             bail!("screencopy queue missing");
+         };
+ 
+-        let (_damages, states) =
+-            Self::damage_screencopy_internal(output, &elements, damage_tracker, &screencopy);
++        let damage_tracker = damage_tracker
++            .for_frame(&screencopy, projected_crop)
++            .context("screencopy region exceeds current output")?;
++        let (_, states) = damage_tracker.damage_output(1, &elements).unwrap();
+         let res = Self::render_for_screencopy_internal(
+             renderer,
+             damage_tracker,
+             &elements,
+             states,
+             &screencopy,
++            projected_crop,
+         );
+         let res = res.map(|sync| screencopy.submit_after_sync(false, sync, &self.event_loop));
+ 
+@@ -5452,38 +5484,52 @@
+         res
+     }
+ 
+-    fn damage_screencopy_internal<'a>(
+-        output: &Output,
+-        elements: &[impl Element],
+-        damage_tracker: &'a mut OutputDamageTracker,
++    fn render_for_screencopy_internal(
++        renderer: &mut GlesRenderer,
++        damage_tracker: &mut OutputDamageTracker,
++        elements: &[impl RenderElement<GlesRenderer>],
++        states: RenderElementStates,
+         screencopy: &Screencopy,
+-    ) -> (
+-        Option<&'a Vec<Rectangle<i32, Physical>>>,
+-        RenderElementStates,
+-    ) {
+-        let OutputModeSource::Static {
+-            size: last_size,
+-            scale: last_scale,
+-            transform: last_transform,
+-        } = damage_tracker.mode().clone()
+-        else {
+-            unreachable!("damage tracker must have static mode");
+-        };
+-
+-        let size = screencopy.buffer_size();
+-        let scale: Scale<f64> = output.current_scale().fractional_scale().into();
+-        let transform = output.current_transform();
+-
+-        if size != last_size || scale != last_scale || transform != last_transform {
+-            *damage_tracker = OutputDamageTracker::new(size, scale, transform);
+-        }
+-
+-        // Just checked damage tracker has static mode
+-        damage_tracker.damage_output(1, elements).unwrap()
+-    }
+-
+-    #[allow(clippy::type_complexity)]
+-    fn render_for_screencopy_internal(
++        projected_crop: Option<Rectangle<i32, Physical>>,
++    ) -> anyhow::Result<Option<SyncPoint>> {
++        if let Some(region) = projected_crop {
++            let output = screencopy.output();
++            let scale = output.current_scale().fractional_scale();
++            let size = output.current_mode().unwrap().size;
++            let (texture, _sync) = render_to_texture(
++                renderer,
++                size,
++                scale.into(),
++                Transform::Normal,
++                Fourcc::Abgr8888,
++                elements.iter().rev(),
++            )
++            .context("error rendering projected screencopy scene")?;
++            let buffer =
++                TextureBuffer::from_texture(renderer, texture, 1., Transform::Normal, Vec::new());
++            let crop = TextureRenderElement::from_texture_buffer(
++                buffer,
++                (0., 0.),
++                1.,
++                Some(region.to_f64().to_logical(1.)),
++                None,
++                Kind::Unspecified,
++            );
++            let mut destination = OutputDamageTracker::new(region.size, 1., Transform::Normal);
++            let elements = [crop];
++            let (_, states) = destination.damage_output(1, &elements).unwrap();
++            return Self::copy_screencopy(
++                renderer,
++                &mut destination,
++                &elements,
++                states,
++                screencopy,
++            );
++        }
++        Self::copy_screencopy(renderer, damage_tracker, elements, states, screencopy)
++    }
++
++    fn copy_screencopy(
+         renderer: &mut GlesRenderer,
+         damage_tracker: &mut OutputDamageTracker,
+         elements: &[impl RenderElement<GlesRenderer>],
+diff --git a/src/protocols/screencopy.rs b/src/protocols/screencopy.rs
+--- a/src/protocols/screencopy.rs
++++ b/src/protocols/screencopy.rs
+@@ -9,7 +9,7 @@
+ use smithay::backend::allocator::{Buffer, Fourcc};
+ use smithay::backend::renderer::damage::OutputDamageTracker;
+ use smithay::backend::renderer::sync::SyncPoint;
+-use smithay::output::{Output, WeakOutput};
++use smithay::output::{Output, OutputModeSource, WeakOutput};
+ use smithay::reexports::wayland_protocols_wlr::screencopy::v1::server::{
+     zwlr_screencopy_frame_v1, zwlr_screencopy_manager_v1,
+ };
+@@ -18,7 +18,7 @@
+ use smithay::reexports::wayland_server::{
+     Client, DataInit, Dispatch, DisplayHandle, GlobalDispatch, New, Resource,
+ };
+-use smithay::utils::{Physical, Point, Rectangle, Size, Transform};
++use smithay::utils::{Physical, Point, Rectangle, Scale, Size, Transform};
+ use smithay::wayland::{dmabuf, shm};
+ use wayland_backend::server::Credentials;
+ use zwlr_screencopy_frame_v1::{Flags, ZwlrScreencopyFrameV1};
+@@ -35,10 +35,53 @@
+ /// requested for this timeout, consider the screencast finished.
+ const CAST_TIMEOUT: Duration = Duration::from_secs(10);
+ 
++pub struct ScreencopyDamage {
++    tracker: OutputDamageTracker,
++    projected_crop: Option<Rectangle<i32, Physical>>,
++}
++
++impl ScreencopyDamage {
++    pub fn for_frame(
++        &mut self,
++        frame: &Screencopy,
++        projected_crop: Option<Rectangle<i32, Physical>>,
++    ) -> Option<&mut OutputDamageTracker> {
++        let output = frame.output();
++        let size = if let Some(region) = projected_crop {
++            let size = output.current_mode()?.size;
++            if !Rectangle::from_size(size).contains_rect(region) {
++                return None;
++            }
++            size
++        } else {
++            frame.buffer_size()
++        };
++        let scale = Scale::from(output.current_scale().fractional_scale());
++        let transform = output.current_transform();
++        let OutputModeSource::Static {
++            size: last_size,
++            scale: last_scale,
++            transform: last_transform,
++        } = self.tracker.mode().clone()
++        else {
++            unreachable!("damage tracker must have static mode");
++        };
++        if size != last_size
++            || scale != last_scale
++            || transform != last_transform
++            || projected_crop != self.projected_crop
++        {
++            self.tracker = OutputDamageTracker::new(size, scale, transform);
++            self.projected_crop = projected_crop;
++        }
++        Some(&mut self.tracker)
++    }
++}
++
+ pub struct ScreencopyQueue {
+     /// Credentials of this wlr-screencopy client, if known.
+     credentials: Option<Credentials>,
+-    damage_tracker: OutputDamageTracker,
++    damage_tracker: ScreencopyDamage,
+     /// Frames waiting for the client to call copy or destroy.
+     pending_frames: HashSet<ZwlrScreencopyFrameV1>,
+     /// Queue of screencopies waiting for a corresponding output redraw with damage.
+@@ -89,7 +132,10 @@
+ impl ScreencopyQueue {
+     pub fn new(credentials: Option<Credentials>) -> Self {
+         Self {
+-            damage_tracker: OutputDamageTracker::new((0, 0), 1.0, Transform::Normal),
++            damage_tracker: ScreencopyDamage {
++                tracker: OutputDamageTracker::new((0, 0), 1.0, Transform::Normal),
++                projected_crop: None,
++            },
+             pending_frames: HashSet::new(),
+             screencopies: Vec::new(),
+             cast: None,
+@@ -110,7 +156,7 @@
+         self.credentials
+     }
+ 
+-    pub fn split(&mut self) -> (&mut OutputDamageTracker, Option<&Screencopy>) {
++    pub fn split(&mut self) -> (&mut ScreencopyDamage, Option<&Screencopy>) {
+         let ScreencopyQueue {
+             damage_tracker,
+             screencopies,
+@@ -241,7 +287,7 @@
+     pub fn damage_tracker(
+         &mut self,
+         manager: &ZwlrScreencopyManagerV1,
+-    ) -> Option<&mut OutputDamageTracker> {
++    ) -> Option<&mut ScreencopyDamage> {
+         let queue = self.queues.get_mut(manager)?;
+         Some(&mut queue.damage_tracker)
+     }
+diff --git a/src/render_helpers/framebuffer_effect.rs b/src/render_helpers/framebuffer_effect.rs
+--- a/src/render_helpers/framebuffer_effect.rs
++++ b/src/render_helpers/framebuffer_effect.rs
+@@ -95,11 +95,10 @@
+     }
+ 
+     pub fn render_workspace_projection(
+-        &mut self,
++        &self,
+         size: Size<f64, Logical>,
+         scale: f64,
+     ) -> FramebufferEffectElement {
+-        self.damage();
+         let mut element = self.render(
+             None,
+             RenderParams {

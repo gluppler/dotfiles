@@ -1,0 +1,265 @@
+diff --git a/src/niri.rs b/src/niri.rs
+index ec40e01..2a9f836 100644
+--- a/src/niri.rs
++++ b/src/niri.rs
+@@ -151,6 +151,9 @@ use crate::protocols::mutter_x11_interop::MutterX11InteropManagerState;
+ use crate::protocols::output_management::OutputManagementManagerState;
+ use crate::protocols::screencopy::{Screencopy, ScreencopyBuffer, ScreencopyManagerState};
+ use crate::protocols::virtual_pointer::VirtualPointerManagerState;
++use crate::render_helpers::framebuffer_effect::{
++    project_workspace_point, FramebufferEffect, FramebufferEffectElement,
++};
+ use crate::render_helpers::blur::BlurOptions;
+ use crate::render_helpers::debug::push_opaque_regions;
+ use crate::render_helpers::primary_gpu_texture::PrimaryGpuTextureRenderElement;
+@@ -445,6 +448,8 @@ pub struct DndIcon {
+ }
+ 
+ pub struct OutputState {
++    workspace_projection: RefCell<FramebufferEffect>,
++    projection_displayed: std::cell::Cell<bool>,
+     pub global: GlobalId,
+     pub frame_clock: FrameClock,
+     pub redraw_state: RedrawState,
+@@ -2860,6 +2865,8 @@ impl Niri {
+ 
+         let size = output_size(&output);
+         let state = OutputState {
++            workspace_projection: RefCell::new(FramebufferEffect::new()),
++            projection_displayed: std::cell::Cell::new(false),
+             global,
+             redraw_state: RedrawState::Idle,
+             on_demand_vrr_enabled: false,
+@@ -3287,6 +3294,16 @@ impl Niri {
+             return rv;
+         };
+         rv.output = Some(output.clone());
++        let displayed_position = pos_within_output;
++        let pos_within_output = if self.output_state[output].projection_displayed.get() {
++            let Some(position) = project_workspace_point(output_size(output), displayed_position) else {
++                return rv;
++            };
++            position
++        } else {
++            displayed_position
++        };
++        let surface_origin_adjustment = displayed_position - pos_within_output;
+         let output_pos_in_global_space = self.global_space.output_geometry(output).unwrap().loc;
+ 
+         // The ordering here must be consistent with the ordering in render() so that input is
+@@ -3312,7 +3329,7 @@ impl Niri {
+             .map(|(surface, pos_within_output)| {
+                 (
+                     surface,
+-                    (pos_within_output + output_pos_in_global_space).to_f64(),
++                    (pos_within_output + output_pos_in_global_space).to_f64() + surface_origin_adjustment,
+                 )
+             });
+ 
+@@ -3448,7 +3465,7 @@ impl Niri {
+         };
+ 
+         if let Some((_, surface_pos)) = &mut surface_and_pos {
+-            *surface_pos += output_pos_in_global_space.to_f64();
++            *surface_pos += output_pos_in_global_space.to_f64() + surface_origin_adjustment;
+         }
+ 
+         rv.surface = surface_and_pos;
+@@ -4213,6 +4230,25 @@ impl Niri {
+             self.render_pointer(ctx.renderer, output, &mut |elem| push(elem.into()));
+         }
+ 
++        static PROJECTION_ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        let project_workspace = *PROJECTION_ENABLED.get_or_init(|| {
++            std::env::var_os("NIRI_WORKSPACE_PROJECTION").is_some_and(|value| value == "1")
++        }) && output.current_transform() == Transform::Normal
++            && state.screen_transition.is_none()
++            && !self.screenshot_ui.is_open()
++            && shaders::Shaders::get(ctx.renderer).workspace_projection.is_some();
++
++        if ctx.target == RenderTarget::Output {
++            state.projection_displayed.set(project_workspace);
++        }
++        if project_workspace {
++            let element = state.workspace_projection.borrow_mut().render_workspace_projection(
++                output_size(output),
++                output.current_scale().fractional_scale(),
++            );
++            push(element.into());
++        }
++
+         // Next, the screen transition texture.
+         {
+             if let Some(transition) = &state.screen_transition {
+@@ -6508,6 +6544,7 @@ niri_render_elements! {
+ 
+ niri_render_elements! {
+     OutputRenderElements<R> => {
++        WorkspaceProjection = FramebufferEffectElement,
+         Monitor = MonitorRenderElement<R>,
+         RescaledTile = RescaleRenderElement<TileRenderElement<R>>,
+         LayerSurface = LayerSurfaceRenderElement<R>,
+diff --git a/src/render_helpers/framebuffer_effect.rs b/src/render_helpers/framebuffer_effect.rs
+index 4dc529d..db47b54 100644
+--- a/src/render_helpers/framebuffer_effect.rs
++++ b/src/render_helpers/framebuffer_effect.rs
+@@ -11,7 +11,7 @@ use smithay::backend::renderer::utils::CommitCounter;
+ use smithay::backend::renderer::{Frame as _, FrameContext, Offscreen, Texture as _};
+ use smithay::gpu_span_location;
+ use smithay::utils::user_data::UserDataMap;
+-use smithay::utils::{Buffer, Logical, Physical, Rectangle, Scale, Transform};
++use smithay::utils::{Buffer, Logical, Physical, Point, Rectangle, Scale, Size, Transform};
+ 
+ use crate::backend::tty::{TtyFrame, TtyRenderer, TtyRendererError};
+ use crate::render_helpers::background_effect::RenderParams;
+@@ -38,6 +38,7 @@ pub struct FramebufferEffectElement {
+     blur_options: Option<BlurOptions>,
+     noise: f32,
+     saturation: f32,
++    workspace_projection: bool,
+ }
+ 
+ #[derive(Debug)]
+@@ -89,8 +90,49 @@ impl FramebufferEffect {
+             blur_options,
+             noise,
+             saturation,
++            workspace_projection: false,
+         }
+     }
++
++    pub fn render_workspace_projection(
++        &mut self,
++        size: Size<f64, Logical>,
++        scale: f64,
++    ) -> FramebufferEffectElement {
++        self.damage();
++        let mut element = self.render(
++            None,
++            RenderParams {
++                geometry: Rectangle::from_size(size),
++                subregion: None,
++                clip: None,
++                scale,
++            },
++            None,
++            0.,
++            1.,
++        );
++        element.workspace_projection = true;
++        element
++    }
++}
++
++fn workspace_curvature(width: f64, height: f64) -> (f64, f64) {
++    (0.035 * 92. / 255., 0.035 * 52. * width / height / 255.)
++}
++
++pub fn project_workspace_point(
++    size: Size<f64, Logical>,
++    display: Point<f64, Logical>,
++) -> Option<Point<f64, Logical>> {
++    let uv = (display.x / size.w, display.y / size.h);
++    let (x, y) = (2. * uv.0 - 1., 2. * uv.1 - 1.);
++    let (cx, cy) = workspace_curvature(size.w, size.h);
++    let scene = (uv.0 + cx * x * y * y, uv.1 + cy * y * x * x);
++    if !(0. ..1.).contains(&scene.0) || !(0. ..1.).contains(&scene.1) {
++        return None;
++    }
++    Some(Point::from((scene.0 * size.w, scene.1 * size.h)))
+ }
+ 
+ impl FramebufferEffectElement {
+@@ -388,6 +430,27 @@ impl RenderElement<GlesRenderer> for FramebufferEffectElement {
+             clamped_dst.size.to_f64().upscale(dst_to_src).to_logical(1.),
+         );
+ 
++        if self.workspace_projection {
++            let program = Shaders::get_from_frame(frame).workspace_projection.clone();
++            let size = self.geometry.size;
++            let (cx, cy) = workspace_curvature(size.w, size.h);
++            let uniforms = [
++                Uniform::new("curvature", (cx as f32, cy as f32)),
++                Uniform::new("output_size", (dst.size.w as f32, dst.size.h as f32)),
++            ];
++            return frame.render_texture_from_to(
++                texture,
++                Rectangle::from_size(texture.size().to_f64()),
++                clamped_dst,
++                damage,
++                &[],
++                frame.transformation().invert(),
++                1.,
++                program.as_ref(),
++                &uniforms,
++            );
++        }
++
+         let program = Shaders::get_from_frame(frame).postprocess_and_clip.clone();
+         let uniforms = program
+             .is_some()
+diff --git a/src/render_helpers/shaders/mod.rs b/src/render_helpers/shaders/mod.rs
+index 7be9b15..e77e927 100644
+--- a/src/render_helpers/shaders/mod.rs
++++ b/src/render_helpers/shaders/mod.rs
+@@ -15,6 +15,7 @@ pub struct Shaders {
+     pub shadow: Option<ShaderProgram>,
+     pub clipped_surface: Option<GlesTexProgram>,
+     pub postprocess_and_clip: Option<GlesTexProgram>,
++    pub workspace_projection: Option<GlesTexProgram>,
+     pub resize: Option<ShaderProgram>,
+     pub gradient_fade: Option<GlesTexProgram>,
+     pub blur: Option<BlurProgram>,
+@@ -126,6 +127,19 @@ impl Shaders {
+             })
+             .ok();
+ 
++        let workspace_projection = renderer
++            .compile_custom_texture_shader(
++                include_str!("workspace_projection.frag"),
++                &[
++                    UniformName::new("curvature", UniformType::_2f),
++                    UniformName::new("output_size", UniformType::_2f),
++                ],
++            )
++            .map_err(|err| {
++                warn!("error compiling workspace projection shader: {err:?}");
++            })
++            .ok();
++
+         let resize = compile_resize_program(renderer, include_str!("resize.frag"))
+             .map_err(|err| {
+                 warn!("error compiling resize shader: {err:?}");
+@@ -153,6 +167,7 @@ impl Shaders {
+             shadow,
+             clipped_surface,
+             postprocess_and_clip,
++            workspace_projection,
+             resize,
+             gradient_fade,
+             blur,
+diff --git a/src/render_helpers/shaders/workspace_projection.frag b/src/render_helpers/shaders/workspace_projection.frag
+new file mode 100644
+index 0000000..27fab82
+--- /dev/null
++++ b/src/render_helpers/shaders/workspace_projection.frag
+@@ -0,0 +1,19 @@
++#version 100
++
++//_DEFINES_
++
++precision highp float;
++uniform sampler2D tex;
++uniform vec2 curvature;
++uniform vec2 output_size;
++varying vec2 v_coords;
++
++void main() {
++    vec2 centered = v_coords * 2.0 - 1.0;
++    vec2 scene = v_coords + curvature * centered * centered.yx * centered.yx;
++    vec2 edge_distance = min(scene, 1.0 - scene) * output_size;
++    float edge = smoothstep(-0.5, 0.5, min(edge_distance.x, edge_distance.y));
++    vec3 bezel = vec3(7.0, 11.0, 19.0) / 255.0;
++    vec3 content = texture2D(tex, clamp(scene, 0.0, 1.0)).rgb;
++    gl_FragColor = vec4(mix(bezel, content, edge), 1.0);
++}

@@ -8,27 +8,49 @@ Rectangle {
     property var soundCue: null
     property bool reducedMotion: false
     property int selectedIndex: 0
+    property int category: -1
+    property string errorText: ""
     readonly property bool open: adapter ? adapter.commandMenuOpen : false
-    readonly property int rowPitch: 38
+    readonly property real unit: width / 268
+    readonly property real rowPitch: 38 * unit
     property real shown: 0
     signal hidden()
-    readonly property var slots: [
-        { label: "Attack", desc: "Open foot terminal", command: ["foot"] },
-        { label: "Magic", desc: "Launch Yazi file manager", command: ["foot", "-e", "yazi"] },
-        { label: "Items", desc: "Open LibreWolf", command: ["librewolf"] },
-        { label: "Drive", desc: "Attach tmux engineering session", command: ["foot", "-e", "tmux"] }
-    ]
+    signal pauseRequested()
+    signal driveFormRequested()
 
-    focus: true
-    width: 268
-    height: slots.length * 38 + 74
+    readonly property var categories: [
+        { label: "Launch", desc: "Choose an application", entries: [
+            { label: "Terminal", desc: "Open foot", command: ["foot"] },
+            { label: "Files", desc: "Open Yazi", command: ["foot", "-e", "yazi"] },
+            { label: "Browser", desc: "Open LibreWolf", command: ["librewolf"] },
+            { label: "tmux", desc: "Attach the workstation session", command: ["foot", "-e", "tmux", "new-session", "-A", "-s", "workstation"] }
+        ] },
+        { label: "Windows", desc: "Choose a window target", entries: [
+            { label: "Next target", desc: "Focus the next window", run: () => cycleTarget(1) },
+            { label: "Previous target", desc: "Focus the previous window", run: () => cycleTarget(-1) },
+            { label: "Focus target", desc: "Focus the locked window", run: () => focusTarget() }
+        ] },
+        { label: "Workspaces", desc: "Choose a workspace action", entries: [
+            { label: "World Map", desc: "Open the Niri overview", run: () => adapter.openOverview() },
+            { label: "Next world", desc: "Focus the workspace below", run: () => nextWorkspace() }
+        ] },
+        { label: "System", desc: "Choose a desktop control", entries: [
+            { label: "Pause Menu", desc: "Open desktop controls", run: () => pauseRequested() },
+            { label: "Drive Form", desc: "Cycle the workflow mode", run: () => driveFormRequested() }
+        ] }
+    ]
+    readonly property var slots: category < 0 ? categories : categories[category].entries
+    readonly property string description: errorText || ((slots[selectedIndex]?.desc ?? "") + " · Enter")
+
+    focus: open
+    implicitHeight: Math.round((74 + 38 * slots.length) * unit)
     color: palette.surface1
     border.color: palette.accentGold
     border.width: palette.borderWidth
     radius: palette.radius
 
     opacity: shown
-    transform: Translate { x: root.reducedMotion ? 0 : (root.shown - 1) * 28 }
+    transform: Translate { x: root.reducedMotion ? 0 : (root.shown - 1) * 28 * root.unit }
 
     Behavior on shown {
         NumberAnimation {
@@ -38,94 +60,146 @@ Rectangle {
     }
 
     onShownChanged: if (shown === 0 && !open) hidden()
-    onOpenChanged: if (open) forceActiveFocus()
-    onSelectedIndexChanged: descSwap.restart()
+    onOpenChanged: {
+        if (open) {
+            select(-1, 0)
+            forceActiveFocus()
+        } else if (shown === 0) {
+            hidden()
+        }
+    }
+    onDescriptionChanged: if (open) descSwap.restart()
 
     Component.onCompleted: {
+        descText.text = description
         shown = Qt.binding(function() { return root.open ? 1 : 0 })
-        if (!open) hidden()
-        forceActiveFocus()
+        if (open) forceActiveFocus()
+        else hidden()
     }
 
     SequentialAnimation {
         id: descSwap
         NumberAnimation { target: descText; property: "opacity"; to: 0; duration: root.reducedMotion ? 0 : 70 }
-        ScriptAction { script: descText.text = root.slots[root.selectedIndex].desc }
+        ScriptAction { script: descText.text = root.description }
         NumberAnimation { target: descText; property: "opacity"; to: 1; duration: root.reducedMotion ? 0 : 90 }
     }
 
     SequentialAnimation {
         id: tap
-        NumberAnimation { target: gloveCursor; property: "x"; to: 10; duration: root.reducedMotion ? 0 : 70; easing.type: Easing.OutCubic }
-        NumberAnimation { target: gloveCursor; property: "x"; to: 4; duration: root.reducedMotion ? 0 : 70; easing.type: Easing.InCubic }
+        NumberAnimation { target: gloveCursor; property: "tapOffset"; to: 6; duration: root.reducedMotion ? 0 : 70; easing.type: Easing.OutCubic }
+        NumberAnimation { target: gloveCursor; property: "tapOffset"; to: 0; duration: root.reducedMotion ? 0 : 70; easing.type: Easing.InCubic }
     }
 
-    function activateSlot(idx) {
-        if (adapter && idx >= 0 && idx < slots.length) {
-            if (soundCue) {
-                soundCue.play("button-pressed")
-            }
-            tap.restart()
-            adapter.spawnCommand(slots[idx].command)
+    function select(level, index) {
+        selectedIndex = 0
+        category = level
+        selectedIndex = index
+        errorText = ""
+    }
+
+    function move(step) {
+        selectedIndex = (selectedIndex + step + slots.length) % slots.length
+        errorText = ""
+    }
+
+    function back() {
+        if (category >= 0) select(-1, category)
+        else adapter.toggleCommandMenu()
+    }
+
+    function cycleTarget(step) {
+        if (!adapter.windows.length) return false
+        return adapter.cycleTarget(step)
+    }
+
+    function focusTarget() {
+        const id = adapter.lockOnTargetId
+        if (!adapter.windows.some(window => window.id === id)) return false
+        return adapter.focusWindow(id)
+    }
+
+    function nextWorkspace() {
+        const output = adapter.focusedOutput
+        const index = adapter.activeWorkspace + 1
+        if (!adapter.workspaceOn(output, index)) return false
+        return adapter.focusWorkspaceOn(output, index)
+    }
+
+    function activateSlot(index) {
+        if (!open || index < 0 || index >= slots.length) return
+        if (soundCue) soundCue.play("button-pressed")
+        tap.restart()
+        if (category < 0) {
+            select(index, 0)
+            return
+        }
+        selectedIndex = index
+        const item = slots[index]
+        if (category !== 3 && !adapter.workspaceSnapshotReady) {
+            errorText = "Compositor unavailable"
+            return
+        }
+        const outcome = item.run ? item.run() : adapter.spawnCommand(item.command)
+        if (outcome === false) {
+            errorText = category === 1 ? "No eligible window target" : "Workspace unavailable"
+        } else if (open) {
             adapter.toggleCommandMenu()
         }
     }
 
-    Keys.onUpPressed: selectedIndex = (selectedIndex - 1 + slots.length) % slots.length
-    Keys.onDownPressed: selectedIndex = (selectedIndex + 1) % slots.length
-    Keys.onReturnPressed: activateSlot(selectedIndex)
-    Keys.onEscapePressed: dismiss()
-
-    function dismiss() {
-        if (adapter && adapter.commandMenuOpen) {
-            adapter.toggleCommandMenu()
-        }
-    }
     Keys.onPressed: function(event) {
-        if (event.key === Qt.Key_J) {
-            selectedIndex = (selectedIndex + 1) % slots.length
-            event.accepted = true
-        } else if (event.key === Qt.Key_K) {
-            selectedIndex = (selectedIndex - 1 + slots.length) % slots.length
-            event.accepted = true
-        } else if (event.key === Qt.Key_L && event.modifiers === Qt.NoModifier) {
-            activateSlot(selectedIndex)
-            event.accepted = true
-        } else if (event.key === Qt.Key_H && event.modifiers === Qt.NoModifier) {
-            dismiss()
-            event.accepted = true
-        } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_4) {
-            var idx = event.key - Qt.Key_1
-            selectedIndex = idx
-            activateSlot(idx)
-            event.accepted = true
+        if (!open || (event.modifiers & ~Qt.KeypadModifier)) return
+        switch (event.key) {
+        case Qt.Key_Up:
+        case Qt.Key_K:
+            move(-1)
+            break
+        case Qt.Key_Down:
+        case Qt.Key_J:
+            move(1)
+            break
+        case Qt.Key_Return:
+        case Qt.Key_Enter:
+        case Qt.Key_L:
+        case Qt.Key_Right:
+            if (!event.isAutoRepeat) activateSlot(selectedIndex)
+            break
+        case Qt.Key_Escape:
+        case Qt.Key_H:
+        case Qt.Key_Left:
+            if (!event.isAutoRepeat) back()
+            break
+        default:
+            if (event.key < Qt.Key_1 || event.key > Qt.Key_4) return
+            if (!event.isAutoRepeat) activateSlot(event.key - Qt.Key_1)
         }
+        event.accepted = true
     }
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 10
-        spacing: 4
+        anchors.margins: 10 * root.unit
+        spacing: 4 * root.unit
 
         Text {
             Layout.fillWidth: true
-            text: "COMMAND"
+            text: root.category < 0 ? "指令" : root.categories[root.category].label
             color: root.palette.accentGold
-            font.family: root.palette.fontMenu || root.palette.fontUi
-            font.pixelSize: 12
+            font.family: root.palette.fontData || root.palette.fontUi
+            font.pixelSize: 12 * root.unit
             font.bold: true
-            font.letterSpacing: 2.0
+            font.letterSpacing: 2.0 * root.unit
         }
 
         Item {
             id: list
             Layout.fillWidth: true
-            Layout.preferredHeight: root.slots.length * root.rowPitch - 4
+            Layout.preferredHeight: root.slots.length * root.rowPitch - 4 * root.unit
 
             Rectangle {
                 id: slab
                 width: parent.width
-                height: 34
+                height: 34 * root.unit
                 y: root.selectedIndex * root.rowPitch
                 radius: root.palette.radius
                 border.color: root.palette.lightCanvas
@@ -143,7 +217,7 @@ Rectangle {
 
             Column {
                 anchors.fill: parent
-                spacing: root.rowPitch - 34
+                spacing: root.rowPitch - 34 * root.unit
 
                 Repeater {
                     model: root.slots
@@ -152,7 +226,7 @@ Rectangle {
                         required property int index
                         readonly property bool isSelected: index === root.selectedIndex
                         width: list.width
-                        height: 34
+                        height: 34 * root.unit
                         radius: root.palette.radius
                         color: isSelected ? "transparent" : root.palette.surface2
                         border.color: root.palette.border
@@ -164,68 +238,35 @@ Rectangle {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.left: parent.left
-                            anchors.leftMargin: 32
-                            text: (index + 1) + "  " + modelData.label.toUpperCase()
-                            color: isSelected ? root.palette.textHighlight : root.palette.textPrimary
-                            font.family: root.palette.fontMenu || root.palette.fontUi
-                            font.pixelSize: 13
+                            anchors.leftMargin: 32 * root.unit
+                            text: (index + 1) + "  " + modelData.label
+                            color: isSelected ? root.palette.lightTextActive : root.palette.textPrimary
+                            font.family: root.palette.fontData || root.palette.fontUi
+                            font.pixelSize: 13 * root.unit
                             font.bold: isSelected
-                            font.letterSpacing: 1.0
+                            font.letterSpacing: 1.0 * root.unit
                         }
                     }
                 }
             }
 
-            Canvas {
+            Image {
                 id: gloveCursor
-                x: 4
-                y: slab.y + 8
-                width: 24
-                height: 18
-                Component.onCompleted: requestPaint()
-                onPaint: {
-                    var ctx = getContext("2d")
-                    ctx.clearRect(0, 0, width, height)
-                    ctx.save()
-                    ctx.scale(0.46, 0.46)
-                    ctx.fillStyle = root.palette.lightCanvas
-                    ctx.strokeStyle = root.palette.lightTextActive
-                    ctx.lineWidth = 2.6
-                    ctx.lineJoin = "round"
-                    ctx.fillRect(1, 12, 8, 14)
-                    ctx.strokeRect(1, 12, 8, 14)
-                    ctx.beginPath()
-                    ctx.moveTo(9, 12)
-                    ctx.bezierCurveTo(12, 6, 18, 5, 22, 8)
-                    ctx.lineTo(23, 3)
-                    ctx.bezierCurveTo(25, 1, 29, 2, 28, 6)
-                    ctx.lineTo(25, 12)
-                    ctx.lineTo(43, 12)
-                    ctx.bezierCurveTo(47, 12, 47, 17, 43, 17)
-                    ctx.lineTo(28, 17)
-                    ctx.bezierCurveTo(32, 17, 32, 22, 27, 22)
-                    ctx.bezierCurveTo(31, 22, 30, 27, 25, 27)
-                    ctx.bezierCurveTo(27, 28, 25, 31, 20, 30)
-                    ctx.lineTo(9, 25)
-                    ctx.closePath()
-                    ctx.fill()
-                    ctx.stroke()
-                    ctx.strokeStyle = root.palette.lightTextActive
-                    ctx.lineWidth = 1.8
-                    ctx.beginPath()
-                    ctx.moveTo(13, 14)
-                    ctx.lineTo(18, 17)
-                    ctx.moveTo(12, 18)
-                    ctx.lineTo(17, 21)
-                    ctx.stroke()
-                    ctx.restore()
-                }
+                property real tapOffset: 0
+                x: (4 + tapOffset) * root.unit
+                y: slab.y + (slab.height - height) / 2
+                width: 24 * root.unit
+                height: width * 0.75
+                source: root.palette.menuGlove ?? ""
+                fillMode: Image.PreserveAspectFit
+                mipmap: true
+                sourceSize.width: Math.ceil(width * 2)
             }
         }
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 26
+            Layout.preferredHeight: 26 * root.unit
             radius: 2
             color: root.palette.surface0
             border.color: root.palette.border
@@ -234,14 +275,13 @@ Rectangle {
             Text {
                 id: descText
                 anchors.fill: parent
-                anchors.leftMargin: 8
-                anchors.rightMargin: 8
+                anchors.leftMargin: 8 * root.unit
+                anchors.rightMargin: 8 * root.unit
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
-                text: root.slots[0].desc
                 color: root.palette.accentInfo
                 font.family: root.palette.fontUi
-                font.pixelSize: 11
+                font.pixelSize: 11 * root.unit
             }
         }
     }

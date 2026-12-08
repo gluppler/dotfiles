@@ -53,12 +53,12 @@ class KhMockupsTests(unittest.TestCase):
             self.assertNotIn("__", re.sub(r"<script>.*?</script>", "", html, flags=re.S), name)
 
     def test_japanese_display_font_stays_offline_and_within_its_asset_budget(self) -> None:
-        font = ROOT / "docs/mockups/assets/datascape-jp.woff2"
+        font = ROOT / "theme/kingdom-hearts/fonts/datascape-jp.woff2"
         self.assertEqual(font.read_bytes()[:4], b"wOF2")
         self.assertLessEqual(font.stat().st_size, 96 * 1024)
         self.assertTrue(font.with_name("OFL-datascape-jp.txt").is_file())
         for html in PAGES.values():
-            self.assertIn('url("assets/datascape-jp.woff2")', html)
+            self.assertIn('url("../../theme/kingdom-hearts/fonts/datascape-jp.woff2")', html)
 
     def test_every_mockup_uses_one_display_family(self) -> None:
         for name, html in PAGES.items():

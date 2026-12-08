@@ -1,11 +1,19 @@
 { config, lib, pkgs, khPalette, ... }:
 
 let
-  khNativeShell = pkgs.callPackage ../../pkgs/kh-native-shell { };
   hex = c: lib.removePrefix "#" c;
-  khPlymouthTheme = pkgs.runCommand "kh-plymouth-theme" { } ''
+  cursorPackage = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove-cursor.nix { };
+  stockFonts = pkgs.callPackage ../../pkgs/recollection-stock-typography { };
+  emblem = pkgs.callPackage ../../theme/kingdom-hearts/workspace-emblem.nix { };
+  khPlymouthTheme = pkgs.runCommand "kh-plymouth-theme" {
+    nativeBuildInputs = [ pkgs.imagemagick ];
+  } ''
     dir="$out/share/plymouth/themes/kingdom-hearts"
     mkdir -p "$dir"
+    magick "${emblem}" -trim +repage -resize 256x256 -strip PNG32:"$dir/emblem.png"
+    test "$(wc -c < "$dir/emblem.png")" -le 65536
+    magick -size 1x1 xc:"${khPalette.lightRule}" PNG32:"$dir/rail.png"
+    magick -size 1x1 xc:"${khPalette.accentInfo}" PNG32:"$dir/fill.png"
     cat > "$dir/kingdom-hearts.plymouth" <<EOF
     [Plymouth Theme]
     Name=Kingdom Hearts
@@ -20,36 +28,60 @@ let
     Window.SetBackgroundTopColor(0.973, 0.976, 0.984);
     Window.SetBackgroundBottomColor(0.973, 0.976, 0.984);
 
-    screen_w = Window.GetWidth();
-    screen_h = Window.GetHeight();
+    sw = Window.GetWidth();
+    sh = Window.GetHeight();
+    size = Math.Int(sh * 0.016);
+    title_font = "${khPalette.fontData} " + Math.Int(sh * 0.028);
+    body_font = "${khPalette.fontData} " + size;
 
-    rule_img = Image.Text("KINGDOM HEARTS NIXOS", 0.094, 0.098, 0.137, 1, "Inter Bold 14");
-    rule_sprite = Sprite(rule_img);
-    rule_sprite.SetPosition(screen_w / 2 - rule_img.GetWidth() / 2, screen_h * 0.42, 10);
+    logo = Image("emblem.png");
+    logo_h = Math.Int(sh * 0.10);
+    logo = logo.Scale(logo.GetWidth() * logo_h / logo.GetHeight(), logo_h);
+    logo_sprite = Sprite(logo);
+    logo_sprite.SetPosition((sw - logo.GetWidth()) / 2, sh * 0.27, 10);
 
-    bar_y = screen_h * 0.50;
-    msg_img = Image.Text("PRESS ESC FOR DIAGNOSTICS", 0.604, 0.639, 0.698, 1, "Inter 10");
-    msg_sprite = Sprite(msg_img);
-    msg_sprite.SetPosition(screen_w / 2 - msg_img.GetWidth() / 2, bar_y + 24, 10);
+    title = Image.Text("KINGDOM HEARTS", 0.094, 0.098, 0.137, 1, title_font);
+    title_sprite = Sprite(title);
+    title_sprite.SetPosition((sw - title.GetWidth()) / 2, sh * 0.42, 10);
 
-    fun draw_progress(progress) {
-      pct = Math.Int(progress * 100);
-      pct_img = Image.Text(pct + "%", 0.094, 0.098, 0.137, 1, "Inter Bold 11");
-      pct_sprite = Sprite(pct_img);
-      pct_sprite.SetPosition(screen_w / 2 - pct_img.GetWidth() / 2, bar_y, 10);
-    }
+    bar_w = Math.Int(sw * 0.14);
+    bar_h = Math.Int(sh * 0.003);
+    bar_x = (sw - bar_w) / 2;
+    bar_y = sh * 0.50;
+    rail = Image("rail.png").Scale(bar_w, bar_h);
+    fill = Image("fill.png");
+    rail_sprite = Sprite(rail);
+    rail_sprite.SetPosition(bar_x, bar_y, 10);
+    fill_sprite = Sprite();
+    fill_sprite.SetPosition(bar_x, bar_y, 11);
+    state.width = 0;
+
+    message = Image.Text("ESC  DIAGNOSTICS", 0.36, 0.40, 0.49, 1, body_font);
+    message_sprite = Sprite(message);
+    message_sprite.SetPosition((sw - message.GetWidth()) / 2, bar_y + sh * 0.02, 10);
+    prompt_sprite = Sprite();
 
     Plymouth.SetBootProgressFunction(fun(duration, progress) {
-      draw_progress(progress);
+      width = Math.Int(bar_w * progress);
+      if (width > bar_w) width = bar_w;
+      if (width > 0 && width != state.width) {
+        fill_sprite.SetImage(fill.Scale(width, bar_h));
+        state.width = width;
+      }
     });
 
     Plymouth.SetDisplayPasswordFunction(fun(prompt, bullets) {
-      pw_img = Image.Text(prompt, 0.094, 0.098, 0.137, 1, "Inter 12");
-      pw_sprite = Sprite(pw_img);
-      pw_sprite.SetPosition(screen_w / 2 - pw_img.GetWidth() / 2, bar_y + 52, 20);
+      text = prompt + "  ";
+      for (i = 0; i < bullets; i++) text = text + "*";
+      image = Image.Text(text, 0.094, 0.098, 0.137, 1, body_font);
+      prompt_sprite.SetImage(image);
+      prompt_sprite.SetPosition((sw - image.GetWidth()) / 2, bar_y + sh * 0.07, 20);
+      prompt_sprite.SetOpacity(1);
     });
 
-    draw_progress(0.1);
+    Plymouth.SetDisplayNormalFunction(fun() {
+      prompt_sprite.SetOpacity(0);
+    });
     EOF
   '';
   khSddmTheme = pkgs.runCommand "kh-sddm-theme" { } ''
@@ -80,12 +112,16 @@ let
         width: 1280
         height: 800
         color: "${khPalette.lightCanvas}"
-        property string statusMessage: "Select session and press Enter to sign in"
+        readonly property real layoutScale: Math.min(width / 1280, height / 800)
+        property string statusMessage: "環境を選択して、Enterで開始"
+        function submit() {
+            sddm.login(userInput.text, passwordInput.text, sessionBox.index)
+        }
 
         Connections {
             target: sddm
             function onLoginFailed() {
-                root.statusMessage = "Authentication failed"
+                root.statusMessage = "認証に失敗しました"
                 passwordInput.text = ""
                 passwordInput.forceActiveFocus()
             }
@@ -93,36 +129,36 @@ let
 
         ColumnLayout {
             anchors.left: parent.left
-            anchors.leftMargin: 96
+            anchors.leftMargin: Math.round(root.layoutScale * 96)
             anchors.verticalCenter: parent.verticalCenter
-            width: 460
-            spacing: 14
+            width: Math.round(root.layoutScale * 460)
+            spacing: Math.round(root.layoutScale * 14)
 
             Text {
                 text: "KINGDOM HEARTS"
                 color: "${khPalette.lightTextActive}"
                 font.family: "${khPalette.fontTitle}"
-                font.pixelSize: 34
+                font.pixelSize: Math.round(root.layoutScale * 34)
                 font.bold: true
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                height: 2
+                height: Math.round(root.layoutScale * 2)
                 color: "${khPalette.lightRule}"
             }
 
             Text {
-                text: "DEVELOPED FOR NIXOS · NIRI WORKSTATION"
+                text: "環境"
                 color: "${khPalette.lightTextMuted}"
-                font.family: "${khPalette.fontMenu}"
-                font.pixelSize: 11
+                font.family: "${khPalette.fontData}"
+                font.pixelSize: Math.round(root.layoutScale * 11)
                 font.letterSpacing: 1.5
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                height: 40
+                height: Math.round(root.layoutScale * 40)
                 radius: 4
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
@@ -133,22 +169,22 @@ let
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 10
-                    spacing: 10
+                    anchors.leftMargin: Math.round(root.layoutScale * 10)
+                    spacing: Math.round(root.layoutScale * 10)
                     Rectangle {
-                        width: 12
-                        height: 12
+                        width: Math.round(root.layoutScale * 12)
+                        height: Math.round(root.layoutScale * 12)
                         color: "${khPalette.lightCursorGlow}"
                         border.color: "${khPalette.lightCursorBevel}"
-                        border.width: 2
+                        border.width: Math.round(root.layoutScale * 2)
                     }
                     TextInput {
                         id: userInput
                         Layout.fillWidth: true
                         text: userModel.lastUser
                         color: "${khPalette.lightTextActive}"
-                        font.family: "${khPalette.fontMenu}"
-                        font.pixelSize: 15
+                        font.family: "${khPalette.fontData}"
+                        font.pixelSize: Math.round(root.layoutScale * 15)
                         KeyNavigation.tab: passwordInput
                         KeyNavigation.backtab: powerOffBtn
                         Keys.onReturnPressed: passwordInput.forceActiveFocus()
@@ -159,7 +195,7 @@ let
 
             Rectangle {
                 Layout.fillWidth: true
-                height: 40
+                height: Math.round(root.layoutScale * 40)
                 radius: 4
                 color: "${khPalette.lightDescStrip}"
                 border.color: "${khPalette.lightRule}"
@@ -168,65 +204,67 @@ let
                 TextInput {
                     id: passwordInput
                     anchors.fill: parent
-                    anchors.margins: 10
+                    anchors.margins: Math.round(root.layoutScale * 10)
                     echoMode: TextInput.Password
                     color: "${khPalette.lightTextActive}"
-                    font.family: "${khPalette.fontUi}"
-                    font.pixelSize: 15
+                    font.family: "${khPalette.fontData}"
+                    font.pixelSize: Math.round(root.layoutScale * 15)
                     focus: true
                     KeyNavigation.tab: sessionBox
                     KeyNavigation.backtab: userInput
-                    Keys.onReturnPressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
-                    Keys.onEnterPressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
+                    Keys.onReturnPressed: root.submit()
+                    Keys.onEnterPressed: root.submit()
                 }
             }
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 12
+                spacing: Math.round(root.layoutScale * 12)
                 ComboBox {
                     id: sessionBox
                     Layout.fillWidth: true
-                    height: 34
+                    height: Math.round(root.layoutScale * 34)
+                    font.family: "${khPalette.fontData}"
+                    font.pixelSize: Math.round(root.layoutScale * 15)
                     model: sessionModel
-                    index: sessionModel.lastIndex
+                    index: Math.max(0, sessionModel.lastIndex)
                     KeyNavigation.tab: loadBtn
                     KeyNavigation.backtab: passwordInput
                 }
                 Rectangle {
                     id: loadBtn
-                    width: 86
-                    height: 34
+                    width: Math.round(root.layoutScale * 86)
+                    height: Math.round(root.layoutScale * 34)
                     radius: 4
                     color: "${khPalette.lightSelectBarStart}"
                     border.color: activeFocus ? "${khPalette.lightCursorGlow}" : "transparent"
-                    border.width: 2
+                    border.width: Math.round(root.layoutScale * 2)
                     activeFocusOnTab: true
                     KeyNavigation.tab: rebootBtn
                     KeyNavigation.backtab: sessionBox
-                    Keys.onReturnPressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
-                    Keys.onEnterPressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
-                    Keys.onSpacePressed: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
+                    Keys.onReturnPressed: root.submit()
+                    Keys.onEnterPressed: root.submit()
+                    Keys.onSpacePressed: root.submit()
                     Text {
                         anchors.centerIn: parent
-                        text: "LOAD"
+                        text: "認証"
                         color: "${khPalette.lightTextActive}"
-                        font.family: "${khPalette.fontMenu}"
+                        font.family: "${khPalette.fontData}"
                         font.bold: true
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
+                        onClicked: root.submit()
                     }
                 }
                 Rectangle {
                     id: rebootBtn
-                    width: 86
-                    height: 34
+                    width: Math.round(root.layoutScale * 86)
+                    height: Math.round(root.layoutScale * 34)
                     radius: 4
                     color: "${khPalette.lightDescStrip}"
                     border.color: activeFocus ? "${khPalette.lightCursorGlow}" : "transparent"
-                    border.width: 2
+                    border.width: Math.round(root.layoutScale * 2)
                     activeFocusOnTab: true
                     KeyNavigation.tab: powerOffBtn
                     KeyNavigation.backtab: loadBtn
@@ -235,10 +273,10 @@ let
                     Keys.onSpacePressed: sddm.reboot()
                     Text {
                         anchors.centerIn: parent
-                        text: "REBOOT"
+                        text: "再起動"
                         color: "${khPalette.lightTextActive}"
-                        font.family: "${khPalette.fontMenu}"
-                        font.pixelSize: 12
+                        font.family: "${khPalette.fontData}"
+                        font.pixelSize: Math.round(root.layoutScale * 12)
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -247,12 +285,12 @@ let
                 }
                 Rectangle {
                     id: powerOffBtn
-                    width: 96
-                    height: 34
+                    width: Math.round(root.layoutScale * 96)
+                    height: Math.round(root.layoutScale * 34)
                     radius: 4
                     color: "${khPalette.lightDescStrip}"
                     border.color: activeFocus ? "${khPalette.lightCursorGlow}" : "transparent"
-                    border.width: 2
+                    border.width: Math.round(root.layoutScale * 2)
                     activeFocusOnTab: true
                     KeyNavigation.tab: userInput
                     KeyNavigation.backtab: rebootBtn
@@ -261,10 +299,10 @@ let
                     Keys.onSpacePressed: sddm.powerOff()
                     Text {
                         anchors.centerIn: parent
-                        text: "POWER OFF"
+                        text: "電源を切る"
                         color: "${khPalette.lightTextActive}"
-                        font.family: "${khPalette.fontMenu}"
-                        font.pixelSize: 12
+                        font.family: "${khPalette.fontData}"
+                        font.pixelSize: Math.round(root.layoutScale * 12)
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -277,9 +315,9 @@ let
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 36
-            width: 680
-            height: 36
+            anchors.bottomMargin: Math.round(root.layoutScale * 36)
+            width: Math.round(root.layoutScale * 680)
+            height: Math.round(root.layoutScale * 36)
             radius: 4
             color: "${khPalette.lightDescStrip}"
             border.color: "${khPalette.lightRule}"
@@ -288,8 +326,8 @@ let
                 anchors.centerIn: parent
                 text: root.statusMessage
                 color: "${khPalette.lightTextActive}"
-                font.family: "${khPalette.fontUi}"
-                font.pixelSize: 13
+                font.family: "${khPalette.fontData}"
+                font.pixelSize: Math.round(root.layoutScale * 13)
             }
         }
     }
@@ -317,31 +355,27 @@ in
       boot.plymouth = {
         enable = lib.mkDefault true;
         theme = lib.mkDefault "kingdom-hearts";
+        font = lib.mkDefault "${stockFonts}/share/fonts/opentype/KHData.otf";
         themePackages = [ khPlymouthTheme ];
       };
     }
 
-    (lib.mkIf (config.workstation.khBoot.enableGreeter && !config.system.ultraLowRam.disableResidentQtShell) {
+    (lib.mkIf config.workstation.khBoot.enableGreeter {
       services.displayManager.sddm = {
         enable = lib.mkDefault true;
         wayland.enable = true;
         wayland.compositor = "weston";
         theme = "kingdom-hearts";
+        settings = {
+          General.GreeterEnvironment = "XCURSOR_PATH=${cursorPackage}/share/icons:${pkgs.bibata-cursors}/share/icons";
+          Theme = {
+            CursorTheme = cursorPackage.themeName;
+            CursorSize = cursorPackage.size;
+          };
+        };
         extraPackages = [ khSddmTheme ];
       };
       environment.systemPackages = [ khSddmTheme ];
-    })
-
-    (lib.mkIf (config.workstation.khBoot.enableGreeter && config.system.ultraLowRam.disableResidentQtShell) {
-      environment.etc."kh-shell/palette.json".text = builtins.toJSON khPalette;
-      environment.systemPackages = [ khNativeShell ];
-      services.greetd = {
-        enable = lib.mkDefault true;
-        settings.default_session = {
-          command = "${pkgs.cage}/bin/cage -s -- ${khNativeShell}/bin/kh-greeter";
-          user = "greeter";
-        };
-      };
     })
   ];
 }

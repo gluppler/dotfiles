@@ -47,17 +47,46 @@ before switching. For personal theme assets, see
 | `Super+Enter` or `Super+Alt+1` | Open Foot. |
 | `Super+Alt+2` / `Super+Alt+3` | Open Yazi / LibreWolf. |
 | `Super+Alt+4` | Mute or unmute audio. |
-| `Super+Alt+E` | Open Neovim in Foot. |
+| `Super+Alt+E` / `Super+Alt+T` | Open Neovim or attach to the workstation tmux session. |
+| `Super+Alt+A` | List audio devices and streams. |
+| `Super+Alt+-` / `Super+Alt+=` | Lower or raise output volume by 5%. The media keys also work. |
+| `Super+Alt+M` | Mute or unmute the microphone. |
+| `Super+Alt+B` / `Super+Alt+W` | Open the Bluetooth or Wi-Fi console. |
+| `Super+Alt+V` | Open the VPN menu. |
 | `Super+Alt+L` | Lock the session. |
+| `Super+Alt+U` | Show an attached live USB and confirm an immediate one-time boot. |
 | `Super+←` / `Super+→` | Focus the column to the left or right. |
 | `Super+↑` / `Super+↓` | Focus a stacked window, or travel to the next workspace at the edge. |
 | `Super+Ctrl+↑` / `Super+Ctrl+↓` | Focus the workspace above or below. |
 | `Super+1` through `Super+9` | Focus a numbered workspace. |
 | `Super+Escape` | Open the Pause Menu and its key map. |
 | `Super+N` | Open notifications. |
+| `Super+T` | Lock onto the focused window or release the current target. |
+| `Super+]` / `Super+[` | Lock onto and focus the next or previous window. |
+| `Super+Alt+I` | Refresh the workspace status rail. |
+| `Super+Alt+←` / `Super+Alt+→` | Focus the adjacent monitor. |
 | `Super+W` | Open the Niri overview. |
 | `Print` | Select a region to capture. |
 | `Super+Print` | Select and save a region. |
+
+### Inside applications
+
+| App | Keys |
+| --- | --- |
+| Neovim | In normal mode, press `Space` then `w` to save, `q` to close a window, `e` to browse files, or `b` to list buffers. Use `Ctrl+w` then `h/j/k/l` to move between splits. |
+| Yazi | `h/j/k/l` browse, `Space` selects, and `F1` opens the full key map. |
+| LibreWolf | `Ctrl+l` focuses the address bar, `Ctrl+t` opens a tab, `Ctrl+Tab` changes tabs, and `Ctrl+f` searches the page. Use `Tab` and `Shift+Tab` to move around the page. |
+| tmux | Press `Ctrl+Space` first. Then use `c` for a new window, `\|` or `-` to split, `h/j/k/l` to move between panes, `[` for copy mode, or `d` to detach. |
+
+In the Bluetooth console, use `help` to list commands. Use `scan on`,
+`pair ADDRESS`, and `connect ADDRESS` to set up a device. In the Wi-Fi
+console, use `device list`, `station DEVICE scan`, and
+`station DEVICE get-networks`. Use `station DEVICE connect NETWORK`
+and enter the passphrase when prompted.
+
+Tailscale is the default in the VPN menu. Choose **接続** to connect and
+follow the Tailscale sign-in prompt on first use. The VPN starts on demand.
+Choose **切断** to disconnect.
 
 ## Where to change your setup
 

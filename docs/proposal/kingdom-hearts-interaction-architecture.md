@@ -20,7 +20,7 @@
 | Mechanic | Primary Binding | Secondary / Cancel |
 | --- | --- | --- |
 | 1. Command Menu | `Super+Space` | `j`/`k`/`Up`/`Down`, `l`/`Enter`, `h`/`Esc`, `1`–`4` (inside menu) |
-| 2. Shortcut Menu / Command Deck | `Super+Alt+1..4` (or `Super+Alt+Space` toggle) | Hold-reveal fallback *(unverified; see below)* |
+| 2. Shortcut Menu / Command Deck | `Super+Alt+1..4` and `Super+Alt+Space` toggle | — |
 | 3. Lock-On & Target Switching | `Super+T` | `Super+]` / `Super+[` cycle targets |
 | 4. Shotlock Multi-Target Batch | `Super+Shift+T` | `Space` mark, `Enter` confirm, `Esc` cancel |
 | 5. Reaction & Situation Command | `Super+R` | `Super+Shift+R` dismiss/cycle |
@@ -53,16 +53,16 @@
 ### 2. Shortcut Menu / Command Deck (KH2 / KH3 / BBS)
 - **Original game & behavior:** Hold `L1` (KH2/KH3) to reveal 4 instant-cast shortcuts mapped to face buttons, or cycle a linear Command Deck (BBS) with cooldowns.
 - **Verified reference material:** `Kingdom Hearts ReCollection/Detailed/` & `Minimal/` ability/magic icons.
-- **Desktop equivalent:** Instant-cast shortcut deck (`Super+Alt+1..4`) for pinned actions (`foot`, `Yazi`, browser, audio mute) plus an explicit toggle overlay (`Super+Alt+Space`) or optional modifier hold-reveal.
-- **Practical productivity value:** Zero-menu-navigation muscle memory for frequent actions with discoverable on-screen hints.
-- **Input requirements:** `Super+Alt+1..4` triggers slots directly; `Super+Alt+Space` toggles deck visibility. Bare `Super` hold-release detection (`> 250 ms`) is *(unverified on Niri because unfocused Wayland layer surfaces do not receive global modifier events; only enable if compositor keybind press/release hooks are verified)*.
-- **State transitions:** `IDLE -> REVEALED -> TRIGGERED -> IDLE` (or direct `IDLE -> TRIGGERED -> IDLE` on `Super+Alt+1..4`).
-- **Required compositor functionality:** Keybind pass-through for `Super+Alt+*`; optional compositor press/release hook if hold-to-reveal is enabled *(unverified)*.
-- **Required Quickshell functionality:** Lightweight `WlrLayershell` HUD anchored bottom-left (`KeyboardFocus.None` on direct chord, `OnDemand` when toggled).
-- **Runtime resource costs:** Zero polling; timer runs only while modifier is held.
-- **Accessibility & reduced-motion:** Clear keycap badges; explicit `Super+Alt+Space` toggle mode for users who cannot hold modifiers.
-- **Failure & recovery behavior:** Stuck modifier or compositor reconnect forces `IDLE` and hides HUD.
-- **Acceptance criteria:** Fast chords (`Super+Alt+1..4`) execute without flicker; `Super+Alt+Space` toggles the deck without stealing application input focus (and holding `> 250 ms` displays the deck when hold-reveal is supported and enabled).
+- **Desktop equivalent:** Four direct shortcuts launch foot, Yazi, and LibreWolf or toggle audio mute. A bottom-left overlay shows the four chords on the focused output.
+- **Practical productivity value:** The same four chords work from any application. The overlay helps you recall them.
+- **Input requirements:** `Super+Alt+1..4` runs the Niri bindings directly. `Super+Alt+Space` toggles the overlay. Bare `Super` hold-reveal is disabled because unfocused Wayland layer surfaces cannot receive global modifier events.
+- **State transitions:** The overlay starts hidden. Press `Super+Alt+Space` again to dismiss it. Opening the Command Menu, Pause Menu, or notification inbox also dismisses it. The four direct bindings leave overlay visibility alone.
+- **Required compositor functionality:** Niri dispatches each numbered chord to its command and sends the toggle chord to Quickshell IPC.
+- **Required Quickshell functionality:** The bottom-left layer surface uses `WlrKeyboardFocus.None` and an empty pointer region.
+- **Runtime resource costs:** Quickshell loads the overlay while it is visible. The numbered chords work independently of Quickshell.
+- **Accessibility & reduced-motion:** Keycaps show the full chord. Reduced motion keeps the reveal fade and removes movement.
+- **Failure & recovery behavior:** The overlay closes when the compositor connection drops or the focused output disappears. The toggle requires a current workspace snapshot and a matching output.
+- **Acceptance criteria:** The four direct chords run while the overlay is hidden or visible. Toggling the overlay leaves keyboard focus on the current application.
 
 ### 3. Lock-On & Target Switching (KH1 / KH2)
 - **Original game & behavior:** `R1` locks the camera/reticle onto a specific enemy; `R2`/`L2` cycles targets; lock persists while moving until enemy is defeated or unlocked.
@@ -153,17 +153,17 @@
 
 ### 9. Save Points (KH1 / KH2 / KH3)
 - **Original game & behavior:** Glowing ring where the player saves progress, restores HP/MP, or boards the Gummi Ship.
-- **Verified reference material:** Re:Collection progression/save iconography.
-- **Desktop equivalent:** System checkpoint & NixOS generation view inside Pause Menu: inspect current NixOS generation, `git` repo/flake state, recent `restic` backup status, and trigger user-confirmed `systemd` sleep/hibernate or generation diff (`nvd`) inspection (never auto-activates or modifies system without explicit authorization).
-- **Practical productivity value:** Surfacing NixOS rollback/generation safety and backup freshness directly in the desktop UI.
-- **Input requirements:** Accessible via Command Menu `System -> Save Point` or `Super+S`.
-- **State transitions:** `CLOSED -> INSPECT -> CONFIRM_ACTION -> EXECUTED -> CLOSED`.
-- **Required compositor functionality:** Layer-shell modal overlay.
-- **Required Quickshell functionality:** On-demand read of `/nix/var/nix/profiles/system` symlink/generations (no polling).
-- **Runtime resource costs:** Zero when closed; one-shot read on open.
-- **Accessibility & reduced-motion:** Plain text generation numbers, dates, and confirmation dialogs.
-- **Failure & recovery behavior:** Read-only inspection works even without `sudo`; privileged actions require `polkit` or explicit terminal confirmation.
-- **Acceptance criteria:** Displays current generation and last backup timestamp accurately without background polling.
+- **Verified reference material:** Re:Collection progression and save iconography.
+- **Desktop equivalent:** Open the Save Point in the Pause Menu to inspect the active NixOS version and revision or the latest completed snapshot in the configured Restic repository.
+- **Practical productivity value:** Verify the active configuration and backup freshness before maintenance or recovery.
+- **Input requirements:** Press `Super+S` or choose 保存 in the Pause Menu. Select an inspection with `Enter`. Press `Esc` to return to the current application.
+- **State transitions:** `CLOSED -> INSPECT -> RESULT -> CLOSED`. Reopening the panel clears the previous result.
+- **Required compositor functionality:** Focus the existing Pause Menu layer while open.
+- **Required Quickshell functionality:** Run the selected read-only inspection through the existing bounded process and show its result in the work area.
+- **Runtime resource costs:** Each inspection runs once when requested. The booted-system check has a four-second timeout. The backup check has a fifteen-second timeout.
+- **Accessibility & reduced-motion:** Display version and snapshot date as plain text. Retain the existing Pause Menu keyboard and reduced-motion behavior.
+- **Failure & recovery behavior:** Show missing backup configuration, repository errors, and timeouts in the work area. Follow the [recovery guide](../guides/maintenance-and-recovery.md) for backup or boot repair.
+- **Acceptance criteria:** Show the active version and the configured repository's latest snapshot time. Restore focus on closing and avoid background work.
 
 ### 10. Journal (Jiminy's Journal — KH1 / KH2 / KH3)
 - **Original game & behavior:** Pause-menu compendium of worlds, characters, abilities, and story summaries.

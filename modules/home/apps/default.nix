@@ -19,7 +19,6 @@
 
   home.packages = with pkgs; [
     nerd-fonts.symbols-only
-    inter
     libcanberra-gtk3
     keepassxc
     restic

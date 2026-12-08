@@ -21,3 +21,30 @@ nix build .#checks.x86_64-linux.vm-niri-x86_64
 
 See the [QEMU runbook](../docs/engineering/qemu-eval-report.md) for the
 shared guest and cleanup policy.
+
+## Niri workspace projection comparison
+
+On x86-64 Linux, evaluate and build the developer package from the repository
+root.
+
+```sh
+nix eval --raw .#packages.x86_64-linux.niri-projection.drvPath
+nix build --no-link --print-out-paths .#packages.x86_64-linux.niri-projection
+```
+
+The package uses the locked Nixpkgs Niri v26.04 source and its vendored
+Smithay. The [bundle manifest](../pkgs/niri-projection/inputs.json) records
+both source commits and the SHA-256 hashes of the ordered patches and
+Nix override. The source checks cover patch application, Rust parsing, GLSL
+compilation, and 32 render-plane policy cases. The workstation targets use
+the locked Nixpkgs Niri package.
+
+Use the printed output's `bin/niri` with the stock Niri configuration for
+both runs in the shared x86-64 test guest. Capture each run at 2560 × 1440.
+Leave `NIRI_WORKSPACE_PROJECTION` unset for the flat run. Set it to `1`
+in the projected compositor process for the second run.
+
+Native validation still needs to cover DRM scanout, capture and masking,
+pointer and touch targeting, input grabs, frame pacing, and idle resource
+use. The nested comparison covers the visual difference and basic
+interaction. Keep workstation activation gated on the native results.

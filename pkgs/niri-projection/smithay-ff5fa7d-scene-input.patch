@@ -1,0 +1,75 @@
+diff --git a/src/input/dnd/grab.rs b/src/input/dnd/grab.rs
+index 99cefab..f860988 100644
+--- a/src/input/dnd/grab.rs
++++ b/src/input/dnd/grab.rs
+@@ -254,7 +254,7 @@ where
+                 return;
+             }
+ 
+-            let (x, y) = (location - surface_location).into();
++            let (x, y) = (data.surface_event_location(location) - surface_location).into();
+             if self.current_focus.is_none() {
+                 if self
+                     .data_source
+diff --git a/src/input/mod.rs b/src/input/mod.rs
+index 5dc8544..84a09c4 100644
+--- a/src/input/mod.rs
++++ b/src/input/mod.rs
+@@ -136,7 +136,7 @@ use self::{
+     pointer::{CursorImageStatus, PointerHandle, PointerTarget},
+     touch::TouchGrab,
+ };
+-use crate::utils::{Serial, user_data::UserDataMap};
++use crate::utils::{Logical, Point, Serial, user_data::UserDataMap};
+ 
+ pub mod dnd;
+ pub mod keyboard;
+@@ -155,6 +155,13 @@ pub trait SeatHandler: Sized {
+     /// [SeatState] getter
+     fn seat_state(&mut self) -> &mut SeatState<Self>;
+ 
++    /// Maps an absolute device position into the coordinate space of surface origins.
++    ///
++    /// Pointer locations and grab events retain their original device coordinates.
++    fn surface_event_location(&self, location: Point<f64, Logical>) -> Point<f64, Logical> {
++        location
++    }
++
+     /// Callback that will be notified whenever the focus of the seat changes.
+     fn focus_changed(&mut self, _seat: &Seat<Self>, _focused: Option<&Self::KeyboardFocus>) {}
+ 
+diff --git a/src/input/pointer/mod.rs b/src/input/pointer/mod.rs
+index 0a37f51..6aacf0f 100644
+--- a/src/input/pointer/mod.rs
++++ b/src/input/pointer/mod.rs
+@@ -792,7 +792,7 @@ impl<D: SeatHandler + 'static> PointerInternal<D> {
+         self.location = event.location;
+         if let Some((focus, loc)) = focus {
+             let event = MotionEvent {
+-                location: event.location - loc,
++                location: data.surface_event_location(event.location) - loc,
+                 serial: event.serial,
+                 time: event.time,
+             };
+diff --git a/src/input/touch/mod.rs b/src/input/touch/mod.rs
+index 962c663..4e6b10d 100644
+--- a/src/input/touch/mod.rs
++++ b/src/input/touch/mod.rs
+@@ -563,7 +563,7 @@ impl<D: SeatHandler + 'static> TouchInternal<D> {
+         let state = self.focus.get(&event.slot).unwrap();
+         if let Some((focus, loc)) = state.focus.as_ref() {
+             let mut new_event = event.clone();
+-            new_event.location -= *loc;
++            new_event.location = data.surface_event_location(event.location) - *loc;
+             focus.down(seat, data, &new_event, seq);
+         }
+     }
+@@ -596,7 +596,7 @@ impl<D: SeatHandler + 'static> TouchInternal<D> {
+         state.pending = seq;
+         if let Some((focus, loc)) = state.focus.as_ref() {
+             let mut new_event = event.clone();
+-            new_event.location -= *loc;
++            new_event.location = data.surface_event_location(event.location) - *loc;
+             focus.motion(seat, data, &new_event, seq);
+         }
+     }

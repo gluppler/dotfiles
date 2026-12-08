@@ -1,4 +1,4 @@
-{ config, lib, pkgs, modulesPath, ... }:
+{ desktopUser, lib, pkgs, modulesPath, ... }:
 
 {
   imports = [
@@ -33,18 +33,17 @@
 
   networking.hostName = lib.mkDefault "nixos";
 
-  users.users.gluppler = {
+  users.users.${desktopUser} = {
     isNormalUser = true;
     extraGroups = [ "wheel" "video" "input" "seat" ];
     initialPassword = "nixos";
   };
 
-  services.getty.autologinUser = "gluppler";
+  services.getty.autologinUser = desktopUser;
 
   specialisation.recovery.configuration = {
     boot.plymouth.enable = lib.mkForce false;
     services.displayManager.sddm.enable = lib.mkForce false;
-    services.greetd.enable = lib.mkForce false;
   };
 
   system.stateVersion = "24.11";

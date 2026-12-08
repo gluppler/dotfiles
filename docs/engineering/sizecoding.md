@@ -34,6 +34,21 @@ comments and readable names. Avoid obfuscation, minification, unnecessary
 metaprogramming or language changes, fragile micro-optimizations and
 line-count abstractions.
 
+## Stock desktop deployment check
+
+On x86-64 Linux, run `nix build .#checks.x86_64-linux.desktop-config-size`.
+The check reads the stock Home Manager `home-files` output shared by the
+`niri` and `nixos` targets and follows its symlinks to measure file contents.
+The report lists each file in bytes and gives totals for `home-quickshell`
+(including its generated palette), `quickshell-pause`,
+`quickshell-workspace-chrome`, and `compositor-niri` (the Quickshell adapter,
+Niri KDL, swaylock settings, and the polkit, swayidle, and swaylock user units).
+A missing required file or an unclassified file under the Quickshell, Niri,
+or swaylock configuration directories fails the check. Each module has its
+own 65,536-byte ceiling. The aggregate covers these four modules.
+
+Use `tools/check_size.py --mode head` for the separate authored-source check.
+
 ## Exemptions and growth
 
 Upstream packages such as the kernel, Nix, systemd, Mesa, Qt, Quickshell,
@@ -53,6 +68,9 @@ The licensed Japanese font subset for the offline desktop preview has a
 48 KiB budget and stays in `docs/mockups/assets/`.
 
 The README design images share a 5 MiB storage budget.
+
+The stock Re:Collection display fonts and Japanese subset share a 512 KiB
+installed font budget.
 
 The Re:Collection color glyph font for Yazi has a 32 KiB installed font budget.
 

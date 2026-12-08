@@ -97,7 +97,7 @@ PCI IDs and both drivers for the PRIME offload evaluation.
 
 ## Choose your login
 
-Set `desktopUser` in the `niriSystem` block of [flake.nix](../../flake.nix)
+Set `desktopUser` near the start of `outputs` in [flake.nix](../../flake.nix)
 before building either workstation profile. For example, set
 `desktopUser = "alex";` to use `alex` for both the NixOS account and its
 Home Manager configuration. The checkout defaults to `gluppler`.
@@ -131,6 +131,64 @@ you want to retain before changing an existing account name.
    ```sh
    sudo nixos-rebuild switch --flake .#niri
    ```
+
+## Check displays, clamshell mode, and peripherals
+
+Attach the external display and input devices before closing the lid.
+Run `niri msg outputs` in the graphical session to see modes, scales,
+and logical positions. Use logical widths when arranging displays. For
+example, a 2560 × 1440 display at 125% has a logical width of 2048.
+
+For a saved per-user display layout, create `~/.config/niri/outputs.kdl`.
+Use the connector names from `niri msg outputs`. The stock Niri file includes
+this path and reloads a valid edit. Without it, Niri chooses the output modes,
+scales, and positions automatically. For example, with the internal panel at
+1920 × 1080 and scale 1, this places a 125% external monitor to its right.
+
+```kdl
+output "eDP-1" {
+    scale 1.0
+    position x=0 y=0
+}
+
+output "DP-1" {
+    scale 1.25
+    position x=1920 y=0
+}
+```
+
+Niri handles the internal panel's lid events. The ThinkPad profile keeps
+the system awake while docked and suspends while undocked. Check close and reopen
+while docked, display removal while closed, and lock and resume
+undocked. Verify the keyboard menus on both outputs and test fractional
+scaling with the internal 1920 × 1080 panel and an external display.
+[Niri outputs](https://niri-wm.github.io/niri/Configuration:-Outputs.html) ·
+[Niri optional includes](https://niri-wm.github.io/niri/Configuration:-Include.html#optional-includes) ·
+[Niri lid events](https://github.com/niri-wm/niri/wiki/Configuration:-Switch-Events) ·
+[logind lid policy](https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html)
+
+Test a dock's keyboard, pointer, storage, Ethernet, audio, and camera
+as separate hotplug cases. If a live USB appears in Linux but is missing
+from the **F12** boot menu through a hub, connect it directly and retry
+with the built-in keyboard.
+[Lenovo boot menu](https://download.lenovo.com/pccbbs/pubs/t14_p14s_t15_p15s_gen2/ug/html_en/en/Change_the_startup_sequence.html) ·
+[Lenovo dock guidance](https://pcsupport.lenovo.com/au/en/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t14-gen-2-type-20w0-20w1/solutions/ht505794-thinkpad-usb-c-dock-troubleshooting-guide)
+
+## Boot an attached live USB from the desktop
+
+Open **電源** in the Pause Menu and highlight **USB 起動** to identify the
+detected live media. Press Enter to open its boot confirmation. You can
+also open the picker with `Super+Alt+U`. On the ThinkPad, the picker displays the attached live image when exactly one
+USB storage device with a FAT boot partition is recognized. Confirm to
+restart immediately into the USB's bootloader. The action uses normal
+administrator authentication to check the USB's EFI startup file and
+reboot through firmware. It keeps the usual NixOS boot order for
+later starts. A pre-existing one-time boot is preserved.
+
+If the firmware entry or the media layout is ambiguous, use the
+ThinkPad's temporary **F12** boot menu. Retry with the USB connected
+directly if the hub's preboot path is unavailable.
+[Lenovo one-time boot menu](https://download.lenovo.com/pccbbs/pubs/t14_p14s_t15_p15s_gen2/ug/html_en/en/Change_the_startup_sequence.html)
 
 ## Install from a live USB
 
@@ -175,7 +233,11 @@ generation. Restore personal files separately from a
 
 ## Stage local theme assets
 
-The flake installs its configured desktop assets and theme settings.
+The flake fetches Televo's approved Re:Collection workspace wallpaper,
+glove pointer artwork, Fastfetch emblem, and Yazi icons at pinned
+revisions. A locally staged wallpaper takes precedence over the default.
+The Fastfetch emblem uses sixel in Foot.
+[Kingdom Hearts Re:Collection](https://github.com/Televo/kingdom-hearts-recollection)
 Use this optional step to add artwork and sounds from your own copy.
 Place Televo's extracted `Kingdom Hearts ReCollection` directory inside
 `kingdom-hearts/`. Run this command from your checkout as your desktop user.

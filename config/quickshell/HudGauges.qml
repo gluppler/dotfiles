@@ -6,6 +6,7 @@ Item {
     id: root
     required property var palette
     required property var adapter
+    required property int workspaceIndex
     property string driveForm: "ENGINEERING"
     property bool dnd: false
     property bool reducedMotion: false
@@ -58,8 +59,7 @@ Item {
         objects: [ Pipewire.defaultAudioSink ]
     }
 
-    width: 360
-    height: 160
+    readonly property real designScale: width / 360
 
     onAnimatedHpChanged: hudCanvas.requestPaint()
     onHpTrailChanged: hudCanvas.requestPaint()
@@ -80,9 +80,13 @@ Item {
         id: hudCanvas
         anchors.fill: parent
         Component.onCompleted: requestPaint()
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            ctx.setTransform(1, 0, 0, 1, 0, 0)
             ctx.clearRect(0, 0, width, height)
+            ctx.scale(root.designScale, root.designScale)
             var pal = root.palette
             if (!pal || !pal.surface1) return
 
@@ -222,134 +226,123 @@ Item {
     }
 
     Text {
-        x: 258
-        y: 54
-        width: 72
+        x: root.designScale * 258
+        y: root.designScale * 54
+        width: root.designScale * 72
         horizontalAlignment: Text.AlignHCenter
-        text: "DRIVE FORM"
+        text: "形態"
         color: root.palette.accentGold
         font.family: root.palette.fontData || root.palette.fontMono
-        font.pixelSize: 8
+        font.pixelSize: root.designScale * 8
         font.bold: true
-        font.letterSpacing: 0.8
+        font.letterSpacing: root.designScale * 0.8
     }
 
     Text {
-        x: 256
-        y: 68
-        width: 76
+        x: root.designScale * 256
+        y: root.designScale * 68
+        width: root.designScale * 76
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         text: root.driveForm
         color: root.palette.textHighlight
-        font.family: root.palette.fontMenu || root.palette.fontMono
-        font.pixelSize: 10
+        font.family: root.palette.fontData || root.palette.fontMono
+        font.pixelSize: root.designScale * 10
         font.bold: true
     }
 
     Text {
-        x: 258
-        y: 84
-        width: 72
+        x: root.designScale * 258
+        y: root.designScale * 84
+        width: root.designScale * 72
         horizontalAlignment: Text.AlignHCenter
-        text: "WS " + (root.adapter && root.adapter.activeWorkspace > 0 ? root.adapter.activeWorkspace : "1")
+        text: "世界 " + (root.workspaceIndex > 0 ? root.workspaceIndex : "–")
         color: root.palette.accentInfo
-        font.family: root.palette.fontGummi || root.palette.fontMono
-        font.pixelSize: 9
+        font.family: root.palette.fontData || root.palette.fontMono
+        font.pixelSize: root.designScale * 9
         font.bold: true
     }
 
     Text {
-        x: 14
-        y: 36
-        width: 210
-        elide: Text.ElideRight
-        text: (root.adapter ? root.adapter.compositorName.toUpperCase() : "NIRI") + " · " + (root.adapter && root.adapter.focusedWindowTitle ? root.adapter.focusedWindowTitle : "Desktop")
-        color: root.palette.textPrimary
-        font.family: root.palette.fontUi
-        font.pixelSize: 11
-    }
-
-    Text {
-        x: 14
-        y: 118
-        width: 24
+        x: root.designScale * 14
+        y: root.designScale * 118
+        width: root.designScale * 24
         text: "HP"
         color: root.onBattery && root.hpRatio < 0.2 ? root.palette.stateDanger : root.palette.gaugeHpEmerald
         font.family: root.palette.fontData || root.palette.fontMono
-        font.pixelSize: 10
+        font.pixelSize: root.designScale * 10
         font.bold: true
         font.italic: true
     }
 
     Text {
-        x: 14
-        y: 140
-        width: 24
+        x: root.designScale * 14
+        y: root.designScale * 140
+        width: root.designScale * 24
         text: "MP"
         color: root.audioMuted ? root.palette.textMuted : root.palette.accentInfo
         font.family: root.palette.fontData || root.palette.fontMono
-        font.pixelSize: 10
+        font.pixelSize: root.designScale * 10
         font.bold: true
         font.italic: true
     }
 
     Text {
-        x: 14
-        y: 62
-        width: 96
+        x: root.designScale * 14
+        y: root.designScale * 62
+        width: root.designScale * 96
         text: "HP " + Math.round(root.hpRatio * 100) + "%" + (root.onBattery ? "" : " AC")
         color: root.onBattery && root.hpRatio < 0.2 ? root.palette.stateDanger : root.palette.gaugeHpEmerald
-        font.family: root.palette.fontGummi || root.palette.fontMono
-        font.pixelSize: 10
+        font.family: root.palette.fontData || root.palette.fontMono
+        font.pixelSize: root.designScale * 10
         font.bold: true
     }
 
     Text {
-        x: 114
-        y: 62
-        width: 96
+        x: root.designScale * 114
+        y: root.designScale * 62
+        width: root.designScale * 96
         text: "MP " + (root.audioMuted ? "MUTE" : Math.round(root.mpRatio * 100) + "%")
         color: root.audioMuted ? root.palette.textMuted : root.palette.accentInfo
-        font.family: root.palette.fontGummi || root.palette.fontMono
-        font.pixelSize: 10
+        font.family: root.palette.fontData || root.palette.fontMono
+        font.pixelSize: root.designScale * 10
         font.bold: true
     }
 
     Text {
-        x: 14
-        y: 82
-        width: 72
-        text: "DR " + Math.round(root.driveLoad * 100) + "%"
+        x: root.designScale * 14
+        y: root.designScale * 82
+        width: root.designScale * 72
+        text: "駆動 " + Math.round(root.driveLoad * 100) + "%"
         color: root.palette.gaugeDriveCyan
-        font.family: root.palette.fontGummi || root.palette.fontMono
-        font.pixelSize: 10
+        font.family: root.palette.fontData || root.palette.fontMono
+        font.pixelSize: root.designScale * 10
         font.bold: true
     }
 
     Text {
-        x: 92
-        y: 82
-        width: 132
+        x: root.designScale * 92
+        y: root.designScale * 82
+        width: root.designScale * 132
         elide: Text.ElideRight
         visible: root.lockedId !== ""
-        text: "LOCKED #" + root.lockedId
+        text: "照準 " + (root.adapter?.lockOnTarget?.app_id || root.adapter?.lockOnTarget?.title || "Window")
         color: root.palette.lightCursorGlow
         font.family: root.palette.fontData || root.palette.fontMono
-        font.pixelSize: 10
+        font.pixelSize: root.designScale * 10
         font.bold: true
     }
 
     Text {
-        x: 258
-        y: 140
-        width: 72
+        x: root.designScale * 258
+        y: root.designScale * 140
+        width: root.designScale * 72
         horizontalAlignment: Text.AlignHCenter
         visible: root.dnd
-        text: "DND"
+        text: "通知停止"
         color: root.palette.textMuted
         font.family: root.palette.fontData || root.palette.fontMono
-        font.pixelSize: 10
+        font.pixelSize: root.designScale * 10
         font.bold: true
     }
 }

@@ -8,9 +8,19 @@ ShellRoot {
 
     property var palette: ({})
     property bool paletteReady: false
+    readonly property ShellScreen focusedScreen:
+        Array.from(Quickshell.screens).find(screen => screen.name === compositorAdapter.focusedOutput) ?? null
+    readonly property ShellScreen interactionScreen: focusedScreen ?? Quickshell.screens[0] ?? null
+    readonly property real interactionScale: interactionScreen
+        ? Math.max(0.65, Math.min(interactionScreen.width / 2560, interactionScreen.height / 1440)) : 1
+    property ShellScreen requestedPauseScreen: null
+    property string requestedPauseSection: ""
     property bool pauseMenuOpen: false
     property bool pauseShowing: false
     property bool cmdShowing: false
+    property bool shortcutMenuOpen: false
+    readonly property bool shortcutMenuBlocked: !paletteReady || !compositorAdapter.workspaceSnapshotReady
+        || focusedScreen === null || pauseShowing || cmdShowing || notifications.open
     property bool reducedMotion: false
     property bool dnd: false
     property int driveFormIndex: 0
@@ -49,17 +59,13 @@ ShellRoot {
     }
 
     onPauseMenuOpenChanged: if (pauseMenuOpen) pauseShowing = true
+    onShortcutMenuBlockedChanged: if (shortcutMenuBlocked) shortcutMenuOpen = false
 
     Connections {
         target: compositorAdapter
         function onCommandMenuOpenChanged() {
             if (compositorAdapter.commandMenuOpen) root.cmdShowing = true
         }
-    }
-
-    TargetModel {
-        id: targetModel
-        windows: compositorAdapter.windows
     }
 
     SoundCue {
@@ -69,6 +75,8 @@ ShellRoot {
 
     SituationCommand {
         id: situationCommand
+        screen: root.interactionScreen
+        viewportScale: root.interactionScale
         palette: root.palette
         ready: root.paletteReady
         reducedMotion: root.reducedMotion
@@ -89,17 +97,25 @@ ShellRoot {
     }
 
     IpcHandler {
-        target: "pauseMenu"
+        target: "shortcutMenu"
         function toggle(): void {
-            if (compositorAdapter.commandMenuOpen) {
-                compositorAdapter.toggleCommandMenu()
-            }
-            notifications.open = false
-            root.pauseMenuOpen = !root.pauseMenuOpen
-            if (root.pauseMenuOpen) {
-                soundCue.play("window-attention")
-            }
+            if (!root.shortcutMenuBlocked) root.shortcutMenuOpen = !root.shortcutMenuOpen
         }
+    }
+
+    function togglePauseMenu(screen, section) {
+        if (compositorAdapter.commandMenuOpen) compositorAdapter.toggleCommandMenu()
+        notifications.open = false
+        root.requestedPauseSection = section || ""
+        if (!root.pauseMenuOpen) root.requestedPauseScreen = screen ?? null
+        root.pauseMenuOpen = !!section || !root.pauseMenuOpen
+        if (root.pauseMenuOpen) soundCue.play("window-attention")
+    }
+
+    IpcHandler {
+        target: "pauseMenu"
+        function toggle(): void { root.togglePauseMenu() }
+        function savePoint(): void { root.togglePauseMenu(null, "Save Point") }
     }
 
     IpcHandler {
@@ -115,9 +131,10 @@ ShellRoot {
 
     IpcHandler {
         target: "lockOn"
-        function cycle(): void {
-            compositorAdapter.cycleTarget(1)
-        }
+        function toggle(): void { compositorAdapter.toggleTarget() }
+        function cycle(): void { compositorAdapter.cycleTarget(1) }
+        function previous(): void { compositorAdapter.cycleTarget(-1) }
+        function focus(): void { compositorAdapter.focusTarget() }
     }
 
     IpcHandler {
@@ -163,15 +180,27 @@ ShellRoot {
         }
     }
 
-    Component {
-        id: hudComp
-        HudGauges {
-            palette: root.palette
-            adapter: compositorAdapter
-            driveForm: root.driveFormProfiles[root.driveFormIndex].name
-            dnd: root.dnd
-            reducedMotion: root.reducedMotion
-        }
+    SystemClock {
+        id: workspaceClock
+        precision: SystemClock.Minutes
+    }
+
+    WorkspaceMetrics {
+        id: workspaceMetrics
+        enabled: root.paletteReady
+    }
+
+    IpcHandler {
+        target: "workspaceStatus"
+        function refresh(): void { workspaceMetrics.refresh() }
+    }
+
+    component EdgeReservation: PanelWindow {
+        implicitWidth: 1
+        implicitHeight: 1
+        color: "transparent"
+        mask: Region {}
+        WlrLayershell.layer: WlrLayer.Bottom
     }
 
     Component {
@@ -182,20 +211,27 @@ ShellRoot {
             soundCue: soundCue
             reducedMotion: root.reducedMotion
             onHidden: root.cmdShowing = false
+            onPauseRequested: root.togglePauseMenu()
+            onDriveFormRequested: root.applyDriveForm(root.driveFormIndex + 1)
         }
     }
 
     Component {
         id: pauseMenuComp
         PauseMenu {
-            palette: root.palette
+            theme: root.palette
             adapter: compositorAdapter
             soundCue: soundCue
+            now: workspaceClock.date
             open: root.pauseMenuOpen
+            requestedSection: root.requestedPauseSection
             reducedMotion: root.reducedMotion
             onCloseRequested: root.pauseMenuOpen = false
             onMotionToggled: root.reducedMotion = !root.reducedMotion
-            onHidden: root.pauseShowing = false
+            onHidden: {
+                root.pauseShowing = false
+                root.requestedPauseScreen = null
+            }
         }
     }
 
@@ -203,6 +239,7 @@ ShellRoot {
         model: Quickshell.screens
 
         PanelWindow {
+            id: wallpaperWindow
             required property ShellScreen modelData
             screen: modelData
             anchors { top: true; bottom: true; left: true; right: true }
@@ -222,9 +259,17 @@ ShellRoot {
             }
 
             Image {
+                id: wallpaper
+                property bool useDefaultWallpaper: false
                 anchors.fill: parent
-                source: "file://" + (Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")) + "/backgrounds/kingdom-hearts/active.jpg"
+                source: useDefaultWallpaper
+                    ? (root.palette.defaultWallpaper ?? "")
+                    : ("file://" + (Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")) + "/backgrounds/kingdom-hearts/active.jpg")
+                onStatusChanged: if (status === Image.Error) useDefaultWallpaper = true
                 fillMode: Image.PreserveAspectCrop
+                sourceSize.width: useDefaultWallpaper
+                    ? Math.ceil(Math.max(width, height * 5 / 3) * (wallpaperWindow.devicePixelRatio || 1))
+                    : 0
                 asynchronous: true
                 cache: false
                 opacity: status === Image.Ready ? 1 : 0
@@ -232,11 +277,23 @@ ShellRoot {
                     NumberAnimation { duration: root.reducedMotion ? 0 : 420; easing.type: Easing.OutCubic }
                 }
             }
+
+            Rectangle {
+                anchors.fill: parent
+                opacity: wallpaper.opacity
+                gradient: Gradient {
+                    GradientStop { position: 0; color: root.palette.wallpaperTintTop ?? "transparent" }
+                    GradientStop { position: 0.5; color: root.palette.wallpaperTintMiddle ?? "transparent" }
+                    GradientStop { position: 1; color: root.palette.wallpaperTintBottom ?? "transparent" }
+                }
+            }
         }
     }
 
     Notifications {
         id: notifications
+        screen: root.interactionScreen
+        viewportScale: root.interactionScale
         palette: root.palette
         ready: root.paletteReady
         menuOpen: root.pauseMenuOpen || compositorAdapter.commandMenuOpen
@@ -245,24 +302,90 @@ ShellRoot {
         soundCue: soundCue
     }
 
-    PanelWindow {
-        anchors {
-            top: true
-            left: true
-        }
-        margins {
-            top: 12
-            left: 12
-        }
-        visible: root.paletteReady
-        implicitWidth: 360
-        implicitHeight: 160
-        color: "transparent"
+    Variants {
+        model: Quickshell.screens
 
-        Loader {
-            active: root.paletteReady
-            anchors.fill: parent
-            sourceComponent: hudComp
+        Scope {
+            required property ShellScreen modelData
+
+            PanelWindow {
+                id: topBar
+                screen: modelData
+                anchors { top: true; left: true; right: true }
+                margins {
+                    top: Math.round(modelData.width * 0.0055)
+                    left: Math.round(modelData.width * 0.009)
+                    right: Math.round(modelData.width * 0.1925)
+                }
+                implicitHeight: Math.round(modelData.width * 0.0236)
+                visible: root.paletteReady
+                exclusionMode: ExclusionMode.Ignore
+                color: "transparent"
+                WlrLayershell.namespace: "workstation-top-bar"
+
+                WorkspaceBar {
+                    anchors.fill: parent
+                    palette: root.palette
+                    adapter: compositorAdapter
+                    now: workspaceClock.date
+                    driveForm: ["基本", "調査", "集中", "発表"][root.driveFormIndex]
+                    reducedMotion: root.reducedMotion
+                    outputName: modelData.name
+                    onPauseRequested: root.togglePauseMenu(modelData)
+                }
+            }
+
+            Component {
+                id: hudComp
+                HudGauges {
+                    palette: root.palette
+                    adapter: compositorAdapter
+                    workspaceIndex: compositorAdapter.activeWorkspaceOn(modelData.name)
+                    driveForm: root.driveFormProfiles[root.driveFormIndex].name
+                    dnd: root.dnd
+                    reducedMotion: root.reducedMotion
+                }
+            }
+
+            PanelWindow {
+                id: statusRail
+                screen: modelData
+                anchors { top: true; bottom: true; right: true }
+                margins {
+                    top: Math.round(modelData.width * 0.0082)
+                    bottom: Math.round(modelData.width * 0.0082)
+                    right: Math.round(modelData.width * 0.0085)
+                }
+                implicitWidth: Math.round(modelData.width * 0.1745)
+                visible: root.paletteReady
+                exclusionMode: ExclusionMode.Ignore
+                color: "transparent"
+                WlrLayershell.namespace: "workstation-status-rail"
+
+                WorkspaceStatus {
+                    anchors.fill: parent
+                    palette: root.palette
+                    metrics: workspaceMetrics
+                    gauges: hudComp
+                    reducedMotion: root.reducedMotion
+                }
+            }
+
+            EdgeReservation {
+                screen: modelData
+                anchors.top: true
+                exclusiveZone: topBar.implicitHeight + topBar.margins.top
+                visible: topBar.visible
+                WlrLayershell.namespace: "workstation-top-reservation"
+            }
+
+            EdgeReservation {
+                screen: modelData
+                anchors.right: true
+                exclusiveZone: statusRail.implicitWidth + statusRail.margins.right
+                visible: statusRail.visible
+                WlrLayershell.namespace: "workstation-right-reservation"
+            }
         }
     }
 
@@ -272,19 +395,113 @@ ShellRoot {
             left: true
         }
         margins {
-            bottom: 16
-            left: 16
+            bottom: Math.round(16 * root.interactionScale)
+            left: Math.round(16 * root.interactionScale)
         }
-        visible: root.paletteReady && root.cmdShowing
+        screen: root.interactionScreen
+        visible: screen !== null && root.paletteReady && root.cmdShowing
         WlrLayershell.keyboardFocus: compositorAdapter.commandMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        implicitWidth: 268
-        implicitHeight: 226
+        implicitWidth: Math.round(268 * root.interactionScale)
+        implicitHeight: commandMenuLoader.item?.implicitHeight ?? Math.round(226 * root.interactionScale)
         color: "transparent"
 
         Loader {
+            id: commandMenuLoader
             active: root.paletteReady && root.cmdShowing
             anchors.fill: parent
             sourceComponent: cmdMenuComp
+        }
+    }
+
+    PanelWindow {
+        id: shortcutWindow
+        anchors { bottom: true; left: true }
+        margins {
+            bottom: Math.round(16 * root.interactionScale)
+            left: Math.round(16 * root.interactionScale)
+        }
+        screen: root.focusedScreen
+        visible: root.shortcutMenuOpen && !root.shortcutMenuBlocked
+        implicitWidth: Math.round(268 * root.interactionScale)
+        implicitHeight: Math.round(156 * root.interactionScale)
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.namespace: "workstation-shortcut-menu"
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        mask: Region {}
+        color: "transparent"
+
+        Loader {
+            active: shortcutWindow.visible
+            anchors.fill: parent
+            sourceComponent: Rectangle {
+                id: shortcutDeck
+                readonly property real unit: root.interactionScale
+                color: root.palette.surface1
+                border.color: root.palette.accentGold
+                border.width: root.palette.borderWidth * unit
+                radius: root.palette.radius * unit
+                NumberAnimation on opacity {
+                    from: 0
+                    to: 1
+                    duration: 180
+                    easing.type: Easing.OutCubic
+                }
+                transform: Translate {
+                    y: root.reducedMotion ? 0 : (1 - shortcutDeck.opacity) * 12 * shortcutDeck.unit
+                }
+
+                Column {
+                    anchors.fill: parent
+                    anchors.margins: 10 * shortcutDeck.unit
+                    spacing: 4 * shortcutDeck.unit
+
+                    Text {
+                        text: "ショートカット"
+                        color: root.palette.accentGold
+                        font.family: root.palette.fontData || root.palette.fontUi
+                        font.pixelSize: 15 * shortcutDeck.unit
+                        font.bold: true
+                    }
+
+                    Repeater {
+                        model: ["foot", "Yazi", "LibreWolf", "Audio mute"]
+
+                        delegate: Row {
+                            id: slot
+                            required property int index
+                            required property string modelData
+                            height: 25 * shortcutDeck.unit
+                            spacing: 10 * shortcutDeck.unit
+
+                            Rectangle {
+                                width: 116 * shortcutDeck.unit
+                                height: slot.height
+                                radius: root.palette.radius * shortcutDeck.unit
+                                color: root.palette.surface0
+                                border.color: root.palette.border
+                                border.width: root.palette.borderWidth * shortcutDeck.unit / 2
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "Super+Alt+" + (slot.index + 1)
+                                    color: root.palette.accentInfo
+                                    font.family: root.palette.fontMono
+                                    font.pixelSize: 13 * shortcutDeck.unit
+                                }
+                            }
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: slot.modelData
+                                color: root.palette.textPrimary
+                                font.family: root.palette.fontUi
+                                font.pixelSize: 15 * shortcutDeck.unit
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -295,15 +512,17 @@ ShellRoot {
             left: true
             right: true
         }
-        visible: root.paletteReady && root.pauseShowing
+        screen: root.requestedPauseScreen ?? root.interactionScreen
+        visible: screen !== null && root.paletteReady && root.pauseShowing
         WlrLayershell.keyboardFocus: root.pauseMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        implicitWidth: 280
-        implicitHeight: 256
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.namespace: "workstation-pause"
         color: "transparent"
 
         Loader {
             active: root.paletteReady && root.pauseShowing
-            anchors.centerIn: parent
+            anchors.fill: parent
             sourceComponent: pauseMenuComp
         }
     }

@@ -32,7 +32,7 @@
   fontGummi = "KHGummi";
   fontTitle = "KHTitle";
   fontData = "KHData";
-  fontUi = "Inter";
+  fontUi = "KHData";
   radius = 4;
   borderWidth = 2;
   spacing = 8;

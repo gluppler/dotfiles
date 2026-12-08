@@ -121,6 +121,20 @@ class PolicyGateTests(unittest.TestCase):
             self.assertTrue(any("flake.nix:1" in error for error in errors))
             self.assertTrue(any("architecture-proposal.md:1" in error for error in errors))
 
+    def test_native_shell_prototype_stays_outside_desktop_deployment(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            prototype = root / "pkgs/kh-native-shell"
+            prototype.mkdir(parents=True)
+            (prototype / "default.nix").write_text('{ pname = "kh-native-shell"; }\n')
+            self.assertEqual(check_policy.check_compositor_compliance(root), [])
+
+            (root / "flake.nix").write_text('{ imports = [ ./modules/home/kh-native-shell/default.nix ]; }\n')
+            self.assertEqual(
+                check_policy.check_compositor_compliance(root),
+                ["flake.nix:1: use Quickshell and the SDDM greeter in desktop deployment"],
+            )
+
     def test_spec_drift_unknown_only_and_kingdom_hearts_discovery(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

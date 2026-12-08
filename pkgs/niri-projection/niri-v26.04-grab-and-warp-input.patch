@@ -1,0 +1,271 @@
+diff --git a/src/input/mod.rs b/src/input/mod.rs
+index 3ff2cac..cdbd9f6 100644
+--- a/src/input/mod.rs
++++ b/src/input/mod.rs
+@@ -3689,7 +3689,7 @@ impl State {
+                 ProximityState::In => {
+                     if let Some(under) = under.surface {
+                         tool.proximity_in(
+-                            pos,
++                            self.niri.scene_position(pos),
+                             under,
+                             &tablet,
+                             SERIAL_COUNTER.next_serial(),
+diff --git a/src/input/move_grab.rs b/src/input/move_grab.rs
+index 8834b10..a563395 100644
+--- a/src/input/move_grab.rs
++++ b/src/input/move_grab.rs
+@@ -52,7 +52,7 @@ impl MoveGrab {
+         move_icon: Option<CursorIcon>,
+     ) -> Option<Self> {
+         let location = start_data.location();
+-        let (output, pos_within_output) = state.niri.output_under(location)?;
++        let (output, pos_within_output) = state.niri.scene_output_position(location)?;
+ 
+         Some(Self {
+             last_location: location,
+@@ -174,9 +174,11 @@ impl MoveGrab {
+             return true;
+         };
+ 
+-        let mut delta = self.new_location - self.last_location;
+-        let mut relative_delta = self.relative_delta.take().unwrap_or(delta);
+-        self.last_location = self.new_location;
++        let mut previous_location = std::mem::replace(&mut self.last_location, self.new_location);
++        let mut relative_delta = self
++            .relative_delta
++            .take()
++            .unwrap_or(self.new_location - previous_location);
+ 
+         // Try to recognize the gesture.
+         if self.gesture == GestureState::Recognizing {
+@@ -212,7 +214,7 @@ impl MoveGrab {
+                 }
+ 
+                 // Apply the whole delta that accumulated during recognizing.
+-                delta = c;
++                previous_location = self.start_data.location();
+                 relative_delta = c;
+             }
+         }
+@@ -220,12 +222,15 @@ impl MoveGrab {
+         match self.gesture {
+             GestureState::Recognizing => return true,
+             GestureState::Move => {
+-                let Some((output, pos_within_output)) = data.niri.output_under(self.last_location)
++                let Some((output, pos_within_output)) =
++                    data.niri.scene_output_position(self.last_location)
+                 else {
+                     return true;
+                 };
+                 let output = output.clone();
+ 
++                let delta = data.niri.scene_delta(previous_location, self.last_location);
++
+                 // Interactive move always uses absolute delta since the window must remain pinned
+                 // to the cursor even when it's clamped to monitor bounds.
+                 let ongoing = data.niri.layout.interactive_move_update(
+@@ -265,7 +270,8 @@ impl MoveGrab {
+ 
+         // Start move if still recognizing.
+         if self.gesture == GestureState::Recognizing {
+-            let Some((output, pos_within_output)) = data.niri.output_under(self.last_location)
++            let Some((output, pos_within_output)) =
++                data.niri.scene_output_position(self.last_location)
+             else {
+                 return false;
+             };
+@@ -276,9 +282,12 @@ impl MoveGrab {
+             }
+ 
+             // Apply the delta accumulated during recognizing.
++            let delta = data
++                .niri
++                .scene_delta(self.start_data.location(), self.last_location);
+             let ongoing = data.niri.layout.interactive_move_update(
+                 &self.window,
+-                self.last_location - self.start_data.location(),
++                delta,
+                 output,
+                 pos_within_output,
+             );
+diff --git a/src/input/resize_grab.rs b/src/input/resize_grab.rs
+index 5b58c7b..bbcf7ea 100644
+--- a/src/input/resize_grab.rs
++++ b/src/input/resize_grab.rs
+@@ -41,7 +41,9 @@ impl PointerGrab<State> for ResizeGrab {
+         handle.motion(data, None, event);
+ 
+         if self.window.alive() {
+-            let delta = event.location - self.start_data.location;
++            let delta = data
++                .niri
++                .scene_delta(self.start_data.location, event.location);
+             let ongoing = data
+                 .niri
+                 .layout
+diff --git a/src/input/touch_overview_grab.rs b/src/input/touch_overview_grab.rs
+index 92b19bc..68ecfe7 100644
+--- a/src/input/touch_overview_grab.rs
++++ b/src/input/touch_overview_grab.rs
+@@ -212,8 +212,8 @@ impl TouchGrab<State> for TouchOverviewGrab {
+             return;
+         }
+ 
+-        let delta = event.location - self.last_location;
+-        self.last_location = event.location;
++        let previous_location = std::mem::replace(&mut self.last_location, event.location);
++        let delta = event.location - previous_location;
+ 
+         let ongoing = match self.gesture {
+             GestureState::Recognizing => unreachable!(),
+@@ -225,8 +225,11 @@ impl TouchGrab<State> for TouchOverviewGrab {
+                 .is_some(),
+             GestureState::InteractiveMove => {
+                 let window = self.window.as_ref().unwrap();
+-                if let Some((output, pos_within_output)) = data.niri.output_under(event.location) {
++                if let Some((output, pos_within_output)) =
++                    data.niri.scene_output_position(event.location)
++                {
+                     let output = output.clone();
++                    let delta = data.niri.scene_delta(previous_location, event.location);
+                     data.niri.layout.interactive_move_update(
+                         window,
+                         delta,
+diff --git a/src/input/touch_resize_grab.rs b/src/input/touch_resize_grab.rs
+index 9115641..eb85bc3 100644
+--- a/src/input/touch_resize_grab.rs
++++ b/src/input/touch_resize_grab.rs
+@@ -66,7 +66,9 @@ impl TouchGrab<State> for TouchResizeGrab {
+         }
+ 
+         if self.window.alive() {
+-            let delta = event.location - self.start_data.location;
++            let delta = data
++                .niri
++                .scene_delta(self.start_data.location, event.location);
+             let ongoing = data
+                 .niri
+                 .layout
+diff --git a/src/niri.rs b/src/niri.rs
+index dfc6463..524d59f 100644
+--- a/src/niri.rs
++++ b/src/niri.rs
+@@ -887,40 +887,48 @@ impl State {
+         self.niri.queue_redraw_all();
+     }
+ 
+-    /// Moves cursor within the specified rectangle, only adjusting coordinates if needed.
+-    fn move_cursor_to_rect(&mut self, rect: Rectangle<f64, Logical>, mode: CenterCoords) -> bool {
++    fn move_cursor_to_rect(
++        &mut self,
++        scene_rect: Rectangle<f64, Logical>,
++        target_output_rect: Rectangle<f64, Logical>,
++        mode: CenterCoords,
++    ) -> bool {
+         let pointer = &self.niri.seat.get_pointer().unwrap();
+-        let cur_loc = pointer.current_location();
+-        let x_in_bound = cur_loc.x >= rect.loc.x && cur_loc.x <= rect.loc.x + rect.size.w;
+-        let y_in_bound = cur_loc.y >= rect.loc.y && cur_loc.y <= rect.loc.y + rect.size.h;
++        let display_position = pointer.current_location();
++        let scene_position = self.niri.scene_position(display_position);
++        let x_in_bound =
++            scene_position.x >= scene_rect.loc.x && scene_position.x <= scene_rect.loc.x + scene_rect.size.w;
++        let y_in_bound =
++            scene_position.y >= scene_rect.loc.y && scene_position.y <= scene_rect.loc.y + scene_rect.size.h;
++
++        let display_matches_target_output =
++            scene_position == display_position || target_output_rect.contains(display_position);
++
++        if !matches!(mode, CenterCoords::BothAlways)
++            && x_in_bound
++            && y_in_bound
++            && display_matches_target_output
++        {
++            return false;
++        }
+ 
+-        let p = match mode {
++        let target_scene_position = match mode {
+             CenterCoords::Separately => {
+-                if x_in_bound && y_in_bound {
+-                    return false;
+-                } else if y_in_bound {
++                if y_in_bound {
+                     // adjust x
+-                    Point::from((rect.loc.x + rect.size.w / 2.0, cur_loc.y))
++                    Point::from((scene_rect.loc.x + scene_rect.size.w / 2.0, scene_position.y))
+                 } else if x_in_bound {
+                     // adjust y
+-                    Point::from((cur_loc.x, rect.loc.y + rect.size.h / 2.0))
+-                } else {
+-                    // adjust x and y
+-                    center_f64(rect)
+-                }
+-            }
+-            CenterCoords::Both => {
+-                if x_in_bound && y_in_bound {
+-                    return false;
++                    Point::from((scene_position.x, scene_rect.loc.y + scene_rect.size.h / 2.0))
+                 } else {
+                     // adjust x and y
+-                    center_f64(rect)
++                    center_f64(scene_rect)
+                 }
+             }
+-            CenterCoords::BothAlways => center_f64(rect),
++            CenterCoords::Both | CenterCoords::BothAlways => center_f64(scene_rect),
+         };
+ 
+-        self.move_cursor(p);
++        self.move_cursor(self.niri.display_position(target_scene_position));
+         true
+     }
+ 
+@@ -945,7 +953,7 @@ impl State {
+             let output_geo = self.niri.global_space.output_geometry(output).unwrap();
+             let mut rect = rect;
+             rect.loc += output_geo.loc.to_f64();
+-            rv = self.move_cursor_to_rect(rect, mode);
++            rv = self.move_cursor_to_rect(rect, output_geo.to_f64(), mode);
+         }
+ 
+         rv
+@@ -3080,6 +3088,14 @@ impl Niri {
+         display + (self.scene_position_on_output(output, relative) - relative)
+     }
+ 
++    pub fn scene_delta(
++        &self,
++        from: Point<f64, Logical>,
++        to: Point<f64, Logical>,
++    ) -> Point<f64, Logical> {
++        self.scene_position(to) - self.scene_position(from)
++    }
++
+     pub fn display_position(&self, scene: Point<f64, Logical>) -> Point<f64, Logical> {
+         let Some((output, relative)) = self.output_under(scene) else {
+             return scene;
+@@ -3091,12 +3107,20 @@ impl Niri {
+         }
+     }
+ 
++    pub fn scene_output_position(
++        &self,
++        display_position: Point<f64, Logical>,
++    ) -> Option<(&Output, Point<f64, Logical>)> {
++        let (output, display_within_output) = self.output_under(display_position)?;
++        let scene_within_output = self.scene_position_on_output(output, display_within_output);
++        Some((output, scene_within_output))
++    }
++
+     pub fn scene_output_under(
+         &self,
+         display: Point<f64, Logical>,
+     ) -> Option<(&Output, Point<f64, Logical>)> {
+-        let (output, relative) = self.output_under(display)?;
+-        let scene = self.scene_position_on_output(output, relative);
++        let (output, scene) = self.scene_output_position(display)?;
+         Rectangle::from_size(output_size(output))
+             .contains(scene)
+             .then_some((output, scene))

@@ -1,6 +1,8 @@
 { config, lib, pkgs, khPalette, ... }:
 
 let
+  cursorPackage = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove-cursor.nix { };
+
   gtkCss = ''
     @define-color window_bg_color ${khPalette.surface0};
     @define-color window_fg_color ${khPalette.textPrimary};
@@ -57,6 +59,9 @@ let
       --tab-selected-bgcolor: ${khPalette.surface2} !important;
       --tab-selected-textcolor: ${khPalette.textHighlight} !important;
     }
+    #navigator-toolbox, #urlbar-input, .tab-content {
+      font-family: "${khPalette.fontData}", "M PLUS 1 Code", sans-serif !important;
+    }
     #navigator-toolbox {
       background-color: ${khPalette.surface0} !important;
       border-bottom: 1px solid ${khPalette.border} !important;
@@ -71,6 +76,7 @@ let
       body {
         background-color: ${khPalette.lightCanvas} !important;
         color: ${khPalette.lightTextActive} !important;
+        font-family: "${khPalette.fontData}", "M PLUS 1 Code", sans-serif !important;
       }
       a, button {
         color: ${khPalette.lightTextActive} !important;
@@ -103,11 +109,13 @@ in
     };
   };
 
+  home.packages = [ pkgs.bibata-cursors ];
+
   home.pointerCursor = {
     enable = true;
-    package = pkgs.bibata-cursors;
-    name = "Bibata-Modern-Amber";
-    size = 24;
+    package = cursorPackage;
+    name = cursorPackage.themeName;
+    inherit (cursorPackage) size;
     gtk.enable = true;
     x11.enable = true;
   };

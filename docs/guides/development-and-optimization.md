@@ -1,13 +1,15 @@
-# Development Environments and System Optimization Guide
+# Development environments and performance verification
 
-- **Status:** Draft technical guide (awaiting Nix/Linux builder D5 and T14 baseline measurements).
-- **Authority:** [Constitution](../CONSTITUTION.md) §§ 10, 11, 35, 37.
+The workstation flake manages the desktop. The development shells below
+describe planned toolchains. The ThinkPad hardware inventory is recorded,
+and physical performance acceptance is still pending.
 
 ---
 
-## 1. Reproducible Nix Development Shells (`devshells/`)
+## Planned development shells
 
-Language toolchains, compilers, and research tools will live in per-project `devShells` and opt-in `profiles/` rather than the global base system:
+Use per-project `devShells` for language toolchains and opt-in host profiles
+for tools that need system services, devices, or permissions.
 
 | Domain (§37) | Scope / Toolchain | Isolation & Notes |
 | --- | --- | --- |
@@ -24,18 +26,49 @@ Language toolchains, compilers, and research tools will live in per-project `dev
 
 ---
 
-## 2. ThinkPad T14 Gen 2 Intel Optimization Checklist
+## Verify performance on the ThinkPad
 
-Target hardware: Lenovo ThinkPad T14 Gen 2 Intel, 24 GB RAM, Intel Iris Xe integrated graphics.
+Use the Intel ThinkPad T14 Gen 2 and record its actual memory and GPU.
+The inventory of the installed NixOS system reports 16 GB RAM.
+[ThinkPad hardware inventory](../engineering/t14-hardware-discovery.md)
 
-### Memory & Userspace Targets (§10)
-- **Full graphical idle target:** `~1.5 GiB` (`<= 2.0 GiB` acceptance ceiling), measured via `MemTotal - MemAvailable`.
-- **Compositor PSS:** `<= 256 MiB`; **Quickshell UI PSS:** `<= 256 MiB`; **Support services PSS:** `<= 256 MiB`, measured via `/proc/<pid>/smaps_rollup`.
-- **iGPU & shared DRAM:** Measured separately; never double-counted against process PSS.
+Use [Decision 0019](../decisions.md#0019--rejection-of-500-mib--384640-mib-ram-floors-and-mandate-for-kib-level-footprint-overhaul-owner-directive-2026-12-07)
+for current resource requirements. Earlier figures are historical
+comparison points. Keep Niri and Quickshell, the same desktop functions,
+and the same visual and motion settings in both runs. Final acceptance
+requires authorized physical hardware testing.
 
-### Evaluation Rules (§37)
-1. **Audit systemd units:** Disable unused desktop/printing/discovery daemons by default; verify boot critical path with `systemd-analyze blame`.
-2. **Power & thermal:** Evaluate `thermald`, `power-profiles-daemon` vs `tlp`, Intel P-state governor, and `s2idle` vs `deep` sleep battery drain on the T14.
-3. **Graphics:** Verify Intel Iris Xe media/VA-API acceleration (`intel-media-driver`) and Quickshell frame pacing without always-on full-screen blur.
-4. **Measure before claiming:** Every kernel, scheduler, `zram`, or filesystem tuning change must record before/after idle RAM, CPU/GPU wakeups, latency, and battery draw.
-5. **Security boundary:** Never disable ASLR, SMEP/SMAP, firewall rules, or kernel mitigations merely to save memory or improve benchmark numbers.
+### Match the workload
+
+1. Record the exact system build, kernel, display resolution and refresh
+   rate, renderer, power source and profile, enabled services, and theme
+   settings. Use the same setup before and after each change.
+2. Measure the graphical session after a fixed settling period for idle.
+   Repeat the sample with the same duration and report the sample count
+   and range.
+3. Repeat the same active keyboard sequence with the Command Menu open and
+   foot, tmux, Zsh, Neovim, and Yazi active. Track browser workloads, VMs,
+   and other heavier applications in separate runs.
+4. Repeat cold startup, sustained use, and battery measurements. Check
+   frame pacing and input responsiveness under the same interactions.
+   Use the shared VM for preliminary checks and record its renderer and
+   architecture in the result.
+
+### Record and compare the counters
+
+| Measure | Evidence |
+| --- | --- |
+| Whole-system memory in KiB | `MemTotal - MemAvailable` from `/proc/meminfo`. Record `MemAvailable`, reclaimable cache, `Slab`, `SReclaimable`, `SUnreclaim`, `PageTables`, `KernelStack`, `Shmem`, and swap separately. |
+| Process memory in KiB | `Pss`, `Pss_Anon`, `Pss_File`, `Pss_Shmem`, and private memory from `/proc/<pid>/smaps_rollup` when exported. Account for Niri, Quickshell, and the same support service group in both runs. |
+| Integrated graphics | GPU load, frame times, and available allocation counters. Report shared GPU memory separately to avoid counting the same RAM twice. |
+| Responsiveness and system load | CPU use, wakeups, startup and input latency, disk activity, and long-duration memory growth. |
+| Power and thermal behavior | Battery draw, GPU activity, thermals, and suspend and resume behavior under the recorded power profile. |
+
+Mark unavailable counters with the reason. Keep process PSS out of the
+whole-system total. Compare savings against responsiveness, power, and
+visual quality before accepting a change.
+
+Evaluate kernel, `zram`, filesystem, and daemon changes separately.
+Use `systemd-analyze blame` to identify boot delays, then measure services
+under the matched desktop workload. Keep the session capabilities,
+firewall, and kernel protections enabled throughout the comparison.

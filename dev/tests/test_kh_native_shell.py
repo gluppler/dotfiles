@@ -67,7 +67,7 @@ class KhNativeShellTests(unittest.TestCase):
                 data = (td_path / name).read_bytes()
                 self.assertTrue(data.startswith(header), name)
 
-    def test_native_shell_wiring_no_hex_and_ssh_deprecation_fixed(self) -> None:
+    def test_native_shell_has_no_hardcoded_hex_or_comments(self) -> None:
         hex_re = re.compile(r"#[0-9a-fA-F]{6}\b")
         pkg_dir = ROOT / "pkgs/kh-native-shell"
         for src in list(pkg_dir.glob("*.c")) + list(pkg_dir.glob("*.h")):
@@ -75,22 +75,6 @@ class KhNativeShellTests(unittest.TestCase):
             self.assertIsNone(hex_re.search(txt), f"hardcoded hex in {src}")
             self.assertNotIn("//", txt, f"line comment in {src}")
             self.assertNotIn("/*", txt, f"block comment in {src}")
-
-        hm_mod = (ROOT / "modules/home/kh-native-shell/default.nix").read_text("utf-8")
-        self.assertIn("disableResidentQtShell", hm_mod)
-        self.assertIn("kh-shell/palette.json", hm_mod)
-
-        boot_nix = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
-        self.assertIn("services.greetd", boot_nix)
-        self.assertIn("kh-greeter", boot_nix)
-        self.assertIn("disableResidentQtShell", boot_nix)
-
-        niri_nix = (ROOT / "modules/home/compositor/niri/default.nix").read_text("utf-8")
-        self.assertIn("kh-shell-ctl", niri_nix)
-        self.assertIn('spawn-at-startup "kh-shell"', niri_nix)
-
-        shell_nix = (ROOT / "modules/home/apps/ssh.nix").read_text("utf-8")
-        self.assertIn("enableDefaultConfig = false;", shell_nix)
 
 
 if __name__ == "__main__":

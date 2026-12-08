@@ -56,6 +56,7 @@ HYPRLAND_RE = re.compile(
     re.IGNORECASE,
 )
 RETIRED_MANGO_RE = re.compile(r"\b(mangowm|mangowc|mmsg)\b", re.IGNORECASE)
+PROTOTYPE_SHELL_RE = re.compile(r"\bkh-(native-shell|shell(?:-ctl)?|greeter)\b")
 ACTIVE_DESKTOP_SPECS = (
     "docs/proposal/architecture-proposal.md",
     "docs/proposal/kingdom-hearts-interaction-architecture.md",
@@ -278,6 +279,8 @@ def check_compositor_compliance(root: Path) -> list[str]:
                 violations.append(f"{rel}:{idx}: obsolete Hyprland reference in active code")
             if RETIRED_MANGO_RE.search(line):
                 violations.append(f"{rel}:{idx}: retired MangoWM reference in active code")
+            if p.suffix == ".nix" and not rel.startswith("pkgs/") and PROTOTYPE_SHELL_RE.search(line):
+                violations.append(f"{rel}:{idx}: use Quickshell and the SDDM greeter in desktop deployment")
 
     for rel in ACTIVE_DESKTOP_SPECS:
         spec = root / rel

@@ -7,6 +7,8 @@ Scope {
     id: root
     required property var palette
     required property bool ready
+    required property ShellScreen screen
+    required property real viewportScale
     required property var adapter
     property var soundCue: null
     property bool reducedMotion: false
@@ -80,12 +82,13 @@ Scope {
     }
 
     PanelWindow {
+        screen: root.screen
         id: promptWindow
         anchors { bottom: true; left: true }
-        margins { bottom: 248; left: 16 }
-        implicitWidth: 268
-        implicitHeight: 54
-        visible: root.ready && (root.active || root.shown > 0)
+        margins { bottom: Math.round(248 * root.viewportScale); left: Math.round(16 * root.viewportScale) }
+        implicitWidth: 268 * root.viewportScale
+        implicitHeight: 54 * root.viewportScale
+        visible: root.screen !== null && root.ready && (root.active || root.shown > 0)
         exclusionMode: ExclusionMode.Ignore
         mask: Region {}
         WlrLayershell.namespace: "workstation-situation"
@@ -100,7 +103,7 @@ Scope {
                 border.color: root.palette.gaugeHpEmerald
                 border.width: root.palette.borderWidth
                 opacity: root.shown
-                transform: Translate { x: root.reducedMotion ? 0 : (root.shown - 1) * 48 }
+                transform: Translate { x: root.reducedMotion ? 0 : (root.shown - 1) * 48 * root.viewportScale }
 
                 Rectangle {
                     anchors.fill: parent
@@ -114,53 +117,55 @@ Scope {
                 Rectangle {
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
-                    anchors.margins: 2
-                    height: 2
+                    anchors.margins: 2 * root.viewportScale
+                    height: 2 * root.viewportScale
                     width: (parent.width - 4) * root.ttlLeft
                     color: root.palette.accentGold
                 }
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.margins: 8
-                    spacing: 8
+                    anchors.margins: 8 * root.viewportScale
+                    spacing: 8 * root.viewportScale
 
                     Rectangle {
-                        width: 24
-                        height: 24
-                        radius: 4
+                        width: 24 * root.viewportScale
+                        height: 24 * root.viewportScale
+                        radius: 4 * root.viewportScale
                         color: root.palette.surface0
                         border.color: root.palette.gaugeHpEmerald
-                        border.width: 1.5
+                        border.width: 1.5 * root.viewportScale
                         Text {
                             anchors.centerIn: parent
                             text: "Δ"
                             color: root.palette.gaugeHpEmerald
-                            font.family: root.palette.fontMenu || root.palette.fontUi
-                            font.pixelSize: 14
+                            font.family: root.palette.fontData || root.palette.fontUi
+                            font.pixelSize: 14 * root.viewportScale
                             font.bold: true
                         }
                     }
 
                     Column {
                         Layout.fillWidth: true
-                        spacing: 2
+                        spacing: 2 * root.viewportScale
                         Text {
                             width: parent.width
                             text: root.title
+                            textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: root.palette.textHighlight
-                            font.family: root.palette.fontMenu || root.palette.fontUi
-                            font.pixelSize: 12
+                            font.family: root.palette.fontData || root.palette.fontUi
+                            font.pixelSize: 12 * root.viewportScale
                             font.bold: true
                         }
                         Text {
                             width: parent.width
-                            text: root.detail || "Mod+R Run · Mod+Shift+R Dismiss"
+                            text: root.detail || "Mod+R 決定 · Shift+Mod+R 閉じる"
+                            textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: root.palette.accentInfo
                             font.family: root.palette.fontUi
-                            font.pixelSize: 10
+                            font.pixelSize: 10 * root.viewportScale
                         }
                     }
                 }

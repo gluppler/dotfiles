@@ -1,3 +1,5 @@
+import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -11,6 +13,10 @@ class SystemKhBootTests(unittest.TestCase):
             "workstation.khBoot.enableGreeter",
             "boot.loader.limine.style",
             "boot.plymouth",
+            'font = lib.mkDefault "${stockFonts}/share/fonts/opentype/KHData.otf"',
+            'logo = Image("emblem.png")',
+            "fill_sprite.SetImage(fill.Scale(width, bar_h))",
+            "Plymouth.SetDisplayNormalFunction",
             "kingdom-hearts",
             "services.displayManager.sddm",
             "wayland.enable = true",
@@ -29,6 +35,43 @@ class SystemKhBootTests(unittest.TestCase):
             host_src = (ROOT / host_path).read_text("utf-8")
             self.assertIn("boot.plymouth.enable = lib.mkForce false", host_src)
             self.assertIn("services.displayManager.sddm.enable = lib.mkForce false", host_src)
+
+
+
+    def test_sddm_and_desktop_share_the_stock_cursor(self) -> None:
+        boot = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
+        home = (ROOT / "modules/home/kh-theme.nix").read_text("utf-8")
+        cursor = (ROOT / "theme/kingdom-hearts/menu-glove-cursor.nix").read_text("utf-8")
+        for module in (boot, home):
+            self.assertIn("callPackage ../../theme/kingdom-hearts/menu-glove-cursor.nix", module)
+        self.assertIn('GreeterEnvironment = "XCURSOR_PATH=${cursorPackage}/share/icons:${pkgs.bibata-cursors}/share/icons"', boot)
+        self.assertIn("CursorTheme = cursorPackage.themeName;", boot)
+        self.assertIn("CursorSize = cursorPackage.size;", boot)
+        self.assertIn("name = cursorPackage.themeName;", home)
+        self.assertIn("inherit (cursorPackage) size;", home)
+        self.assertIn("callPackage ./menu-glove.nix", cursor)
+        self.assertIn("Bibata-Modern-Amber", cursor)
+        self.assertIn("pointer pointing_hand hand1 hand2", cursor)
+
+    def test_sddm_uses_stock_typography_for_the_session_selector(self) -> None:
+        theme = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
+        selector = re.search(r"ComboBox \{.*?\n                \}", theme, re.DOTALL)
+        self.assertIsNotNone(selector)
+        self.assertIn('font.family: "${khPalette.fontData}"', selector.group())
+
+    def test_sddm_login_uses_the_selected_session_index(self) -> None:
+        theme = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
+        calls = re.findall(r"sddm\.login\([^\n]+\)", theme)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(theme.count("root.submit()"), 6)
+        self.assertIn("index: Math.max(0, sessionModel.lastIndex)", theme)
+        result = subprocess.run(
+            ["node", "-e", 'const sddm = {login: (user, password, index) => {if (index !== 2) process.exit(1)}}; '
+             'const userInput = {text: "test"}, passwordInput = {text: "fixture"}, sessionBox = {index: 2}; '
+             + calls[0]],
+            text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

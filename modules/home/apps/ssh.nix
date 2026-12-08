@@ -2,13 +2,13 @@
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
-    matchBlocks."*" = {
-      identitiesOnly = true;
-      forwardAgent = false;
-      forwardX11 = false;
-      serverAliveInterval = 60;
-      serverAliveCountMax = 3;
-      hashKnownHosts = true;
+    settings."*" = {
+      IdentitiesOnly = true;
+      ForwardAgent = false;
+      ForwardX11 = false;
+      ServerAliveInterval = 60;
+      ServerAliveCountMax = 3;
+      HashKnownHosts = true;
     };
   };
 }

@@ -1,9 +1,10 @@
-{ lib, pkgs, khPalette, osConfig ? {}, ... }:
+{ config, lib, pkgs, khPalette, ... }:
 
 let
-  nativeShell = (osConfig.system or {}).ultraLowRam.disableResidentQtShell or false;
   wpctl = "${pkgs.wireplumber}/bin/wpctl";
   backlight = lib.getExe pkgs.brightnessctl;
+  wallpaper = pkgs.callPackage ../../../../theme/kingdom-hearts/workspace-wallpaper.nix { };
+  lockHex = lib.removePrefix "#";
   lockSession = "${pkgs.systemd}/bin/systemctl --user start swaylock.service";
 in
 
@@ -30,7 +31,19 @@ in
 
   programs.swaylock = {
     enable = true;
-    settings.color = lib.removePrefix "#" khPalette.surface0;
+    settings = {
+      image = toString wallpaper;
+      scaling = "fill";
+      color = lockHex khPalette.surface0;
+      font = khPalette.fontMenu;
+      "inside-color" = lockHex khPalette.surface1;
+      "ring-color" = lockHex khPalette.accentGold;
+      "ring-ver-color" = lockHex khPalette.accentInfo;
+      "ring-wrong-color" = lockHex khPalette.stateDanger;
+      "key-hl-color" = lockHex khPalette.gaugeHpEmerald;
+      "text-color" = lockHex khPalette.textPrimary;
+      "indicator-caps-lock" = true;
+    };
   };
 
   services.swayidle = {
@@ -67,10 +80,17 @@ in
   xdg.configFile."quickshell/Adapter.qml".source = ./Adapter.qml;
 
   xdg.configFile."niri/config.kdl".text = ''
+    include optional=true ${builtins.toJSON (config.xdg.configHome + "/niri/outputs.kdl")}
+
     prefer-no-csd
 
     hotkey-overlay {
       skip-at-startup
+    }
+
+    cursor {
+      xcursor-theme ${builtins.toJSON config.home.pointerCursor.name}
+      xcursor-size ${toString config.home.pointerCursor.size}
     }
 
     xwayland-satellite {
@@ -130,7 +150,7 @@ in
       slowdown 0.85
     }
 
-    ${if nativeShell then ''spawn-at-startup "kh-shell"'' else ''spawn-at-startup "env" "QT_QPA_PLATFORMTHEME=generic" "quickshell"''}
+    spawn-at-startup "env" "QT_QPA_PLATFORMTHEME=generic" "quickshell"
 
     binds {
       XF86AudioRaiseVolume allow-when-locked=true { spawn "${wpctl}" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"; }
@@ -146,33 +166,37 @@ in
       Mod+Print { spawn-sh "region=$(${lib.getExe pkgs.slurp}) && ${lib.getExe pkgs.grim} -g \"$region\""; }
 
       Mod+Return { spawn "foot"; }
+      Mod+Alt+Space repeat=false { spawn "quickshell" "ipc" "call" "shortcutMenu" "toggle"; }
       Mod+Alt+1 repeat=false { spawn "foot"; }
       Mod+Alt+2 repeat=false { spawn "foot" "-e" "yazi"; }
       Mod+Alt+3 repeat=false { spawn "librewolf"; }
       Mod+Alt+4 repeat=false { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
       Mod+Alt+E repeat=false { spawn "foot" "-e" "nvim"; }
+      Mod+Alt+T repeat=false { spawn "foot" "-e" "tmux" "new-session" "-A" "-s" "workstation"; }
+      Mod+Alt+A repeat=false { spawn "foot" "--hold" "-e" "${wpctl}" "status"; }
+      Mod+Alt+Minus { spawn "${wpctl}" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+      Mod+Alt+Equal { spawn "${wpctl}" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+      Mod+Alt+M repeat=false { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+      Mod+Alt+B repeat=false { spawn "foot" "--hold" "-e" "${lib.getExe' pkgs.bluez "bluetoothctl"}"; }
+      Mod+Alt+W repeat=false { spawn "foot" "--hold" "-e" "${lib.getExe' pkgs.iwd "iwctl"}"; }
+      Mod+Alt+V repeat=false { spawn "foot" "--hold" "-e" "vpn-switch" "menu"; }
       Mod+Alt+L repeat=false { spawn-sh "${lockSession}"; }
-      ${if nativeShell then ''
-      Mod+Space { spawn "kh-shell-ctl" "commandMenu" "toggle"; }
-      Mod+D { spawn "kh-shell-ctl" "commandMenu" "toggle"; }
-      Mod+Escape { spawn "kh-shell-ctl" "pauseMenu" "toggle"; }
-      Mod+N { spawn "kh-shell-ctl" "notifications" "toggle"; }
-      Mod+R { spawn "kh-shell-ctl" "situation" "trigger"; }
-      Mod+Shift+R { spawn "kh-shell-ctl" "situation" "dismiss"; }
-      Mod+Shift+N { spawn "kh-shell-ctl" "dnd" "toggle"; }
-      Mod+Shift+F { spawn "kh-shell-ctl" "driveForm" "cycle"; }
-      Mod+T { spawn "kh-shell-ctl" "lockOn" "cycle"; }
-      '' else ''
+      Mod+Alt+U repeat=false { spawn "foot" "--hold" "-e" "kh-boot-usb"; }
+      Mod+Alt+Left { focus-monitor-left; }
+      Mod+Alt+Right { focus-monitor-right; }
       Mod+Space { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
+      Mod+Alt+I repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "refresh"; }
       Mod+D { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+Escape { spawn "quickshell" "ipc" "call" "pauseMenu" "toggle"; }
+      Mod+S repeat=false { spawn "quickshell" "ipc" "call" "pauseMenu" "savePoint"; }
       Mod+N { spawn "quickshell" "ipc" "call" "notifications" "toggle"; }
       Mod+R { spawn "quickshell" "ipc" "call" "situation" "trigger"; }
       Mod+Shift+R { spawn "quickshell" "ipc" "call" "situation" "dismiss"; }
       Mod+Shift+N { spawn "quickshell" "ipc" "call" "dnd" "toggle"; }
       Mod+Shift+F { spawn "quickshell" "ipc" "call" "driveForm" "cycle"; }
-      Mod+T { spawn "quickshell" "ipc" "call" "lockOn" "cycle"; }
-      ''}
+      Mod+T repeat=false { spawn "quickshell" "ipc" "call" "lockOn" "toggle"; }
+      Mod+bracketright repeat=false { spawn "quickshell" "ipc" "call" "lockOn" "cycle"; }
+      Mod+bracketleft repeat=false { spawn "quickshell" "ipc" "call" "lockOn" "previous"; }
       Mod+W { toggle-overview; }
       Mod+Left { focus-column-left; }
       Mod+Right { focus-column-right; }
