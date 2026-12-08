@@ -1154,9 +1154,12 @@ def integrate_candidate(
                 raise RuntimeError("Specification SHA-256 mismatch")
             if candidate_sha == task.get("baseline_sha"):
                 raise RuntimeError("candidate_sha equals baseline_sha; nothing new to integrate")
-            if (
-                task.get("review_verdict") != "approved" or task.get("review_approved_sha") != candidate_sha
-            ):
+            approved = task.get("review_approved_sha")
+            carried = None
+            if task.get("review_verdict") == "approved" and approved != candidate_sha:
+                import review_gate
+                carried = review_gate.carried(approved, candidate_sha, repo)
+            if task.get("review_verdict") != "approved" or (approved != candidate_sha and not carried):
                 raise RuntimeError(f"Candidate {candidate_sha} lacks independent review approval")
             already_recorded = (
                 task.get("status") == "integrated"
@@ -1164,7 +1167,7 @@ def integrate_candidate(
                 and bool(task.get("integration_commit"))
             )
             if not already_recorded:
-                _require_review_report(task, candidate_sha)
+                _require_review_report(task, approved)
 
             state["integration_lock"] = {
                 "lock_id": lock_id,
@@ -1235,6 +1238,10 @@ def integrate_candidate(
             )
             if ff_check.returncode != 0:
                 raise RuntimeError("Main has diverged; rebase and re-review the candidate before integration")
+            parent = subprocess.run(["git", "-C", str(main_wt), "rev-parse", f"{candidate_sha}^"],
+                                    capture_output=True, text=True, check=False).stdout.strip()
+            if carried and parent != main_head:
+                raise RuntimeError("A carried approval needs the rebased commit directly on main (Decision 0029)")
 
             checks = _validate_integration_tree(main_wt, main_head, candidate_sha)
             if _clean_main_head(main_wt) != main_head:
@@ -1244,7 +1251,7 @@ def integrate_candidate(
                 if latest["tasks"].get(task_id) != task or latest.get("spec_sha256") != current_spec:
                     raise RuntimeError("Task or specification changed during candidate validation")
                 _require_integration_owner(latest, task, owner, integration_route)
-                _require_review_report(task, candidate_sha)
+                _require_review_report(task, approved)
 
             cmd = ["git", "-C", str(main_wt), "merge"]
             cmd.append("--no-ff" if no_ff else "--ff-only")
@@ -1294,6 +1301,8 @@ def integrate_candidate(
                 state["tasks"][task_id]["integration_commit"] = head_sha
                 state["tasks"][task_id]["integration_owner"] = owner
                 state["tasks"][task_id]["integration_checks"] = checks
+                if carried:
+                    state["tasks"][task_id].update(approval_carried_from=approved, carried_change_id=carried)
                 _save_state(state_dir, state)
 
             return {"integrated": True, "already_integrated": False, "main_head": head_sha, "integration_commit": head_sha}

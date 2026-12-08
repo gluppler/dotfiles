@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import subprocess
@@ -146,6 +147,114 @@ class ReviewGateTests(unittest.TestCase):
         with mock.patch.object(scratch, "leftovers", return_value=[]), contextlib.redirect_stderr(err):
             self.assertEqual(coord.main(args), 2)
         self.assertIn("names no agent with a route", err.getvalue())
+
+
+class CarriedApprovalTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.repo = self.root / "repo"
+        self.base = self.commit_files({"docs/CONSTITUTION.md": "Policy\n", "f.txt": "".join(f"{n}\n" for n in range(1, 21))},
+                                      "base", init=True)
+        self.approved = self.branch_commit("side", self.base, {"f.txt": self.lines(10, "ten changed")}, "change ten")
+        self.state_dir = self.root / "state"
+        seed = self.root / "seed.json"
+        seed.write_text(json.dumps({"version": 1, "routes": [
+            {"peer": "Claude", "harness": "claude code", "availability": "available"},
+            {"peer": "Codex", "harness": "current codex session", "availability": "available"},
+        ]}))
+        self.state_dir.mkdir()
+        self.spec = hashlib.sha256(b"Policy\n").hexdigest()
+        coord.init_state(self.state_dir, seed, spec_sha256=self.spec)
+        now = datetime.now(timezone.utc)
+        coord.record_observation(self.state_dir, "claude:claude-code", "5h", 80.0, iso(now), iso(now + timedelta(minutes=30)), "fixture")
+        report = self.root / "review.md"
+        report.write_text(f"Approved {self.approved}\n")
+        with coord._state_lock(self.state_dir):
+            state = coord._load_state(self.state_dir)
+            state["tasks"]["t"] = {"task_id": "t", "owner": "Codex", "status": "checkpointed", "spec_sha256": self.spec,
+                                   "baseline_sha": self.base, "candidate_sha": self.approved, "review_verdict": "approved",
+                                   "review_approved_sha": self.approved, "review_report_path": str(report),
+                                   "review_report_sha256": hashlib.sha256(report.read_bytes()).hexdigest()}
+            coord._save_state(self.state_dir, state)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                               *args], capture_output=True, text=True, check=True).stdout.strip()
+
+    def lines(self, at: int, text: str, extra: str = "") -> str:
+        return "".join(f"{text if n == at else n}\n" for n in range(1, 21)) + extra
+
+    def commit_files(self, files: dict[str, str | bytes], message: str, init: bool = False) -> str:
+        if init:
+            subprocess.run(["git", "init", "-q", "-b", "main", str(self.repo)], check=True)
+        for name, body in files.items():
+            path = self.repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(body) if isinstance(body, bytes) else path.write_text(body)
+        self.git("add", *files)
+        self.git("commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def branch_commit(self, name: str, start: str, files: dict[str, str | bytes], message: str) -> str:
+        self.git("checkout", "-q", "-b", name, start)
+        sha = self.commit_files(files, message)
+        self.git("checkout", "-q", "main")
+        return sha
+
+    def rebase_onto_main(self, name: str, sha: str) -> str:
+        self.git("checkout", "-q", "-b", name, "main")
+        self.git("cherry-pick", sha)
+        rebased = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "main")
+        return rebased
+
+    def integrate(self, sha: str) -> dict:
+        with mock.patch.object(coord, "_validate_integration_tree", return_value={"fixture": "passed"}):
+            return coord.integrate_candidate(self.state_dir, self.repo, sha, "Claude", "t", integration_route="claude:claude-code")
+
+    def test_only_identical_changes_at_the_same_place_carry(self) -> None:
+        self.commit_files({"g.txt": "unrelated\n"}, "main moves on")
+        self.assertEqual(gate.carried(self.approved, self.rebase_onto_main("same", self.approved), self.repo),
+                         gate.change_id(self.approved, self.repo))
+        moved = self.branch_commit("moved", self.git("rev-parse", "main"), {"f.txt": self.lines(10, "10", "ten changed\n")}, "x")
+        self.assertIsNone(gate.carried(self.approved, moved, self.repo))
+        spaced = self.branch_commit("spaced", self.base, {"f.txt": self.lines(10, "ten  changed")}, "x")
+        old_ids = {subprocess.run(["git", "patch-id", "--stable"], input=self.git("show", sha), capture_output=True, text=True,
+                                  check=True).stdout.split()[0] for sha in (self.approved, spaced)}
+        self.assertEqual(len(old_ids), 1)
+        self.assertIsNone(gate.carried(self.approved, spaced, self.repo))
+        self.commit_files({"f.txt": self.lines(12, "twelve on main")}, "context shifts")
+        self.assertIsNone(gate.carried(self.approved, self.rebase_onto_main("shifted", self.approved), self.repo))
+        binary = self.branch_commit("bin", self.base, {"b.bin": b"\x00\x01"}, "binary")
+        self.assertIsNone(gate.change_id(binary, self.repo))
+        self.assertIsNone(gate.change_id(self.approved[:9], self.repo))
+
+    def test_integration_carries_approval_to_a_byte_identical_rebase_on_main(self) -> None:
+        self.commit_files({"g.txt": "unrelated\n"}, "main moves on")
+        rebased = self.rebase_onto_main("same", self.approved)
+        result = self.integrate(rebased)
+        self.assertEqual(result["main_head"], rebased)
+        task = coord._load_state(self.state_dir)["tasks"]["t"]
+        self.assertEqual((task["status"], task["candidate_sha"], task["approval_carried_from"]), ("integrated", rebased, self.approved))
+        self.assertEqual(task["review_approved_sha"], self.approved)
+
+    def test_a_changed_or_stacked_rebase_still_needs_review(self) -> None:
+        self.commit_files({"g.txt": "unrelated\n"}, "main moves on")
+        changed = self.branch_commit("changed", self.git("rev-parse", "main"), {"f.txt": self.lines(10, "ten edited")}, "x")
+        with self.assertRaisesRegex(RuntimeError, "lacks independent review approval"):
+            self.integrate(changed)
+        extra = self.branch_commit("extra", self.git("rev-parse", "main"), {"h.txt": "unreviewed\n"}, "unreviewed")
+        self.git("checkout", "-q", "-b", "stacked", extra)
+        self.git("cherry-pick", self.approved)
+        stacked = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "main")
+        with self.assertRaisesRegex(RuntimeError, "directly on main"):
+            self.integrate(stacked)
+        self.assertEqual(self.git("rev-parse", "main"), self.git("rev-parse", "extra~1"))
 
 
 if __name__ == "__main__":

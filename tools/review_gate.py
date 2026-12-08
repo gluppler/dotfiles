@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import re
 import subprocess
 from pathlib import Path
@@ -22,6 +23,35 @@ def _in_main(sha: str, repo: Path) -> bool:
     except (OSError, subprocess.SubprocessError):
         return False
     return done.returncode == 0 and all(line.startswith("-") for line in done.stdout.splitlines())
+
+
+def _git(repo: Path, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", "-C", str(repo), *args], input=stdin, capture_output=True, text=True, timeout=30)
+
+
+def change_id(sha: Any, repo: Path) -> str | None:
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return None
+    try:
+        parents = _git(repo, "rev-list", "--parents", "-n", "1", sha)
+        stat = _git(repo, "diff", "--numstat", "--no-renames", f"{sha}^", sha)
+        if parents.returncode or len(parents.stdout.split()) != 2 or stat.returncode or not stat.stdout.strip():
+            return None
+        if any(line.startswith("-\t-\t") for line in stat.stdout.splitlines()):
+            return None
+        tree = _git(repo, "diff-tree", "-r", "--no-renames", "--no-abbrev", f"{sha}^", sha)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if tree.returncode or not tree.stdout.strip():
+        return None
+    return hashlib.sha256(tree.stdout.encode("utf-8")).hexdigest()
+
+
+def carried(approved: Any, candidate: str, repo: Path) -> str | None:
+    if approved == candidate:
+        return None
+    found = change_id(approved, repo)
+    return found if found and found == change_id(candidate, repo) else None
 
 
 def _report_names(path: Any, sha: str) -> bool:

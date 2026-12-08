@@ -318,3 +318,13 @@ The owner directed Claude Code, Codex, and Antigravity to keep working while pee
 1. At the start of each cycle, read the review queue and take up eligible reviews. Advance the highest-priority eligible independent task while any review is pending or running. When an eligible isolated reviewer can work concurrently, dispatch through the quota guard. When reviews must run in the same session, alternate review steps and independent work.
 2. Claim independent work through `tools/coord.py claim-task`. A pending review on either peer's work leaves independent claims available. Keep one writer per checkout and review each candidate at its exact SHA.
 3. Integrate a candidate once it has exact independent approval and passes the integration checks. Apply the existing task ownership, quota, and integration locks throughout the cycle.
+
+## 0029 — An approval carries to a byte-identical rebase, verified by the integration tool (proposed by Claude Code at the owner's request, 2026-12-08)
+
+[Decision 0026](#0026--other-peers-candidates-are-reviewed-before-new-work-and-waiting-reviews-block-claims-owner-directive-non-negotiable-2026-12-08) binds approval to the exact SHA, and `integrate-candidate` only fast-forwards. After one approved candidate integrates, every other approved candidate on the old `main` needs a rebase, a new owner checkpoint and a new review, although its change is byte-identical. On 2026-12-08, 25 approved Codex candidates waited for this reason. No agent may approve a rebase it produced ([AGENTS.md](../AGENTS.md): "No agent approves its own work").
+
+1. `tools/coord.py integrate-candidate` accepts a commit other than the approved SHA only when `tools/review_gate.py` proves the change identical. Both commits have exactly one parent and change no binary file, and their parent-to-child tree diffs (`git diff-tree -r --no-renames --no-abbrev`) list the same paths, modes, and full before and after blob IDs. Every touched file is therefore byte for byte what the reviewer approved, before and after the change. A rebase over a `main` that changed any of the same files, or one that differs in a single byte including whitespace, does not carry. `git patch-id` is not used: it ignores whitespace.
+2. The rebased commit's parent must be the locked `main` HEAD. A rebase stacked on other unintegrated commits does not carry.
+3. Every integration check still runs on the rebased tree. The approved report must still name the approved SHA and match its recorded digest.
+4. The task records `approval_carried_from` and `carried_change_id`. `review_approved_sha` keeps the reviewed SHA.
+5. Anything else needs a fresh independent review at the exact SHA, including conflict resolutions and rebases over changes to the same files.
