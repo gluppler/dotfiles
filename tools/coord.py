@@ -1080,12 +1080,12 @@ def _validate_integration_tree(main_wt: Path, main_head: str, candidate_sha: str
             ["library/electronics-src/build.py", "--check"],
             ["library/notes-src/build.py", "--check"],
         ]
-        design_gate = "tools/check_design.py"
-        if any(
-            subprocess.check_output([*git, "ls-tree", commit, "--", design_gate])
-            for commit in (main_head, candidate_sha)
-        ):
-            checks.append([design_gate])
+        for gate in (["tools/check_design.py"], ["tools/check_library.py", "--base", main_head]):
+            if any(
+                subprocess.check_output([*git, "ls-tree", commit, "--", gate[0]])
+                for commit in (main_head, candidate_sha)
+            ):
+                checks.append(gate)
         for args in checks:
             result = _run_candidate_check([sys.executable, "-B", *args], cwd=tree, capture=True)
             if result.returncode:

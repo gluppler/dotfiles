@@ -926,5 +926,43 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertFalse((repo / ".git" / "MERGE_HEAD").exists())
 
 
+class IntegrationLibraryFloorTests(unittest.TestCase):
+    def test_integration_refuses_a_candidate_that_shortens_the_library(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td) / "repo"
+            git = ["git", "-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
+            subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True)
+            for script in ("tools/check_policy.py", "tools/check_size.py", "tools/build_kh_mockups.py",
+                           "library/electronics-src/build.py", "library/notes-src/build.py"):
+                (repo / script).parent.mkdir(parents=True, exist_ok=True)
+                (repo / script).write_text("")
+            (repo / "tools/check_library.py").write_text(
+                "import subprocess, sys\n"
+                "base = sys.argv[sys.argv.index('--base') + 1]\n"
+                "old = subprocess.check_output(['git', 'show', base + ':library/page.html'])\n"
+                "sys.exit(len(open('library/page.html', 'rb').read()) < len(old))\n"
+            )
+            (repo / "library/page.html").write_text("<p>Complete chapter text.</p>\n")
+            (repo / "tests").mkdir()
+            (repo / "tests/test_fixture.py").write_text(
+                "import unittest\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n"
+            )
+            subprocess.run([*git, "add", "."], check=True)
+            subprocess.run([*git, "commit", "-q", "-m", "base"], check=True)
+            base = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+
+            def candidate(text: str) -> str:
+                subprocess.run([*git, "checkout", "-q", "--detach", base], check=True)
+                (repo / "library/page.html").write_text(text)
+                subprocess.run([*git, "commit", "-q", "-am", "change the page"], check=True)
+                return subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+
+            shortened, extended = candidate("<p>Cut.</p>\n"), candidate("<p>Complete chapter text, extended.</p>\n")
+            with self.assertRaisesRegex(RuntimeError, "check_library.py --base " + base):
+                coord._validate_integration_tree(repo, base, shortened)
+            checks = coord._validate_integration_tree(repo, base, extended)
+            self.assertIn(["tools/check_library.py", "--base", base], checks)
+
+
 if __name__ == "__main__":
     unittest.main()
