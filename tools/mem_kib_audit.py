@@ -72,6 +72,8 @@ def audit_meminfo(text: str) -> dict[str, Any]:
         "mem_available_kib": raw["MemAvailable"],
         "mem_used_kib": mem_used_kib,
         "mem_used_mib": round(mem_used_kib / 1024.0, 2),
+        "buffers_kib": raw["Buffers"],
+        "cached_kib": raw["Cached"],
         "slab_kib": raw["Slab"],
         "sreclaimable_kib": raw["SReclaimable"],
         "sunreclaim_kib": raw["SUnreclaim"],
@@ -108,12 +110,11 @@ def build_report(
     procs.sort(key=lambda item: (-item["pss_kib"], item["name"]))
     sum_pss_kib = sum(item["pss_kib"] for item in procs)
     sum_anon_kib = sum(item["pss_anon_kib"] for item in procs)
-    unaccounted_kib = sys_mem["mem_used_kib"] - sum_pss_kib
     return {
         "system": sys_mem,
         "userspace_pss_total_kib": sum_pss_kib,
         "userspace_pss_anon_total_kib": sum_anon_kib,
-        "kernel_and_unaccounted_kib": unaccounted_kib,
+        "sampled_processes": len(procs),
         "processes": procs[: max(1, top)] if top > 0 else procs,
     }
 

@@ -61,8 +61,19 @@ class MemKibAuditTests(unittest.TestCase):
         self.assertEqual(sys_mem["kernel_reported_kib"], 76288)
         self.assertEqual(report["userspace_pss_total_kib"], 60000)
         self.assertEqual(report["userspace_pss_anon_total_kib"], 40000)
-        self.assertEqual(report["kernel_and_unaccounted_kib"], 388000)
+        self.assertEqual(report["sampled_processes"], 2)
         self.assertEqual(report["processes"][0]["name"], "niri")
+
+    def test_cache_and_sampled_processes_are_independent_totals(self) -> None:
+        report = mem_kib_audit.build_report(
+            MEMINFO_SAMPLE.replace("1600000 kB", "2010000 kB"),
+            [("niri", SMAPS_NIRI)],
+        )
+        self.assertGreater(report["userspace_pss_total_kib"], report["system"]["mem_used_kib"])
+        self.assertNotIn("kernel_and_unaccounted_kib", report)
+        self.assertEqual(report["system"]["cached_kib"], 500000)
+        self.assertEqual(report["system"]["buffers_kib"], 20000)
+        self.assertEqual(report["sampled_processes"], 1)
 
     def test_cli_json_output(self) -> None:
         with tempfile.TemporaryDirectory() as td:

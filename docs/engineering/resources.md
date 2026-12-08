@@ -76,6 +76,13 @@ system RAM usage. Report idle and active CPU, GPU use, wakeups, input latency,
 frame times, startup latency, battery consumption and long-duration memory
 growth. Compare changes across these metrics before accepting a memory saving.
 
+Use `tools/mem_kib_audit.py` to compare system estimates and the sampled
+processes. `--json` includes the supplied process count, buffer and cache
+counters, and the reported slab, page-table, and kernel-stack subtotal.
+`MemAvailable` estimates available capacity including some reclaimable
+pages. PSS apportions mapped resident pages across processes. Keep these
+measurements separate. [Linux proc filesystem](https://docs.kernel.org/filesystems/proc.html#meminfo)
+
 Check captured samples using the VM evaluator.
 
 ```sh
