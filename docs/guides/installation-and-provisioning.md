@@ -95,6 +95,17 @@ PCI IDs and both drivers for the PRIME offload evaluation.
 
 ---
 
+## Choose your login
+
+Set `desktopUser` in the `niriSystem` block of [flake.nix](../../flake.nix)
+before building either workstation profile. For example, set
+`desktopUser = "alex";` to use `alex` for both the NixOS account and its
+Home Manager configuration. The checkout defaults to `gluppler`.
+
+On an existing installation, use your current login to keep its account and
+home directory. A different login declares a separate account. Move any data
+you want to retain before changing an existing account name.
+
 ## Apply to an existing NixOS installation
 
 1. Open a local checkout on x86-64 Linux with flakes enabled. Use the pinned
@@ -135,16 +146,15 @@ with a FAT EFI partition. LUKS2 provisioning is deferred.
 2. Inspect any hardware differences with
    `nixos-generate-config --show-hardware-config --no-filesystems --root /mnt`.
    For a different machine or disk layout, configure a matching host before
-   using the installer. Set `desktopUser` in `niriSystem` in
-   [flake.nix](../../flake.nix) to use a different login. The same setting
-   selects the NixOS account and the Home Manager profile.
+   using the installer. [Choose your login](#choose-your-login) before
+   building the profile.
 3. From the checkout, install the matching profile. Set the configured
-   user's password interactively before rebooting. The stock profile uses
-   `gluppler`. Substitute the configured login if you changed `desktopUser`.
+   user's password interactively before rebooting. Replace `alex` below
+   with the value of `desktopUser`.
 
    ```sh
    sudo nixos-install --flake .#niri
-   sudo nixos-enter --root /mnt -c 'passwd gluppler'
+   sudo nixos-enter --root /mnt -c 'passwd alex'
    ```
 
 See the [NixOS installation manual](https://nixos.org/manual/nixos/stable/#sec-installation)

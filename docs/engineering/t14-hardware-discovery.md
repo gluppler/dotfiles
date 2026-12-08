@@ -69,3 +69,30 @@
 sudo nix-shell -p efibootmgr --run "efibootmgr -v"
 sudo nix-shell -p efibootmgr --run "efibootmgr -b 0000 -B"
 ```
+
+## 4. Read-only SSH snapshot (2026-12-08)
+
+The Intel ThinkPad T14 Gen 2 ran standalone NixOS minimal
+`26.05.15439.9aa1957a9779` on Linux `7.3.6` for x86-64. The running
+generation differed from the persistent boot default. The graphical
+target was inactive. The dotfiles were still awaiting installation.
+
+| Area | Observed |
+| :--- | :--- |
+| Compute | Core i5-1135G7, 4 cores and 8 threads, 15.35 GiB usable RAM. Intel Iris Xe bound to `i915`. |
+| Display | The internal eDP panel advertises 1920 × 1080. External displays were disconnected. |
+| Storage | 2 TB WD Black SN850X, unencrypted Btrfs with top-level root and separate home and Nix subvolumes, a 1 GiB FAT EFI partition, and 16.9 GiB of active swap. |
+| Boot | UEFI, systemd-boot 260.5, Secure Boot disabled, TPM 2.0 present. |
+| Network | Ethernet and SSH were active. Wi-Fi was disconnected. The running generation allowed password authentication. |
+| Peripherals | Intel Bluetooth, SOF audio, the integrated camera, and a Goodix USB device enumerated. Fingerprint enrollment remains unverified. |
+| Power | AC attached, `deep` sleep selected. The battery reported 43.27 Wh at full charge against a 50.50 Wh design capacity. |
+| Thermal | The CPU package was about 36 °C. The `SEN4._TMP` ACPI method reported errors and its sensor read returned an I/O error. |
+| System closure | 2,119,741,000 bytes in Nix archive size across 656 store paths. |
+
+The earlier [one-minute AC baseline](resources.md#thinkpad-minimal-nixos-baseline)
+records memory, CPU, and swap. A 1440p test requires an external display or
+a VM. The internal panel needs a separate 1080p scaling check.
+
+The full report and raw SSH results remain local in
+`daily-driver-state/validation/thinkpad-system-snapshot-20261208T141813Z/`
+under the shared Git directory.
