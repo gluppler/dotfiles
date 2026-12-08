@@ -1,10 +1,9 @@
 # Install and activate the NixOS workstation
 
 The `niri` and `nixos` flake outputs use the same x86-64 ThinkPad T14
-Gen 2 profile. The laptop already runs NixOS minimal. This workstation profile
-has VM evidence and awaits physical deployment. Review the [host configuration](../../hosts/nixos/default.nix)
-and the [read-only hardware inventory](../engineering/t14-hardware-discovery.md)
-before using it.
+Gen 2 profile. Review the [host configuration](../../hosts/nixos/default.nix)
+and the [hardware inventory](../engineering/t14-hardware-discovery.md) before
+applying it.
 
 > [!CAUTION]
 > Never partition, format, encrypt, change boot entries, or activate NixOS configurations on physical machines without explicit human authorization.
@@ -96,23 +95,6 @@ PCI IDs and both drivers for the PRIME offload evaluation.
 
 ---
 
-## 3. Local macOS QEMU NixOS Evaluation Route (No Host Nix Install)
-
-On the MacBook M2 development host, Nix does not need to be installed on macOS to evaluate or test NixOS configurations. Verified local QEMU tooling:
-- `qemu-system-aarch64` (`-accel hvf`) with `/opt/homebrew/share/qemu/edk2-aarch64-code.fd` for native-speed AArch64 NixOS evaluation/session VMs.
-- `qemu-system-x86_64` with `/opt/homebrew/share/qemu/edk2-x86_64-code.fd` for x86_64 emulation when needed.
-- `qemu-img` for a single shared disposable qcow2 VM disk under `/tmp/dotfiles-nixos-vm/`.
-
-Per Decision `0016`, all agents share that single NixOS VM directory (`/tmp/dotfiles-nixos-vm/nixos-vm.qcow2`, guarded by `nixos-vm.lock` in `tools/qemu_eval.py`) and must clean up after every session (`python3 tools/qemu_eval.py --cleanup` after each run, or `--cleanup --purge-disk` at the end of a test campaign) so no orphaned VMs or stray `qemu-system-*` processes remain.
-
-Use `vm-niri` for AArch64 or `vm-niri-x86_64` for x86-64. In the Linux
-guest, run `nix flake check --no-build --no-write-lock-file` from the
-checkout to evaluate its system checks against the pinned inputs. Remove
-`--no-build` to also build the checks when the guest has enough storage.
-Boot the guest and exercise the session to test runtime behavior.
-
----
-
 ## Apply to an existing NixOS installation
 
 1. Open a local checkout on x86-64 Linux with flakes enabled. Use the pinned
@@ -122,7 +104,6 @@ Boot the guest and exercise the session to test runtime behavior.
 3. Build the host configuration without activating it.
 
    ```sh
-   nix flake check --no-build --no-write-lock-file
    nix build --no-link --no-write-lock-file .#nixosConfigurations.niri.config.system.build.toplevel
    ```
 

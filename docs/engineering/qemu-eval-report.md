@@ -63,3 +63,23 @@ session passed lock, clipboard, screenshot, and XWayland checks. Headless idle
 memory exceeded the Phase 11 target. See the
 [Phase 11 session validation report](phase-11-session-validation.md) for the
 rendered results and the outstanding acceptance checks.
+
+## 8. Run the shared evaluation guest on macOS
+
+Use the Linux guest to evaluate the flake from an Apple Silicon Mac.
+QEMU uses `qemu-system-aarch64` with HVF and the AArch64 EDK2 firmware for
+native execution. It uses `qemu-system-x86_64` with x86-64 EDK2 firmware for
+x86-64 emulation. The default Homebrew firmware directory is
+`/opt/homebrew/share/qemu/`.
+
+Use the shared `/tmp/dotfiles-nixos-vm/` directory and its
+`nixos-vm.lock` through `tools/qemu_eval.py`. The disposable disk is
+`nixos-vm.qcow2`. Clean up after each session with
+`python3 -B tools/qemu_eval.py --cleanup`. Add `--purge-disk` when the shared
+disk is no longer needed for the run. [Single-VM decision](../decisions.md#0016--single-shared-nixos-vm-and-mandatory-session-cleanup-accepted-by-owner-2026-12-04)
+
+Use `vm-niri` for AArch64 or `vm-niri-x86_64` for x86-64. In the Linux
+guest, run `nix flake check --no-build --no-write-lock-file` from the
+checkout to evaluate checks against the pinned inputs. Remove
+`--no-build` to also build the checks when the guest has enough storage.
+Boot the guest and exercise the session to verify runtime behavior.
