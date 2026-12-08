@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>GNOME Desktop</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="tigerbeetle.html">← previous</a><a href="pantheon.html">next →</a></header>
+<main>
+<h1 id="chap-gnome">GNOME Desktop</h1>
+<ul class="toc"><li><a href="#sec-gnome-enable">Enabling GNOME</a></li><li><a href="#sec-gnome-enable-flashback">Enabling GNOME Flashback</a></li><li><a href="#sec-gnome-icons-and-gtk-themes">Icons and GTK Themes</a></li><li><a href="#sec-gnome-shell-extensions">Shell Extensions</a></li><li><a href="#sec-gnome-gsettings-overrides">GSettings Overrides</a></li><li><a href="#sec-gnome-faq">Frequently Asked Questions</a></li></ul>
+<p>GNOME provides a simple, yet full-featured desktop environment with a focus on productivity. Its Mutter compositor supports both Wayland and X server, and the GNOME Shell user interface is fully customizable by extensions.</p>
+<h2 id="sec-gnome-enable">Enabling GNOME</h2>
+<p>All of the core apps, optional apps, games, and core developer tools from GNOME are available.</p>
+<p>To enable the GNOME desktop use:</p>
+<pre><code>{
+  services.desktopManager.gnome.enable = true;
+  services.displayManager.gdm.enable = true;
+}</code></pre>
+<div class="note"><p><strong>Note</strong></p><p>While it is not strictly necessary to use GDM as the display manager with GNOME, it is recommended, as some features such as screen lock <a href="#sec-gnome-faq-can-i-use-lightdm-with-gnome">might not work</a> without it.</p></div>
+<p>The default applications used in NixOS are very minimal, inspired by the defaults used in gnome-build-meta (<span class="url">https://gitlab.gnome.org/GNOME/gnome-build-meta/blob/48.0/elements/core/meta-gnome-core-apps.bst</span>).</p>
+<h3 id="sec-gnome-without-the-apps">GNOME without the apps</h3>
+<p>If you’d like to only use the GNOME desktop and not the apps, you can disable them with:</p>
+<pre><code>{ services.gnome.core-apps.enable = false; }</code></pre>
+<p>and none of them will be installed.</p>
+<p>If you’d only like to omit a subset of the core utilities, you can use <code>environment.gnome.excludePackages</code>. Note that this mechanism can only exclude core utilities, games and core developer tools.</p>
+<h3 id="sec-gnome-disabling-services">Disabling GNOME services</h3>
+<p>It is also possible to disable many of the core services (<span class="url">https://github.com/NixOS/nixpkgs/blob/b8ec4fd2a4edc4e30d02ba7b1a2cc1358f3db1d5/nixos/modules/services/x11/desktop-managers/gnome.nix#L329-L348</span>). For example, if you do not need indexing files, you can disable TinySPARQL with:</p>
+<pre><code>{
+  services.gnome.localsearch.enable = false;
+  services.gnome.tinysparql.enable = false;
+}</code></pre>
+<p>Note, however, that doing so is not supported and might break some applications. Notably, GNOME Music cannot work without TinySPARQL.</p>
+<h3 id="sec-gnome-games">GNOME games</h3>
+<p>You can install all of the GNOME games with:</p>
+<pre><code>{ services.gnome.games.enable = true; }</code></pre>
+<h3 id="sec-gnome-core-developer-tools">GNOME core developer tools</h3>
+<p>You can install GNOME core developer tools with:</p>
+<pre><code>{ services.gnome.core-developer-tools.enable = true; }</code></pre>
+<h2 id="sec-gnome-enable-flashback">Enabling GNOME Flashback</h2>
+<p>GNOME Flashback provides a desktop environment based on the classic GNOME 2 architecture. You can enable the default GNOME Flashback session, which uses the Metacity window manager, with:</p>
+<pre><code>{ services.desktopManager.gnome.flashback.enableMetacity = true; }</code></pre>
+<p>It is also possible to create custom sessions that replace Metacity with a different window manager using <code>services.desktopManager.gnome.flashback.customSessions</code>.</p>
+<p>The following example uses <code>xmonad</code> window manager:</p>
+<pre><code>{
+  services.desktopManager.gnome.flashback.customSessions = [
+    {
+      wmName = "xmonad";
+      wmLabel = "XMonad";
+      wmCommand = lib.getExe pkgs.haskellPackages.xmonad;
+      enableGnomePanel = false;
+    }
+  ];
+}</code></pre>
+<h2 id="sec-gnome-icons-and-gtk-themes">Icons and GTK Themes</h2>
+<p>Icon themes and GTK themes don’t require any special option to install in NixOS.</p>
+<p>You can add them to <code>environment.systemPackages</code> and switch to them with GNOME Tweaks. If you’d like to do this manually in dconf, change the values of the following keys:</p>
+<pre><code>/org/gnome/desktop/interface/gtk-theme
+/org/gnome/desktop/interface/icon-theme</code></pre>
+<p>in <code>dconf-editor</code></p>
+<h2 id="sec-gnome-shell-extensions">Shell Extensions</h2>
+<p>Most Shell extensions are packaged under the <code>gnomeExtensions</code> attribute. Some packages that include Shell extensions, like <code>gpaste</code>, don’t have their extension decoupled under this attribute.</p>
+<p>You can install them like any other package:</p>
+<pre><code>{
+  environment.systemPackages = [
+    pkgs.gnomeExtensions.dash-to-dock
+    pkgs.gnomeExtensions.gsconnect
+    pkgs.gnomeExtensions.mpris-indicator-button
+  ];
+}</code></pre>
+<p>Unfortunately, we lack a way for these to be managed in a completely declarative way. So you have to enable them manually with an Extensions application. It is possible to use a <a href="#sec-gnome-gsettings-overrides">GSettings override</a> for this on <code>org.gnome.shell.enabled-extensions</code>, but that will only influence the default value.</p>
+<h2 id="sec-gnome-gsettings-overrides">GSettings Overrides</h2>
+<p>Majority of software building on the GNOME platform use GLib’s GSettings (<span class="url">https://developer.gnome.org/gio/unstable/GSettings.html</span>) system to manage runtime configuration. For our purposes, the system consists of XML schemas describing the individual configuration options, stored in the package, and a settings backend, where the values of the settings are stored. On NixOS, like on most Linux distributions, dconf database is used as the backend.</p>
+<p>GSettings vendor overrides (<span class="url">https://developer.gnome.org/gio/unstable/GSettings.html#id-1.4.19.2.9.25</span>) can be used to adjust the default values for settings of the GNOME desktop and apps by replacing the default values specified in the XML schemas. Using overrides will allow you to pre-seed user settings before you even start the session.</p>
+<div class="note"><p><strong>Warning</strong></p><p>Overrides really only change the default values for GSettings keys so if you or an application changes the setting value, the value set by the override will be ignored. Until NixOS’s dconf module implements changing values (<span class="url">https://github.com/NixOS/nixpkgs/issues/54150</span>), you will either need to keep that in mind and clear the setting from the backend using <code>dconf reset</code> command when that happens, or use the module from home-manager (<span class="url">https://nix-community.github.io/home-manager/options.html#opt-dconf.settings</span>).</p></div>
+<p>You can override the default GSettings values using the <code>services.desktopManager.gnome.extraGSettingsOverrides</code> option.</p>
+<p>Take note that whatever packages you want to override GSettings for, you need to add them to <code>services.desktopManager.gnome.extraGSettingsOverridePackages</code>.</p>
+<p>You can use <code>dconf-editor</code> tool to explore which GSettings you can set.</p>
+<h3 id="sec-gnome-gsettings-overrides-example">Example</h3>
+<pre><code>{
+  services.desktopManager.gnome = {
+    extraGSettingsOverrides = ''
+      # Change default background
+      [org.gnome.desktop.background]
+      picture-uri='file://${pkgs.nixos-artwork.wallpapers.mosaic-blue.gnomeFilePath}'
+
+      # Favorite apps in gnome-shell
+      [org.gnome.shell]
+      favorite-apps=['org.gnome.Console.desktop', 'org.gnome.Nautilus.desktop']
+    '';
+
+    extraGSettingsOverridePackages = [
+      pkgs.gsettings-desktop-schemas # for org.gnome.desktop
+      pkgs.gnome-shell # for org.gnome.shell
+    ];
+  };
+}</code></pre>
+<h2 id="sec-gnome-faq">Frequently Asked Questions</h2>
+<h3 id="sec-gnome-faq-can-i-use-lightdm-with-gnome">Can I use LightDM with GNOME?</h3>
+<p>Yes you can, and any other display-manager in NixOS.</p>
+<p>However, it doesn’t work correctly for the Wayland session of GNOME Shell yet, and won’t be able to lock your screen.</p>
+<p>See this issue. (<span class="url">https://github.com/NixOS/nixpkgs/issues/56342</span>)</p>
+<nav class="pager"><a href="tigerbeetle.html">← TigerBeetle</a><a href="pantheon.html">Pantheon Desktop →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

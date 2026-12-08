@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Release 18.09 ("Jellyfish", 2018/10/05)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="rl-1903.html">← previous</a><a href="rl-1803.html">next →</a></header>
+<main>
+<h1 id="sec-release-18.09">Release 18.09 ("Jellyfish", 2018/10/05)</h1>
+<ul class="toc"><li><a href="#sec-release-18.09-highlights">Highlights</a></li><li><a href="#sec-release-18.09-new-services">New Services</a></li><li><a href="#sec-release-18.09-incompatibilities">Backward Incompatibilities</a></li><li><a href="#sec-release-18.09-notable-changes">Other Notable Changes</a></li></ul>
+<h2 id="sec-release-18.09-highlights">Highlights</h2>
+<p>In addition to numerous new and upgraded packages, this release has the following notable updates:</p>
+<ul><li><p>End of support is planned for end of April 2019, handing over to 19.03.</p></li><li><p>Platform support: x86_64-linux and x86_64-darwin as always. Support for aarch64-linux is as with the previous releases, not equivalent to the x86-64-linux release, but with efforts to reach parity.</p></li><li><p>Nix has been updated to 2.1; see its release notes (<span class="url">https://nixos.org/nix/manual/#ssec-relnotes-2.1</span>).</p></li><li><p>Core versions: linux: 4.14 LTS (unchanged), glibc: 2.26 → 2.27, gcc: 7 (unchanged), systemd: 237 → 239.</p></li><li><p>Desktop version changes: gnome: 3.26 → 3.28, (KDE) plasma-desktop: 5.12 → 5.13.</p></li></ul>
+<p>Notable changes and additions for 18.09 include:</p>
+<ul><li><p>Support for wrapping binaries using <code>firejail</code> has been added through <code>programs.firejail.wrappedBinaries</code>.</p>
+<p>For example</p>
+<pre><code>{
+  programs.firejail = {
+    enable = true;
+    wrappedBinaries = {
+      firefox = "${lib.getBin pkgs.firefox}/bin/firefox";
+      mpv = "${lib.getBin pkgs.mpv}/bin/mpv";
+    };
+  };
+}</code></pre>
+<p>This will place <code>firefox</code> and <code>mpv</code> binaries in the global path wrapped by firejail.</p></li><li><p>User channels are now in the default <code>NIX_PATH</code>, allowing users to use their personal <code>nix-channel</code> defined channels in <code>nix-build</code> and <code>nix-shell</code> commands, as well as in imports like <code>import &lt;mychannel&gt;</code>.</p>
+<p>For example</p>
+<pre><code>$ nix-channel --add https://channels.nixos.org/nixpkgs-unstable nixpkgsunstable
+$ nix-channel --update
+$ nix-build '&lt;nixpkgsunstable&gt;' -A gitFull
+$ nix run -f '&lt;nixpkgsunstable&gt;' gitFull
+$ nix-instantiate -E '(import &lt;nixpkgsunstable&gt; {}).gitFull'</code></pre></li></ul>
+<h2 id="sec-release-18.09-new-services">New Services</h2>
+<p>A curated selection of new services that were added since the last release:</p>
+<ul><li><p>The <code>services.cassandra</code> module has been reworked and was rewritten from scratch. The service has succeeding tests for the versions 2.1, 2.2, 3.0 and 3.11 of Apache Cassandra (<span class="url">https://cassandra.apache.org/</span>).</p></li><li><p>There is a new <code>services.foundationdb</code> module for deploying FoundationDB (<span class="url">https://www.foundationdb.org</span>) clusters.</p></li><li><p>When enabled the <code>iproute2</code> will copy the files expected by ip route (e.g., <code>rt_tables</code>) in <code>/etc/iproute2</code>. This allows to write aliases for routing tables for instance.</p></li><li><p><code>services.strongswan-swanctl</code> is a modern replacement for <code>services.strongswan</code>. You can use either one of them to setup IPsec VPNs but not both at the same time.</p>
+<p><code>services.strongswan-swanctl</code> uses the swanctl (<span class="url">https://wiki.strongswan.org/projects/strongswan/wiki/swanctl</span>) command which uses the modern vici (<span class="url">https://github.com/strongswan/strongswan/blob/master/src/libcharon/plugins/vici/README.md</span>) _Versatile IKE Configuration Interface_. The deprecated <code>ipsec</code> command used in <code>services.strongswan</code> is using the legacy stroke configuration interface (<span class="url">https://github.com/strongswan/strongswan/blob/master/README_LEGACY.md</span>).</p></li><li><p>The new <code>services.elasticsearch-curator</code> service periodically curates or manages, your Elasticsearch indices and snapshots.</p></li></ul>
+<p>Every new services:</p>
+<ul><li><p><code>./config/xdg/autostart.nix</code></p></li><li><p><code>./config/xdg/icons.nix</code></p></li><li><p><code>./config/xdg/menus.nix</code></p></li><li><p><code>./config/xdg/mime.nix</code></p></li><li><p><code>./hardware/brightnessctl.nix</code></p></li><li><p><code>./hardware/onlykey.nix</code></p></li><li><p><code>./hardware/video/uvcvideo/default.nix</code></p></li><li><p><code>./misc/documentation.nix</code></p></li><li><p><code>./programs/firejail.nix</code></p></li><li><p><code>./programs/iftop.nix</code></p></li><li><p><code>./programs/sedutil.nix</code></p></li><li><p><code>./programs/singularity.nix</code></p></li><li><p><code>./programs/xss-lock.nix</code></p></li><li><p><code>./programs/zsh/zsh-autosuggestions.nix</code></p></li><li><p><code>./services/admin/oxidized.nix</code></p></li><li><p><code>./services/backup/duplicati.nix</code></p></li><li><p><code>./services/backup/restic.nix</code></p></li><li><p><code>./services/backup/restic-rest-server.nix</code></p></li><li><p><code>./services/cluster/hadoop/default.nix</code></p></li><li><p><code>./services/databases/aerospike.nix</code></p></li><li><p><code>./services/databases/monetdb.nix</code></p></li><li><p><code>./services/desktops/bamf.nix</code></p></li><li><p><code>./services/desktops/flatpak.nix</code></p></li><li><p><code>./services/desktops/zeitgeist.nix</code></p></li><li><p><code>./services/development/bloop.nix</code></p></li><li><p><code>./services/development/jupyter/default.nix</code></p></li><li><p><code>./services/hardware/lcd.nix</code></p></li><li><p><code>./services/hardware/undervolt.nix</code></p></li><li><p><code>./services/misc/clipmenu.nix</code></p></li><li><p><code>./services/misc/gitweb.nix</code></p></li><li><p><code>./services/misc/serviio.nix</code></p></li><li><p><code>./services/misc/safeeyes.nix</code></p></li><li><p><code>./services/misc/sysprof.nix</code></p></li><li><p><code>./services/misc/weechat.nix</code></p></li><li><p><code>./services/monitoring/datadog-agent.nix</code></p></li><li><p><code>./services/monitoring/incron.nix</code></p></li><li><p><code>./services/networking/dnsdist.nix</code></p></li><li><p><code>./services/networking/freeradius.nix</code></p></li><li><p><code>./services/networking/hans.nix</code></p></li><li><p><code>./services/networking/morty.nix</code></p></li><li><p><code>./services/networking/ndppd.nix</code></p></li><li><p><code>./services/networking/ocserv.nix</code></p></li><li><p><code>./services/networking/owamp.nix</code></p></li><li><p><code>./services/networking/quagga.nix</code></p></li><li><p><code>./services/networking/shadowsocks.nix</code></p></li><li><p><code>./services/networking/stubby.nix</code></p></li><li><p><code>./services/networking/zeronet.nix</code></p></li><li><p><code>./services/security/certmgr.nix</code></p></li><li><p><code>./services/security/cfssl.nix</code></p></li><li><p><code>./services/security/oauth2_proxy_nginx.nix</code></p></li><li><p><code>./services/web-apps/virtlyst.nix</code></p></li><li><p><code>./services/web-apps/youtrack.nix</code></p></li><li><p><code>./services/web-servers/hitch/default.nix</code></p></li><li><p><code>./services/web-servers/hydron.nix</code></p></li><li><p><code>./services/web-servers/meguca.nix</code></p></li><li><p><code>./services/web-servers/nginx/gitweb.nix</code></p></li><li><p><code>./virtualisation/kvmgt.nix</code></p></li><li><p><code>./virtualisation/qemu-guest-agent.nix</code></p></li></ul>
+<h2 id="sec-release-18.09-incompatibilities">Backward Incompatibilities</h2>
+<p>When upgrading from a previous release, please be aware of the following incompatible changes:</p>
+<ul><li><p>Some licenses that were incorrectly not marked as unfree now are. This is the case for:</p>
+<ul><li><p>cc-by-nc-sa-20: Creative Commons Attribution Non Commercial Share Alike 2.0</p></li><li><p>cc-by-nc-sa-25: Creative Commons Attribution Non Commercial Share Alike 2.5</p></li><li><p>cc-by-nc-sa-30: Creative Commons Attribution Non Commercial Share Alike 3.0</p></li><li><p>cc-by-nc-sa-40: Creative Commons Attribution Non Commercial Share Alike 4.0</p></li><li><p>cc-by-nd-30: Creative Commons Attribution-No Derivative Works v3.00</p></li><li><p>msrla: Microsoft Research License Agreement</p></li></ul></li><li><p>The deprecated <code>services.cassandra</code> module has seen a complete rewrite. (See above.)</p></li><li><p><code>lib.strict</code> is removed. Use <code>builtins.seq</code> instead.</p></li><li><p>The <code>clementine</code> package points now to the free derivation. <code>clementineFree</code> is removed now and <code>clementineUnfree</code> points to the package which is bundled with the unfree <code>libspotify</code> package.</p></li><li><p>The <code>netcat</code> package is now taken directly from OpenBSD's <code>libressl</code>, instead of relying on Debian's fork. The new version should be very close to the old version, but there are some minor differences. Importantly, flags like -b, -q, -C, and -Z are no longer accepted by the nc command.</p></li><li><p>The <code>services.docker-registry.extraConfig</code> object doesn't contain environment variables anymore. Instead it needs to provide an object structure that can be mapped onto the YAML configuration defined in the <code>docker/distribution</code> docs (<span class="url">https://github.com/docker/distribution/blob/v2.6.2/docs/configuration.md</span>).</p></li><li><p><code>gnucash</code> has changed from version 2.4 to 3.x. If you've been using <code>gnucash</code> (version 2.4) instead of <code>gnucash26</code> (version 2.6) you must open your Gnucash data file(s) with <code>gnucash26</code> and then save them to upgrade the file format. Then you may use your data file(s) with Gnucash 3.x. See the upgrade documentation (<span class="url">https://wiki.gnucash.org/wiki/FAQ#Using_Different_Versions.2C_Up_And_Downgrade</span>). Gnucash 2.4 is still available under the attribute <code>gnucash24</code>.</p></li><li><p><code>services.munge</code> now runs as user (and group) <code>munge</code> instead of root. Make sure the key file is accessible to the daemon.</p></li><li><p><code>dockerTools.buildImage</code> now uses <code>null</code> as default value for <code>tag</code>, which indicates that the nix output hash will be used as tag.</p></li><li><p>The ELK stack: <code>elasticsearch</code>, <code>logstash</code> and <code>kibana</code> has been upgraded from 2.* to 6.3.*. The 2.* versions have been unsupported since last year (<span class="url">https://www.elastic.co/support/eol</span>) so they have been removed. You can still use the 5.* versions under the names <code>elasticsearch5</code>, <code>logstash5</code> and <code>kibana5</code>.</p>
+<p>The elastic beats: <code>filebeat</code>, <code>heartbeat</code>, <code>metricbeat</code> and <code>packetbeat</code> have had the same treatment: they now target 6.3.* as well. The 5.* versions are available under the names: <code>filebeat5</code>, <code>heartbeat5</code>, <code>metricbeat5</code> and <code>packetbeat5</code></p>
+<p>The ELK-6.3 stack now comes with X-Pack by default (<span class="url">https://www.elastic.co/products/x-pack/open</span>). Since X-Pack is licensed under the Elastic License (<span class="url">https://github.com/elastic/elasticsearch/blob/master/licenses/ELASTIC-LICENSE.txt</span>) the ELK packages now have an unfree license. To use them you need to specify <code>allowUnfree = true;</code> in your nixpkgs configuration.</p>
+<p>Fortunately there is also a free variant of the ELK stack without X-Pack. The packages are available under the names: <code>elasticsearch-oss</code>, <code>logstash-oss</code> and <code>kibana-oss</code>.</p></li><li><p>Options <code>boot.initrd.luks.devices.name.yubikey.ramfsMountPoint</code> <code>boot.initrd.luks.devices.name.yubikey.storage.mountPoint</code> were removed. <code>luksroot.nix</code> module never supported more than one YubiKey at a time anyway, hence those options never had any effect. You should be able to remove them from your config without any issues.</p></li><li><p><code>stdenv.system</code> and <code>system</code> in nixpkgs now refer to the host platform instead of the build platform. For native builds this is not change, let alone a breaking one. For cross builds, it is a breaking change, and <code>stdenv.buildPlatform.system</code> can be used instead for the old behavior. They should be using that anyways for clarity.</p></li><li><p>Groups <code>kvm</code> and <code>render</code> are introduced now, as systemd requires them.</p></li></ul>
+<h2 id="sec-release-18.09-notable-changes">Other Notable Changes</h2>
+<ul><li><p><code>dockerTools.pullImage</code> relies on image digest instead of image tag to download the image. The <code>sha256</code> of a pulled image has to be updated.</p></li><li><p><code>lib.attrNamesToStr</code> has been deprecated. Use more specific concatenation (<code>lib.concat(Map)StringsSep</code>) instead.</p></li><li><p><code>lib.addErrorContextToAttrs</code> has been deprecated. Use <code>builtins.addErrorContext</code> directly.</p></li><li><p><code>lib.showVal</code> has been deprecated. Use <code>lib.traceSeqN</code> instead.</p></li><li><p><code>lib.traceXMLVal</code> has been deprecated. Use <code>lib.traceValFn builtins.toXml</code> instead.</p></li><li><p><code>lib.traceXMLValMarked</code> has been deprecated. Use <code>lib.traceValFn (x: str + builtins.toXML x)</code> instead.</p></li><li><p>The <code>pkgs</code> argument to NixOS modules can now be set directly using <code>nixpkgs.pkgs</code>. Previously, only the <code>system</code>, <code>config</code> and <code>overlays</code> arguments could be used to influence <code>pkgs</code>.</p></li><li><p>A NixOS system can now be constructed more easily based on a preexisting invocation of Nixpkgs. For example:</p>
+<pre><code>{
+  inherit
+    (pkgs.nixos {
+      boot.loader.grub.enable = false;
+      fileSystems."/".device = "/dev/xvda1";
+    })
+    toplevel
+    kernel
+    initialRamdisk
+    manual
+    ;
+}</code></pre>
+<p>This benefits evaluation performance, lets you write Nixpkgs packages that depend on NixOS images and is consistent with a deployment architecture that would be centered around Nixpkgs overlays.</p></li><li><p><code>lib.traceValIfNot</code> has been deprecated. Use <code>if/then/else</code> and <code>lib.traceValSeq</code> instead.</p></li><li><p><code>lib.traceCallXml</code> has been deprecated. Please complain if you use the function regularly.</p></li><li><p>The attribute <code>lib.nixpkgsVersion</code> has been deprecated in favor of <code>lib.version</code>. Please refer to the discussion in NixOS/nixpkgs#39416 (<span class="url">https://github.com/NixOS/nixpkgs/pull/39416#discussion_r183845745</span>) for further reference.</p></li><li><p><code>lib.recursiveUpdateUntil</code> was not acting according to its specification. It has been fixed to act according to the docstring, and a test has been added.</p></li><li><p>The module for <code>security.dhparams</code> has two new options now:</p>
+<p><code>security.dhparams.stateless</code></p>
+<p>: Puts the generated Diffie-Hellman parameters into the Nix store instead of managing them in a stateful manner in <code>/var/lib/dhparams</code>.</p>
+<p><code>security.dhparams.defaultBitSize</code></p>
+<p>: The default bit size to use for the generated Diffie-Hellman parameters.</p>
+<div class="note"><p><strong>Note</strong></p><p>The path to the actual generated parameter files should now be queried using <code>config.security.dhparams.params.name.path</code> because it might be either in the Nix store or in a directory configured by <code>security.dhparams.path</code>.</p></div>
+<div class="note"><p><strong>Note</strong></p><p><strong>For developers:</strong></p>
+<p>Module implementers should not set a specific bit size in order to let users configure it by themselves if they want to have a different bit size than the default (2048).</p>
+<p>An example usage of this would be:</p>
+<pre><code>{ config, ... }:
+
+{
+  security.dhparams.params.myservice = { };
+  environment.etc."myservice.conf".text = ''
+    dhparams = ${config.security.dhparams.params.myservice.path}
+  '';
+}</code></pre></div></li><li><p><code>networking.networkmanager.useDnsmasq</code> has been deprecated. Use <code>networking.networkmanager.dns</code> instead.</p></li><li><p>The Kubernetes package has been bumped to major version 1.11. Please consult the release notes (<span class="url">https://github.com/kubernetes/kubernetes/blob/release-1.11/CHANGELOG-1.11.md</span>) for details on new features and api changes.</p></li><li><p>The option <code>services.kubernetes.apiserver.admissionControl</code> was renamed to <code>services.kubernetes.apiserver.enableAdmissionPlugins</code>.</p></li><li><p>Recommended way to access the Kubernetes Dashboard is via HTTPS (TLS) Therefore; public service port for the dashboard has changed to 443 (container port 8443) and scheme to https.</p></li><li><p>The option <code>services.kubernetes.apiserver.address</code> was renamed to <code>services.kubernetes.apiserver.bindAddress</code>. Note that the default value has changed from 127.0.0.1 to 0.0.0.0.</p></li><li><p>The option <code>services.kubernetes.apiserver.publicAddress</code> was not used and thus has been removed.</p></li><li><p>The option <code>services.kubernetes.addons.dashboard.enableRBAC</code> was renamed to <code>services.kubernetes.addons.dashboard.rbac.enable</code>.</p></li><li><p>The Kubernetes Dashboard now has only minimal RBAC permissions by default. If dashboard cluster-admin rights are desired, set <code>services.kubernetes.addons.dashboard.rbac.clusterAdmin</code> to true. On existing clusters, in order for the revocation of privileges to take effect, the current ClusterRoleBinding for kubernetes-dashboard must be manually removed: <code>kubectl delete clusterrolebinding kubernetes-dashboard</code></p></li><li><p>The <code>programs.screen</code> module provides allows to configure <code>/etc/screenrc</code>, however the module behaved fairly counterintuitive as the config exists, but the package wasn't available. Since 18.09 <code>pkgs.screen</code> will be added to <code>environment.systemPackages</code>.</p></li><li><p>The module <code>services.networking.hostapd</code> now uses WPA2 by default.</p></li><li><p><code>s6Dns</code>, <code>s6Networking</code>, <code>s6LinuxUtils</code> and <code>s6PortableUtils</code> renamed to <code>s6-dns</code>, <code>s6-networking</code>, <code>s6-linux-utils</code> and <code>s6-portable-utils</code> respectively.</p></li><li><p>The module option <code>nix.useSandbox</code> is now defaulted to <code>true</code>.</p></li><li><p>The config activation script of <code>nixos-rebuild</code> now reloads (<span class="url">https://www.freedesktop.org/software/systemd/man/systemctl.html#Manager%20Lifecycle%20Commands</span>) all user units for each authenticated user.</p></li><li><p>The default display manager is now LightDM. To use SLiM set <code>services.xserver.displayManager.slim.enable</code> to <code>true</code>.</p></li><li><p>NixOS option descriptions are now automatically broken up into individual paragraphs if the text contains two consecutive newlines, so it's no longer necessary to use <code>&lt;/para&gt;&lt;para&gt;</code> to start a new paragraph.</p></li><li><p>Top-level <code>buildPlatform</code>, <code>hostPlatform</code>, and <code>targetPlatform</code> in Nixpkgs are deprecated. Please use their equivalents in <code>stdenv</code> instead: <code>stdenv.buildPlatform</code>, <code>stdenv.hostPlatform</code>, and <code>stdenv.targetPlatform</code>.</p></li></ul>
+<nav class="pager"><a href="rl-1903.html">← Release 19.03 ("Koi", 2019/04/11)</a><a href="rl-1803.html">Release 18.03 ("Impala", 2018/04/04) →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

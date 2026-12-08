@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Oh my ZSH</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="plotinus.html">← previous</a><a href="acme.html">next →</a></header>
+<main>
+<h1 id="module-programs-zsh-ohmyzsh">Oh my ZSH</h1>
+<ul class="toc"><li><a href="#module-programs-oh-my-zsh-usage">Basic usage</a></li><li><a href="#module-programs-oh-my-zsh-additions">Custom additions</a></li><li><a href="#module-programs-oh-my-zsh-environments">Custom environments</a></li><li><a href="#module-programs-oh-my-zsh-packaging-customizations">Package your own customizations</a></li></ul>
+<p><code>oh-my-zsh</code> (<span class="url">https://ohmyz.sh/</span>) is a framework to manage your ZSH (<span class="url">https://www.zsh.org/</span>) configuration including completion scripts for several CLI tools or custom prompt themes.</p>
+<h2 id="module-programs-oh-my-zsh-usage">Basic usage</h2>
+<p>The module uses the <code>oh-my-zsh</code> package with all available features. The initial setup using Nix expressions is fairly similar to the configuration format of <code>oh-my-zsh</code>.</p>
+<pre><code>{
+  programs.zsh.ohMyZsh = {
+    enable = true;
+    plugins = [
+      "git"
+      "python"
+      "man"
+    ];
+    theme = "agnoster";
+  };
+}</code></pre>
+<p>For a detailed explanation of these arguments please refer to the <code>oh-my-zsh</code> docs (<span class="url">https://github.com/robbyrussell/oh-my-zsh/wiki</span>).</p>
+<p>The expression generates the needed configuration and writes it into your <code>/etc/zshrc</code>.</p>
+<h2 id="module-programs-oh-my-zsh-additions">Custom additions</h2>
+<p>Sometimes third-party or custom scripts such as a modified theme may be needed. <code>oh-my-zsh</code> provides the <code>ZSH_CUSTOM</code> (<span class="url">https://github.com/robbyrussell/oh-my-zsh/wiki/Customization#overriding-internals</span>) environment variable for this which points to a directory with additional scripts.</p>
+<p>The module can do this as well:</p>
+<pre><code>{ programs.zsh.ohMyZsh.custom = "~/path/to/custom/scripts"; }</code></pre>
+<h2 id="module-programs-oh-my-zsh-environments">Custom environments</h2>
+<p>There are several extensions for <code>oh-my-zsh</code> packaged in <code>nixpkgs</code>. One of them is nix-zsh-completions (<span class="url">https://github.com/spwhitt/nix-zsh-completions</span>) which bundles completion scripts and a plugin for <code>oh-my-zsh</code>.</p>
+<p>Rather than using a single mutable path for <code>ZSH_CUSTOM</code>, it's also possible to generate this path from a list of Nix packages:</p>
+<pre><code>{ pkgs, ... }:
+{
+  programs.zsh.ohMyZsh.customPkgs = [
+    pkgs.nix-zsh-completions
+    # and even more...
+  ];
+}</code></pre>
+<p>Internally a single store path will be created using <code>buildEnv</code>. Please refer to the docs of <code>buildEnv</code> (<span class="url">https://nixos.org/nixpkgs/manual/#sec-building-environment</span>) for further reference.</p>
+<p><em>Please keep in mind that this is not compatible with <code>programs.zsh.ohMyZsh.custom</code> as it requires an immutable store path while <code>custom</code> shall remain mutable! An evaluation failure will be thrown if both <code>custom</code> and <code>customPkgs</code> are set.</em></p>
+<h2 id="module-programs-oh-my-zsh-packaging-customizations">Package your own customizations</h2>
+<p>If third-party customizations (e.g. new themes) are supposed to be added to <code>oh-my-zsh</code> there are several pitfalls to keep in mind:</p>
+<ul><li><p>To comply with the default structure of <code>ZSH</code> the entire output needs to be written to <code>$out/share/zsh.</code></p></li><li><p>Completion scripts are supposed to be stored at <code>$out/share/zsh/site-functions</code>. This directory is part of the <code>fpath</code> (<span class="url">https://zsh.sourceforge.io/Doc/Release/Functions.html</span>) and the package should be compatible with pure <code>ZSH</code> setups. The module will automatically link the contents of <code>site-functions</code> to completions directory in the proper store path.</p></li><li><p>The <code>plugins</code> directory needs the structure <code>pluginname/pluginname.plugin.zsh</code> as structured in the upstream repo. (<span class="url">https://github.com/robbyrussell/oh-my-zsh/tree/91b771914bc7c43dd7c7a43b586c5de2c225ceb7/plugins</span>)</p></li></ul>
+<p>A derivation for <code>oh-my-zsh</code> may look like this:</p>
+<pre><code>{ stdenv, fetchFromGitHub }:
+
+stdenv.mkDerivation rec {
+  name = "exemplary-zsh-customization-${version}";
+  version = "1.0.0";
+  src = fetchFromGitHub {
+    # path to the upstream repository
+  };
+
+  dontBuild = true;
+  installPhase = ''
+    mkdir -p $out/share/zsh/site-functions
+    cp {themes,plugins} $out/share/zsh
+    cp completions $out/share/zsh/site-functions
+  '';
+}</code></pre>
+<nav class="pager"><a href="plotinus.html">← Plotinus</a><a href="acme.html">SSL/TLS Certificates with ACME →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

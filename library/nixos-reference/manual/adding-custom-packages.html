@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Adding Custom Packages</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="customizing-packages.html">← previous</a><a href="ad-hoc-packages.html">next →</a></header>
+<main>
+<h1 id="sec-custom-packages">Adding Custom Packages</h1>
+<ul class="toc"><li><a href="#sec-custom-packages-nix">Building with Nix</a></li><li><a href="#sec-custom-packages-prebuilt">Using pre-built executables</a></li></ul>
+<p>It's possible that a package you need is not available in NixOS. In that case, you can do two things. Either you can package it with Nix, or you can try to use prebuilt packages from upstream. Due to the peculiarities of NixOS, it is important to note that building software from source is often easier than using pre-built executables.</p>
+<h2 id="sec-custom-packages-nix">Building with Nix</h2>
+<p>This can be done either in-tree or out-of-tree. For an in-tree build, you can clone the Nixpkgs repository, add the package to your clone, and (optionally) submit a patch or pull request to have it accepted into the main Nixpkgs repository. This is described in detail in the Nixpkgs manual (<span class="url">https://nixos.org/nixpkgs/manual</span>). In short, you clone Nixpkgs:</p>
+<pre><code>$ git clone https://github.com/NixOS/nixpkgs
+$ cd nixpkgs</code></pre>
+<p>Then you write and test the package as described in the Nixpkgs manual. Finally, you add it to <code>environment.systemPackages</code>, e.g.</p>
+<pre><code>{ environment.systemPackages = [ pkgs.my-package ]; }</code></pre>
+<p>and you run <code>nixos-rebuild</code>, specifying your own Nixpkgs tree:</p>
+<pre><code># nixos-rebuild switch -I nixpkgs=/path/to/my/nixpkgs</code></pre>
+<p>The second possibility is to add the package outside of the Nixpkgs tree. For instance, here is how you specify a build of the GNU Hello (<span class="url">https://www.gnu.org/software/hello/</span>) package directly in <code>configuration.nix</code>:</p>
+<pre><code>{
+  environment.systemPackages =
+    let
+      my-hello = pkgs.stdenv.mkDerivation (finalAttrs: {
+        pname = "hello";
+        version = "2.8";
+        src = pkgs.fetchurl {
+          url = "mirror://gnu/hello/hello-${finalAttrs.version}.tar.gz";
+          hash = "sha256-5rd/gffPfa761Kn1tl3myunD8TuM+66oy1O7XqVGDXM=";
+        };
+      });
+    in
+    [ my-hello ];
+}</code></pre>
+<p>Of course, you can also move the definition of <code>my-hello</code> into a separate Nix expression, e.g.</p>
+<pre><code>{ environment.systemPackages = [ (pkgs.callPackage ./my-hello.nix { }) ]; }</code></pre>
+<p>where <code>my-hello.nix</code> contains:</p>
+<pre><code>{ stdenv, fetchurl }: # declare dependencies as arguments
+
+stdenv.mkDerivation (finalAttrs: {
+  pname = "hello";
+  version = "2.8";
+  src = fetchurl {
+    url = "mirror://gnu/hello/hello-${finalAttrs.version}.tar.gz";
+    hash = "sha256-5rd/gffPfa761Kn1tl3myunD8TuM+66oy1O7XqVGDXM=";
+  };
+})</code></pre>
+<p>This allows testing the package without building a whole system configuration:</p>
+<pre><code>$ nix-build -E 'with import &lt;nixpkgs&gt; { }; callPackage ./my-hello.nix { }'
+$ ./result/bin/hello
+Hello, world!</code></pre>
+<h2 id="sec-custom-packages-prebuilt">Using pre-built executables</h2>
+<p>Most pre-built executables will not work on NixOS. There are two notable exceptions: flatpaks and AppImages. For flatpaks see the <a href="services/flatpak.html#module-services-flatpak">dedicated section</a>. AppImages can run "as-is" on NixOS.</p>
+<p>First you need to enable AppImage support: add to <code>/etc/nixos/configuration.nix</code></p>
+<pre><code>{
+  programs.appimage.enable = true;
+  programs.appimage.binfmt = true;
+}</code></pre>
+<p>Then you can run the AppImage "as-is" or with <code>appimage-run foo.appimage</code>.</p>
+<p>If there are shared libraries missing add them with</p>
+<pre><code>{
+  programs.appimage.package = pkgs.appimage-run.override {
+    extraPkgs = pkgs: [
+      # missing libraries here, e.g.: `pkgs.libepoxy`
+    ];
+  };
+}</code></pre>
+<p>To make other pre-built executables work on NixOS, you need to package them with Nix and special helpers like <code>autoPatchelfHook</code> or <code>buildFHSEnv</code>. See the Nixpkgs manual (<span class="url">https://nixos.org/nixpkgs/manual</span>) for details. This is complex and often doing a source build is easier.</p>
+<nav class="pager"><a href="customizing-packages.html">← Customising Packages</a><a href="ad-hoc-packages.html">Ad-Hoc Package Management →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

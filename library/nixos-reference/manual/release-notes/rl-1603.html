@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Release 16.03 ("Emu", 2016/03/31)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="rl-1609.html">← previous</a><a href="rl-1509.html">next →</a></header>
+<main>
+<h1 id="sec-release-16.03">Release 16.03 ("Emu", 2016/03/31)</h1>
+
+<p>In addition to numerous new and upgraded packages, this release has the following highlights:</p>
+<ul><li><p>Systemd 229, bringing numerous improvements (<span class="url">https://github.com/systemd/systemd/blob/v229/NEWS</span>) over 217.</p></li><li><p>Linux 4.4 (was 3.18).</p></li><li><p>GCC 5.3 (was 4.9). Note that GCC 5 changes the C++ ABI in an incompatible way (<span class="url">https://gcc.gnu.org/onlinedocs/libstdc++/manual/using_dual_abi.html</span>); this may cause problems if you try to link objects compiled with different versions of GCC.</p></li><li><p>Glibc 2.23 (was 2.21).</p></li><li><p>Binutils 2.26 (was 2.23.1). See #909</p></li><li><p>Improved support for ensuring bitwise reproducible builds (<span class="url">https://reproducible-builds.org/</span>). For example, <code>stdenv</code> now sets the environment variable <code>SOURCE_DATE_EPOCH</code> to a deterministic value, and Nix has gained an option (<span class="url">https://nixos.org/nix/manual/#ssec-relnotes-1.11</span>) to repeat a build a number of times to test determinism. An ongoing project, the goal of exact reproducibility is to allow binaries to be verified independently (e.g., a user might only trust binaries that appear in three independent binary caches).</p></li><li><p>Perl 5.22.</p></li></ul>
+<p>The following new services were added since the last release:</p>
+<ul><li><p><code>services/monitoring/longview.nix</code></p></li><li><p><code>hardware/video/webcam/facetimehd.nix</code></p></li><li><p><code>i18n/input-method/default.nix</code></p></li><li><p><code>i18n/input-method/fcitx.nix</code></p></li><li><p><code>i18n/input-method/ibus.nix</code></p></li><li><p><code>i18n/input-method/nabi.nix</code></p></li><li><p><code>i18n/input-method/uim.nix</code></p></li><li><p><code>programs/fish.nix</code></p></li><li><p><code>security/acme.nix</code></p></li><li><p><code>security/audit.nix</code></p></li><li><p><code>security/oath.nix</code></p></li><li><p><code>services/hardware/irqbalance.nix</code></p></li><li><p><code>services/mail/dspam.nix</code></p></li><li><p><code>services/mail/opendkim.nix</code></p></li><li><p><code>services/mail/postsrsd.nix</code></p></li><li><p><code>services/mail/rspamd.nix</code></p></li><li><p><code>services/mail/rmilter.nix</code></p></li><li><p><code>services/misc/autofs.nix</code></p></li><li><p><code>services/misc/bepasty.nix</code></p></li><li><p><code>services/misc/calibre-server.nix</code></p></li><li><p><code>services/misc/cfdyndns.nix</code></p></li><li><p><code>services/misc/gammu-smsd.nix</code></p></li><li><p><code>services/misc/mathics.nix</code></p></li><li><p><code>services/misc/matrix-synapse.nix</code></p></li><li><p><code>services/misc/octoprint.nix</code></p></li><li><p><code>services/monitoring/hdaps.nix</code></p></li><li><p><code>services/monitoring/heapster.nix</code></p></li><li><p><code>services/monitoring/longview.nix</code></p></li><li><p><code>services/network-filesystems/netatalk.nix</code></p></li><li><p><code>services/network-filesystems/xtreemfs.nix</code></p></li><li><p><code>services/networking/autossh.nix</code></p></li><li><p><code>services/networking/dnschain.nix</code></p></li><li><p><code>services/networking/gale.nix</code></p></li><li><p><code>services/networking/miniupnpd.nix</code></p></li><li><p><code>services/networking/namecoind.nix</code></p></li><li><p><code>services/networking/ostinato.nix</code></p></li><li><p><code>services/networking/pdnsd.nix</code></p></li><li><p><code>services/networking/shairport-sync.nix</code></p></li><li><p><code>services/networking/supplicant.nix</code></p></li><li><p><code>services/search/kibana.nix</code></p></li><li><p><code>services/security/haka.nix</code></p></li><li><p><code>services/security/physlock.nix</code></p></li><li><p><code>services/web-apps/pump.io.nix</code></p></li><li><p><code>services/x11/hardware/libinput.nix</code></p></li><li><p><code>services/x11/window-managers/windowlab.nix</code></p></li><li><p><code>system/boot/initrd-network.nix</code></p></li><li><p><code>system/boot/initrd-ssh.nix</code></p></li><li><p><code>system/boot/loader/loader.nix</code></p></li><li><p><code>system/boot/networkd.nix</code></p></li><li><p><code>system/boot/resolved.nix</code></p></li><li><p><code>virtualisation/lxd.nix</code></p></li><li><p><code>virtualisation/rkt.nix</code></p></li></ul>
+<p>When upgrading from a previous release, please be aware of the following incompatible changes:</p>
+<ul><li><p>We no longer produce graphical ISO images and VirtualBox images for <code>i686-linux</code>. A minimal ISO image is still provided.</p></li><li><p>Firefox and similar browsers are now _wrapped by default_. The package and attribute names are plain <code>firefox</code> or <code>midori</code>, etc. Backward-compatibility attributes were set up, but note that <code>nix-env -u</code> will _not_ update your current <code>firefox-with-plugins</code>; you have to uninstall it and install <code>firefox</code> instead.</p></li><li><p><code>wmiiSnap</code> has been replaced with <code>wmii_hg</code>, but <code>services.xserver.windowManager.wmii.enable</code> has been updated respectively so this only affects you if you have explicitly installed <code>wmiiSnap</code>.</p></li><li><p><code>jobs</code> NixOS option has been removed. It served as compatibility layer between Upstart jobs and SystemD services. All services have been rewritten to use <code>systemd.services</code></p></li><li><p><code>wmiimenu</code> is removed, as it has been removed by the developers upstream. Use <code>wimenu</code> from the <code>wmii-hg</code> package.</p></li><li><p>Gitit is no longer automatically added to the module list in NixOS and as such there will not be any manual entries for it. You will need to add an import statement to your NixOS configuration in order to use it, e.g.</p>
+<pre><code>{ imports = [ &lt;nixpkgs/nixos/modules/services/misc/gitit.nix&gt; ]; }</code></pre>
+<p>will include the Gitit service configuration options.</p></li><li><p><code>nginx</code> does not accept flags for enabling and disabling modules anymore. Instead it accepts <code>modules</code> argument, which is a list of modules to be built in. All modules now reside in <code>nginxModules</code> set. Example configuration:</p>
+<pre><code>nginx.override {
+  modules = [
+    nginxModules.rtmp
+    nginxModules.dav
+    nginxModules.moreheaders
+  ];
+}</code></pre></li><li><p><code>s3sync</code> is removed, as it hasn't been developed by upstream for 4 years and only runs with ruby 1.8. For an actively-developer alternative look at <code>tarsnap</code> and others.</p></li><li><p><code>ruby_1_8</code> has been removed as it's not supported from upstream anymore and probably contains security issues.</p></li><li><p><code>tidy-html5</code> package is removed. Upstream only provided <code>(lib)tidy5</code> during development, and now they went back to <code>(lib)tidy</code> to work as a drop-in replacement of the original package that has been unmaintained for years. You can (still) use the <code>html-tidy</code> package, which got updated to a stable release from this new upstream.</p></li><li><p><code>extraDeviceOptions</code> argument is removed from <code>bumblebee</code> package. Instead there are now two separate arguments: <code>extraNvidiaDeviceOptions</code> and <code>extraNouveauDeviceOptions</code> for setting extra X11 options for nvidia and nouveau drivers, respectively.</p></li><li><p>The <code>Ctrl+Alt+Backspace</code> key combination no longer kills the X server by default. There's a new option <code>services.xserver.enableCtrlAltBackspace</code> allowing to enable the combination again.</p></li><li><p><code>emacsPackagesNg</code> now contains all packages from the ELPA, MELPA, and MELPA Stable repositories.</p></li><li><p>Data directory for Postfix MTA server is moved from <code>/var/postfix</code> to <code>/var/lib/postfix</code>. Old configurations are migrated automatically. <code>service.postfix</code> module has also received many improvements, such as correct directories' access rights, new <code>aliasFiles</code> and <code>mapFiles</code> options and more.</p></li><li><p>Filesystem options should now be configured as a list of strings, not a comma-separated string. The old style will continue to work, but print a warning, until the 16.09 release. An example of the new style:</p>
+<pre><code>{
+  fileSystems."/example" = {
+    device = "/dev/sdc";
+    fsType = "btrfs";
+    options = [
+      "noatime"
+      "compress=lzo"
+      "space_cache"
+      "autodefrag"
+    ];
+  };
+}</code></pre></li><li><p>CUPS, installed by <code>services.printing</code> module, now has its data directory in <code>/var/lib/cups</code>. Old configurations from <code>/etc/cups</code> are moved there automatically, but there might be problems. Also configuration options <code>services.printing.cupsdConf</code> and <code>services.printing.cupsdFilesConf</code> were removed because they had been allowing one to override configuration variables required for CUPS to work at all on NixOS. For most use cases, <code>services.printing.extraConf</code> and new option <code>services.printing.extraFilesConf</code> should be enough; if you encounter a situation when they are not, please file a bug.</p>
+<p>There are also Gutenprint improvements; in particular, a new option <code>services.printing.gutenprint</code> is added to enable automatic updating of Gutenprint PPMs; it's greatly recommended to enable it instead of adding <code>gutenprint</code> to the <code>drivers</code> list.</p></li><li><p><code>services.xserver.vaapiDrivers</code> has been removed. Use <code>hardware.opengl.extraPackages{,32}</code> instead. You can also specify VDPAU drivers there.</p></li><li><p><code>programs.ibus</code> moved to <code>i18n.inputMethod.ibus</code>. The option <code>programs.ibus.plugins</code> changed to <code>i18n.inputMethod.ibus.engines</code> and the option to enable ibus changed from <code>programs.ibus.enable</code> to <code>i18n.inputMethod.enabled</code>. <code>i18n.inputMethod.enabled</code> should be set to the used input method name, <code>"ibus"</code> for ibus. An example of the new style:</p>
+<pre><code>{
+  i18n.inputMethod.enabled = "ibus";
+  i18n.inputMethod.ibus.engines = with pkgs.ibus-engines; [
+    anthy
+    mozc
+  ];
+}</code></pre>
+<p>That is equivalent to the old version:</p>
+<pre><code>{
+  programs.ibus.enable = true;
+  programs.ibus.plugins = with pkgs; [
+    ibus-anthy
+    mozc
+  ];
+}</code></pre></li><li><p><code>services.udev.extraRules</code> option now writes rules to <code>99-local.rules</code> instead of <code>10-local.rules</code>. This makes all the user rules apply after others, so their results wouldn't be overridden by anything else.</p></li><li><p>Large parts of the <code>services.gitlab</code> module have been rewritten. There are new configuration options available. The <code>stateDir</code> option was renamed to <code>statePath</code> and the <code>satellitesDir</code> option was removed. Please review the currently available options.</p></li><li><p>The option <code>services.nsd.zones.&lt;name&gt;.data</code> no longer interpret the dollar sign ($) as a shell variable, as such it should not be escaped anymore. Thus the following zone data:</p>
+<pre><code>$ORIGIN example.com.
+$TTL 1800
+@       IN      SOA     ns1.vpn.nbp.name.      admin.example.com. (
+</code></pre>
+<p>Should modified to look like the actual file expected by nsd:</p>
+<pre><code>$ORIGIN example.com.
+$TTL 1800
+@       IN      SOA     ns1.vpn.nbp.name.      admin.example.com. (
+</code></pre></li><li><p><code>service.syncthing.dataDir</code> options now has to point to exact folder where syncthing is writing to. Example configuration should look something like:</p>
+<pre><code>{
+  services.syncthing = {
+    enable = true;
+    dataDir = "/home/somebody/.syncthing";
+    user = "somebody";
+  };
+}</code></pre></li><li><p><code>networking.firewall.allowPing</code> is now enabled by default. Users are encouraged to configure an appropriate rate limit for their machines using the Kernel interface at <code>/proc/sys/net/ipv4/icmp_ratelimit</code> and <code>/proc/sys/net/ipv6/icmp/ratelimit</code> or using the firewall itself, i.e. by setting the NixOS option <code>networking.firewall.pingLimit</code>.</p></li><li><p>Systems with some broadcom cards used to result into a generated config that is no longer accepted. If you get errors like</p>
+<pre><code>error: path ‘/nix/store/*-broadcom-sta-*’ does not exist and cannot be created</code></pre>
+<p>you should either re-run <code>nixos-generate-config</code> or manually replace <code>"${config.boot.kernelPackages.broadcom_sta}"</code> by <code>config.boot.kernelPackages.broadcom_sta</code> in your <code>/etc/nixos/hardware-configuration.nix</code>. More discussion is on  the github issue (<span class="url">https://github.com/NixOS/nixpkgs/pull/12595</span>).</p></li><li><p>The <code>services.xserver.startGnuPGAgent</code> option has been removed. GnuPG 2.1.x changed the way the gpg-agent works, and that new approach no longer requires (or even supports) the "start everything as a child of the agent" scheme we've implemented in NixOS for older versions. To configure the gpg-agent for your X session, add the following code to <code>~/.bashrc</code> or some file that's sourced when your shell is started:</p>
+<pre><code>GPG_TTY=$(tty)
+export GPG_TTY</code></pre>
+<p>If you want to use gpg-agent for SSH, too, add the following to your session initialization (e.g. <code>displayManager.sessionCommands</code>)</p>
+<pre><code>    gpg-connect-agent /bye
+    unset SSH_AGENT_PID
+    export SSH_AUTH_SOCK="''${HOME}/.gnupg/S.gpg-agent.ssh"</code></pre>
+<p>and make sure that</p>
+<pre><code>    enable-ssh-support</code></pre>
+<p>is included in your <code>~/.gnupg/gpg-agent.conf</code>. You will need to use <code>ssh-add</code> to re-add your ssh keys. If gpg's automatic transformation of the private keys to the new format fails, you will need to re-import your private keyring as well:</p>
+<pre><code>    gpg --import ~/.gnupg/secring.gpg</code></pre>
+<p>The <code>gpg-agent(1)</code> man page has more details about this subject, i.e. in the "EXAMPLES" section.</p></li></ul>
+<p>Other notable improvements:</p>
+<ul><li><p><code>ejabberd</code> module is brought back and now works on NixOS.</p></li><li><p>Input method support was improved. New NixOS modules (fcitx, nabi and uim), fcitx engines (chewing, hangul, m17n, mozc and table-other) and ibus engines (hangul and m17n) have been added.</p></li></ul>
+<nav class="pager"><a href="rl-1609.html">← Release 16.09 ("Flounder", 2016/09/30)</a><a href="rl-1509.html">Release 15.09 ("Dingo", 2015/09/30) →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

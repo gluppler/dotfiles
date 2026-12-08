@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>FoundationDB</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="cassandra.html">← previous</a><a href="postgresql.html">next →</a></header>
+<main>
+<h1 id="module-services-foundationdb">FoundationDB</h1>
+<ul class="toc"><li><a href="#module-services-foundationdb-configuring">Configuring and basic setup</a></li><li><a href="#module-services-foundationdb-scaling">Scaling processes and backup agents</a></li><li><a href="#module-services-foundationdb-clustering">Clustering</a></li><li><a href="#module-services-foundationdb-connectivity">Client connectivity</a></li><li><a href="#module-services-foundationdb-authorization">Client authorization and TLS</a></li><li><a href="#module-services-foundationdb-disaster-recovery">Backups and Disaster Recovery</a></li><li><a href="#module-services-foundationdb-limitations">Known limitations</a></li><li><a href="#module-services-foundationdb-options">Options</a></li><li><a href="#module-services-foundationdb-full-docs">Full documentation</a></li></ul>
+<p><em>Source:</em> <code>modules/services/databases/foundationdb.nix</code></p>
+<p><em>Upstream documentation:</em> <span class="url">https://apple.github.io/foundationdb/</span></p>
+<p><em>Maintainer:</em> Austin Seipp</p>
+<p><em>Available version(s):</em> 7.1.x</p>
+<p>FoundationDB (or "FDB") is an open source, distributed, transactional key-value store.</p>
+<h2 id="module-services-foundationdb-configuring">Configuring and basic setup</h2>
+<p>To enable FoundationDB, add the following to your <code>configuration.nix</code>:</p>
+<pre><code>{
+  services.foundationdb.enable = true;
+  services.foundationdb.package = pkgs.foundationdb73; # FoundationDB 7.3.x
+}</code></pre>
+<p>The <code>services.foundationdb.package</code> option is required, and must always be specified. Due to the fact FoundationDB network protocols and on-disk storage formats may change between (major) versions, and upgrades must be explicitly handled by the user, you must always manually specify this yourself so that the NixOS module will use the proper version. Note that minor, bugfix releases are always compatible.</p>
+<p>After running <code>nixos-rebuild</code>, you can verify whether FoundationDB is running by executing <code>fdbcli</code> (which is added to <code>environment.systemPackages</code>):</p>
+<pre><code>$ sudo -u foundationdb fdbcli
+Using cluster file `/etc/foundationdb/fdb.cluster'.
+
+The database is available.
+
+Welcome to the fdbcli. For help, type `help'.
+fdb&gt; status
+
+Using cluster file `/etc/foundationdb/fdb.cluster'.
+
+Configuration:
+  Redundancy mode        - single
+  Storage engine         - memory
+  Coordinators           - 1
+
+Cluster:
+  FoundationDB processes - 1
+  Machines               - 1
+  Memory availability    - 5.4 GB per process on machine with least available
+  Fault Tolerance        - 0 machines
+  Server time            - 04/20/18 15:21:14
+
+...
+
+fdb&gt;</code></pre>
+<p>You can also write programs using the available client libraries. For example, the following Python program can be run in order to grab the cluster status, as a quick example. (This example uses <code>nix-shell</code> shebang support to automatically supply the necessary Python modules).</p>
+<pre><code>a@link&gt; cat fdb-status.py
+#! /usr/bin/env nix-shell
+#! nix-shell -i python -p python pythonPackages.foundationdb73
+
+import fdb
+import json
+
+def main():
+    fdb.api_version(520)
+    db = fdb.open()
+
+    @fdb.transactional
+    def get_status(tr):
+        return str(tr['\xff\xff/status/json'])
+
+    obj = json.loads(get_status(db))
+    print('FoundationDB available: %s' % obj['client']['database_status']['available'])
+
+if __name__ == "__main__":
+    main()
+a@link&gt; chmod +x fdb-status.py
+a@link&gt; ./fdb-status.py
+FoundationDB available: True
+a@link&gt;</code></pre>
+<p>FoundationDB is run under the <code>foundationdb</code> user and group by default, but this may be changed in the NixOS configuration. The systemd unit <code>foundationdb.service</code> controls the <code>fdbmonitor</code> process.</p>
+<p>By default, the NixOS module for FoundationDB creates a single SSD-storage based database for development and basic usage. This storage engine is designed for SSDs and will perform poorly on HDDs; however it can handle far more data than the alternative "memory" engine and is a better default choice for most deployments. (Note that you can change the storage backend on-the-fly for a given FoundationDB cluster using <code>fdbcli</code>.)</p>
+<p>Furthermore, only 1 server process and 1 backup agent are started in the default configuration. See below for more on scaling to increase this.</p>
+<p>FoundationDB stores all data for all server processes under <code>/var/lib/foundationdb</code>. You can override this using <code>services.foundationdb.dataDir</code>, e.g.</p>
+<pre><code>{ services.foundationdb.dataDir = "/data/fdb"; }</code></pre>
+<p>Similarly, logs are stored under <code>/var/log/foundationdb</code> by default, and there is a corresponding <code>services.foundationdb.logDir</code> as well.</p>
+<h2 id="module-services-foundationdb-scaling">Scaling processes and backup agents</h2>
+<p>Scaling the number of server processes is quite easy; simply specify <code>services.foundationdb.serverProcesses</code> to be the number of FoundationDB worker processes that should be started on the machine.</p>
+<p>FoundationDB worker processes typically require 4GB of RAM per-process at minimum for good performance, so this option is set to 1 by default since the maximum amount of RAM is unknown. You're advised to abide by this restriction, so pick a number of processes so that each has 4GB or more.</p>
+<p>A similar option exists in order to scale backup agent processes, <code>services.foundationdb.backupProcesses</code>. Backup agents are not as performance/RAM sensitive, so feel free to experiment with the number of available backup processes.</p>
+<h2 id="module-services-foundationdb-clustering">Clustering</h2>
+<p>FoundationDB on NixOS works similarly to other Linux systems, so this section will be brief. Please refer to the full FoundationDB documentation for more on clustering.</p>
+<p>FoundationDB organizes clusters using a set of <em>coordinators</em>, which are just specially-designated worker processes. By default, every installation of FoundationDB on NixOS will start as its own individual cluster, with a single coordinator: the first worker process on <code>localhost</code>.</p>
+<p>Coordinators are specified globally using the <code>/etc/foundationdb/fdb.cluster</code> file, which all servers and client applications will use to find and join coordinators. Note that this file <em>can not</em> be managed by NixOS so easily: FoundationDB is designed so that it will rewrite the file at runtime for all clients and nodes when cluster coordinators change, with clients transparently handling this without intervention. It is fundamentally a mutable file, and you should not try to manage it in any way in NixOS.</p>
+<p>When dealing with a cluster, there are two main things you want to do:</p>
+<ul><li>Add a node to the cluster for storage/compute.</li><li>Promote an ordinary worker to a coordinator.</li></ul>
+<p>A node must already be a member of the cluster in order to properly be promoted to a coordinator, so you must always add it first if you wish to promote it.</p>
+<p>To add a machine to a FoundationDB cluster:</p>
+<ul><li>Choose one of the servers to start as the initial coordinator.</li><li>Copy the <code>/etc/foundationdb/fdb.cluster</code> file from this server to all the other servers. Restart FoundationDB on all of these other servers, so they join the cluster.</li><li>All of these servers are now connected and working together in the cluster, under the chosen coordinator.</li></ul>
+<p>At this point, you can add as many nodes as you want by just repeating the above steps. By default there will still be a single coordinator: you can use <code>fdbcli</code> to change this and add new coordinators.</p>
+<p>As a convenience, FoundationDB can automatically assign coordinators based on the redundancy mode you wish to achieve for the cluster. Once all the nodes have been joined, simply set the replication policy, and then issue the <code>coordinators auto</code> command</p>
+<p>For example, assuming we have 3 nodes available, we can enable double redundancy mode, then auto-select coordinators. For double redundancy, 3 coordinators is ideal: therefore FoundationDB will make <em>every</em> node a coordinator automatically:</p>
+<pre><code>fdbcli&gt; configure double ssd
+fdbcli&gt; coordinators auto</code></pre>
+<p>This will transparently update all the servers within seconds, and appropriately rewrite the <code>fdb.cluster</code> file, as well as informing all client processes to do the same.</p>
+<h2 id="module-services-foundationdb-connectivity">Client connectivity</h2>
+<p>By default, all clients must use the current <code>fdb.cluster</code> file to access a given FoundationDB cluster. This file is located by default in <code>/etc/foundationdb/fdb.cluster</code> on all machines with the FoundationDB service enabled, so you may copy the active one from your cluster to a new node in order to connect, if it is not part of the cluster.</p>
+<h2 id="module-services-foundationdb-authorization">Client authorization and TLS</h2>
+<p>By default, any user who can connect to a FoundationDB process with the correct cluster configuration can access anything. FoundationDB uses a pluggable design to transport security, and out of the box it supports a LibreSSL-based plugin for TLS support. This plugin not only does in-flight encryption, but also performs client authorization based on the given endpoint's certificate chain. For example, a FoundationDB server may be configured to only accept client connections over TLS, where the client TLS certificate is from organization <em>Acme Co</em> in the <em>Research and Development</em> unit.</p>
+<p>Configuring TLS with FoundationDB is done using the <code>services.foundationdb.tls</code> options in order to control the peer verification string, as well as the certificate and its private key.</p>
+<p>Note that the certificate and its private key must be accessible to the FoundationDB user account that the server runs under. These files are also NOT managed by NixOS, as putting them into the store may reveal private information.</p>
+<p>After you have a key and certificate file in place, it is not enough to simply set the NixOS module options -- you must also configure the <code>fdb.cluster</code> file to specify that a given set of coordinators use TLS. This is as simple as adding the suffix <code>:tls</code> to your cluster coordinator configuration, after the port number. For example, assuming you have a coordinator on localhost with the default configuration, simply specifying:</p>
+<pre><code>XXXXXX:XXXXXX@127.0.0.1:4500:tls</code></pre>
+<p>will configure all clients and server processes to use TLS from now on.</p>
+<h2 id="module-services-foundationdb-disaster-recovery">Backups and Disaster Recovery</h2>
+<p>The usual rules for doing FoundationDB backups apply on NixOS as written in the FoundationDB manual. However, one important difference is the security profile for NixOS: by default, the <code>foundationdb</code> systemd unit uses <em>Linux namespaces</em> to restrict write access to the system, except for the log directory, data directory, and the <code>/etc/foundationdb/</code> directory. This is enforced by default and cannot be disabled.</p>
+<p>However, a side effect of this is that the <code>fdbbackup</code> command doesn't work properly for local filesystem backups: FoundationDB uses a server process alongside the database processes to perform backups and copy the backups to the filesystem. As a result, this process is put under the restricted namespaces above: the backup process can only write to a limited number of paths.</p>
+<p>In order to allow flexible backup locations on local disks, the FoundationDB NixOS module supports a <code>services.foundationdb.extraReadWritePaths</code> option. This option takes a list of paths, and adds them to the systemd unit, allowing the processes inside the service to write (and read) the specified directories.</p>
+<p>For example, to create backups in <code>/opt/fdb-backups</code>, first set up the paths in the module options:</p>
+<pre><code>{ services.foundationdb.extraReadWritePaths = [ "/opt/fdb-backups" ]; }</code></pre>
+<p>Restart the FoundationDB service, and it will now be able to write to this directory (even if it does not yet exist.) Note: this path <em>must</em> exist before restarting the unit. Otherwise, systemd will not include it in the private FoundationDB namespace (and it will not add it dynamically at runtime).</p>
+<p>You can now perform a backup:</p>
+<pre><code>$ sudo -u foundationdb fdbbackup start  -t default -d file:///opt/fdb-backups
+$ sudo -u foundationdb fdbbackup status -t default</code></pre>
+<h2 id="module-services-foundationdb-limitations">Known limitations</h2>
+<p>The FoundationDB setup for NixOS should currently be considered beta. FoundationDB is not new software, but the NixOS compilation and integration has only undergone fairly basic testing of all the available functionality.</p>
+<ul><li>There is no way to specify individual parameters for individual <code>fdbserver</code> processes. Currently, all server processes inherit all the global <code>fdbmonitor</code> settings.</li><li>Ruby bindings are not currently installed.</li><li>Go bindings are not currently installed.</li></ul>
+<h2 id="module-services-foundationdb-options">Options</h2>
+<p>NixOS's FoundationDB module allows you to configure all of the most relevant configuration options for <code>fdbmonitor</code>, matching it quite closely. A complete list of options for the FoundationDB module may be found here. You should also read the FoundationDB documentation as well.</p>
+<h2 id="module-services-foundationdb-full-docs">Full documentation</h2>
+<p>FoundationDB is a complex piece of software, and requires careful administration to properly use. Full documentation for administration can be found here: <span class="url">https://apple.github.io/foundationdb/</span>.</p>
+<nav class="pager"><a href="cassandra.html">← Apache Cassandra</a><a href="postgresql.html">PostgreSQL →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

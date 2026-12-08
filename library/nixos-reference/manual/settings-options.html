@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Options for Program Settings</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="freeform-modules.html">← previous</a><a href="state-revision.html">next →</a></header>
+<main>
+<h1 id="sec-settings-options">Options for Program Settings</h1>
+<ul class="toc"><li><a href="#sec-settings-nix-representable">Nix-representable Formats (JSON, YAML, TOML, INI, ...)</a></li></ul>
+<p>Many programs have configuration files where program-specific settings can be declared. File formats can be separated into two categories:</p>
+<ul><li><p>Nix-representable ones: These can trivially be mapped to a subset of Nix syntax. E.g. JSON is an example, since its values like <code>{"foo":{"bar":10}}</code> can be mapped directly to Nix: <code>{ foo = { bar = 10; }; }</code>. Other examples are INI, YAML and TOML. The following section explains the convention for these settings.</p></li><li><p>Non-nix-representable ones: These can't be trivially mapped to a subset of Nix syntax. Most generic programming languages are in this group, e.g. bash, since the statement <code>if true; then echo hi; fi</code> doesn't have a trivial representation in Nix.</p>
+<p>Currently there are no fixed conventions for these, but it is common to have a <code>configFile</code> option for setting the configuration file path directly. The default value of <code>configFile</code> can be an auto-generated file, with convenient options for controlling the contents. For example an option of type <code>attrsOf str</code> can be used for representing environment variables which generates a section like <code>export FOO="foo"</code>. Often it can also be useful to also include an <code>extraConfig</code> option of type <code>lines</code> to allow arbitrary text after the autogenerated part of the file.</p></li></ul>
+<h2 id="sec-settings-nix-representable">Nix-representable Formats (JSON, YAML, TOML, INI, ...)</h2>
+<p>By convention, formats like this are handled with a generic <code>settings</code> option, representing the full program configuration as a Nix value. The type of this option should represent the format. The most common formats have a predefined type and string generator already declared under <code>pkgs.formats</code>:</p>
+<ul><li><p><strong><code>pkgs.formats.javaProperties</code> { <em><code>comment</code></em> ? <code>"Generated with Nix"</code> }</strong></p>
+<p>A function taking an attribute set with values</p>
+<ul><li><p><strong><code>comment</code></strong></p>
+<p>A string to put at the start of the file in a comment. It can have multiple lines.</p></li></ul>
+<p>It returns the <code>type</code>: <code>attrsOf str</code> and a function <code>generate</code> to build a Java <code>.properties</code> file, taking care of the correct escaping, etc.</p></li></ul>
+<p><code>pkgs.formats.hocon</code> { <em><code>generator</code></em> ? <code>&lt;derivation&gt;</code>, <em><code>validator</code></em> ? <code>&lt;derivation&gt;</code>, <em><code>doCheck</code></em> ? true }</p>
+<p>:  A function taking an attribute set with values</p>
+<pre><code>-   **`generator`**
+
+    A derivation used for converting the JSON output
+    from the nix settings into HOCON. This might be
+    useful if your HOCON variant is slightly different
+    from the java-based one, or for testing purposes.
+
+
+-   **`validator`**
+
+    A derivation used for verifying that the HOCON
+    output is correct and parsable. This might be
+    useful if your HOCON variant is slightly different
+    from the java-based one, or for testing purposes.
+
+
+-   **`doCheck`**
+
+    Whether to enable/disable the validator check.
+
+
+It returns an attrset with a `type`, `generate` function,
+and a `lib` attset, as specified [below](#pkgs-formats-result).
+Some of the lib functions will be best understood if you have
+read the reference specification. You can find this
+specification here:
+
+&lt;https://github.com/lightbend/config/blob/main/HOCON.md&gt;
+
+Inside of `lib`, you will find these functions
+
+-   **`mkInclude`**
+
+    This is used together with a specially named
+    attribute `includes`, to include other HOCON
+    sources into the document.
+
+    The function has a shorthand variant where it
+    is up to the HOCON parser to figure out what type
+    of include is being used. The include will default
+    to being non-required. If you want to be more
+    explicit about the details of the include, you can
+    provide an attrset with following arguments
+
+    -   **`required`**
+
+        Whether the parser should fail upon failure
+        to include the document
+
+
+    -   **`type`**
+
+        Type of the source of the included document.
+        Valid values are `file`, `url` and `classpath`.
+        See upstream documentation for the semantics
+        behind each value
+
+
+    -   **`value`**
+
+        The URI/path/classpath pointing to the source of
+        the document to be included.
+
+
+    `Example usage:`
+
+    ```nix
+      let
+        format = pkgs.formats.hocon { };
+        hocon_file = pkgs.writeText "to_include.hocon" ''
+          a = 1;
+        '';
+      in {
+        some.nested.hocon.attrset = {
+          _includes = [
+            (format.lib.mkInclude hocon_file)
+            (format.lib.mkInclude "https://example.com/to_include.hocon")
+            (format.lib.mkInclude {
+              required = true;
+              type = "file";
+              value = include_file;
+            })
+          ];
+          ...
+        };
+      }
+    ```
+
+
+-   **`mkAppend`**
+
+    This is used to invoke the `+=` operator.
+    This can be useful if you need to add something
+    to a list that is included from outside of nix.
+    See upstream documentation for the semantics
+    behind the `+=` operation.
+
+    `Example usage:`
+
+    ```nix
+      let
+        format = pkgs.formats.hocon { };
+        hocon_file = pkgs.writeText "to_include.hocon" ''
+          a = [ 1 ];
+          b = [ 2 ];
+        '';
+      in {
+        _includes = [
+          (format.lib.mkInclude hocon_file)
+        ];
+
+        c = 3;
+        a = format.lib.mkAppend 3;
+        b = format.lib.mkAppend (format.lib.mkSubstitution "c");
+      }
+    ```
+
+
+-   **`mkSubstitution`**
+
+    This is used to make HOCON substitutions.
+    Similarly to `mkInclude`, this function has
+    a shorthand variant where you just give it
+    the string with the substitution value.
+    The substitution is not optional by default.
+    Alternatively, you can provide an attrset
+    with more options
+
+    -   **`optional`**
+
+        Whether the parser should fail upon
+        failure to fetch the substitution value.
+
+
+    -   **`value`**
+
+        The name of the variable to use for
+        substitution.
+
+
+    See upstream documentation for semantics
+    behind the substitution functionality.
+
+    `Example usage:`
+
+    ```nix
+      let
+        format = pkgs.formats.hocon { };
+      in {
+        a = 1;
+        b = format.lib.mkSubstitution "a";
+        c = format.lib.mkSubstitution "SOME_ENVVAR";
+        d = format.lib.mkSubstitution {
+          value = "SOME_OPTIONAL_ENVVAR";
+          optional = true;
+        };
+      }
+    ```
+
+
+`Implementation notes:`
+
+- classpath includes are not implemented in pyhocon,
+  which is used for validating the HOCON output. This
+  means that if you are using classpath includes,
+  you will want to either use an alternative validator
+  or set `doCheck = false` in the format options.
+</code></pre>
+<ul><li><p><strong><code>pkgs.formats.hcl1</code> { }</strong></p>
+<p>A function taking an empty attribute set (for future extensibility) and returning a set with HCL1 JSON-specific attributes <code>type</code> and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>. The output is JSON formatted according to HCL1's canonical representation, where nested attribute sets are wrapped in arrays.</p></li></ul>
+<p><code>pkgs.formats.libconfig</code> { <em><code>generator</code></em> ? <code>&lt;derivation&gt;</code>, <em><code>validator</code></em> ? <code>&lt;derivation&gt;</code> }</p>
+<p>:  A function taking an attribute set with values</p>
+<pre><code>-   **`generator`**
+
+    A derivation used for converting the JSON output
+    from the nix settings into libconfig. This might be
+    useful if your libconfig variant is slightly different
+    from the original one, or for testing purposes.
+
+
+-   **`validator`**
+
+    A derivation used for verifying that the libconfig
+    output is correct and parsable. This might be
+    useful if your libconfig variant is slightly different
+    from the original one, or for testing purposes.
+
+
+It returns an attrset with a `type`, `generate` function,
+and a `lib` attset, as specified [below](#pkgs-formats-result).
+Some of the lib functions will be best understood if you have
+read the reference specification. You can find this
+specification here:
+
+&lt;https://hyperrealm.github.io/libconfig/libconfig_manual.html#Configuration-Files&gt;
+
+Inside of `lib`, you will find these functions
+
+-   **`mkHex`, `mkOctal`, `mkFloat`**
+
+    Use these to specify numbers in other formats.
+
+    `Example usage:`
+
+    ```nix
+      let
+        format = pkgs.formats.libconfig { };
+      in {
+        myHexValue = format.lib.mkHex "0x1FC3";
+        myOctalValue = format.lib.mkOctal "0027";
+        myFloatValue = format.lib.mkFloat "1.2E-3";
+      }
+    ```
+
+
+-   **`mkArray`, `mkList`**
+
+    Use these to differentiate between whether
+    a nix list should be considered as a libconfig
+    array or a libconfig list. See the upstream
+    documentation for the semantics behind these types.
+
+    `Example usage:`
+
+    ```nix
+      let
+        format = pkgs.formats.libconfig { };
+      in {
+        myList = format.lib.mkList [ "foo" 1 true ];
+        myArray = format.lib.mkArray [ 1 2 3 ];
+      }
+    ```
+
+
+`Implementation notes:`
+
+- Since libconfig does not allow setting names to start with an underscore,
+  this is used as a prefix for both special types and include directives.
+
+- The difference between 32bit and 64bit values became optional in libconfig
+  1.5, so we assume 64bit values for all numbers.
+</code></pre>
+<ul><li><p><strong><code>pkgs.formats.json</code> { }</strong></p>
+<p>A function taking an empty attribute set (for future extensibility) and returning a set with JSON-specific attributes <code>type</code> and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>.</p></li><li><p><strong><code>pkgs.formats.yaml</code> { <em><code>tags</code></em> ? false }</strong></p>
+<p>A function taking an attribute set with values</p>
+<ul><li><p><strong><code>tags</code></strong></p>
+<p>A boolean for controlling whether YAML tags can be generated. If set, attribute sets with a single key that starts with a "!" will be interpreted as a YAML tag.</p></li></ul>
+<p>It returns a set with YAML-specific attributes <code>type</code> and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>.</p></li><li><p><strong><code>pkgs.formats.ini</code> { <em><code>listsAsDuplicateKeys</code></em> ? false, <em><code>listToValue</code></em> ? null, ... }</strong></p>
+<p>A function taking an attribute set with values</p>
+<ul><li><p><strong><code>listsAsDuplicateKeys</code></strong></p>
+<p>A boolean for controlling whether list values can be used to represent duplicate INI keys</p></li><li><p><strong><code>listToValue</code></strong></p>
+<p>A function for turning a list of values into a single value.</p></li></ul>
+<p>It returns a set with INI-specific attributes <code>type</code> and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>. The type of the input is an <em>attrset</em> of sections; key-value pairs where the key is the section name and the value is the corresponding content which is also an <em>attrset</em> of key-value pairs for the actual key-value mappings of the INI format. The values of the INI atoms are subject to the above parameters (e.g. lists may be transformed into multiple key-value pairs depending on <code>listToValue</code>).</p>
+<p>The attribute <code>lib.type.atom</code> contains the used INI atom.</p></li><li><p><strong><code>pkgs.formats.configobj</code> { }</strong></p>
+<p>A function taking an attribute set with values</p>
+<p>It returns a set with ConfigObj (<span class="url">https://pypi.org/project/configobj/</span>)-specific attributes <code>type</code> and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>. The type of the input is an attribute mapping supporting both atoms and nested attribute sets (sections/subsections), as supported by ConfigObj. The renderer is based on Python's <code>configobj</code> module.</p></li><li><p><strong><code>pkgs.formats.iniWithGlobalSection</code> { <em><code>listsAsDuplicateKeys</code></em> ? false, <em><code>listToValue</code></em> ? null, ... }</strong></p>
+<p>A function taking an attribute set with values</p>
+<ul><li><p><strong><code>listsAsDuplicateKeys</code></strong></p>
+<p>A boolean for controlling whether list values can be used to represent duplicate INI keys</p></li><li><p><strong><code>listToValue</code></strong></p>
+<p>A function for turning a list of values into a single value.</p></li></ul>
+<p>It returns a set with INI-specific attributes <code>type</code> and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>. The type of the input is an <em>attrset</em> of the structure <code>{ sections = {}; globalSection = {}; }</code> where <em>sections</em> are several sections as with <em>pkgs.formats.ini</em> and <em>globalSection</em> being just a single attrset of key-value pairs for a single section, the global section which precedes the section definitions.</p>
+<p>The attribute <code>lib.type.atom</code> contains the used INI atom.</p></li><li><p><strong><code>pkgs.formats.toml</code> { }</strong></p>
+<p>A function taking an empty attribute set (for future extensibility) and returning a set with TOML-specific attributes <code>type</code> and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>.</p></li><li><p><strong><code>pkgs.formats.xml</code> { format ? "badgerfish", withHeader ? true}</strong></p>
+<p>A function taking an attribute set with values and returning a set with XML-specific attributes <code>type</code> and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>.</p>
+<ul><li><p><strong><code>format</code></strong></p>
+<p>Input format. Because XML can not be translated one-to-one, we have to use intermediate formats. Possible values:</p></li><li><p><code>"badgerfish"</code>: Uses badgerfish (<span class="url">http://www.sklar.com/badgerfish/</span>) conversion.</p></li><li><p><strong><code>withHeader</code></strong></p>
+<p>Outputs the xml with header.</p></li></ul></li><li><p><strong><code>pkgs.formats.plist</code> { escape ? true }</strong></p>
+<p>A function taking an attribute set with values</p>
+<ul><li><p><strong><code>escape</code></strong></p>
+<p>Whether to escape XML special characters in string values and keys.</p></li></ul>
+<p>It returns a set with Property list (plist) specific attributes <code>type</code> and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>.</p></li><li><p><strong><code>pkgs.formats.pythonVars</code> { }</strong></p>
+<p>A function taking an empty attribute set (for future extensibility) and returning a set with python variable specific attributes <code>type</code>, <code>lib</code>, and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>.</p>
+<p>The <code>lib</code> attribute contains functions to be used in settings, for generating special Python values:</p>
+<ul><li><p><strong><code>mkRaw pythonCode</code></strong></p>
+<p>Outputs the given string as raw Python code. Note that the final result will be stripped of any comments.</p></li></ul>
+<p><code>_imports</code></p>
+<p><code>_imports</code> is a special value you can set to specify additional modules to be imported on top of the file.</p>
+<p><code>Example usage:</code></p>
+<pre><code>  let
+    format = pkgs.formats.pythonVars { };
+  in {
+    _imports = [ "re" ];
+
+    conditional = format.lib.mkRaw "1 if True else 2";
+    function_result = format.lib.mkRaw "re.findall(r'\\bf[a-z]*', 'which foot or hand fell fastest')";
+  }</code></pre></li><li><p><strong><code>pkgs.formats.cdn</code> { }</strong></p>
+<p>A function taking an empty attribute set (for future extensibility) and returning a set with CDN (<span class="url">https://github.com/dzikoysk/cdn</span>)-specific attributes <code>type</code> and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>.</p></li><li><p><strong><code>pkgs.formats.elixirConf { elixir ? pkgs.elixir }</code></strong></p>
+<p>A function taking an attribute set with values</p>
+<ul><li><p><strong><code>elixir</code></strong></p>
+<p>The Elixir package which will be used to format the generated output</p></li></ul>
+<p>It returns a set with Elixir-Config-specific attributes <code>type</code>, <code>lib</code>, and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>.</p>
+<p>The <code>lib</code> attribute contains functions to be used in settings, for generating special Elixir values:</p>
+<ul><li><p><strong><code>mkRaw elixirCode</code></strong></p>
+<p>Outputs the given string as raw Elixir code</p></li><li><p><strong><code>mkGetEnv { envVariable, fallback ? null }</code></strong></p>
+<p>Makes the configuration fetch an environment variable at runtime</p></li><li><p><strong><code>mkAtom atom</code></strong></p>
+<p>Outputs the given string as an Elixir atom, instead of the default Elixir binary string. Note: lowercase atoms still needs to be prefixed with <code>:</code></p></li><li><p><strong><code>mkTuple array</code></strong></p>
+<p>Outputs the given array as an Elixir tuple, instead of the default Elixir list</p></li><li><p><strong><code>mkMap attrset</code></strong></p>
+<p>Outputs the given attribute set as an Elixir map, instead of the default Elixir keyword list</p></li></ul></li><li><p><strong><code>pkgs.formats.lua { asBindings ? false, multiline ? true, columnWidth ? 100, indentWidth ? 2, indentUsingTabs ? false }</code></strong></p>
+<p>A function taking an attribute set with values</p>
+<ul><li><p><strong><code>asBindings</code> (default <code>false</code>)</strong></p>
+<p>Whether to treat attributes as variable bindings</p></li><li><p><strong><code>multiline</code> (default <code>true</code>)</strong></p>
+<p>Whether to produce a multiline output. The output may still wrap across multiple lines if it would otherwise exceed <code>columnWidth</code>.</p></li><li><p><strong><code>columnWidth</code> (default <code>100</code>)</strong></p>
+<p>The column width to use to attempt to wrap lines.</p></li><li><p><strong><code>indentWidth</code> (default <code>2</code>)</strong></p>
+<p>The width of a single indentation level.</p></li><li><p><strong><code>indentUsingTabs</code> (default <code>false</code>)</strong></p>
+<p>Whether the indentation should use tabs instead of spaces.</p></li></ul></li><li><p><strong><code>pkgs.formats.php { finalVariable }</code> <span id="pkgs-formats-php"></span></strong></p>
+<p>A function taking an attribute set with values</p>
+<ul><li><p><strong><code>finalVariable</code></strong></p>
+<p>The variable that will store generated expression (usually <code>config</code>). If set to <code>null</code>, generated expression will contain <code>return</code>.</p></li></ul>
+<p>It returns a set with PHP-Config-specific attributes <code>type</code>, <code>lib</code>, and <code>generate</code> as specified <a href="#pkgs-formats-result">below</a>.</p>
+<p>The <code>lib</code> attribute contains functions to be used in settings, for generating special PHP values:</p>
+<ul><li><p><strong><code>mkRaw phpCode</code></strong></p>
+<p>Outputs the given string as raw PHP code</p></li><li><p><strong><code>mkMixedArray list set</code></strong></p>
+<p>Creates PHP array that contains both indexed and associative values. For example, <code>lib.mkMixedArray [ "hello" "world" ] { "nix" = "is-great"; }</code> returns <code>['hello', 'world', 'nix' =&gt; 'is-great']</code></p></li></ul></li></ul>
+<p><span id="pkgs-formats-result"></span> These functions all return an attribute set with these values:</p>
+<ul><li><p><strong><code>type</code></strong></p>
+<p>A module system type representing a value of the format</p></li><li><p><strong><code>lib</code></strong></p>
+<p>Utility functions for convenience, or special interactions with the format. This attribute is optional. It may contain inside a <code>types</code> attribute containing types specific to this format.</p></li><li><p><strong><code>generate</code> <em><code>filename jsonValue</code></strong></em></p>
+<p>A function that can render a value of the format to a file. Returns a file path.</p>
+<div class="note"><p><strong>Note</strong></p><p>This function puts the value contents in the Nix store. So this should be avoided for secrets.</p></div></li></ul>
+<div class="note" id="ex-settings-nix-representable"><p><strong>Example</strong></p><h3 id="module-with-conventional-settings-option">Module with conventional <code>settings</code> option</h3>
+<p>The following shows a module for an example program that uses a JSON configuration file. It demonstrates how above values can be used, along with some other related best practices. See the comments for explanations.</p>
+<pre><code>{
+  options,
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  cfg = config.services.foo;
+  # Define the settings format used for this program
+  settingsFormat = pkgs.formats.json { };
+in
+{
+
+  options.services.foo = {
+    enable = lib.mkEnableOption "foo service";
+
+    settings = lib.mkOption {
+      # Setting this type allows for correct merging behavior
+      type = settingsFormat.type;
+      default = { };
+      description = ''
+        Configuration for foo, see
+        &lt;https://example.com/docs/foo/&gt;
+        for supported settings.
+      '';
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    # We can assign some default settings here to make the service work by just
+    # enabling it. We use `mkDefault` for values that can be changed without
+    # problems
+    services.foo.settings = {
+      # Fails at runtime without any value set
+      log_level = lib.mkDefault "WARN";
+
+      # We assume systemd's `StateDirectory` is used, so we require this value,
+      # therefore no mkDefault
+      data_path = "/var/lib/foo";
+
+      # Since we use this to create a user we need to know the default value at
+      # eval time
+      user = lib.mkDefault "foo";
+    };
+
+    environment.etc."foo.json".source =
+      # The formats generator function takes a filename and the Nix value
+      # representing the format value and produces a filepath with that value
+      # rendered in the format
+      settingsFormat.generate "foo-config.json" cfg.settings;
+
+    # We know that the `user` attribute exists because we set a default value
+    # for it above, allowing us to use it without worries here
+    users.users.${cfg.settings.user} = {
+      isSystemUser = true;
+    };
+
+    # ...
+  };
+}</code></pre></div>
+<h3 id="sec-settings-attrs-options">Option declarations for attributes</h3>
+<p>Some <code>settings</code> attributes may deserve some extra care. They may need a different type, default or merging behavior, or they are essential options that should show their documentation in the manual. This can be done using <a href="freeform-modules.html#sec-freeform-modules">Freeform modules</a>.</p>
+<p>We extend above example using freeform modules to declare an option for the port, which will enforce it to be a valid integer and make it show up in the manual.</p>
+<div class="note" id="ex-settings-typed-attrs"><p><strong>Example</strong></p><h3 id="declaring-a-type-checked-settings-attribute">Declaring a type-checked <code>settings</code> attribute</h3>
+<pre><code>{
+  settings = lib.mkOption {
+    type = lib.types.submodule {
+
+      freeformType = settingsFormat.type;
+
+      # Declare an option for the port such that the type is checked and this option
+      # is shown in the manual.
+      options.port = lib.mkOption {
+        type = lib.types.port;
+        default = 8080;
+        description = ''
+          Which port this service should listen on.
+        '';
+      };
+
+    };
+    default = { };
+    description = ''
+      Configuration for Foo, see
+      &lt;https://example.com/docs/foo&gt;
+      for supported values.
+    '';
+  };
+}</code></pre></div>
+<nav class="pager"><a href="freeform-modules.html">← Freeform modules</a><a href="state-revision.html">State revision →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

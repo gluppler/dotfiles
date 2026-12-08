@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Option Declarations</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="writing-modules.html">← previous</a><a href="option-types.html">next →</a></header>
+<main>
+<h1 id="sec-option-declarations">Option Declarations</h1>
+<ul class="toc"><li><a href="#sec-option-declarations-util">Utility functions for common option patterns</a></li><li><a href="#sec-option-declarations-eot">Extensible Option Types</a></li></ul>
+<p>An option declaration specifies the name, type and description of a NixOS configuration option. It is invalid to define an option that hasn't been declared in any module. An option declaration generally looks like this:</p>
+<pre><code>{
+  options = {
+    name = mkOption {
+      type = type specification;
+      default = default value;
+      example = example value;
+      description = "Description for use in the NixOS manual.";
+    };
+  };
+}</code></pre>
+<p>The attribute names within the <code>name</code> attribute path must be camel cased in general but should, as an exception, match the  package attribute name (<span class="url">https://nixos.org/nixpkgs/manual/#sec-package-naming</span>) when referencing a Nixpkgs package. For example, the option <code>services.nix-serve.bindAddress</code> references the <code>nix-serve</code> Nixpkgs package.</p>
+<p>The function <code>mkOption</code> accepts the following arguments.</p>
+<ul><li><p><strong><code>type</code></strong></p>
+<p>The type of the option (see Options Types (<span class="url">https://nixos.org/manual/nixpkgs/unstable/#sec-functions-library-types</span>)). This argument is mandatory for nixpkgs modules. Setting this is highly recommended for the sake of documentation and type checking. In case it is not set, a fallback type with unspecified behavior is used.</p></li><li><p><strong><code>default</code></strong></p>
+<p>The default value used if no value is defined by any module. A default is not required; but if a default is not given, then users of the module will have to define the value of the option, otherwise an error will be thrown.</p></li><li><p><strong><code>defaultText</code></strong></p>
+<p>A textual representation of the default value to be rendered verbatim in the manual. Useful if the default value is a complex expression or depends on other values or packages. Use <code>lib.literalExpression</code> for a Nix expression, <code>lib.literalMD</code> for a plain English description in [Nixpkgs-flavored Markdown]( https://nixos.org/nixpkgs/manual/#sec-contributing-markup) format.</p></li><li><p><strong><code>example</code></strong></p>
+<p>An example value that will be shown in the NixOS manual. You can use <code>lib.literalExpression</code> and <code>lib.literalMD</code> in the same way as in <code>defaultText</code>.</p></li><li><p><strong><code>description</code></strong></p>
+<p>A textual description of the option in [Nixpkgs-flavored Markdown]( https://nixos.org/nixpkgs/manual/#sec-contributing-markup) format that will be included in the NixOS manual.</p></li></ul>
+<h2 id="sec-option-declarations-util">Utility functions for common option patterns</h2>
+<h3 id="sec-option-declarations-util-mkEnableOption"><code>mkEnableOption</code></h3>
+<p>Creates an Option attribute set for a boolean value option i.e an option to be toggled on or off.</p>
+<p>This function takes a single string argument, the name of the thing to be toggled.</p>
+<p>The option's description is "Whether to enable &lt;name&gt;.".</p>
+<p>For example:</p>
+<div class="note" id="ex-options-declarations-util-mkEnableOption-magic"><p><strong>Example</strong></p><h3 id="mkenableoption-usage"><code>mkEnableOption</code> usage</h3>
+<pre><code>lib.mkEnableOption "magic"
+  # is like
+  lib.mkOption
+  {
+    type = lib.types.bool;
+    default = false;
+    example = true;
+    description = "Whether to enable magic.";
+  }</code></pre></div>
+<h3 id="sec-option-declarations-util-mkPackageOption"><code>mkPackageOption</code></h3>
+<p>Usage:</p>
+<pre><code>mkPackageOption pkgs "name" {
+  default = [
+    "path"
+    "in"
+    "pkgs"
+  ];
+  example = "literal example";
+}</code></pre>
+<p>Creates an Option attribute set for an option that specifies the package a module should use for some purpose.</p>
+<p><strong>Note</strong>: You should make package options for your modules, where applicable. While one can always overwrite a specific package throughout nixpkgs by using nixpkgs overlays (<span class="url">https://nixos.org/manual/nixpkgs/stable/#chap-overlays</span>), they slow down nixpkgs evaluation significantly and are harder to debug when issues arise.</p>
+<p>The package is specified in the third argument under <code>default</code> as a list of strings representing its attribute path in nixpkgs (or another package set). Because of this, you need to pass nixpkgs itself (or a subset) as the first argument.</p>
+<p>The second argument may be either a string or a list of strings. It provides the display name of the package in the description of the generated option (using only the last element if the passed value is a list) and serves as the fallback value for the <code>default</code> argument.</p>
+<p>To include extra information in the description, pass <code>extraDescription</code> to append arbitrary text to the generated description. You can also pass an <code>example</code> value, either a literal string or an attribute path.</p>
+<p>The default argument can be omitted if the provided name is an attribute of pkgs (if name is a string) or a valid attribute path in pkgs (if name is a list).</p>
+<p>If you wish to explicitly provide no default, pass <code>null</code> as <code>default</code>.</p>
+<p><span id="ex-options-declarations-util-mkPackageOption"></span> Examples:</p>
+<div class="note" id="ex-options-declarations-util-mkPackageOption-hello"><p><strong>Example</strong></p><h3 id="simple-mkpackageoption-usage">Simple <code>mkPackageOption</code> usage</h3>
+<pre><code>lib.mkPackageOption pkgs "hello" { }
+  # is like
+  lib.mkOption
+  {
+    type = lib.types.package;
+    default = pkgs.hello;
+    defaultText = lib.literalExpression "pkgs.hello";
+    description = "The hello package to use.";
+  }</code></pre></div>
+<div class="note" id="ex-options-declarations-util-mkPackageOption-ghc"><p><strong>Example</strong></p><h3 id="mkpackageoption-with-explicit-default-and-example"><code>mkPackageOption</code> with explicit default and example</h3>
+<pre><code>lib.mkPackageOption pkgs "GHC"
+  {
+    default = [ "ghc" ];
+    example = "pkgs.haskellPackages.ghc.withPackages (hkgs: [ hkgs.primes ])";
+  }
+  # is like
+  lib.mkOption
+  {
+    type = lib.types.package;
+    default = pkgs.ghc;
+    defaultText = lib.literalExpression "pkgs.ghc";
+    example = lib.literalExpression "pkgs.haskellPackages.ghc.withPackages (hkgs: [ hkgs.primes ])";
+    description = "The GHC package to use.";
+  }</code></pre></div>
+<div class="note" id="ex-options-declarations-util-mkPackageOption-extraDescription"><p><strong>Example</strong></p><h3 id="mkpackageoption-with-additional-description-text"><code>mkPackageOption</code> with additional description text</h3>
+<pre><code>mkPackageOption pkgs [ "python312Packages" "torch" ]
+  {
+    extraDescription = "This is an example and doesn't actually do anything.";
+  }
+  # is like
+  lib.mkOption
+  {
+    type = lib.types.package;
+    default = pkgs.python312Packages.torch;
+    defaultText = lib.literalExpression "pkgs.python312Packages.torch";
+    description = "The pytorch package to use. This is an example and doesn't actually do anything.";
+  }</code></pre></div>
+<h2 id="sec-option-declarations-eot">Extensible Option Types</h2>
+<p>Extensible option types is a feature that allows to extend certain types declaration through multiple module files. This feature only work with a restricted set of types, namely <code>enum</code> and <code>submodules</code> and any composed forms of them.</p>
+<p>Extensible option types can be used for <code>enum</code> options that affects multiple modules, or as an alternative to related <code>enable</code> options.</p>
+<p>As an example, we will take the case of display managers. There is a central display manager module for generic display manager options and a module file per display manager backend (sddm, gdm ...).</p>
+<p>There are two approaches we could take with this module structure:</p>
+<ul><li><p>Configuring the display managers independently by adding an enable option to every display manager module backend. (NixOS)</p></li><li><p>Configuring the display managers in the central module by adding an option to select which display manager backend to use.</p></li></ul>
+<p>Both approaches have problems.</p>
+<p>Making backends independent can quickly become hard to manage. For display managers, there can only be one enabled at a time, but the type system cannot enforce this restriction as there is no relation between each backend's <code>enable</code> option. As a result, this restriction has to be done explicitly by adding assertions in each display manager backend module.</p>
+<p>On the other hand, managing the display manager backends in the central module will require changing the central module option every time a new backend is added or removed.</p>
+<p>By using extensible option types, it is possible to create a placeholder option in the central module (<a href="#ex-option-declaration-eot-service">Example: Extensible type placeholder in the service module</a>), and to extend it in each backend module (<a href="#ex-option-declaration-eot-backend-gdm">Example: Extending <code>services.xserver.displayManager.enable</code> in the <code>gdm</code> module</a>, <a href="#ex-option-declaration-eot-backend-sddm">Example: Extending <code>services.xserver.displayManager.enable</code> in the <code>sddm</code> module</a>).</p>
+<p>As a result, <code>displayManager.enable</code> option values can be added without changing the main service module file and the type system automatically enforces that there can only be a single display manager enabled.</p>
+<div class="note" id="ex-option-declaration-eot-service"><p><strong>Example</strong></p><h3 id="extensible-type-placeholder-in-the-service-module">Extensible type placeholder in the service module</h3>
+<pre><code>{
+  services.xserver.displayManager.enable = mkOption {
+    description = "Display manager to use";
+    type = with types; nullOr (enum [ ]);
+  };
+}</code></pre></div>
+<div class="note" id="ex-option-declaration-eot-backend-gdm"><p><strong>Example</strong></p><h3 id="extending-services-xserver-displaymanager-enable-in-the-gdm-module">Extending <code>services.xserver.displayManager.enable</code> in the <code>gdm</code> module</h3>
+<pre><code>{
+  services.xserver.displayManager.enable = mkOption { type = with types; nullOr (enum [ "gdm" ]); };
+}</code></pre></div>
+<div class="note" id="ex-option-declaration-eot-backend-sddm"><p><strong>Example</strong></p><h3 id="extending-services-xserver-displaymanager-enable-in-the-sddm-module">Extending <code>services.xserver.displayManager.enable</code> in the <code>sddm</code> module</h3>
+<pre><code>{
+  services.xserver.displayManager.enable = mkOption { type = with types; nullOr (enum [ "sddm" ]); };
+}</code></pre></div>
+<p>The placeholder declaration is a standard <code>mkOption</code> declaration, but it is important that extensible option declarations only use the <code>type</code> argument.</p>
+<p>Extensible option types work with any of the composed variants of <code>enum</code> such as <code>with types; nullOr (enum [ "foo" "bar" ])</code> or <code>with types; listOf (enum [ "foo" "bar" ])</code>.</p>
+<nav class="pager"><a href="writing-modules.html">← Writing NixOS Modules</a><a href="option-types.html">Options Types →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Release 16.09 ("Flounder", 2016/09/30)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="rl-1703.html">← previous</a><a href="rl-1603.html">next →</a></header>
+<main>
+<h1 id="sec-release-16.09">Release 16.09 ("Flounder", 2016/09/30)</h1>
+
+<p>In addition to numerous new and upgraded packages, this release has the following highlights:</p>
+<ul><li><p>Many NixOS configurations and Nix packages now use significantly less disk space, thanks to the extensive work on closure size reduction (<span class="url">https://github.com/NixOS/nixpkgs/issues/7117</span>). For example, the closure size of a minimal NixOS container went down from ~424 MiB in 16.03 to ~212 MiB in 16.09, while the closure size of Firefox went from ~651 MiB to ~259 MiB.</p></li><li><p>To improve security, packages are now built using various hardening features (<span class="url">https://github.com/NixOS/nixpkgs/pull/12895</span>). See the Nixpkgs manual for more information.</p></li><li><p>Support for PXE netboot. See <a href="../installing-pxe.html#sec-booting-from-pxe">Booting from the "netboot" media (PXE)</a> for documentation.</p></li><li><p>X.org server 1.18. If you use the <code>ati_unfree</code> driver, 1.17 is still used due to an ABI incompatibility.</p></li><li><p>This release is based on Glibc 2.24, GCC 5.4.0 and systemd 231. The default Linux kernel remains 4.4.</p></li></ul>
+<p>The following new services were added since the last release:</p>
+<ul><li><code>(this will get automatically generated at release time)</code></li></ul>
+<p>When upgrading from a previous release, please be aware of the following incompatible changes:</p>
+<ul><li><p>A large number of packages have been converted to use the multiple outputs feature of Nix to greatly reduce the amount of required disk space, as mentioned above. This may require changes to any custom packages to make them build again; see the relevant chapter in the Nixpkgs manual for more information. (Additional caveat to packagers: some packaging conventions related to multiple-output packages were changed (<span class="url">https://github.com/NixOS/nixpkgs/pull/14766</span>) late (August 2016) in the release cycle and differ from the initial introduction of multiple outputs.)</p></li><li><p>Previous versions of Nixpkgs had support for all versions of the LTS Haskell package set. That support has been dropped. The previously provided <code>haskell.packages.lts-x_y</code> package sets still exist in name to avoid breaking user code, but these package sets don't actually contain the versions mandated by the corresponding LTS release. Instead, our package set it loosely based on the latest available LTS release, i.e. LTS 7.x at the time of this writing. New releases of NixOS and Nixpkgs will drop those old names entirely. The motivation for this change (<span class="url">https://nixos.org/nix-dev/2016-June/020585.html</span>) has been discussed at length on the <code>nix-dev</code> mailing list and in Github issue #14897 (<span class="url">https://github.com/NixOS/nixpkgs/issues/14897</span>). Development strategies for Haskell hackers who want to rely on Nix and NixOS have been described in another nix-dev article (<span class="url">https://nixos.org/nix-dev/2016-June/020642.html</span>).</p></li><li><p>Shell aliases for systemd sub-commands were dropped (<span class="url">https://github.com/NixOS/nixpkgs/pull/15598</span>): <code>start</code>, <code>stop</code>, <code>restart</code>, <code>status</code>.</p></li><li><p>Redis now binds to 127.0.0.1 only instead of listening to all network interfaces. This is the default behavior of Redis 3.2</p></li><li><p><code>/var/empty</code> is now immutable. Activation script runs <code>chattr +i</code> to forbid any modifications inside the folder. See  the pull request (<span class="url">https://github.com/NixOS/nixpkgs/pull/18365</span>) for what bugs this caused.</p></li><li><p>Gitlab's maintenance script <code>gitlab-runner</code> was removed and split up into the more clearer <code>gitlab-run</code> and <code>gitlab-rake</code> scripts, because <code>gitlab-runner</code> is a component of Gitlab CI.</p></li><li><p><code>services.xserver.libinput.accelProfile</code> default changed from <code>flat</code> to <code>adaptive</code>, as per  official documentation (<span class="url">https://wayland.freedesktop.org/libinput/doc/latest/group__config.html#gad63796972347f318b180e322e35cee79</span>).</p></li><li><p><code>fonts.fontconfig.ultimate.rendering</code> was removed because our presets were obsolete for some time. New presets are hardcoded into FreeType; you can select a preset via <code>fonts.fontconfig.ultimate.preset</code>. You can customize those presets via ordinary environment variables, using <code>environment.variables</code>.</p></li><li><p>The <code>audit</code> service is no longer enabled by default. Use <code>security.audit.enable = true</code> to explicitly enable it.</p></li><li><p><code>pkgs.linuxPackages.virtualbox</code> now contains only the kernel modules instead of the VirtualBox user space binaries. If you want to reference the user space binaries, you have to use the new <code>pkgs.virtualbox</code> instead.</p></li><li><p><code>goPackages</code> was replaced with separated Go applications in appropriate <code>nixpkgs</code> categories. Each Go package uses its own dependency set. There's also a new <code>go2nix</code> tool introduced to generate a Go package definition from its Go source automatically.</p></li><li><p><code>services.mongodb.extraConfig</code> configuration format was changed to YAML.</p></li><li><p>PHP has been upgraded to 7.0</p></li></ul>
+<p>Other notable improvements:</p>
+<ul><li><p>Revamped grsecurity/PaX support. There is now only a single general-purpose distribution kernel and the configuration interface has been streamlined. Desktop users should be able to set</p>
+<pre><code>{ security.grsecurity.enable = true; }</code></pre>
+<p>to get a reasonably secure system without having to sacrifice too much functionality.</p></li><li><p>Special filesystems, like <code>/proc</code>, <code>/run</code> and others, now have the same mount options as recommended by systemd and are unified across different places in NixOS. Mount options are updated during <code>nixos-rebuild switch</code> if possible. One benefit from this is improved security --- most such filesystems are now mounted with <code>noexec</code>, <code>nodev</code> and/or <code>nosuid</code> options.</p></li><li><p>The reverse path filter was interfering with DHCPv4 server operation in the past. An exception for DHCPv4 and a new option to log packets that were dropped due to the reverse path filter was added (<code>networking.firewall.logReversePathDrops</code>) for easier debugging.</p></li><li><p>Containers configuration within <code>containers.&lt;name&gt;.config</code> is now properly typed and checked (<span class="url">https://github.com/NixOS/nixpkgs/pull/17365</span>). In particular, partial configurations are merged correctly.</p></li><li><p>The directory container setuid wrapper programs, <code>/var/setuid-wrappers</code>, is now updated atomically to prevent failures if the switch to a new configuration is interrupted. (<span class="url">https://github.com/NixOS/nixpkgs/pull/18124</span>)</p></li><li><p><code>services.xserver.startGnuPGAgent</code> has been removed due to GnuPG 2.1.x bump. See  how to achieve similar behavior (<span class="url">https://github.com/NixOS/nixpkgs/commit/5391882ebd781149e213e8817fba6ac3c503740c</span>). You might need to <code>pkill gpg-agent</code> after the upgrade to prevent a stale agent being in the way.</p></li><li><p> Declarative users could share the uid due to the bug in the script handling conflict resolution.  (<span class="url">https://github.com/NixOS/nixpkgs/commit/e561edc322d275c3687fec431935095cfc717147</span>)</p></li><li><p>Gummi boot has been replaced using systemd-boot.</p></li><li><p>Hydra package and NixOS module were added for convenience.</p></li></ul>
+<nav class="pager"><a href="rl-1703.html">← Release 17.03 ("Gorilla", 2017/03/31)</a><a href="rl-1603.html">Release 16.03 ("Emu", 2016/03/31) →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

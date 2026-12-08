@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Xen Project Hypervisor</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="plymouth-tpm2-totp.html">← previous</a><a href="../subversion.html">next →</a></header>
+<main>
+<h1 id="module-virtualisation-xen">Xen Project Hypervisor</h1>
+<ul class="toc"><li><a href="#module-virtualisation-xen-introduction">Introduction</a></li><li><a href="#module-virtualisation-xen-installation-dom0">Domain 0 Installation</a></li><li><a href="#module-virtualisation-xen-installation-domU">Unprivileged Domain Installation</a></li></ul>
+<h2 id="module-virtualisation-xen-introduction">Introduction</h2>
+<p>The <strong>Xen Project Hypervisor</strong> (<span class="url">https://xenproject.org/</span>) is an open-source type-1 virtual machine manager which allows multiple virtual machines, known as <em>domains</em>, to run concurrently with the host on the physical machine. This is unlike a typical type-2 hypervisor, such as QEMU, where the virtual machines run as applications on top of the host. NixOS runs as the privileged <em>Domain 0</em>, and can paravirtualise (PV Mode) or fully virtualise (HVM Mode) unprivileged domains (<code>domUs</code>).</p>
+<p>Xen is security-supported in NixOS. All Xen Security Advisories (<span class="url">https://xenbits.xenproject.org/xsa</span>) are patched within hours of release, and generally reach the binary cache channels within a couple of days.</p>
+<h2 id="module-virtualisation-xen-installation-dom0">Domain 0 Installation</h2>
+<p>Xen may be used as a Domain 0 since <a href="../release-notes/rl-2411.html#sec-release-24.11-highlights">NixOS 24.11</a>, using the <code>virtualisation.xen.enable</code> option. There are various hardware and software requirements to running a Xen Domain 0; the module is configured to prevent running Xen on a NixOS system that does not meet the software requirements. (i.e. a NixOS system that uses the legacy, scripted initial ramdisk.) The module does not yet check if the hardware requirements are met: please manually ensure that the target machine supports SLAT and IOMMU (<span class="url">https://en.wikipedia.org/wiki/Input%E2%80%93output_memory_management_unit</span>), the latter being required only for non-PV domains to be virtualised.</p>
+<p>The boot menu on a Xen-enabled NixOS system will show duplicate entries for each generation: one boots a normal NixOS system, and the other boots into the Xen Project Hypervisor. The <code>systemd-boot</code> and Limine bootloaders are the only supported boot methods at this time.</p>
+<p>Xen may be managed through various frontend configuration systems. <code>libxenlight</code> is one such configuration system, and is built into all Xen systems. The <code>xl</code> command is the primary command-line interface to <code>libxenlight</code>, and is capable of managing a NixOS Domain 0.</p>
+<h2 id="module-virtualisation-xen-installation-domU">Unprivileged Domain Installation</h2>
+<p>Known generically as guests, unprivileged domains running NixOS may import the <code>xen-domU.nix</code> (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/virtualisation/xen-domU.nix</span>) profile in their configurations to automatically enable various recommended optimisations which are relevant for unprivileged domains.</p>
+<div class="note"><p><strong>Example</strong></p><h1 id="import-the-xen-unprivileged-domain-profile-into-a-nixos-configuration">Import the Xen Unprivileged Domain profile into a NixOS configuration</h1>
+<pre><code>{
+  imports = [
+    &lt;nixpkgs/nixos/modules/virtualisation/xen-domU.nix&gt;
+  ];
+}</code></pre></div>
+<nav class="pager"><a href="plymouth-tpm2-totp.html">← tpm2-totp with Plymouth</a><a href="../subversion.html">Subversion →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

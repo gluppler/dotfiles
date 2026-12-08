@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>User Management</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="ad-hoc-packages.html">← previous</a><a href="file-systems.html">next →</a></header>
+<main>
+<h1 id="sec-user-management">User Management</h1>
+<ul class="toc"><li><a href="#sec-systemd-sysusers">Create users and groups with <code>systemd-sysusers</code></a></li><li><a href="#sec-userborn">Manage users and groups with <code>userborn</code></a></li><li><a href="#sec-restrict-usage-time">Restrict usage time</a></li></ul>
+<p>NixOS supports both declarative and imperative styles of user management. In the declarative style, users are specified in <code>configuration.nix</code>. For instance, the following states that a user account named <code>alice</code> shall exist:</p>
+<pre><code>{
+  users.users.alice = {
+    isNormalUser = true;
+    home = "/home/alice";
+    description = "Alice Foobar";
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+    ];
+    openssh.authorizedKeys.keys = [ "ssh-dss AAAAB3Nza... alice@foobar" ];
+  };
+}</code></pre>
+<p>Note that <code>alice</code> is a member of the <code>wheel</code> and <code>networkmanager</code> groups, which allows her to use <code>sudo</code> to execute commands as <code>root</code> and to configure the network, respectively. Also note the SSH public key that allows remote logins with the corresponding private key. Users created in this way do not have a password by default, so they cannot log in via mechanisms that require a password. However, you can use the <code>passwd</code> program to set a password, which is retained across invocations of <code>nixos-rebuild</code>.</p>
+<p>If you set <code>users.mutableUsers</code> to false, then the contents of <code>/etc/passwd</code> and <code>/etc/group</code> will be congruent to your NixOS configuration. For instance, if you remove a user from <code>users.users</code> and run nixos-rebuild, the user account will cease to exist. Also, imperative commands for managing users and groups, such as useradd, are no longer available. Passwords may still be assigned by setting the user's hashedPassword option. A hashed password can be generated using <code>mkpasswd</code>.</p>
+<p>A user ID (uid) is assigned automatically. You can also specify a uid manually by adding</p>
+<pre><code>{ uid = 1000; }</code></pre>
+<p>to the user specification.</p>
+<p>Groups can be specified similarly. The following states that a group named <code>students</code> shall exist:</p>
+<pre><code>{ users.groups.students.gid = 1000; }</code></pre>
+<p>As with users, the group ID (gid) is optional and will be assigned automatically if it's missing.</p>
+<p>In the imperative style, users and groups are managed by commands such as <code>useradd</code>, <code>groupmod</code> and so on. For instance, to create a user account named <code>alice</code>:</p>
+<pre><code># useradd -m alice</code></pre>
+<p>To make all nix tools available to this new user use \<code>su - USER\</code> which opens a login shell (==shell that loads the profile) for given user. This will create the ~/.nix-defexpr symlink. So run:</p>
+<pre><code># su - alice -c "true"</code></pre>
+<p>The flag <code>-m</code> causes the creation of a home directory for the new user, which is generally what you want. The user does not have an initial password and therefore cannot log in. A password can be set using the <code>passwd</code> utility:</p>
+<pre><code># passwd alice
+Enter new UNIX password: ***
+Retype new UNIX password: ***</code></pre>
+<p>A user can be deleted using <code>userdel</code>:</p>
+<pre><code># userdel -r alice</code></pre>
+<p>The flag <code>-r</code> deletes the user's home directory. Accounts can be modified using <code>usermod</code>. Unix groups can be managed using <code>groupadd</code>, <code>groupmod</code> and <code>groupdel</code>.</p>
+<h2 id="sec-systemd-sysusers">Create users and groups with <code>systemd-sysusers</code></h2>
+<div class="note"><p><strong>Note</strong></p><p>This is experimental.</p>
+<p>Please consider using <a href="#sec-userborn">Userborn</a> over systemd-sysusers as it's more feature complete.</p></div>
+<p>Instead of using a custom perl script to create users and groups, you can use systemd-sysusers:</p>
+<pre><code>{ systemd.sysusers.enable = true; }</code></pre>
+<p>The primary benefit of this is to remove a dependency on perl.</p>
+<h2 id="sec-userborn">Manage users and groups with <code>userborn</code></h2>
+<div class="note"><p><strong>Note</strong></p><p>This is experimental.</p></div>
+<p>Like systemd-sysusers, Userborn doesn't depend on Perl but offers some more advantages over systemd-sysusers:</p>
+<ol><li>It can create "normal" users (with a GID &gt;= 1000).</li><li>It can update some information about users. Most notably it can update their passwords.</li><li>It will warn when users use an insecure or unsupported password hashing scheme.</li></ol>
+<p>Userborn is the recommended way to manage users if you don't want to rely on the Perl script. It aims to eventually replace the Perl script by default.</p>
+<p>You can enable Userborn via:</p>
+<pre><code>{ services.userborn.enable = true; }</code></pre>
+<p>You can configure Userborn to store the password files (<code>/etc/{group,passwd,shadow}</code>) outside of <code>/etc</code> and symlink them from this location to <code>/etc</code>:</p>
+<pre><code>{ services.userborn.passwordFilesLocation = "/persistent/etc"; }</code></pre>
+<p>This is useful when you store <code>/etc</code> on a <code>tmpfs</code> or if <code>/etc</code> is immutable (e.g. when using <code>system.etc.overlay.mutable = false;</code>). In the latter case the original files are by default stored in <code>/var/lib/nixos</code>.</p>
+<p>Userborn implements immutable users by re-mounting the password files read-only. This means that unlike when using the Perl script, trying to add a new user (e.g. via <code>useradd</code>) will fail right away.</p>
+<h2 id="sec-restrict-usage-time">Restrict usage time</h2>
+<p>Timekpr-nExT (<span class="url">https://mjasnik.gitlab.io/timekpr-next/</span>) is a screen time managing application that helps optimizing time spent at computer for your subordinates, children or even for yourself.</p>
+<p>You can enable it via:</p>
+<pre><code>{ services.timekpr.enable = true; }</code></pre>
+<p>This will install the <code>timekpr</code> package and start the <code>timekpr</code> service. You can then use the <code>timekpra</code> application to configure time limits for users.</p>
+<nav class="pager"><a href="ad-hoc-packages.html">← Ad-Hoc Package Management</a><a href="file-systems.html">File Systems →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

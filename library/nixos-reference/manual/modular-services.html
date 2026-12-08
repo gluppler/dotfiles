@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Modular Services</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="bootspec.html">← previous</a><a href="contributing.html">next →</a></header>
+<main>
+<h1 id="modular-services">Modular Services</h1>
+<ul class="toc"><li><a href="#modular-service-portability">Portability</a></li><li><a href="#modular-service-composition">Composition and Ownership</a></li><li><a href="#modular-service-migration">Migration</a></li><li><a href="#modular-service-review">Writing and Reviewing a Modular Service</a></li><li><a href="#modular-service-options-portable">Portable Service Options</a></li><li><a href="#modular-service-options-systemd">Systemd-specific Service Options</a></li></ul>
+<p>Status: in development. This functionality is new in NixOS 25.11, and significant changes should be expected. We'd love to hear your feedback in <span class="url">https://github.com/NixOS/nixpkgs/pull/372170</span></p>
+<p>A conventional NixOS service is a module that defines options under <code>systemd.services.*</code>. The resulting configuration is non-modular, which leads to problems with composability, reuse, and portability.</p>
+<p>A <em>modular service</em> splits the conventional service into two parts:</p>
+<ul><li>the modular service itself, which is a module that defines values for a core set of the service's options, like processes and config files, in a service manager-agnostic way;</li><li>a configuration management framework, which consumes the modular service and turns those "abstract" options into service-manager specific ones.</li></ul>
+<p>A configuration management framework is an application of <code>evalModules</code> with the <code>class</code> and <code>specialArgs</code> input attribute set to particular values. NixOS is such a configuration management framework, and so are Home Manager (<span class="url">https://github.com/nix-community/home-manager</span>) and nix-darwin (<span class="url">https://github.com/nix-darwin/nix-darwin</span>).</p>
+<p>The service management component of a configuration management framework is the set of module options that connects Nix expressions with the underlying service (or process) manager. For NixOS this is the module wrapping <code>systemd</code> (<span class="url">https://systemd.io/</span>), on <code>nix-darwin</code> this is the module wrapping <code>launchd</code> (<span class="url">https://en.wikipedia.org/wiki/Launchd</span>).</p>
+<p>A <em>modular service</em> is a [module] that defines values for a core set of options declared in the service management component of a configuration management framework, including which program to run. Since it's a module, it can be composed with other modules via <code>imports</code> to extend its functionality.</p>
+<p>NixOS provides two options into which such modules can be plugged:</p>
+<ul><li><code>system.services.&lt;name&gt;</code></li><li>an option for user services (TBD)</li></ul>
+<p>Crucially, these options have the type [<code>attrsOf</code>] [<code>submodule</code>]. The name of the service is the attribute name corresponding to <code>attrsOf</code>. &lt;!-- ^ This is how composition is <em>always</em> provided, instead of a difficult thing (but this is reference docs, not a changelog) --&gt; The <code>submodule</code> is pre-loaded with two modules:</p>
+<ul><li>a generic module that is intended to be portable</li><li>a module with systemd-specific options, whose values or defaults derive from the generic module's option values.</li></ul>
+<p>So note that the default value of <code>system.services.&lt;name&gt;</code> is not a complete service. It requires that the user provide a value, and this is typically done by importing a module. For example:</p>
+<p>&lt;!-- Not using typical example syntax, because reading this is <em>not</em> optional, and should it should not be folded closed. --&gt;</p>
+<pre><code>{
+  system.services.my-service-instance = {
+    imports = [ pkgs.some-application.services.some-service-module ];
+    foo.settings = {
+      # ...
+    };
+  };
+}</code></pre>
+<h2 id="modular-service-portability">Portability</h2>
+<p>It is possible to write service modules that are portable. This is done by either avoiding the <code>systemd</code> option tree, or by defining process-manager-specific definitions in an optional way:</p>
+<pre><code>{
+  config,
+  options,
+  lib,
+  ...
+}:
+{
+  _class = "service";
+  config = {
+    process.argv = [ (lib.getExe config.foo.program) ];
+  }
+  // lib.optionalAttrs (options ? systemd) {
+    # ... systemd-specific definitions ...
+  };
+}</code></pre>
+<p>This way, the module can be loaded into a configuration manager that does not use systemd, and the <code>systemd</code> definitions will be ignored. Similarly, other configuration managers can declare their own options for services to customize.</p>
+<h2 id="modular-service-composition">Composition and Ownership</h2>
+<p>Compared to traditional services, modular services are inherently more composable, by virtue of being modules and receiving a user-provided name when imported. However, composition can not end there, because services need to be able to interact with each other. This can be achieved in two ways:</p>
+<ol><li>Users can link services together by providing the necessary NixOS configuration.</li><li>Services can be compositions of other services.</li></ol>
+<p>These aren't mutually exclusive. In fact, it is a good practice when developing services to first write them as individual services, and then compose them into a higher-level composition. Each of these services is a valid modular service, including their composition.</p>
+<h2 id="modular-service-migration">Migration</h2>
+<p>Many services could be migrated to the modular service system, but even when the modular service system is mature, it is not necessary to migrate all services. For instance, many system-wide services are a mandatory part of a desktop system, and it doesn't make sense to have multiple instances of them. Moving their logic into separate Nix files may still be beneficial for the efficient evaluation of configurations that don't use those services, but that is a rather minor benefit, unless modular services potentially become the standard way to define services.</p>
+<p>&lt;!-- TODO example of a single-instance service --&gt;</p>
+<h2 id="modular-service-review">Writing and Reviewing a Modular Service</h2>
+<p>A typical service module consists of the following:</p>
+<p>For more details, refer to the contributor documentation in <code>nixos/README-modular-services.md</code> (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/nixos/README-modular-services.md</span>).</p>
+<h2 id="modular-service-options-portable">Portable Service Options</h2>
+<div class="note"><p>The option list <code>service-options</code> is generated from the nixpkgs sources when the manual is built, so it is not part of this import.</p></div>
+<h2 id="modular-service-options-systemd">Systemd-specific Service Options</h2>
+<div class="note"><p>The option list <code>systemd-service-options</code> is generated from the nixpkgs sources when the manual is built, so it is not part of this import.</p></div>
+<p>[module]: https://nixos.org/manual/nixpkgs/stable/index.html#module-system &lt;!-- TODO: more anchors --&gt; [<code>attrsOf</code>]: https://nixos.org/manual/nixpkgs/unstable/#function-library-lib.types.attrsOf [<code>submodule</code>]: https://nixos.org/manual/nixpkgs/unstable/#function-library-lib.types.submodule</p>
+<nav class="pager"><a href="bootspec.html">← Bootspec</a><a href="contributing.html">Contributing →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

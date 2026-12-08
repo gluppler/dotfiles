@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Mattermost</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="subversion.html">← previous</a><a href="kubernetes.html">next →</a></header>
+<main>
+<h1 id="sec-mattermost">Mattermost</h1>
+<ul class="toc"><li><a href="#sec-mattermost-derivation">Using the Mattermost derivation</a></li><li><a href="#sec-mattermost-plugins">Using Mattermost plugins</a></li><li><a href="#sec-mattermost-plugins-build">Building Mattermost plugins</a></li></ul>
+<p>The NixOS Mattermost module lets you build Mattermost (<span class="url">https://mattermost.com</span>) instances for collaboration over chat, optionally with custom builds of plugins specific to your instance.</p>
+<p>To enable Mattermost using Postgres, use a config like this:</p>
+<pre><code>{
+  services.mattermost = {
+    enable = true;
+
+    # You can change this if you are reverse proxying.
+    host = "0.0.0.0";
+    port = 8065;
+
+    # Allow modifications to the config from Mattermost.
+    mutableConfig = true;
+
+    # Override modifications to the config with your NixOS config.
+    preferNixConfig = true;
+
+    socket = {
+      # Enable control with the `mmctl` socket.
+      enable = true;
+
+      # Exporting the control socket will add `mmctl` to your PATH, and export
+      # MMCTL_LOCAL_SOCKET_PATH systemwide. Otherwise, you can get the socket
+      # path out of `config.mattermost.socket.path` and set it manually.
+      export = true;
+    };
+
+    # For example, to disable auto-installation of prepackaged plugins.
+    settings.PluginSettings.AutomaticPrepackagedPlugins = false;
+  };
+}</code></pre>
+<p>As of NixOS 25.05, Mattermost uses peer authentication with Postgres or MySQL by default. If you previously used password auth on localhost, this will automatically be configured if your <code>stateVersion</code> is set to at least <code>25.05</code>.</p>
+<h2 id="sec-mattermost-derivation">Using the Mattermost derivation</h2>
+<p>The nixpkgs <code>mattermost</code> derivation runs the entire test suite during the <code>checkPhase</code>. This test suite is run with a live MySQL and Postgres database instance in the sandbox. If you are building Mattermost, this can take a while, especially if it is building on a resource-constrained system.</p>
+<p>The following passthrus are designed to assist with enabling or disabling the <code>checkPhase</code>:</p>
+<ul><li><code>mattermost.withTests</code></li><li><code>mattermost.withoutTests</code></li></ul>
+<p>The default (<code>mattermost</code>) is an alias for <code>mattermost.withTests</code>.</p>
+<h2 id="sec-mattermost-plugins">Using Mattermost plugins</h2>
+<p>You can configure Mattermost plugins by either using prebuilt binaries or by building your own. We test building and using plugins in the NixOS test suite.</p>
+<p>Mattermost plugins are tarballs containing a system-specific statically linked Go binary and webapp resources.</p>
+<p>Here is an example with a prebuilt plugin tarball:</p>
+<pre><code>{
+  services.mattermost = {
+    plugins = with pkgs; [
+      # todo
+      # 0.7.1
+      # https://github.com/mattermost/mattermost-plugin-todo/releases/tag/v0.7.1
+      (fetchurl {
+        # Note: Don't unpack the tarball; the NixOS module will repack it for you.
+        url = "https://github.com/mattermost-community/mattermost-plugin-todo/releases/download/v0.7.1/com.mattermost.plugin-todo-0.7.1.tar.gz";
+        hash = "sha256-P+Z66vqE7FRmc2kTZw9FyU5YdLLbVlcJf11QCbfeJ84=";
+      })
+    ];
+  };
+}</code></pre>
+<p>Once the plugin is installed and the config rebuilt, you can enable this plugin in the System Console.</p>
+<h2 id="sec-mattermost-plugins-build">Building Mattermost plugins</h2>
+<p>The <code>mattermost</code> derivation includes the <code>buildPlugin</code> passthru for building plugins that use the "standard" Mattermost plugin build template at mattermost-plugin-demo (<span class="url">https://github.com/mattermost/mattermost-plugin-demo</span>).</p>
+<p>Since this is a "de facto" standard for building Mattermost plugins that makes assumptions about the build environment, the <code>buildPlugin</code> helper tries to fit these assumptions the best it can.</p>
+<p>Here is how to build the above Todo plugin. Note that we rely on package-lock.json being assembled correctly, so must use a version where it is! If there is no lockfile or the lockfile is incorrect, Nix cannot fetch npm build and runtime dependencies for a sandbox build.</p>
+<pre><code>{
+  services.mattermost = {
+    plugins = with pkgs; [
+      (mattermost.buildPlugin {
+        pname = "mattermost-plugin-todo";
+        version = "0.8-pre";
+        src = fetchFromGitHub {
+          owner = "mattermost-community";
+          repo = "mattermost-plugin-todo";
+          # 0.7.1 didn't work, seems to use an older set of node dependencies.
+          rev = "f25dc91ea401c9f0dcd4abcebaff10eb8b9836e5";
+          hash = "sha256-OM+m4rTqVtolvL5tUE8RKfclqzoe0Y38jLU60Pz7+HI=";
+        };
+        vendorHash = "sha256-5KpechSp3z/Nq713PXYruyNxveo6CwrCSKf2JaErbgg=";
+        npmDepsHash = "sha256-o2UOEkwb8Vx2lDWayNYgng0GXvmS6lp/ExfOq3peyMY=";
+        extraGoModuleAttrs = {
+          npmFlags = [ "--legacy-peer-deps" ];
+        };
+      })
+    ];
+  };
+}</code></pre>
+<p>See <code>pkgs/by-name/ma/mattermost/build-plugin.nix</code> for all the options. As in the previous example, once the plugin is installed and the config rebuilt, you can enable this plugin in the System Console.</p>
+<nav class="pager"><a href="subversion.html">← Subversion</a><a href="kubernetes.html">Kubernetes →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

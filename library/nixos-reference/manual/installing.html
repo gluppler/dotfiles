@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Installing NixOS</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="obtaining.html">← previous</a><a href="installing-usb.html">next →</a></header>
+<main>
+<h1 id="sec-installation">Installing NixOS</h1>
+<ul class="toc"><li><a href="#sec-installation-booting">Booting from the install medium</a></li><li><a href="#sec-installation-graphical">Graphical Installation</a></li><li><a href="#sec-installation-manual">Manual Installation</a></li><li><a href="#sec-installation-additional-notes">Additional installation notes</a></li></ul>
+<h2 id="sec-installation-booting">Booting from the install medium</h2>
+<p>To begin the installation, you have to boot your computer from the install drive.</p>
+<ol><li><p>Plug in the install drive. Then turn on or restart your computer.</p></li><li><p>Open the boot menu by pressing the appropriate key, which is usually shown on the display on early boot. Select the USB flash drive (the option usually contains the word "USB"). If you choose the incorrect drive, your computer will likely continue to boot as normal. In that case restart your computer and pick a different drive.</p>
+<div class="note"><p><strong>Note</strong></p><p>The key to open the boot menu is different across computer brands and even models. It can be <code>F12</code>, but also <code>F1</code>, <code>F9</code>, <code>F10</code>, <code>Enter</code>, <code>Del</code>, <code>Esc</code> or another function key. If you are unsure and don't see it on the early boot screen, you can search online for your computers brand, model followed by "boot from usb". The computer might not even have that feature, so you have to go into the BIOS/UEFI settings to change the boot order. Again, search online for details about your specific computer model.</p>
+<p>For Apple computers with Intel processors press and hold the <code>⌥</code> (Option or Alt) key until you see the boot menu. On Apple silicon press and hold the power button.</p></div>
+<div class="note"><p><strong>Note</strong></p><p>If your computer supports both BIOS and UEFI boot, choose the UEFI option. You will likely need to disable "Secure Boot" to use the UEFI option. The exact steps vary by device manufacturer but generally "Secure Boot" will be listed under "Boot", "Security" or "Advanced" in the BIOS/UEFI menu.</p></div>
+<div class="note"><p><strong>Note</strong></p><p>If you use a CD for the installation, the computer will probably boot from it automatically. If not, choose the option containing the word "CD" from the boot menu.</p></div></li><li><p>Shortly after selecting the appropriate boot drive, you should be presented with a menu with different installer options. Leave the default and wait (or press <code>Enter</code> to speed up).</p></li><li><p>The graphical images will start their corresponding desktop environment and the graphical installer, which can take some time. The minimal images will boot to a command line. You have to follow the instructions in <a href="#sec-installation-manual">Manual Installation</a> there.</p></li></ol>
+<h2 id="sec-installation-graphical">Graphical Installation</h2>
+<p>The graphical installer is recommended for desktop users and will guide you through the installation.</p>
+<ol><li><p>In the "Welcome" screen, you can select the language of the Installer and the installed system.</p>
+<div class="note"><p><strong>Tip</strong></p><p>Leaving the language as "American English" will make it easier to search for error messages in a search engine or to report an issue.</p></div></li><li><p>Next you should choose your location to have the timezone set correctly. You can actually click on the map!</p>
+<div class="note"><p><strong>Note</strong></p><p>The installer will use an online service to guess your location based on your public IP address.</p></div></li><li><p>Then you can select the keyboard layout. The default keyboard model should work well with most desktop keyboards. If you have a special keyboard or notebook, your model might be in the list. Select the language you are most comfortable typing in.</p></li><li><p>On the "Users" screen, you have to type in your display name, login name and password. You can also enable an option to automatically login to the desktop.</p></li><li><p>Then you have the option to choose a desktop environment. If you want to create a custom setup with a window manager, you can select "No desktop".</p>
+<div class="note"><p><strong>Tip</strong></p><p>If you don't have a favorite desktop and don't know which one to choose, you can stick to either GNOME or Plasma. They have a quite different design, so you should choose whichever you like better. They are both popular choices and well tested on NixOS.</p></div></li><li><p>You have the option to allow unfree software in the next screen.</p></li><li><p>The easiest option in the "Partitioning" screen is "Erase disk", which will delete all data from the selected disk and install the system on it. Also select "Swap (with Hibernation)" in the dropdown below it. You have the option to encrypt the whole disk with LUKS.</p>
+<div class="note"><p><strong>Note</strong></p><p>At the top left you see if the Installer was booted with BIOS or UEFI. If you know your system supports UEFI and it shows "BIOS", reboot with the correct option.</p></div>
+<div class="note"><p><strong>Warning</strong></p><p>Make sure you have selected the correct disk at the top and that no valuable data is still on the disk! It will be deleted when formatting the disk.</p></div></li><li><p>Check the choices you made in the "Summary" and click "Install".</p>
+<div class="note"><p><strong>Note</strong></p><p>The installation takes about 15 minutes. The time varies based on the selected desktop environment, internet connection speed and disk write speed.</p></div></li><li><p>When the install is complete, remove the USB flash drive and reboot into your new system!</p></li></ol>
+<h2 id="sec-installation-manual">Manual Installation</h2>
+<p>NixOS can be installed on BIOS or UEFI systems. The procedure for a UEFI installation is broadly the same as for a BIOS installation. The differences are mentioned in the following steps.</p>
+<p>The NixOS manual is available by running <code>nixos-help</code> in the command line or from the application menu in the desktop environment.</p>
+<p>To have access to the command line on the graphical images, open Terminal (GNOME) or Konsole (Plasma) from the application menu.</p>
+<p>You are logged-in automatically as <code>nixos</code>. The <code>nixos</code> user account has an empty password so you can use <code>sudo</code> without a password:</p>
+<pre><code>$ sudo -i</code></pre>
+<p>You can use <code>loadkeys</code> to switch to your preferred keyboard layout. (We even provide neo2 via <code>loadkeys de neo</code>!)</p>
+<p>If the text is too small to be legible, try <code>setfont ter-v32n</code> to increase the font size.</p>
+<p>To install over a serial port connect with <code>115200n8</code> (e.g. <code>picocom -b 115200 /dev/ttyUSB0</code>). When the bootloader lists boot entries, select the serial console boot entry.</p>
+<h3 id="sec-installation-manual-networking">Networking in the installer</h3>
+<p><span id="sec-installation-booting-networking"></span> &lt;!-- legacy anchor --&gt;</p>
+<p>The boot process should have brought up networking (check <code>ip a</code>). Networking is necessary for the installer, since it will download lots of stuff (such as source tarballs or Nixpkgs channel binaries). It's best if you have a DHCP server on your network. Otherwise configure networking manually using <code>ip</code>.</p>
+<p>You can configure the network, Wi-Fi included, through NetworkManager. Using the <code>nmtui</code> program, you can do so even in a non-graphical session. If you prefer to configure the network manually, disable NetworkManager with <code>systemctl stop NetworkManager</code>.</p>
+<p>If you would like to continue the installation from a different machine you can use activated SSH daemon. You need to copy your ssh key to either <code>/home/nixos/.ssh/authorized_keys</code> or <code>/root/.ssh/authorized_keys</code> (Tip: For installers with a modifiable filesystem such as the sd-card installer image a key can be manually placed by mounting the image on a different machine). Alternatively you must set a password for either <code>root</code> or <code>nixos</code> with <code>passwd</code> to be able to login.</p>
+<h3 id="sec-installation-manual-partitioning">Partitioning and formatting</h3>
+<p><span id="sec-installation-partitioning"></span> &lt;!-- legacy anchor --&gt;</p>
+<p>The NixOS installer doesn't do any partitioning or formatting, so you need to do that yourself.</p>
+<p>The NixOS installer ships with multiple partitioning tools. The examples below use <code>parted</code>, but also provides <code>fdisk</code>, <code>gdisk</code>, <code>cfdisk</code>, and <code>cgdisk</code>.</p>
+<p>Use the command 'lsblk' to find the name of your 'disk' device.</p>
+<p>The recommended partition scheme differs depending if the computer uses <em>Legacy Boot</em> or <em>UEFI</em>.</p>
+<h4 id="sec-installation-manual-partitioning-UEFI">UEFI (GPT)</h4>
+<p><span id="sec-installation-partitioning-UEFI"></span> &lt;!-- legacy anchor --&gt;</p>
+<p>Here's an example partition scheme for UEFI, using <code>/dev/sda</code> as the device.</p>
+<div class="note"><p><strong>Note</strong></p><p>You can safely ignore <code>parted</code>'s informational message about needing to update /etc/fstab.</p></div>
+<ol><li><p>Create a <em>GPT</em> partition table.</p>
+<pre><code># parted /dev/sda -- mklabel gpt</code></pre></li><li><p>Add the <em>root</em> partition. This will fill the disk except for the end part, where the swap will live, and the space left in front (512MiB) which will be used by the boot partition.</p>
+<pre><code># parted /dev/sda -- mkpart root ext4 512MB -8GB</code></pre></li><li><p>Next, add a <em>swap</em> partition. The size required will vary according to needs, here a 8GB one is created.</p>
+<pre><code># parted /dev/sda -- mkpart swap linux-swap -8GB 100%</code></pre>
+<div class="note"><p><strong>Note</strong></p><p>The swap partition size rules are no different than for other Linux distributions.</p></div></li><li><p>Finally, the <em>boot</em> partition. NixOS by default uses the ESP (EFI system partition) as its <em>/boot</em> partition. It uses the initially reserved 512MiB at the start of the disk.</p>
+<pre><code># parted /dev/sda -- mkpart ESP fat32 1MB 512MB
+# parted /dev/sda -- set 3 esp on</code></pre>
+<div class="note"><p><strong>Note</strong></p><p>In case you decided to not create a swap partition, replace <code>3</code> by <code>2</code>. To be sure of the id number of ESP, run <code>parted --list</code>.</p></div></li></ol>
+<p>Once complete, you can follow with <a href="#sec-installation-manual-partitioning-formatting">Formatting</a>.</p>
+<h4 id="sec-installation-manual-partitioning-MBR">Legacy Boot (MBR)</h4>
+<p><span id="sec-installation-partitioning-MBR"></span> &lt;!-- legacy anchor --&gt;</p>
+<p>Here's an example partition scheme for Legacy Boot, using <code>/dev/sda</code> as the device.</p>
+<div class="note"><p><strong>Note</strong></p><p>You can safely ignore <code>parted</code>'s informational message about needing to update /etc/fstab.</p></div>
+<ol><li><p>Create a <em>MBR</em> partition table.</p>
+<pre><code># parted /dev/sda -- mklabel msdos</code></pre></li><li><p>Add the <em>root</em> partition. This will fill the disk except for the end part, where the swap will live.</p>
+<pre><code># parted /dev/sda -- mkpart primary 1MB -8GB</code></pre></li><li><p>Set the root partition's boot flag to on. This allows the disk to be booted from.</p>
+<pre><code># parted /dev/sda -- set 1 boot on</code></pre></li><li><p>Finally, add a <em>swap</em> partition. The size required will vary according to needs, here a 8GB one is created.</p>
+<pre><code># parted /dev/sda -- mkpart primary linux-swap -8GB 100%</code></pre>
+<div class="note"><p><strong>Note</strong></p><p>The swap partition size rules are no different than for other Linux distributions.</p></div></li></ol>
+<p>Once complete, you can follow with <a href="#sec-installation-manual-partitioning-formatting">Formatting</a>.</p>
+<h4 id="sec-installation-manual-partitioning-formatting">Formatting</h4>
+<p><span id="sec-installation-partitioning-formatting"></span> &lt;!-- legacy anchor --&gt;</p>
+<div class="note"><p><strong>Note</strong></p><p>If you want to create LVM volumes, encrypted filesystem, or RAID devices, do it now before formatting.</p>
+<ul><li><p>For creating LVM volumes, the LVM commands, e.g., <code>pvcreate</code>, <code>vgcreate</code>, and <code>lvcreate</code>.</p></li><li><p>For creating an encrypted filesystem for your <em>root</em> partition see <a href="luks-file-systems.html#sec-luks-file-systems">LUKS encryption</a>.</p></li><li><p>For creating software RAID devices, use <code>mdadm</code>.</p></li></ul></div>
+<p>Use the following commands:</p>
+<ul><li><p>For creating an ext4 partition:</p>
+<pre><code># mkfs.ext4 -L nixos -i 8192 /dev/sda1</code></pre>
+<p>This creates an ext4 partition at <code>/dev/sda1</code>, adds the label "nixos" and <code>-i</code> configures our recommended bytes-per-inode ratio.</p>
+<div class="note"><p><strong>Note</strong></p><p>Nix stores contain a large amount of small files which may exhaust the default ext4 inode allocation. The recommended lower bytes-per-inode ratio costs roughly 1.6% of usable space but doubles the number of inodes, allowing the partition to store twice as many files.</p></div></li><li><p>For creating swap partitions:</p>
+<pre><code># mkswap -L swap /dev/sda2</code></pre>
+<p>Again <code>-L</code> is used to add the "swap" Label to the partition.</p></li><li><p><strong>UEFI systems</strong>:</p>
+<p>For creating boot partitions:</p>
+<pre><code># mkfs.fat -F 32 -n boot /dev/sda3</code></pre>
+<p>The <code>-F 32</code> flag selects the FAT32 filesystem and <code>-n</code> assigns the "boot" label to the partition.</p></li></ul>
+<h3 id="sec-installation-manual-installing">Installing</h3>
+<p><span id="sec-installation-installing"></span> &lt;!-- legacy anchor --&gt;</p>
+<ol><li><p>Mount the target file system on which NixOS should be installed on <code>/mnt</code>, e.g.</p>
+<pre><code># mount /dev/disk/by-label/nixos /mnt</code></pre></li><li><p><strong>UEFI systems</strong></p>
+<p>Mount the boot file system on <code>/mnt/boot</code>, e.g.</p>
+<pre><code># mkdir -p /mnt/boot
+# mount -o umask=077 /dev/disk/by-label/boot /mnt/boot</code></pre></li><li><p>If your machine has a limited amount of memory, you may want to activate swap devices now (<code>swapon device</code>). The installer (or rather, the build actions that it may spawn) may need quite a bit of RAM, depending on your configuration.</p>
+<pre><code># swapon /dev/sda2</code></pre></li><li><p>You now need to create a file <code>/mnt/etc/nixos/configuration.nix</code> that specifies the intended configuration of the system. This is because NixOS has a <em>declarative</em> configuration model: you create or edit a description of the desired configuration of your system, and then NixOS takes care of making it happen. The syntax of the NixOS configuration file is described in <a href="configuration-syntax.html#sec-configuration-syntax">Configuration Syntax</a>, while a list of available configuration options appears in <a href="options.html#ch-options">Configuration Options</a>. A minimal example is shown in <a href="#ex-config">Example: NixOS Configuration</a>.</p>
+<p>This command accepts an optional <code>--flake</code> option, to also generate a <code>flake.nix</code> file, if you want to set up a flake-based configuration.</p>
+<p>The command <code>nixos-generate-config</code> can generate an initial configuration file for you:</p>
+<pre><code># nixos-generate-config --root /mnt</code></pre>
+<p>You should then edit <code>/mnt/etc/nixos/configuration.nix</code> to suit your needs:</p>
+<pre><code># nano /mnt/etc/nixos/configuration.nix</code></pre>
+<p>If you're using the graphical ISO image, other editors may be available (such as <code>vim</code>). If you have network access, you can also install other editors -- for instance, you can install Emacs by running <code>nix-env -f '&lt;nixpkgs&gt;' -iA emacs</code>.</p>
+<ul><li><p><strong>BIOS systems</strong></p>
+<p>You <em>must</em> set the option <code>boot.loader.grub.device</code> to specify on which disk the GRUB boot loader is to be installed. Without it, NixOS cannot boot.</p>
+<p>If there are other operating systems running on the machine before installing NixOS, the <code>boot.loader.grub.useOSProber</code> option can be set to <code>true</code> to automatically add them to the grub menu.</p></li><li><p><strong>UEFI systems</strong></p>
+<p>You must select a boot-loader, either systemd-boot or GRUB. The recommended option is systemd-boot: set the option <code>boot.loader.systemd-boot.enable</code> to <code>true</code>. <code>nixos-generate-config</code> should do this automatically for new configurations when booted in UEFI mode.</p>
+<p>You may want to look at the options starting with <code>boot.loader.efi</code> and <code>boot.loader.systemd-boot</code> as well.</p>
+<p>If you want to use GRUB, set <code>boot.loader.grub.device</code> to <code>nodev</code> and <code>boot.loader.grub.efiSupport</code> to <code>true</code>.</p>
+<p>With systemd-boot, you should not need any special configuration to detect other installed systems. With GRUB, set <code>boot.loader.grub.useOSProber</code> to <code>true</code>, but this will only detect windows partitions, not other Linux distributions. If you dual boot another Linux distribution, use systemd-boot instead.</p></li></ul>
+<p>If you need to configure networking for your machine the configuration options are described in <a href="networking.html#sec-networking">Networking</a>. In particular, while wifi is supported on the installation image, it is not enabled by default in the configuration generated by <code>nixos-generate-config</code>.</p>
+<p>Another critical option is <code>fileSystems</code>, specifying the file systems that need to be mounted by NixOS. However, you typically don't need to set it yourself, because <code>nixos-generate-config</code> sets it automatically in <code>/mnt/etc/nixos/hardware-configuration.nix</code> from your currently mounted file systems. (The configuration file <code>hardware-configuration.nix</code> is included from <code>configuration.nix</code> and will be overwritten by future invocations of <code>nixos-generate-config</code>; thus, you generally should not modify it.) Additionally, you may want to look at Hardware configuration for known-hardware (<span class="url">https://github.com/NixOS/nixos-hardware</span>) at this point or after installation.</p>
+<div class="note"><p><strong>Note</strong></p><p>Depending on your hardware configuration or type of file system, you may need to set the option <code>boot.initrd.kernelModules</code> to include the kernel modules that are necessary for mounting the root file system, otherwise the installed system will not be able to boot. (If this happens, boot from the installation media again, mount the target file system on <code>/mnt</code>, fix <code>/mnt/etc/nixos/configuration.nix</code> and rerun <code>nixos-install</code>.) In most cases, <code>nixos-generate-config</code> will figure out the required modules.</p></div></li><li><p>Do the installation:</p>
+<pre><code># nixos-install</code></pre>
+<p>This will install your system based on the configuration you provided. If anything fails due to a configuration problem or any other issue (such as a network outage while downloading binaries from the NixOS binary cache), you can re-run <code>nixos-install</code> after fixing your <code>configuration.nix</code>.</p>
+<p>If you opted for a flake-based configuration, you will need to pass the <code>--flake</code> here as well and specify the name of the configuration as used in the <code>flake.nix</code> file. For the default generated flake, this is <code>nixos</code>.</p>
+<pre><code># nixos-install --flake 'path/to/flake.nix#nixos'</code></pre>
+<p>As the last step, <code>nixos-install</code> will ask you to set the password for the <code>root</code> user, e.g.</p>
+<pre><code>setting root password...
+New password: ***
+Retype new password: ***</code></pre>
+<p>If you have a user account declared in your <code>configuration.nix</code> and plan to log in using this user, set a password before rebooting, e.g. for the <code>alice</code> user:</p>
+<pre><code># nixos-enter --root /mnt -c 'passwd alice'</code></pre>
+<div class="note"><p><strong>Note</strong></p><p>For unattended installations, it is possible to use <code>nixos-install --no-root-passwd</code> in order to disable the password prompt entirely.</p></div></li><li><p>If everything went well:</p>
+<pre><code># reboot</code></pre></li><li><p>You should now be able to boot into the installed NixOS. The GRUB boot menu shows a list of <em>available configurations</em> (initially just one). Every time you change the NixOS configuration (see <a href="changing-config.html#sec-changing-config">Changing Configuration</a>), a new item is added to the menu. This allows you to easily roll back to a previous configuration if something goes wrong.</p>
+<p>Use your declared user account to log in. If you didn’t declare one, you should still be able to log in using the <code>root</code> user.</p>
+<div class="note"><p><strong>Note</strong></p><p>Some graphical display managers such as SDDM do not allow <code>root</code> login by default, so you might need to switch to TTY. Refer to <a href="user-mgmt.html#sec-user-management">User Management</a> for details on declaring user accounts.</p></div>
+<p>You may also want to install some software. This will be covered in <a href="package-management.html#sec-package-management">Package Management</a>.</p></li></ol>
+<h3 id="sec-installation-manual-summary">Installation summary</h3>
+<p><span id="sec-installation-summary"></span> &lt;!-- legacy anchor --&gt;</p>
+<p>To summarise, <a href="#ex-install-sequence">Example: Commands for Installing NixOS on <code>/dev/sda</code></a> shows a typical sequence of commands for installing NixOS on an empty hard drive (here <code>/dev/sda</code>). <a href="#ex-config">Example: NixOS Configuration</a> shows a corresponding configuration Nix expression.</p>
+<div class="note" id="ex-partition-scheme-MBR"><p><strong>Example</strong></p><h3 id="example-partition-schemes-for-nixos-on-dev-sda-mbr">Example partition schemes for NixOS on <code>/dev/sda</code> (MBR)</h3>
+<pre><code># parted /dev/sda -- mklabel msdos
+# parted /dev/sda -- mkpart primary 1MB -8GB
+# parted /dev/sda -- mkpart primary linux-swap -8GB 100%</code></pre></div>
+<div class="note" id="ex-partition-scheme-UEFI"><p><strong>Example</strong></p><h3 id="example-partition-schemes-for-nixos-on-dev-sda-uefi">Example partition schemes for NixOS on <code>/dev/sda</code> (UEFI)</h3>
+<pre><code># parted /dev/sda -- mklabel gpt
+# parted /dev/sda -- mkpart root ext4 512MB -8GB
+# parted /dev/sda -- mkpart swap linux-swap -8GB 100%
+# parted /dev/sda -- mkpart ESP fat32 1MB 512MB
+# parted /dev/sda -- set 3 esp on</code></pre></div>
+<div class="note" id="ex-install-sequence"><p><strong>Example</strong></p><h3 id="commands-for-installing-nixos-on-dev-sda">Commands for Installing NixOS on <code>/dev/sda</code></h3>
+<p>With a partitioned disk.</p>
+<pre><code># mkfs.ext4 -L nixos -i 8192 /dev/sda1
+# mkswap -L swap /dev/sda2
+# swapon /dev/sda2
+# mkfs.fat -F 32 -n boot /dev/sda3        # (for UEFI systems only)
+# mount /dev/disk/by-label/nixos /mnt
+# mkdir -p /mnt/boot                      # (for UEFI systems only)
+# mount -o umask=077 /dev/disk/by-label/boot /mnt/boot # (for UEFI systems only)
+# nixos-generate-config --root /mnt
+# nano /mnt/etc/nixos/configuration.nix
+# nixos-install
+# reboot</code></pre></div>
+<div class="note" id="ex-config"><p><strong>Example</strong></p><h3 id="example-nixos-configuration">Example: NixOS Configuration</h3>
+<pre><code>{ config, pkgs, ... }: {
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
+  ];
+
+  boot.loader.grub.device = "/dev/sda";   # (for BIOS systems only)
+  boot.loader.systemd-boot.enable = true; # (for UEFI systems only)
+
+  # Note: setting fileSystems is generally not
+  # necessary, since nixos-generate-config figures them out
+  # automatically in hardware-configuration.nix.
+  #fileSystems."/".device = "/dev/disk/by-label/nixos";
+
+  # Enable the OpenSSH server.
+  services.sshd.enable = true;
+}</code></pre></div>
+<h2 id="sec-installation-additional-notes">Additional installation notes</h2>
+<nav class="pager"><a href="obtaining.html">← Obtaining NixOS</a><a href="installing-usb.html">Booting from a USB flash drive →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

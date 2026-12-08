@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Wireless Networks</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="firewall.html">← previous</a><a href="ad-hoc-network-config.html">next →</a></header>
+<main>
+<h1 id="sec-wireless">Wireless Networks</h1>
+<ul class="toc"><li><a href="#sec-wireless-declarative">Declarative configuration</a></li><li><a href="#sec-wireless-imperative">Imperative configuration</a></li><li><a href="#sec-wireless-enterprise">Enterprise networks</a></li></ul>
+<p>For a desktop installation using NetworkManager (e.g., GNOME or KDE), you should make sure the user is in the <code>networkmanager</code> group and you can just configure wireless networks from the Settings app. It is also possible to declare (some) wireless networks from the NixOS configuration with <code>networking.networkmanager.ensureProfiles.profiles</code>.</p>
+<p>Alternatively, without NetworkManager, you can configure wireless networks using wpa_supplicant by setting</p>
+<pre><code>{ networking.wireless.enable = true; }</code></pre>
+<p>By default, wpa_supplicant will manage the first wireless interface that becomes available. It is however recommended to set the desired interface name with <code>networking.wireless.interfaces</code>, as it is more reliable.</p>
+<p>If multiple interfaces are set, NixOS will create a separate systemd service for each one of them, for example:</p>
+<pre><code>{
+  networking.wireless.interfaces = [
+    "wlan0"
+    "wlan1"
+  ];
+}</code></pre>
+<p>results in <code>wpa_supplicant-wlan0.service</code> and <code>wpa_supplicant-wlan1.service</code>.</p>
+<h2 id="sec-wireless-declarative">Declarative configuration</h2>
+<p>NixOS lets you specify networks declaratively:</p>
+<pre><code>{
+  networking.wireless.networks = {
+    # SSID with no spaces or special characters
+    echelon = {
+      psk = "abcdefgh";
+    };
+    # SSID with spaces and/or special characters
+    "echelon's AP" = {
+      psk = "ijklmnop";
+    };
+    # Hidden SSID
+    echelon = {
+      hidden = true;
+      psk = "qrstuvwx";
+    };
+    free.wifi = { }; # Public wireless network
+  };
+}</code></pre>
+<p>If the network is using WPA2, the pre-shared key (PSK) can be also specified with the <code>pskRaw</code> option as 64 hexadecimal digits. This is useful to both obfuscate passwords and make the connection slightly faster, as the key doesn't need to be derived every time.</p>
+<p>The <code>pskRaw</code> values can be calculated using the <code>wpa_passphrase</code> tool:</p>
+<pre><code>$ wpa_passphrase ESSID PSK
+network={
+        ssid="echelon"
+        #psk="abcdefgh"
+        psk=dca6d6ed41f4ab5a984c9f55f6f66d4efdc720ebf66959810f4329bb391c5435
+}</code></pre>
+<pre><code>{
+  networking.wireless.networks.echelon = {
+    pskRaw = "dca6d6ed41f4ab5a984c9f55f6f66d4efdc720ebf66959810f4329bb391c5435";
+  };
+}</code></pre>
+<p>Other wpa_supplicant configuration can be set using the <code>extraConfig</code> option, either globally or per-network. For example:</p>
+<pre><code>{
+  networking.wireless.extraConfig = ''
+    # Enable MAC address randomization by default
+    mac_addr=1
+  '';
+  networking.wireless.networks.home = {
+    psk = "abcdefgh";
+    extraConfig = ''
+      # Use the real MAC address at home
+      mac_addr=0
+    '';
+  };
+}</code></pre>
+<div class="note"><p><strong>Note</strong></p><p>The generated wpa_supplicant configuration file is linked to <code>/etc/wpa_supplicant/nixos.conf</code> for easier inspection.</p></div>
+<p>Be aware that in the previous examples the keys would be written to the Nix store in plain text and readable to every local user. It is recommended to specify secrets (PSKs, passwords, etc.) in a safe way using <code>networking.wireless.secretsFile</code> and the <code>ext:</code> syntax. For example:</p>
+<pre><code>{
+  networking.wireless.secretsFile = "/run/secrets/wireless.conf";
+  networking.wireless.networks = {
+    home = {
+      pskRaw = "ext:psk_home";
+    };
+    work.auth = ''
+      eap=PEAP
+      identity="my-user@example.com"
+      password=ext:pass_work
+    '';
+  };
+}</code></pre>
+<p>where <code>/run/secrets/wireless.conf</code> contains</p>
+<pre><code>psk_home=mypassword
+pass_work=myworkpassword</code></pre>
+<div class="note"><p><strong>Note</strong></p><p>The secrets file should be owned and placed in a location accessible (only) by the <code>wpa_supplicant</code> user. Only certain fields support the <code>ext:</code> syntax, for example <code>psk</code>, <code>sae_password</code> and <code>password</code>, but not <code>ssid</code>.</p></div>
+<h2 id="sec-wireless-imperative">Imperative configuration</h2>
+<p>It can be useful to add a new network without rebuilding the NixOS configuration, particularly if you don't yet have Internet access. Setting <code>networking.wireless.userControlled</code> to <code>true</code> will allow users of the <code>wpa_supplicant</code> group to configure wpa_supplicant imperatively.</p>
+<p>For example, using <code>wpa_cli</code> you can add a new network and connect to it as:</p>
+<pre><code># wpa_cli
+Selected interface 'wlan0'
+
+Interactive mode
+
+&gt; add_network
+10
+&gt; set_network 10 ssid "echelon"
+OK
+&gt; set_network 10 psk "abcdefgh"
+OK
+&gt; select_network 10
+OK</code></pre>
+<p>Note that these changes will be lost when wpa_supplicant is restarted. To make them persistent, the option <code>networking.wireless.allowAuxiliaryImperativeNetworks</code> can be set, which allows to use the <code>save</code> command in <code>wpa_cli</code>, or even directly editing the file <code>/etc/wpa_supplicant/imperative.conf</code>.</p>
+<div class="note"><p><strong>Note</strong></p><p>Remember that after manually editing <code>imperative.conf</code> the wpa_supplicant daemon needs to be restarted:</p>
+<pre><code># systemctl restart wpa_supplicant.service</code></pre>
+<p>or</p>
+<pre><code># systemctl restart wpa_supplicant-&lt;interface&gt;.service</code></pre>
+<p>if <code>networking.wireless.interfaces</code> has been set.</p></div>
+<h2 id="sec-wireless-enterprise">Enterprise networks</h2>
+<p>Networks with more sophisticated authentication protocols can be configured using the free-form <code>auth</code> option, for example:</p>
+<pre><code>{
+  networking.wireless.networks = {
+    eduroam.auth = ''
+      key_mgmt=WPA-EAP
+      eap=PEAP
+      identity="alice.smith@example.com"
+      password="veryLongPassword$!3"
+      ca_cert="/etc/wpa_supplicant/eduroam.pem"
+    '';
+  };
+}</code></pre>
+<p>For examples and a list of available options, see the wpa_supplicant.conf(5) (<span class="url">man:wpa_supplicant.conf(5</span>)) man page.</p>
+<div class="note"><p><strong>Warning</strong></p><p>By default, security hardening measures that limit access to files, devices and network capabilities are applied to the wpa_supplicant daemon.</p>
+<p>Certificates and other files supplied here need to be readable by the <code>wpa_supplicant</code> user; it is therefore recommended to store them in the <code>/etc/wpa_supplicant</code> directory.</p>
+<p>With <code>networking.wireless.pkcs11.enable</code>, the default tpm2-pkcs11 database directory <code>/etc/tpm2_pkcs11</code> is available inside the sandbox. A database in another location must be added explicitly:</p>
+<pre><code>{ systemd.services.wpa_supplicant.serviceConfig.BindPaths = [ "/var/lib/tpm2_pkcs11" ]; }</code></pre>
+<p>If your network authentication protocol requires other access that cannot be granted explicitly, you may have to disable security hardening with</p>
+<pre><code>{ networking.wireless.enableHardening = false; }</code></pre>
+<p>This setting also applies to networks configured from NetworkManager, unless the WiFi backend in use is not wpa_supplicant.</p></div>
+<nav class="pager"><a href="firewall.html">← Firewall</a><a href="ad-hoc-network-config.html">Ad-Hoc Configuration →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

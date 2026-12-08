@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Imperative Container Management</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="containers.html">← previous</a><a href="declarative-containers.html">next →</a></header>
+<main>
+<h1 id="sec-imperative-containers">Imperative Container Management</h1>
+
+<p>We'll cover imperative container management using <code>nixos-container</code> first. Be aware that container management is currently only possible as <code>root</code>, and that you need to enable <code>boot.enableContainers</code> explicitly.</p>
+<p>You create a container with identifier <code>foo</code> as follows:</p>
+<pre><code># nixos-container create foo</code></pre>
+<p>This creates the container's root directory in <code>/var/lib/nixos-containers/foo</code> and a small configuration file in <code>/etc/nixos-containers/foo.conf</code>. It also builds the container's initial system configuration and stores it in <code>/nix/var/nix/profiles/per-container/foo/system</code>. You can modify the initial configuration of the container on the command line. For instance, to create a container that has <code>sshd</code> running, with the given public key for <code>root</code>:</p>
+<pre><code># nixos-container create foo --config '
+  services.openssh.enable = true;
+  users.users.root.openssh.authorizedKeys.keys = ["ssh-dss AAAAB3N…"];
+'</code></pre>
+<p>By default the next free address in the <code>10.233.0.0/16</code> subnet will be chosen as container IP. This behavior can be altered by setting <code>--host-address</code> and <code>--local-address</code>:</p>
+<pre><code># nixos-container create test --config-file test-container.nix \
+    --local-address 10.235.1.2 --host-address 10.235.1.1</code></pre>
+<p>Creating a container does not start it. To start the container, run:</p>
+<pre><code># nixos-container start foo</code></pre>
+<p>This command will return as soon as the container has booted and has reached <code>multi-user.target</code>. On the host, the container runs within a systemd unit called <code>container@container-name.service</code>. Thus, if something went wrong, you can get status info using <code>systemctl</code>:</p>
+<pre><code># systemctl status container@foo</code></pre>
+<p>If the container has started successfully, you can log in as root using the <code>root-login</code> operation:</p>
+<pre><code># nixos-container root-login foo
+[root@foo:~]#</code></pre>
+<p>Note that only root on the host can do this (since there is no authentication). You can also get a regular login prompt using the <code>login</code> operation, which is available to all users on the host:</p>
+<pre><code># nixos-container login foo
+foo login: alice
+Password: ***</code></pre>
+<p>With <code>nixos-container run</code>, you can execute arbitrary commands in the container:</p>
+<pre><code># nixos-container run foo -- uname -a
+Linux foo 3.4.82 #1-NixOS SMP Thu Mar 20 14:44:05 UTC 2014 x86_64 GNU/Linux</code></pre>
+<p>There are several ways to change the configuration of the container. First, on the host, you can edit <code>/var/lib/nixos-containers/foo/etc/nixos/configuration.nix</code>, and run</p>
+<pre><code># nixos-container update foo</code></pre>
+<p>This will build and activate the new configuration. You can also specify a new configuration on the command line:</p>
+<pre><code># nixos-container update foo --config '
+  services.httpd.enable = true;
+  services.httpd.adminAddr = "foo@example.org";
+  networking.firewall.allowedTCPPorts = [ 80 ];
+'
+
+# curl http://$(nixos-container show-ip foo)/
+&lt;!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN"&gt;…</code></pre>
+<p>However, note that this will overwrite the container's <code>/etc/nixos/configuration.nix</code>.</p>
+<p>Alternatively, you can change the configuration from within the container itself by running <code>nixos-rebuild switch</code> inside the container. Note that the container by default does not have a copy of the NixOS channel, so you should run <code>nix-channel --update</code> first.</p>
+<p>Containers can be stopped and started using <code>nixos-container stop</code> and <code>nixos-container start</code>, respectively, or by using <code>systemctl</code> on the container's service unit. To destroy a container, including its file system, do</p>
+<pre><code># nixos-container destroy foo</code></pre>
+<nav class="pager"><a href="containers.html">← Container Management</a><a href="declarative-containers.html">Declarative Container Specification →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

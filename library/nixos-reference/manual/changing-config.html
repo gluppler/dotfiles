@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Changing the Configuration</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="installing-behind-a-proxy.html">← previous</a><a href="upgrading.html">next →</a></header>
+<main>
+<h1 id="sec-changing-config">Changing the Configuration</h1>
+
+<p>The file <code>/etc/nixos/configuration.nix</code> contains the current configuration of your machine. Whenever you've <a href="guides.html#ch-configuration">changed something</a> in that file, you should do</p>
+<pre><code># nixos-rebuild switch</code></pre>
+<p>to build the new configuration, make it the default configuration for booting, and try to realise the configuration in the running system (e.g., by restarting system services).</p>
+<div class="note"><p><strong>Warning</strong></p><p>This command doesn't start/stop user services automatically. <code>nixos-rebuild</code> only runs a <code>daemon-reload</code> for each user with running user services.</p></div>
+<div class="note"><p><strong>Warning</strong></p><p>These commands must be executed as root, so you should either run them from a root shell or by prefixing them with <code>sudo -i</code>.</p></div>
+<p>You can also do</p>
+<pre><code># nixos-rebuild test</code></pre>
+<p>to build the configuration and switch the running system to it, but without making it the boot default. So if (say) the configuration locks up your machine, you can just reboot to get back to a working configuration.</p>
+<p>There is also</p>
+<pre><code># nixos-rebuild boot</code></pre>
+<p>to build the configuration and make it the boot default, but not switch to it now (so it will only take effect after the next reboot).</p>
+<p>You can make your configuration show up in a different submenu of the GRUB 2 boot screen by giving it a different <em>profile name</em>, e.g.</p>
+<pre><code># nixos-rebuild switch -p test</code></pre>
+<p>which causes the new configuration (and previous ones created using <code>-p test</code>) to show up in the GRUB submenu "NixOS - Profile 'test'". This can be useful to separate test configurations from "stable" configurations.</p>
+<p>A repl, or read-eval-print loop, is also available. You can inspect your configuration and use the Nix language with</p>
+<pre><code># nixos-rebuild repl</code></pre>
+<p>Your configuration is loaded into the <code>config</code> variable. Use tab for autocompletion, use the <code>:r</code> command to reload the configuration files. See <code>:?</code> or <code>nix repl</code> in the Nix manual (<span class="url">https://nixos.org/manual/nix/stable/command-ref/new-cli/nix3-repl.html</span>) to learn more.</p>
+<p>Finally, you can do</p>
+<pre><code>$ nixos-rebuild build</code></pre>
+<p>to build the configuration but nothing more. This is useful to see whether everything compiles cleanly.</p>
+<p>If you have a machine that supports hardware virtualisation, you can also test the new configuration in a sandbox by building and running a QEMU <em>virtual machine</em> that contains the desired configuration. Just do</p>
+<pre><code>$ nixos-rebuild build-vm
+$ ./result/bin/run-*-vm</code></pre>
+<p>The VM does not have any data from your host system, so your existing user accounts and home directories will not be available unless you have set <code>mutableUsers = false</code>. Another way is to temporarily add the following to your configuration:</p>
+<pre><code>{ users.users.your-user.initialHashedPassword = "test"; }</code></pre>
+<p><em>Important:</em> delete the $hostname.qcow2 file if you have started the virtual machine at least once without the right users, otherwise the changes will not get picked up. You can forward ports on the host to the guest. For instance, the following will forward host port 2222 to guest port 22 (SSH):</p>
+<pre><code>$ QEMU_NET_OPTS="hostfwd=tcp:127.0.0.1:2222-:22" ./result/bin/run-*-vm</code></pre>
+<p>allowing you to log in via SSH (assuming you have set the appropriate passwords or SSH authorized keys):</p>
+<pre><code>$ ssh -p 2222 localhost</code></pre>
+<p>Such port forwardings connect via the VM's virtual network interface. Thus they cannot connect to ports that are only bound to the VM's loopback interface (<code>127.0.0.1</code>), and the VM's NixOS firewall must be configured to allow these connections.</p>
+<nav class="pager"><a href="installing-behind-a-proxy.html">← Installing behind a proxy</a><a href="upgrading.html">Upgrading NixOS →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

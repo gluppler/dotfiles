@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Emacs</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="livebook.html">← previous</a><a href="display.html">next →</a></header>
+<main>
+<h1 id="module-services-emacs">Emacs</h1>
+<ul class="toc"><li><a href="#module-services-emacs-installing">Installing Emacs</a></li><li><a href="#module-services-emacs-running">Running Emacs as a Service</a></li><li><a href="#module-services-emacs-configuring">Configuring Emacs</a></li></ul>
+<p>&lt;!-- Documentation contributors: Damien Cassou @DamienCassou Thomas Tuegel @ttuegel Rodney Lorrimar @rvl Adam Hoese @adisbladis --&gt;</p>
+<p>Emacs (<span class="url">https://www.gnu.org/software/emacs/</span>) is an extensible, customizable, self-documenting real-time display editor — and more. At its core is an interpreter for Emacs Lisp, a dialect of the Lisp programming language with extensions to support text editing.</p>
+<p>Emacs runs within a graphical desktop environment using the X Window System, but works equally well on a text terminal. Under macOS, a "Mac port" edition is available, which uses Apple's native GUI frameworks.</p>
+<p>Nixpkgs provides a superior environment for running Emacs. It's simple to create custom builds by overriding the default packages. Chaotic collections of Emacs Lisp code and extensions can be brought under control using declarative package management. NixOS even provides a <code>systemd</code> user service for automatically starting the Emacs daemon.</p>
+<h2 id="module-services-emacs-installing">Installing Emacs</h2>
+<p>Emacs can be installed in the normal way for Nix (see <a href="../package-management.html#sec-package-management">Package Management</a>). In addition, a NixOS <em>service</em> can be enabled.</p>
+<h3 id="module-services-emacs-releases">The Different Releases of Emacs</h3>
+<p>Nixpkgs defines several basic Emacs packages. The following are attributes belonging to the <code>pkgs</code> set:</p>
+<p><code>emacs</code> : The latest stable version of Emacs using the GTK 2 (<span class="url">http://www.gtk.org</span>) widget toolkit.</p>
+<p><code>emacs-nox</code> : Emacs built without any dependency on X11 libraries.</p>
+<p><code>emacsMacport</code> : Emacs with the "Mac port" patches, providing a more native look and feel under macOS.</p>
+<p>If those aren't suitable, then the following imitation Emacs editors are also available in Nixpkgs: Zile (<span class="url">https://www.gnu.org/software/zile/</span>), mg (<span class="url">http://homepage.boetes.org/software/mg/</span>), Yi (<span class="url">http://yi-editor.github.io/</span>), jmacs (<span class="url">https://joe-editor.sourceforge.io/</span>).</p>
+<h3 id="module-services-emacs-adding-packages">Adding Packages to Emacs</h3>
+<p>Emacs includes an entire ecosystem of functionality beyond text editing, including a project planner, mail and news reader, debugger interface, calendar, and more.</p>
+<p>Most extensions are gotten with the Emacs packaging system (<code>package.el</code>) from Emacs Lisp Package Archive (ELPA) (<span class="url">https://elpa.gnu.org/</span>), MELPA (<span class="url">https://melpa.org/</span>), MELPA Stable (<span class="url">https://stable.melpa.org/</span>), and Org ELPA (<span class="url">http://orgmode.org/elpa.html</span>). Nixpkgs is regularly updated to mirror all these archives.</p>
+<p>Under NixOS, you can continue to use <code>package-list-packages</code> and <code>package-install</code> to install packages. You can also declare the set of Emacs packages you need using the derivations from Nixpkgs. The rest of this section discusses declarative installation of Emacs packages through nixpkgs.</p>
+<p>The first step to declare the list of packages you want in your Emacs installation is to create a dedicated derivation. This can be done in a dedicated <code>emacs.nix</code> file such as:</p>
+<div class="note" id="ex-emacsNix"><p><strong>Example</strong></p><h3 id="nix-expression-to-build-emacs-with-packages-emacs-nix">Nix expression to build Emacs with packages (<code>emacs.nix</code>)</h3>
+<pre><code>/*
+  This is a nix expression to build Emacs and some Emacs packages I like
+  from source on any distribution where Nix is installed. This will install
+  all the dependencies from the nixpkgs repository and build the binary files
+  without interfering with the host distribution.
+
+  To build the project, type the following from the current directory:
+
+  $ nix-build emacs.nix
+
+  To run the newly compiled executable:
+
+  $ ./result/bin/emacs
+*/
+
+# The first non-comment line in this file indicates that
+# the whole file represents a function.
+{
+  pkgs ? import &lt;nixpkgs&gt; { },
+}:
+
+let
+  # The let expression below defines a myEmacs binding pointing to the
+  # current stable version of Emacs. This binding is here to separate
+  # the choice of the Emacs binary from the specification of the
+  # required packages.
+  myEmacs = pkgs.emacs;
+  # This generates an emacsWithPackages function. It takes a single
+  # argument: a function from a package set to a list of packages
+  # (the packages that will be available in Emacs).
+  emacsWithPackages = (pkgs.emacsPackagesFor myEmacs).emacsWithPackages;
+  # The rest of the file specifies the list of packages to install. In the
+  # example, two packages (magit and zerodark-theme) are taken from
+  # MELPA stable.
+in
+emacsWithPackages (
+  epkgs:
+  (with epkgs.melpaStablePackages; [
+    magit # ; Integrate git &lt;C-x g&gt;
+    zerodark-theme # ; Nicolas' theme
+  ])
+  # Two packages (undo-tree and zoom-frm) are taken from MELPA.
+  ++ (with epkgs.melpaPackages; [
+    undo-tree # ; &lt;C-x u&gt; to show the undo tree
+    zoom-frm # ; increase/decrease font size for all buffers %lt;C-x C-+&gt;
+  ])
+  # Three packages are taken from GNU ELPA.
+  ++ (with epkgs.elpaPackages; [
+    auctex # ; LaTeX mode
+    beacon # ; highlight my cursor when scrolling
+    nameless # ; hide current package name everywhere in elisp code
+  ])
+  # notmuch is taken from a nixpkgs derivation which contains an Emacs mode.
+  ++ [
+    pkgs.notmuch # From main packages set
+  ]
+)</code></pre></div>
+<p>The result of this configuration will be an <code>emacs</code> command which launches Emacs with all of your chosen packages in the <code>load-path</code>.</p>
+<p>You can check that it works by executing this in a terminal:</p>
+<pre><code>$ nix-build emacs.nix
+$ ./result/bin/emacs -q</code></pre>
+<p>and then typing <code>M-x package-initialize</code>. Check that you can use all the packages you want in this Emacs instance. For example, try switching to the zerodark theme through <code>M-x load-theme &lt;RET&gt; zerodark &lt;RET&gt; y</code>.</p>
+<div class="note"><p><strong>Tip</strong></p><p>A few popular extensions worth checking out are: auctex, company, edit-server, flycheck, helm, iedit, magit, multiple-cursors, projectile, and yasnippet.</p></div>
+<p>The list of available packages in the various ELPA repositories can be seen with the following commands:</p>
+<div class="note" id="module-services-emacs-querying-packages"><p><strong>Example</strong></p><h3 id="querying-emacs-packages">Querying Emacs packages</h3>
+<pre><code>nix-env -f "&lt;nixpkgs&gt;" -qaP -A emacs.pkgs.elpaPackages
+nix-env -f "&lt;nixpkgs&gt;" -qaP -A emacs.pkgs.melpaPackages
+nix-env -f "&lt;nixpkgs&gt;" -qaP -A emacs.pkgs.melpaStablePackages
+nix-env -f "&lt;nixpkgs&gt;" -qaP -A emacs.pkgs.orgPackages</code></pre></div>
+<p>If you are on NixOS, you can install this particular Emacs for all users by putting the <code>emacs.nix</code> file in <code>/etc/nixos</code> and adding it to the list of system packages (see <a href="../declarative-packages.html#sec-declarative-package-mgmt">Declarative Package Management</a>). Simply modify your file <code>configuration.nix</code> to make it contain:</p>
+<div class="note" id="module-services-emacs-configuration-nix"><p><strong>Example</strong></p><h3 id="custom-emacs-in-configuration-nix">Custom Emacs in <code>configuration.nix</code></h3>
+<pre><code>{
+  environment.systemPackages = [
+    # [...]
+    (import ./emacs.nix { inherit pkgs; })
+  ];
+}</code></pre></div>
+<p>In this case, the next <code>nixos-rebuild switch</code> will take care of adding your <code>emacs</code> to the <code>PATH</code> environment variable (see <a href="../changing-config.html#sec-changing-config">Changing the Configuration</a>).</p>
+<p>&lt;!-- fixme: i think the following is better done with config.nix https://nixos.org/nixpkgs/manual/#sec-modify-via-packageOverrides --&gt;</p>
+<p>If you are not on NixOS or want to install this particular Emacs only for yourself, you can do so by putting <code>emacs.nix</code> in <code>~/.config/nixpkgs</code> and adding it to your <code>~/.config/nixpkgs/config.nix</code> (see Nixpkgs manual (<span class="url">https://nixos.org/nixpkgs/manual/#sec-modify-via-packageOverrides</span>)):</p>
+<div class="note" id="module-services-emacs-config-nix"><p><strong>Example</strong></p><h3 id="custom-emacs-in-config-nixpkgs-config-nix">Custom Emacs in <code>~/.config/nixpkgs/config.nix</code></h3>
+<pre><code>{
+  packageOverrides =
+    super:
+    let
+      self = super.pkgs;
+    in
+    {
+      myemacs = import ./emacs.nix { pkgs = self; };
+    };
+}</code></pre></div>
+<p>In this case, the next <code>nix-env -f '&lt;nixpkgs&gt;' -iA myemacs</code> will take care of adding your emacs to the <code>PATH</code> environment variable.</p>
+<h3 id="module-services-emacs-advanced">Advanced Emacs Configuration</h3>
+<p>If you want, you can tweak the Emacs package itself from your <code>emacs.nix</code>. For example, if you want to have a GTK 3-based Emacs instead of the default GTK 2-based binary and remove the automatically generated <code>emacs.desktop</code> (useful if you only use <code>emacsclient</code>), you can change your file <code>emacs.nix</code> in this way:</p>
+<div class="note" id="ex-emacsGtk3Nix"><p><strong>Example</strong></p><h3 id="custom-emacs-build">Custom Emacs build</h3>
+<pre><code>{
+  pkgs ? import &lt;nixpkgs&gt; { },
+}:
+let
+  myEmacs =
+    (pkgs.emacs.override {
+      # Use gtk3 instead of the default gtk2
+      withGTK3 = true;
+      withGTK2 = false;
+    }).overrideAttrs
+      (attrs: {
+        # I don't want emacs.desktop file because I only use
+        # emacsclient.
+        postInstall = (attrs.postInstall or "") + ''
+          rm $out/share/applications/emacs.desktop
+        '';
+      });
+in
+[
+  # ...
+]</code></pre></div>
+<p>After building this file as shown in <code>ex-emacsNix</code>, you will get an GTK 3-based Emacs binary pre-loaded with your favorite packages.</p>
+<h2 id="module-services-emacs-running">Running Emacs as a Service</h2>
+<p>NixOS provides an optional <code>systemd</code> service which launches Emacs daemon (<span class="url">https://www.gnu.org/software/emacs/manual/html_node/emacs/Emacs-Server.html</span>) with the user's login session.</p>
+<p><em>Source:</em> <code>modules/services/editors/emacs.nix</code></p>
+<h3 id="module-services-emacs-enabling">Enabling the Service</h3>
+<p>To install and enable the <code>systemd</code> user service for Emacs daemon, add the following to your <code>configuration.nix</code>:</p>
+<pre><code>{ services.emacs.enable = true; }</code></pre>
+<p>The <code>services.emacs.package</code> option allows a custom derivation to be used, for example, one created by <code>emacsWithPackages</code>.</p>
+<p>Ensure that the Emacs server is enabled for your user's Emacs configuration, either by customizing the <code>server-mode</code> variable, or by adding <code>(server-start)</code> to <code>~/.emacs.d/init.el</code>.</p>
+<p>To start the daemon, execute the following:</p>
+<pre><code>$ nixos-rebuild switch  # to activate the new configuration.nix
+$ systemctl --user daemon-reload        # to force systemd reload
+$ systemctl --user start emacs.service  # to start the Emacs daemon</code></pre>
+<p>The server should now be ready to serve Emacs clients.</p>
+<h3 id="module-services-emacs-starting-client">Starting the client</h3>
+<p>Ensure that the Emacs server is enabled, either by customizing the <code>server-mode</code> variable, or by adding <code>(server-start)</code> to <code>~/.emacs</code>.</p>
+<p>To connect to the Emacs daemon, run one of the following:</p>
+<pre><code>emacsclient FILENAME
+emacsclient --create-frame  # opens a new frame (window)
+emacsclient --create-frame --tty  # opens a new frame on the current terminal</code></pre>
+<h3 id="module-services-emacs-editor-variable">Configuring the <code>EDITOR</code> variable</h3>
+<p>&lt;!--&lt;title&gt;<code>emacsclient</code> as the Default Editor&lt;/title&gt;--&gt;</p>
+<p>If <code>services.emacs.defaultEditor</code> is <code>true</code>, the <code>EDITOR</code> variable will be set to a wrapper script which launches <code>emacsclient</code>.</p>
+<p>Any setting of <code>EDITOR</code> in the shell config files will override <code>services.emacs.defaultEditor</code>. To make sure <code>EDITOR</code> refers to the Emacs wrapper script, remove any existing <code>EDITOR</code> assignment from <code>.profile</code>, <code>.bashrc</code>, <code>.zshenv</code> or any other shell config file.</p>
+<p>If you have formed certain bad habits when editing files, these can be corrected with a shell alias to the wrapper script:</p>
+<pre><code>alias vi=$EDITOR</code></pre>
+<h3 id="module-services-emacs-per-user">Per-User Enabling of the Service</h3>
+<p>In general, <code>systemd</code> user services are globally enabled by symlinks in <code>/etc/systemd/user</code>. In the case where Emacs daemon is not wanted for all users, it is possible to install the service but not globally enable it:</p>
+<pre><code>{
+  services.emacs.enable = false;
+  services.emacs.install = true;
+}</code></pre>
+<p>To enable the <code>systemd</code> user service for just the currently logged in user, run:</p>
+<pre><code>systemctl --user enable emacs</code></pre>
+<p>This will add the symlink <code>~/.config/systemd/user/emacs.service</code>.</p>
+<h2 id="module-services-emacs-configuring">Configuring Emacs</h2>
+<p>If you want to only use extension packages from Nixpkgs, you can add <code>(setq package-archives nil)</code> to your init file.</p>
+<p>After the declarative Emacs package configuration has been tested, previously downloaded packages can be cleaned up by removing <code>~/.emacs.d/elpa</code> (do make a backup first, in case you forgot a package).</p>
+<p>&lt;!-- todo: is it worth documenting customizations for server-switch-hook, server-done-hook? --&gt;</p>
+<h3 id="module-services-emacs-major-mode">A Major Mode for Nix Expressions</h3>
+<p>Of interest may be <code>melpaPackages.nix-mode</code>, which provides syntax highlighting for the Nix language. This is particularly convenient if you regularly edit Nix files.</p>
+<h3 id="module-services-emacs-man-pages">Accessing man pages</h3>
+<p>You can use <code>woman</code> to get completion of all available man pages. For example, type <code>M-x woman &lt;RET&gt; nixos-rebuild &lt;RET&gt;.</code></p>
+<nav class="pager"><a href="livebook.html">← Livebook</a><a href="display.html">Customizing display configuration →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

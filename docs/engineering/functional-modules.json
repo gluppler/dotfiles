@@ -343,6 +343,26 @@
       "outputs": []
     },
     {
+      "id": "library-nixos-manual-import",
+      "responsibility": "Imports the complete NixOS manual (MIT, pinned doc-nixos-manual at the flake-pinned nixpkgs revision) into library/nixos-reference/manual/ in Jon's Arm Reference layout: every nav.json page with its includes, every module meta.doc chapter and every release notes section. Converts the nixos-render-docs dialect (admonitions, definition lists, roles, heading ids), verifies the archive hash and resolves every local link.",
+      "interface": "CLI library/nixos-src/build.py [archive] [--check]; Python relist(), deflists(), expand(), module_chapters(), build().",
+      "tests": [
+        "dev/tests/test_nixos_manual_import.py"
+      ],
+      "source": [
+        "library/nixos-src/build.py"
+      ],
+      "dependencies": {
+        "first_party": [
+          "library-notes-builder"
+        ],
+        "upstream": [
+          "python3-stdlib"
+        ]
+      },
+      "outputs": []
+    },
+    {
       "id": "library-content-floor",
       "responsibility": "Decision 0024 gate: fails when a word-counted library page or assembly source loses a word, a page's inline figures or a listing, figure or data file loses a byte, a file disappears or is a link, the floor is missing, invalid or lower than main's, a recorded move (library/content-moves.json, active until main contains it) drops its group's words or bytes, a shelf index has no link back to the library, or a note shelf page lacks Full references. Byte-unit imports are checked by file count and total bytes.",
       "interface": "CLI tools/check_library.py [--root] [--base REV] [--raise-floor] [--init]; Python measure(), compare(), lowered(), raised(), connections(). Data in library/content-floor.json and library/content-moves.json.",

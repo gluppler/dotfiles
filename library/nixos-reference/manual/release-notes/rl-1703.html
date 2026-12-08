@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Release 17.03 ("Gorilla", 2017/03/31)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="rl-1709.html">← previous</a><a href="rl-1609.html">next →</a></header>
+<main>
+<h1 id="sec-release-17.03">Release 17.03 ("Gorilla", 2017/03/31)</h1>
+<ul class="toc"><li><a href="#sec-release-17.03-highlights">Highlights</a></li><li><a href="#sec-release-17.03-new-services">New Services</a></li><li><a href="#sec-release-17.03-incompatibilities">Backward Incompatibilities</a></li><li><a href="#sec-release-17.03-notable-changes">Other Notable Changes</a></li></ul>
+<h2 id="sec-release-17.03-highlights">Highlights</h2>
+<p>In addition to numerous new and upgraded packages, this release has the following highlights:</p>
+<ul><li><p>Nixpkgs is now extensible through overlays. See the Nixpkgs manual (<span class="url">https://nixos.org/nixpkgs/manual/#sec-overlays-install</span>) for more information.</p></li><li><p>This release is based on Glibc 2.25, GCC 5.4.0 and systemd 232. The default Linux kernel is 4.9 and Nix is at 1.11.8.</p></li><li><p>The default desktop environment now is KDE's Plasma 5. KDE 4 has been removed</p></li><li><p>The setuid wrapper functionality now supports setting capabilities.</p></li><li><p>X.org server uses branch 1.19. Due to ABI incompatibilities, <code>ati_unfree</code> keeps forcing 1.17 and <code>amdgpu-pro</code> starts forcing 1.18.</p></li><li><p>Cross compilation has been rewritten. See the nixpkgs manual for details. The most obvious breaking change is that in derivations there is no <code>.nativeDrv</code> nor <code>.crossDrv</code> are now cross by default, not native.</p></li><li><p>The <code>overridePackages</code> function has been rewritten to be replaced by  overlays (<span class="url">https://nixos.org/nixpkgs/manual/#sec-overlays-install</span>)</p></li><li><p>Packages in nixpkgs can be marked as insecure through listed vulnerabilities. See the Nixpkgs manual (<span class="url">https://nixos.org/nixpkgs/manual/#sec-allow-insecure</span>) for more information.</p></li><li><p>PHP now defaults to PHP 7.1</p></li></ul>
+<h2 id="sec-release-17.03-new-services">New Services</h2>
+<p>The following new services were added since the last release:</p>
+<ul><li><p><code>hardware/ckb.nix</code></p></li><li><p><code>hardware/mcelog.nix</code></p></li><li><p><code>hardware/usb-wwan.nix</code></p></li><li><p><code>hardware/video/capture/mwprocapture.nix</code></p></li><li><p><code>programs/adb.nix</code></p></li><li><p><code>programs/chromium.nix</code></p></li><li><p><code>programs/gphoto2.nix</code></p></li><li><p><code>programs/java.nix</code></p></li><li><p><code>programs/mtr.nix</code></p></li><li><p><code>programs/oblogout.nix</code></p></li><li><p><code>programs/vim.nix</code></p></li><li><p><code>programs/wireshark.nix</code></p></li><li><p><code>security/dhparams.nix</code></p></li><li><p><code>services/audio/ympd.nix</code></p></li><li><p><code>services/computing/boinc/client.nix</code></p></li><li><p><code>services/continuous-integration/buildbot/master.nix</code></p></li><li><p><code>services/continuous-integration/buildbot/worker.nix</code></p></li><li><p><code>services/continuous-integration/gitlab-runner.nix</code></p></li><li><p><code>services/databases/riak-cs.nix</code></p></li><li><p><code>services/databases/stanchion.nix</code></p></li><li><p><code>services/desktops/gnome3/gnome-terminal-server.nix</code></p></li><li><p><code>services/editors/infinoted.nix</code></p></li><li><p><code>services/hardware/illum.nix</code></p></li><li><p><code>services/hardware/trezord.nix</code></p></li><li><p><code>services/logging/journalbeat.nix</code></p></li><li><p><code>services/mail/offlineimap.nix</code></p></li><li><p><code>services/mail/postgrey.nix</code></p></li><li><p><code>services/misc/couchpotato.nix</code></p></li><li><p><code>services/misc/docker-registry.nix</code></p></li><li><p><code>services/misc/errbot.nix</code></p></li><li><p><code>services/misc/geoip-updater.nix</code></p></li><li><p><code>services/misc/gogs.nix</code></p></li><li><p><code>services/misc/leaps.nix</code></p></li><li><p><code>services/misc/nix-optimise.nix</code></p></li><li><p><code>services/misc/ssm-agent.nix</code></p></li><li><p><code>services/misc/sssd.nix</code></p></li><li><p><code>services/monitoring/arbtt.nix</code></p></li><li><p><code>services/monitoring/netdata.nix</code></p></li><li><p><code>services/monitoring/prometheus/default.nix</code></p></li><li><p><code>services/monitoring/prometheus/alertmanager.nix</code></p></li><li><p><code>services/monitoring/prometheus/blackbox-exporter.nix</code></p></li><li><p><code>services/monitoring/prometheus/json-exporter.nix</code></p></li><li><p><code>services/monitoring/prometheus/nginx-exporter.nix</code></p></li><li><p><code>services/monitoring/prometheus/node-exporter.nix</code></p></li><li><p><code>services/monitoring/prometheus/snmp-exporter.nix</code></p></li><li><p><code>services/monitoring/prometheus/unifi-exporter.nix</code></p></li><li><p><code>services/monitoring/prometheus/varnish-exporter.nix</code></p></li><li><p><code>services/monitoring/sysstat.nix</code></p></li><li><p><code>services/monitoring/telegraf.nix</code></p></li><li><p><code>services/monitoring/vnstat.nix</code></p></li><li><p><code>services/network-filesystems/cachefilesd.nix</code></p></li><li><p><code>services/network-filesystems/glusterfs.nix</code></p></li><li><p><code>services/network-filesystems/ipfs.nix</code></p></li><li><p><code>services/networking/dante.nix</code></p></li><li><p><code>services/networking/dnscrypt-wrapper.nix</code></p></li><li><p><code>services/networking/fakeroute.nix</code></p></li><li><p><code>services/networking/flannel.nix</code></p></li><li><p><code>services/networking/htpdate.nix</code></p></li><li><p><code>services/networking/miredo.nix</code></p></li><li><p><code>services/networking/nftables.nix</code></p></li><li><p><code>services/networking/powerdns.nix</code></p></li><li><p><code>services/networking/pdns-recursor.nix</code></p></li><li><p><code>services/networking/quagga.nix</code></p></li><li><p><code>services/networking/redsocks.nix</code></p></li><li><p><code>services/networking/wireguard.nix</code></p></li><li><p><code>services/system/cgmanager.nix</code></p></li><li><p><code>services/torrent/opentracker.nix</code></p></li><li><p><code>services/web-apps/atlassian/confluence.nix</code></p></li><li><p><code>services/web-apps/atlassian/crowd.nix</code></p></li><li><p><code>services/web-apps/atlassian/jira.nix</code></p></li><li><p><code>services/web-apps/frab.nix</code></p></li><li><p><code>services/web-apps/nixbot.nix</code></p></li><li><p><code>services/web-apps/selfoss.nix</code></p></li><li><p><code>services/web-apps/quassel-webserver.nix</code></p></li><li><p><code>services/x11/unclutter-xfixes.nix</code></p></li><li><p><code>services/x11/urxvtd.nix</code></p></li><li><p><code>system/boot/systemd-nspawn.nix</code></p></li><li><p><code>virtualisation/ecs-agent.nix</code></p></li><li><p><code>virtualisation/lxcfs.nix</code></p></li><li><p><code>virtualisation/openstack/keystone.nix</code></p></li><li><p><code>virtualisation/openstack/glance.nix</code></p></li></ul>
+<h2 id="sec-release-17.03-incompatibilities">Backward Incompatibilities</h2>
+<p>When upgrading from a previous release, please be aware of the following incompatible changes:</p>
+<ul><li><p>Derivations have no <code>.nativeDrv</code> nor <code>.crossDrv</code> and are now cross by default, not native.</p></li><li><p><code>stdenv.overrides</code> is now expected to take <code>self</code> and <code>super</code> arguments. See <code>lib.trivial.extends</code> for what those parameters represent.</p></li><li><p><code>ansible</code> now defaults to ansible version 2 as version 1 has been removed due to a serious  vulnerability (<span class="url">https://www.computest.nl/advisories/CT-2017-0109_Ansible.txt</span>) unpatched by upstream.</p></li><li><p><code>gnome</code> alias has been removed along with <code>gtk</code>, <code>gtkmm</code> and several others. Now you need to use versioned attributes, like <code>gnome3</code>.</p></li><li><p>The attribute name of the Radicale daemon has been changed from <code>pythonPackages.radicale</code> to <code>radicale</code>.</p></li><li><p>The <code>stripHash</code> bash function in <code>stdenv</code> changed according to its documentation; it now outputs the stripped name to <code>stdout</code> instead of putting it in the variable <code>strippedName</code>.</p></li><li><p>PHP now scans for extra configuration .ini files in /etc/php.d instead of /etc. This prevents accidentally loading non-PHP .ini files that may be in /etc.</p></li><li><p>Two lone top-level dict dbs moved into <code>dictdDBs</code>. This affects: <code>dictdWordnet</code> which is now at <code>dictdDBs.wordnet</code> and <code>dictdWiktionary</code> which is now at <code>dictdDBs.wiktionary</code></p></li><li><p>Parsoid service now uses YAML configuration format. <code>service.parsoid.interwikis</code> is now called <code>service.parsoid.wikis</code> and is a list of either API URLs or attribute sets as specified in parsoid's documentation.</p></li><li><p><code>Ntpd</code> was replaced by <code>systemd-timesyncd</code> as the default service to synchronize system time with a remote NTP server. The old behavior can be restored by setting <code>services.ntp.enable</code> to <code>true</code>. Upstream time servers for all NTP implementations are now configured using <code>networking.timeServers</code>.</p></li><li><p><code>service.nylon</code> is now declared using named instances. As an example:</p>
+<pre><code>{
+  services.nylon = {
+    enable = true;
+    acceptInterface = "br0";
+    bindInterface = "tun1";
+    port = 5912;
+  };
+}</code></pre>
+<p>should be replaced with:</p>
+<pre><code>{
+  services.nylon.myvpn = {
+    enable = true;
+    acceptInterface = "br0";
+    bindInterface = "tun1";
+    port = 5912;
+  };
+}</code></pre>
+<p>this enables you to declare a SOCKS proxy for each uplink.</p></li><li><p><code>overridePackages</code> function no longer exists. It is replaced by  overlays (<span class="url">https://nixos.org/nixpkgs/manual/#sec-overlays-install</span>). For example, the following code:</p>
+<pre><code>let
+  pkgs = import &lt;nixpkgs&gt; { };
+in
+pkgs.overridePackages (
+  self: super: {
+    # ...
+  }
+)</code></pre>
+<p>should be replaced by:</p>
+<pre><code>let
+  pkgs = import &lt;nixpkgs&gt; { };
+in
+import pkgs.path {
+  overlays = [
+    (self: super: {
+      # ...
+    })
+  ];
+}</code></pre></li><li><p>Autoloading connection tracking helpers is now disabled by default. This default was also changed in the Linux kernel and is considered insecure if not configured properly in your firewall. If you need connection tracking helpers (i.e. for active FTP) please enable <code>networking.firewall.autoLoadConntrackHelpers</code> and tune <code>networking.firewall.connectionTrackingModules</code> to suit your needs.</p></li><li><p><code>local_recipient_maps</code> is not set to empty value by Postfix service. It's an insecure default as stated by Postfix documentation. Those who want to retain this setting need to set it via <code>services.postfix.extraConfig</code>.</p></li><li><p>Iputils no longer provide ping6 and traceroute6. The functionality of these tools has been integrated into ping and traceroute respectively. To enforce an address family the new flags <code>-4</code> and <code>-6</code> have been added. One notable incompatibility is that specifying an interface (for link-local IPv6 for instance) is no longer done with the <code>-I</code> flag, but by encoding the interface into the address (<code>ping fe80::1%eth0</code>).</p></li><li><p>The socket handling of the <code>services.rmilter</code> module has been fixed and refactored. As rmilter doesn't support binding to more than one socket, the options <code>bindUnixSockets</code> and <code>bindInetSockets</code> have been replaced by <code>services.rmilter.bindSocket.*</code>. The default is still a unix socket in <code>/run/rmilter/rmilter.sock</code>. Refer to the options documentation for more information.</p></li><li><p>The <code>fetch*</code> functions no longer support md5, please use sha256 instead.</p></li><li><p>The dnscrypt-proxy module interface has been streamlined around the <code>extraArgs</code> option. Where possible, legacy option declarations are mapped to <code>extraArgs</code> but will emit warnings. The <code>resolverList</code> has been outright removed: to use an unlisted resolver, use the <code>customResolver</code> option.</p></li><li><p>torbrowser now stores local state under <code>~/.local/share/tor-browser</code> by default. Any browser profile data from the old location, <code>~/.torbrowser4</code>, must be migrated manually.</p></li><li><p>The ihaskell, monetdb, offlineimap and sitecopy services have been removed.</p></li></ul>
+<h2 id="sec-release-17.03-notable-changes">Other Notable Changes</h2>
+<ul><li><p>Module type system have a new extensible option types feature that allow to extend certain types, such as enum, through multiple option declarations of the same option across multiple modules.</p></li><li><p><code>jre</code> now defaults to GTK UI by default. This improves visual consistency and makes Java follow system font style, improving the situation on HighDPI displays. This has a cost of increased closure size; for server and other headless workloads it's recommended to use <code>jre_headless</code>.</p></li><li><p>Python 2.6 interpreter and package set have been removed.</p></li><li><p>The Python 2.7 interpreter does not use modules anymore. Instead, all CPython interpreters now include the whole standard library except for \<code>tkinter\</code>, which is available in the Python package set.</p></li><li><p>Python 2.7, 3.5 and 3.6 are now built deterministically and 3.4 mostly. Minor modifications had to be made to the interpreters in order to generate deterministic bytecode. This has security implications and is relevant for those using Python in a <code>nix-shell</code>. See the Nixpkgs manual for details.</p></li><li><p>The Python package sets now use a fixed-point combinator and the sets are available as attributes of the interpreters.</p></li><li><p>The Python function <code>buildPythonPackage</code> has been improved and can be used to build from Setuptools source, Flit source, and precompiled Wheels.</p></li><li><p>When adding new or updating current Python libraries, the expressions should be put in separate files in <code>pkgs/development/python-modules</code> and called from <code>python-packages.nix</code>.</p></li><li><p>The dnscrypt-proxy service supports synchronizing the list of public resolvers without working DNS resolution. This fixes issues caused by the resolver list becoming outdated. It also improves the viability of DNSCrypt only configurations.</p></li><li><p>Containers using bridged networking no longer lose their connection after changes to the host networking.</p></li><li><p>ZFS supports pool auto scrubbing.</p></li><li><p>The bind DNS utilities (e.g. dig) have been split into their own output and are now also available in <code>pkgs.dnsutils</code> and it is no longer necessary to pull in all of <code>bind</code> to use them.</p></li><li><p>Per-user configuration was moved from <code>~/.nixpkgs</code> to <code>~/.config/nixpkgs</code>. The former is still valid for <code>config.nix</code> for backwards compatibility.</p></li></ul>
+<nav class="pager"><a href="rl-1709.html">← Release 17.09 ("Hummingbird", 2017/09/??)</a><a href="rl-1609.html">Release 16.09 ("Flounder", 2016/09/30) →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>PostgreSQL</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="foundationdb.html">← previous</a><a href="tigerbeetle.html">next →</a></header>
+<main>
+<h1 id="module-postgresql">PostgreSQL</h1>
+<ul class="toc"><li><a href="#module-services-postgres-configuring">Configuring</a></li><li><a href="#module-services-postgres-initializing">Initializing</a></li><li><a href="#module-services-postgres-authentication">Authentication</a></li><li><a href="#module-services-postgres-upgrading">Upgrading</a></li><li><a href="#module-services-postgres-versioning">Versioning and End-of-Life</a></li><li><a href="#module-services-postgres-pg_config"><code>pg_config</code></a></li><li><a href="#module-services-postgres-options">Options</a></li><li><a href="#module-services-postgres-plugins">Plugins</a></li><li><a href="#module-services-postgres-pls">Procedural Languages</a></li><li><a href="#module-services-postgres-jit">JIT (Just-In-Time compilation)</a></li><li><a href="#module-services-postgres-hardening">Service hardening</a></li><li><a href="#module-services-postgresql-target-vs-service"><code>postgresql.service</code> vs <code>postgresql.target</code></a></li><li><a href="#module-services-postgres-upstream-deviation">Notable differences to upstream</a></li></ul>
+<p>&lt;!-- FIXME: render nicely --&gt; &lt;!-- FIXME: source can be added automatically --&gt;</p>
+<p><em>Source:</em> <code>modules/services/databases/postgresql.nix</code></p>
+<p><em>Upstream documentation:</em> <span class="url">https://www.postgresql.org/docs/</span></p>
+<p>&lt;!-- FIXME: more stuff, like maintainer? --&gt;</p>
+<p>PostgreSQL is an advanced, free, relational database. &lt;!-- MORE --&gt;</p>
+<h2 id="module-services-postgres-configuring">Configuring</h2>
+<p>To enable PostgreSQL, add the following to your <code>configuration.nix</code>:</p>
+<pre><code>{
+  services.postgresql.enable = true;
+  services.postgresql.package = pkgs.postgresql_15;
+}</code></pre>
+<p>The default PostgreSQL version is approximately the latest major version available on the NixOS release matching your <code>system.stateVersion</code>. This is because PostgreSQL upgrades require a manual migration process (see below). Hence, upgrades must happen by setting <code>services.postgresql.package</code> explicitly.</p>
+<p>&lt;!-- After running <code>nixos-rebuild</code>, you can verify whether PostgreSQL works by running <code>psql</code>:</p>
+<pre><code>$ psql
+psql (9.2.9)
+Type "help" for help.
+
+alice=&gt;</code></pre>
+<p>--&gt;</p>
+<p>By default, PostgreSQL stores its databases in <code>/var/lib/postgresql/$psqlSchema</code>. You can override this using <code>services.postgresql.dataDir</code>, e.g.</p>
+<pre><code>{ services.postgresql.dataDir = "/data/postgresql"; }</code></pre>
+<h2 id="module-services-postgres-initializing">Initializing</h2>
+<p>As of NixOS 24.05, <code>services.postgresql.ensureUsers.*.ensurePermissions</code> has been removed, after a change to default permissions in PostgreSQL 15 invalidated most of its previous use cases:</p>
+<ul><li>In psql &lt; 15, <code>ALL PRIVILEGES</code> used to include <code>CREATE TABLE</code>, where in psql &gt;= 15 that would be a separate permission</li><li>psql &gt;= 15 instead gives only the database owner create permissions</li><li>Even on psql &lt; 15 (or databases migrated to &gt;= 15), it is recommended to manually assign permissions along these lines
+<ul><li><span class="url">https://www.postgresql.org/docs/release/15.0/</span></li><li><span class="url">https://www.postgresql.org/docs/15/ddl-schemas.html#DDL-SCHEMAS-PRIV</span></li></ul></li></ul>
+<h3 id="module-services-postgres-initializing-ownership">Assigning ownership</h3>
+<p>Usually, the database owner should be a database user of the same name. This can be done with <code>services.postgresql.ensureUsers.*.ensureDBOwnership = true;</code>.</p>
+<p>If the database user name equals the connecting system user name, postgres by default will accept a passwordless connection via unix domain socket. This makes it possible to run many postgres-backed services without creating any database secrets at all.</p>
+<h3 id="module-services-postgres-initializing-extra-permissions">Assigning extra permissions</h3>
+<p>For many cases, it will be enough to have the database user be the owner. Until <code>services.postgresql.ensureUsers.*.ensurePermissions</code> has been re-thought, if more users need access to the database, please use one of the following approaches:</p>
+<p><strong>WARNING:</strong> <code>services.postgresql.initialScript</code> is not recommended for <code>ensurePermissions</code> replacement, as that is <em>only run on first start of PostgreSQL</em>.</p>
+<p><strong>NOTE:</strong> all of these methods may be obsoleted, when <code>ensure*</code> is reworked, but it is expected that they will stay viable for running database migrations.</p>
+<p><strong>NOTE:</strong> please make sure that any added migrations are idempotent (re-runnable).</p>
+<h4 id="module-services-postgres-initializing-extra-permissions-superuser-post-start">in database's setup <code>postStart</code></h4>
+<p><code>ensureUsers</code> is run in <code>postgresql-setup</code>, so this is where <code>postStart</code> must be added to:</p>
+<pre><code>{
+  systemd.services.postgresql-setup.postStart = ''
+    psql service1 -c 'GRANT SELECT ON ALL TABLES IN SCHEMA public TO "extraUser1"'
+    psql service1 -c 'GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO "extraUser1"'
+    # ....
+  '';
+}</code></pre>
+<h4 id="module-services-postgres-initializing-extra-permissions-superuser-oneshot">in intermediate oneshot service</h4>
+<p>Make sure to run this service after <code>postgresql.target</code>, not <code>postgresql.service</code>.</p>
+<p>They differ in two aspects:</p>
+<ul><li><code>postgresql.target</code> includes <code>postgresql-setup</code>, so users managed via <code>ensureUsers</code> are already created.</li><li><code>postgresql.target</code> will wait until PostgreSQL is in read-write mode after restoring from backup, while <code>postgresql.service</code> will already be ready when PostgreSQL is still recovering in read-only mode.</li></ul>
+<p>Both can lead to unexpected errors either during initial database creation or restore, when using <code>postgresql.service</code>.</p>
+<pre><code>{
+  systemd.services."migrate-service1-db1" = {
+    serviceConfig.Type = "oneshot";
+    requiredBy = "service1.service";
+    before = "service1.service";
+    after = "postgresql.target";
+    serviceConfig.User = "postgres";
+    environment.PGPORT = toString services.postgresql.settings.port;
+    path = [ postgresql ];
+    script = ''
+      psql service1 -c 'GRANT SELECT ON ALL TABLES IN SCHEMA public TO "extraUser1"'
+      psql service1 -c 'GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO "extraUser1"'
+      # ....
+    '';
+  };
+}</code></pre>
+<h2 id="module-services-postgres-authentication">Authentication</h2>
+<p>Local connections are made through unix sockets by default and support peer authentication (<span class="url">https://www.postgresql.org/docs/current/auth-peer.html</span>). This allows system users to login with database roles of the same name. For example, the <code>postgres</code> system user is allowed to login with the database role <code>postgres</code>.</p>
+<p>System users and database roles might not always match. In this case, to allow access for a service, you can create a user name map (<span class="url">https://www.postgresql.org/docs/current/auth-username-maps.html</span>) between system roles and an existing database role.</p>
+<h3 id="module-services-postgres-authentication-user-mapping">User Mapping</h3>
+<p>Assume that your app creates a role <code>admin</code> and you want the <code>root</code> user to be able to login with it. You can then use <code>services.postgresql.identMap</code> to define the map and <code>services.postgresql.authentication</code> to enable it:</p>
+<pre><code>{
+  services.postgresql = {
+    identMap = ''
+      admin root admin
+    '';
+    authentication = ''
+      local all admin peer map=admin
+    '';
+  };
+}</code></pre>
+<div class="note"><p><strong>Warning</strong></p><p>To avoid conflicts with other modules, you should never apply a map to <code>all</code> roles. Because PostgreSQL will stop on the first matching line in <code>pg_hba.conf</code>, a line matching all roles would lock out other services. Each module should only manage user maps for the database roles that belong to this module. Best practice is to name the map after the database role it manages to avoid name conflicts.</p></div>
+<h2 id="module-services-postgres-upgrading">Upgrading</h2>
+<div class="note"><p><strong>Note</strong></p><p>The steps below demonstrate how to upgrade from an older version to <code>pkgs.postgresql_15</code>. These instructions are also applicable to other versions.</p></div>
+<p>Major PostgreSQL upgrades require a downtime and a few imperative steps to be called. This is the case because each major version has some internal changes in the databases' state. Because of that, NixOS places the state into <code>/var/lib/postgresql/$psqlSchema</code> where <code>$psqlSchema</code> can be obtained like this:</p>
+<pre><code>$ nix-instantiate --eval -A postgresql_15.psqlSchema
+"15"</code></pre>
+<p>For an upgrade, a script like this can be used to simplify the process:</p>
+<pre><code>{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
+  environment.systemPackages = [
+    (
+      let
+        # XXX specify the postgresql package you'd like to upgrade to.
+        # Do not forget to list the extensions you need.
+        newPostgres = pkgs.postgresql_15.withPackages (pp: [
+          # pp.pl_cron
+        ]);
+        cfg = config.services.postgresql;
+      in
+      pkgs.writeScriptBin "upgrade-pg-cluster" ''
+        set -eux
+        # XXX it's perhaps advisable to stop all services that depend on postgresql
+        systemctl stop postgresql
+
+        export NEWDATA="/var/lib/postgresql/${newPostgres.psqlSchema}"
+        export NEWBIN="${newPostgres}/bin"
+
+        export OLDDATA="${cfg.dataDir}"
+        export OLDBIN="${cfg.finalPackage}/bin"
+
+        install -d -m 0700 -o postgres -g postgres "$NEWDATA"
+        cd "$NEWDATA"
+        sudo -u postgres "$NEWBIN/initdb" -D "$NEWDATA" ${lib.escapeShellArgs cfg.initdbArgs}
+
+        sudo -u postgres "$NEWBIN/pg_upgrade" \
+          --old-datadir "$OLDDATA" --new-datadir "$NEWDATA" \
+          --old-bindir "$OLDBIN" --new-bindir "$NEWBIN" \
+          "$@"
+      ''
+    )
+  ];
+}</code></pre>
+<p>The upgrade process is:</p>
+<ol><li>Add the above to your <code>configuration.nix</code> and rebuild. Alternatively, add that into a separate file and reference it in the <code>imports</code> list.</li><li>Login as root (<code>sudo su -</code>).</li><li>Run <code>upgrade-pg-cluster</code>. This will stop the old postgresql cluster, initialize a new one and migrate the old one to the new one. You may supply arguments like <code>--jobs 4</code> and <code>--link</code> to speedup the migration process. See <span class="url">https://www.postgresql.org/docs/current/pgupgrade.html</span> for details.</li><li>Change the postgresql package in NixOS configuration to the one you were upgrading to via <code>services.postgresql.package</code>. Rebuild NixOS. This should start the new postgres version using the upgraded data directory and all services you stopped during the upgrade.</li><li>After the upgrade it's advisable to analyze the new cluster with the <code>vacuumdb</code> command printed by the upgrades script.</li></ol>
+<h2 id="module-services-postgres-versioning">Versioning and End-of-Life</h2>
+<p>PostgreSQL's versioning policy is described here (<span class="url">https://www.postgresql.org/support/versioning/</span>). TLDR:</p>
+<ul><li>Each major version is supported for 5 years.</li><li>Every three months there will be a new minor release, containing bug and security fixes.</li><li>For critical/security fixes there could be more minor releases in between. This happens <em>very</em> infrequently.</li><li>After five years, a final minor version is released. This usually happens in early November.</li><li>After that a version is considered end-of-life (EOL).</li><li>Around February each year is the first time an EOL-release will not have received regular updates anymore.</li></ul>
+<p>Technically, we'd not want to have EOL'ed packages in a stable NixOS release, which is to be supported until one month after the previous release. Thus, with NixOS' release schedule in May and November, the oldest PostgreSQL version in nixpkgs would have to be supported until December. It could be argued that a soon-to-be-EOL-ed version should thus be removed in May for the .05 release already. But since new security vulnerabilities are first disclosed in February of the following year, we agreed on keeping the oldest PostgreSQL major version around one more cycle in #310580 (<span class="url">https://github.com/NixOS/nixpkgs/pull/310580#discussion_r1597284693</span>).</p>
+<p>Thus, our release workflow is as follows:</p>
+<ul><li>In May, <code>nixpkgs</code> packages the beta release for an upcoming major version. This is packaged for nixos-unstable only and will not be part of any stable NixOS release.</li><li>In September/October the new major version will be released, replacing the beta package in nixos-unstable.</li><li>In November the last minor version for the oldest major will be released.</li><li>Both the current stable .05 release and nixos-unstable should be updated to the latest minor that will usually be released in November.
+<ul><li>This is relevant for people who need to use this major for as long as possible. In that case its desirable to be able to pin nixpkgs to a commit that still has it, at the latest minor available.</li></ul></li><li>In November, before branch-off for the .11 release and after the update to the latest minor, the EOL-ed major will be removed from nixos-unstable.</li></ul>
+<p>This leaves a small gap of a couple of weeks after the latest minor release and the end of our support window for the .05 release, in which there could be an emergency release to other major versions of PostgreSQL - but not the oldest major we have in that branch. In that case: If we can't trivially patch the issue, we will mark the package/version as insecure <strong>immediately</strong>.</p>
+<h2 id="module-services-postgres-pg_config"><code>pg_config</code></h2>
+<p><code>pg_config</code> is not part of the <code>postgresql</code>-package itself. It is available under <code>postgresql_&lt;major&gt;.pg_config</code> and <code>libpq.pg_config</code>. Use the <code>pg_config</code> from the postgresql package you're using in your build.</p>
+<p>Also, <code>pg_config</code> is a shell-script that replicates the behavior of the upstream <code>pg_config</code> and ensures at build-time that the output doesn't change.</p>
+<p>This approach is done for the following reasons:</p>
+<ul><li><p>By using a shell script, cross compilation of extensions is made easier.</p></li><li><p>The separation allowed a massive reduction of the runtime closure's size. Any attempts to move <code>pg_config</code> into <code>$dev</code> resulted in brittle and more complex solutions (see commits <code>0c47767</code> (<span class="url">https://github.com/NixOS/nixpkgs/commit/0c477676412564bd2d5dadc37cf245fe4259f4d9</span>), <code>435f51c</code> (<span class="url">https://github.com/NixOS/nixpkgs/commit/435f51c37faf74375134dfbd7c5a4560da2a9ea7</span>)).</p></li><li><p><code>pg_config</code> is only needed to build extensions or in some exceptions for building client libraries linking to <code>libpq.so</code>. If such a build works without <code>pg_config</code>, this is strictly preferable over adding <code>pg_config</code> to the build environment.</p>
+<p>With the current approach it's now explicit that this is needed.</p></li></ul>
+<h2 id="module-services-postgres-options">Options</h2>
+<p>A complete list of options for the PostgreSQL module may be found here.</p>
+<h2 id="module-services-postgres-plugins">Plugins</h2>
+<p>The collection of plugins for each PostgreSQL version can be accessed with <code>.pkgs</code>. For example, for the <code>pkgs.postgresql_15</code> package, its plugin collection is accessed by <code>pkgs.postgresql_15.pkgs</code>:</p>
+<pre><code>$ nix repl -f '&lt;nixpkgs&gt;'
+
+Loading '&lt;nixpkgs&gt;'...
+Added 10574 variables.
+
+nix-repl&gt; postgresql_15.pkgs.&lt;TAB&gt;&lt;TAB&gt;
+postgresql_15.pkgs.cstore_fdw        postgresql_15.pkgs.pg_repack
+postgresql_15.pkgs.pg_auto_failover  postgresql_15.pkgs.pg_safeupdate
+postgresql_15.pkgs.pg_bigm           postgresql_15.pkgs.pg_similarity
+postgresql_15.pkgs.pg_cron           postgresql_15.pkgs.pg_topn
+postgresql_15.pkgs.pg_hll            postgresql_15.pkgs.pgjwt
+postgresql_15.pkgs.pg_partman        postgresql_15.pkgs.pgroonga
+...</code></pre>
+<p>To add plugins via NixOS configuration, set <code>services.postgresql.extensions</code>:</p>
+<pre><code>{
+  services.postgresql.package = pkgs.postgresql_17;
+  services.postgresql.extensions =
+    ps: with ps; [
+      pg_repack
+      postgis
+    ];
+}</code></pre>
+<p>You can build a custom <code>postgresql-with-plugins</code> (to be used outside of NixOS) using the function <code>.withPackages</code>. For example, creating a custom PostgreSQL package in an overlay can look like this:</p>
+<pre><code>self: super: {
+  postgresql_custom = self.postgresql_17.withPackages (ps: [
+    ps.pg_repack
+    ps.postgis
+  ]);
+}</code></pre>
+<p>Here's a recipe on how to override a particular plugin through an overlay:</p>
+<pre><code>self: super: {
+  postgresql_15 = super.postgresql_15 // {
+    pkgs = super.postgresql_15.pkgs // {
+      pg_repack = super.postgresql_15.pkgs.pg_repack.overrideAttrs (_: {
+        name = "pg_repack-v20181024";
+        src = self.fetchzip {
+          url = "https://github.com/reorg/pg_repack/archive/923fa2f3c709a506e111cc963034bf2fd127aa00.tar.gz";
+          sha256 = "17k6hq9xaax87yz79j773qyigm4fwk8z4zh5cyp6z0sxnwfqxxw5";
+        };
+      });
+    };
+  };
+}</code></pre>
+<p>You can add a custom PostgreSQL extension to an environment by calling <code>postgresqlPackages.callPackage</code> on the derivation. In addition to the correct <code>postgresql</code> package, <code>callPackage</code> will provide additional functions to build those extensions:</p>
+<ul><li><code>postgresqlBuildExtension</code>, extending <code>mkDerivation</code> for C and SQL extensions.</li><li><code>buildPgrxExtension</code>, extending <code>mkDerivation</code> for pgrx (Rust) extensions.</li><li><code>postgresqlTestExtension</code>, a helper to test these extensions on a PostgreSQL instance.</li></ul>
+<p>We can define our extension as such:</p>
+<pre><code># my-extension.nix
+{
+  postgresql,
+  postgresqlBuildExtension,
+  # other regular mkDerivation arguments
+  fetchFromGitHub,
+}:
+postgresqlBuildExtension (finalAttrs: {
+  pname = "myext";
+  # ...
+  src = fetchFromGitHub {
+    # ...
+  };
+  meta = {
+    platforms = postgresql.meta.platforms;
+    # other meta properties
+  };
+})</code></pre>
+<p>We can then build it with <code>callPackage</code>, for instance in a NixOS config:</p>
+<pre><code>{
+  services.postgresql.extensions =
+    ps: with ps; [
+      pg_repack
+      postgis
+      (ps.callPackage ./my-extension.nix { })
+    ];
+}</code></pre>
+<p>Or to include it in a shell environment:</p>
+<pre><code>{
+  postgresql_custom = self.postgresql_17.withPackages (ps: [
+    ps.pg_repack
+    ps.postgis
+    (ps.callPackage ./my-extension.nix { })
+  ]);
+}</code></pre>
+<h2 id="module-services-postgres-pls">Procedural Languages</h2>
+<p>PostgreSQL ships the additional procedural languages PL/Perl, PL/Python and PL/Tcl as extensions. They are packaged as plugins and can be made available in the same way as external extensions:</p>
+<pre><code>{
+  services.postgresql.extensions =
+    ps: with ps; [
+      plperl
+      plpython3
+      pltcl
+    ];
+}</code></pre>
+<p>Each procedural language plugin provides a <code>.withPackages</code> helper to make language specific packages available at run-time.</p>
+<p>For example, to make <code>python3Packages.base58</code> available:</p>
+<pre><code>{
+  services.postgresql.extensions =
+    pgps: with pgps; [ (plpython3.withPackages (pyps: with pyps; [ base58 ])) ];
+}</code></pre>
+<p>This currently works for:</p>
+<ul><li><code>plperl</code> by re-using <code>perl.withPackages</code></li><li><code>plpython3</code> by re-using <code>python3.withPackages</code></li><li><code>plr</code> by exposing <code>rPackages</code></li><li><code>pltcl</code> by exposing <code>tclPackages</code></li></ul>
+<h2 id="module-services-postgres-jit">JIT (Just-In-Time compilation)</h2>
+<p>JIT (<span class="url">https://www.postgresql.org/docs/current/jit-reason.html</span>)-support in the PostgreSQL package is disabled by default because of the ~600MiB closure-size increase from the LLVM dependency. It can be optionally enabled in PostgreSQL with the following config option:</p>
+<pre><code>{ services.postgresql.enableJIT = true; }</code></pre>
+<p>This makes sure that the <code>jit</code> (<span class="url">https://www.postgresql.org/docs/current/runtime-config-query.html#GUC-JIT</span>)-setting is set to <code>on</code> and a PostgreSQL package with JIT enabled is used. Further tweaking of the JIT compiler, e.g. setting a different query cost threshold via <code>jit_above_cost</code> (<span class="url">https://www.postgresql.org/docs/current/runtime-config-query.html#GUC-JIT-ABOVE-COST</span>) can be done manually via <code>services.postgresql.settings</code>.</p>
+<p>The attribute-names of JIT-enabled PostgreSQL packages are suffixed with <code>_jit</code>, i.e. for each <code>pkgs.postgresql</code> (and <code>pkgs.postgresql_&lt;major&gt;</code>) in <code>nixpkgs</code> there's also a <code>pkgs.postgresql_jit</code> (and <code>pkgs.postgresql_&lt;major&gt;_jit</code>). Alternatively, a JIT-enabled variant can be derived from a given <code>postgresql</code> package via <code>postgresql.withJIT</code>. This is also useful if it's not clear which attribute from <code>nixpkgs</code> was originally used (e.g. when working with <code>config.services.postgresql.package</code> or if the package was modified via an overlay) since all modifications are propagated to <code>withJIT</code>. I.e.</p>
+<pre><code>with import &lt;nixpkgs&gt; {
+  overlays = [
+    (self: super: {
+      postgresql = super.postgresql.overrideAttrs (_: {
+        pname = "foobar";
+      });
+    })
+  ];
+};
+postgresql.withJIT.pname</code></pre>
+<p>evaluates to <code>"foobar"</code>.</p>
+<h2 id="module-services-postgres-hardening">Service hardening</h2>
+<p>The service created by the <code>postgresql</code>-module uses several common hardening options from <code>systemd</code>, most notably:</p>
+<ul><li>Memory pages must not be both writable and executable (this only applies to non-JIT setups).</li><li>A system call filter (see <code>systemd.exec(5)</code> for details on <code>@system-service</code>).</li><li>A stricter default UMask (<code>0027</code>).</li><li>Only sockets of type <code>AF_INET</code>/<code>AF_INET6</code>/<code>AF_NETLINK</code>/<code>AF_UNIX</code> allowed.</li><li>Restricted filesystem access (private <code>/tmp</code>, most of the file-system hierarchy is mounted read-only, only process directories in <code>/proc</code> that are owned by the same user).
+<ul><li>When using <code>TABLESPACE</code> (<span class="url">https://www.postgresql.org/docs/current/manage-ag-tablespaces.html</span>)s, make sure to add the filesystem paths to <code>ReadWritePaths</code> like this:
+<pre><code>{
+  systemd.services.postgresql.serviceConfig.ReadWritePaths = [ "/path/to/tablespace/location" ];
+}</code></pre></li></ul></li></ul>
+<p>The NixOS module also contains necessary adjustments for extensions from <code>nixpkgs</code>, if these are enabled. If an extension or a postgresql feature from <code>nixpkgs</code> breaks with hardening, it's considered a bug.</p>
+<p>When using extensions that are not packaged in <code>nixpkgs</code>, hardening adjustments may become necessary.</p>
+<h2 id="module-services-postgresql-target-vs-service"><code>postgresql.service</code> vs <code>postgresql.target</code></h2>
+<p>In order to delay a service's startup until the local PostgreSQL instance is up, one usually uses a combination of <code>wants</code>/<code>after</code>, i.e.</p>
+<pre><code>{
+  systemd.services.myservice = {
+    wants = [ "postgresql.target" ];
+    after = [ "postgresql.target" ];
+  };
+}</code></pre>
+<div class="note"><p><strong>Note</strong></p><p><code>wants</code> makes sure that <code>postgresql.target</code> is being started when <code>myservice.service</code> is started. If it's necessary to restart <code>myservice</code> when <code>postgresql.target</code> gets restarted and <code>myservice.service</code> fails to start if <code>postgresql.service</code> fails to start, use <code>requires</code> instead.</p>
+<p>See also <code>systemd.unit(5)</code>.</p></div>
+<p>It's also possible to wait for <code>postgresql.service</code> instead, however that has a slightly different meaning:</p>
+<ul><li><code>postgresql.service</code> is <code>active</code> if the database is __at least__ in read-only mode.</li><li><code>postgresql.target</code> is <code>active</code> if the database is either in __read-write__ mode or a standby server.</li></ul>
+<p>This is implemented by making <code>postgresql.target</code> wait for <code>postgresql-setup.service</code> which waits for the database to be fully up and applies the changes necessary for <code>ensureUsers</code>.</p>
+<p>Restarting <code>postgresql.service</code> by hand also triggers a restart of <code>postgresql.target</code>.</p>
+<h2 id="module-services-postgres-upstream-deviation">Notable differences to upstream</h2>
+<ul><li>To avoid circular dependencies between default and -dev outputs, the output of the <code>pg_config</code> system view has been removed.</li></ul>
+<nav class="pager"><a href="foundationdb.html">← FoundationDB</a><a href="tigerbeetle.html">TigerBeetle →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

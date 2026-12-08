@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Zapret2</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="yggdrasil.html">← previous</a><a href="meilisearch.html">next →</a></header>
+<main>
+<h1 id="module-services-zapret2">Zapret2</h1>
+<ul class="toc"><li><a href="#module-services-zapret2-quick-start">Quick Start</a></li><li><a href="#module-services-zapret2-configuration">Configuration</a></li></ul>
+<p>Zapret2 (<span class="url">https://github.com/bol-van/zapret2</span>) is a service that enables bypassing DPI systems using extensible Lua filters that process outgoing network traffic.</p>
+<p>For details on which parameters are available and their usage, consult the [upstream documentation][1].</p>
+<h2 id="module-services-zapret2-quick-start">Quick Start</h2>
+<p>A simple, minimal setup that includes only a single profile that applies two Lua [instances][2] to TLS ClientHello packets can be defined as follows:</p>
+<pre><code>{
+  services.zapret2 = {
+    enable = true;
+    profiles.default.parameters = [
+      "--filter-tcp=443"
+      "--payload=tls_client_hello"
+      "--lua-desync=fake:blob=fake_default_tls:tcp_ts=-1000:repeats=1"
+      "--lua-desync=fakedsplit:pos=1,midsld:tcp_ts=-1000"
+    ];
+  };
+}</code></pre>
+<h2 id="module-services-zapret2-configuration">Configuration</h2>
+<p>The NixOS module for Zapret2 adds a small structured interface on top of the typical plain argument list that is passed to <code>nfqws2</code>. This allows e.g. profiles to be defined across multiple modules and merged correctly.</p>
+<h3 id="module-services-zapret2-configuration-profiles">Profiles</h3>
+<p>Each Zapret2 profile is defined under the <code>services.zapret2.profiles</code> option. Multiple profiles can be defined at once, however it's important to ensure that each profile can only match one category of traffic by using <code>--filter-*</code> parameters, because otherwise a profile will match all traffic, and since first match wins, no other profile can match it, even if it has a more specific filter:</p>
+<pre><code>{
+  services.zapret2.profiles = {
+    http.parameters = [
+      "--filter-tcp=80"
+      "--payload=http_req"
+      "--lua-desync=http_methodeol"
+    ];
+    https.parameters = [
+      "--filter-tcp=443"
+      "--payload=tls_client_hello"
+      "--lua-desync=multisplit:pos=1,sniext+1,host+1,midsld-2,midsld,midsld+2,endhost-1"
+    ];
+    stun.parameters = [
+      "--filter-udp=*"
+      "--payload=stun,discord_ip_discovery"
+      "--lua-desync=fake:blob=0x00000000000000000000000000000000:repeats=2"
+    ];
+  };
+}</code></pre>
+<p>Since profiles are matched on their order and first match wins, each profile also has a <code>services.zapret2.profiles.‹name›.priority</code> option. Lower values will cause the profile to be ordered <em>before</em> others, higher values will cause the profile to be ordered <em>after</em> others. The default priority is <code>1000</code>. In other words, if you want to define a "fallback" profile that matches traffic not matched by any other profile, you should set the priority to a higher value such as <code>1500</code>.</p>
+<p>Each profile's parameters can have the typical filters such as <code>--filter-tcp=*</code> or <code>--filter-udp=*</code>, however for matching hostnames and IP addresses, there are a few options to make this more convenient:</p>
+<pre><code>{
+  services.zapret2.profiles.default = {
+    hosts = {
+      # Automatically keep track of which hosts need the DPI bypass and which
+      # don't. This works by Zapret2 checking if the connection would otherwise
+      # be matched by the profile, and if it is, it first bypasses it, however
+      # it monitors the connection to see if it gets denied (for example, if a
+      # TCP RST packet is received right after the TLS ClientHello is sent). If
+      # this happens, it will then add it to the auto host list (that is
+      # persisted on disk), so subsequent connections will succeed.
+      autodetect.enable = true;
+
+      # If you wish to change where the automatic hostlist file is saved, from
+      # the default location of `/var/lib/zapret2/‹name›-hosts.txt`, for
+      # example to share between multiple profiles:
+      autodetect.file = "/var/lib/zapret2/hosts.txt";
+
+      # Hardcoded list of DNS domains to include/exclude. Note that domains are
+      # matched including all their subdomains, so `nixos.org` also includes
+      # `cache.nixos.org` for example, and `ru` includes `gosuslugi.ru`. If you
+      # don't want this behaviour, you should add `^` to the beginning of the
+      # entry, e.g. `^example.com` will match `example.com` but not
+      # `www.example.com`.
+      include = [
+        "cachix.org"
+        "nixos.org"
+      ];
+      exclude = [ "ru" ];
+    };
+
+    ips = {
+      # Like with hostnames, hardcoded list of IP addresses or subnets in CIDR
+      # notation to include/exclude. Note that by default, the firewall already
+      # excludes local networks (as defined by RFC 1918), so they are not
+      # passed to Zapret2.
+      include = [ "213.59.192.0/18" ];
+      exclude = [ "173.245.48.0/20" ];
+    };
+  };
+}</code></pre>
+<p>If either an IP/host include list is defined, or <code>hosts.autodetect</code> is enabled, the profile will enter a whitelist mode, where traffic by default won't be matched (except the special connection tracking case of the auto mode). If an IP/host exclude list is defined, traffic not on the exclude list is still matched by default, unless an include list is also defined.</p>
+<p>In addition to the options above, you may of course define <code>--ipset-*</code> or <code>--hostlist-*</code> options in the profile's parameters. This can be useful to e.g. maintain an externally updated list that is not hardcoded into the NixOS configuration. If you use these options, make sure the file paths are accessible by the user that Zapret2 runs as (by default, it runs as a dynamic user).</p>
+<h3 id="module-services-zapret2-configuration-lua-files">Lua Files</h3>
+<p>By default, the module loads the <code>zapret-lib</code> and <code>zapret-antidpi</code> files from the package defined by <code>services.zapret2.package</code>. The list of files to load can be customised using the <code>services.zapret2.files</code> option, as follows:</p>
+<pre><code>{
+  services.zapret2.files = [
+    "zapret-lib"
+    "zapret-antidpi"
+    "zapret-obfs"
+    ./my-lib.lua
+    "/path/to/read/at/runtime/my-lib.lua"
+  ];
+}</code></pre>
+<p>Each entry in the list of files can either be a path value, an absolute string path (with the <code>.lua</code> extension), or the name of a [Zapret2 Lua library][3] (without the <code>.lua</code> extension). For example, <code>zapret-lib</code> gets resolved to <code>zapret-lib.lua</code> from the defined <code>services.zapret2.package</code>. By default, <code>zapret-lib</code> and <code>zapret-antidpi</code> are already included, so for the simple case of DPI bypass using the standard libraries, configuring this option isn't needed.</p>
+<p>However, note that if you <em>do</em> customise this option, it overrides the default list of files completely. So, for example, if you are writing custom Lua desync functions, you will need to not only include your library's full path, but also any libraries that it depends on (typically <code>zapret-lib</code>).</p>
+<h3 id="module-services-zapret2-configuration-firewall">Firewall</h3>
+<p>Options for the generated nftables firewall configuration can be customised under the <code>services.zapret2.firewall</code> option. Since Zapret2 is a userspace program and all network traffic originates in the kernel, all matching network traffic has to be passed from kernel space to userspace. This is an expensive process that can slow down network traffic if too much traffic is processed. So, it is important to process as little traffic as possible to maintain high network throughput. The predefined firewall already excludes local IP ranges (as defined by RFC 1918), and the module includes a number of options to further reduce how much traffic is passed to Zapret2:</p>
+<pre><code>{
+  services.zapret2.firewall = {
+    # The maximum number of packets *per each connection* that is passed to
+    # Zapret2, where connection is defined by conntrack. So for the default
+    # value of 16, it will pass the first 16 packets of the connection to
+    # Zapret2 for processing. After 16 packets the firewall won't pass any
+    # packets, and the connection will completely bypass Zapret2. This is
+    # sufficient for most anti-DPI mangling. However if you are doing more
+    # complex processing, you may have to increase this. If you are doing
+    # obfuscation, you will want to set this to `null` so that every packet is
+    # passed. Otherwise obfuscation will only apply to the first 16 packets.
+    maxPackets = 16;
+
+    # The interfaces on which traffic will be passed to Zapret2 for processing.
+    # By default this is `null`, which matches every interface including e.g.
+    # loopback and VPN tunnels, which don't need processing. You should almost
+    # always set this to your actual outbound network interface(s) to prevent
+    # VPN traffic on the inside of the tunnel from getting mangled.
+    interfaces = [ "eth0" ];
+
+    # TCP and UDP ports routed to Zapret2 at the firewall level. Any ports not
+    # in these lists will bypass processing completely. No profile can ever
+    # match ports not on these lists, since they are not even passed to
+    # Zapret2. By default these are both `null`, meaning connections to all
+    # ports are passed.
+    tcpPorts = [
+      80
+      443
+    ];
+    udpPorts = [ 443 ];
+
+    # Internal parameters used by the firewall that mustn't be used by any
+    # other application, or in your own firewall configuration, for example if
+    # you are doing some kind of advanced setup on a router.
+    queue = 200;
+    desyncFwmark = "0x40000000";
+  };
+}</code></pre>
+<p>Since Zapret2 works using nfqueue, it's important that the queue number is not used by any other application on the system. If the default queue number of <code>200</code> is already used by another application, you should set the option <code>services.zapret2.firewall.queue</code> to a queue number that isn't used.</p>
+<p>Likewise, it's also important that the desync mark used to mark already-processed packets is also not used by any other application. Otherwise, it may cause issues such as packet loops or some packets being ignored by the conflicting applications. If the default desync mark of <code>0x40000000</code> is used by another application (or within your firewall configuration), you should set the option <code>services.zapret2.firewall.desyncFwmark</code> to a desync mark that isn't used. Note that the desync mark is expected to be a bitmask, i.e. it should be a single bit. As such, the option uses a string instead of a number, and the module checks that it only has a single bit set in it.</p>
+<p>The firewall configuration in the module only supports nftables, it does not support iptables. If you wish to use iptables, or otherwise want to define your own firewall configuration (for example, if you are running Zapret2 server-side instead of client-side), you can disable the built-in firewall configuration by setting <code>services.zapret2.firewall.configureAutomatically</code> to <code>false</code>. Note that, even if the option is disabled, the module still uses the queue number and desync mark defined in the module's options, as they are passed as command-line arguments to Zapret2. None of the other firewall options are used.</p>
+<p>[1]: https://github.com/bol-van/zapret2/blob/master/docs/manual.en.md [2]: https://github.com/bol-van/zapret2/blob/master/docs/manual.en.md#traffic-processing-scheme [3]: https://github.com/bol-van/zapret2/tree/master/lua</p>
+<nav class="pager"><a href="yggdrasil.html">← Yggdrasil</a><a href="meilisearch.html">Meilisearch →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

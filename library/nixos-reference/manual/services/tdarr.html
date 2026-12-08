@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Tdarr</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="taskserver.html">← previous</a><a href="weechat.html">next →</a></header>
+<main>
+<h1 id="module-services-tdarr">Tdarr</h1>
+<ul class="toc"><li><a href="#module-services-tdarr-basic-usage">Basic Usage</a></li><li><a href="#module-services-tdarr-authentication">Authentication</a></li><li><a href="#module-services-tdarr-nodes">Node Configuration</a></li><li><a href="#module-services-tdarr-networking">Networking</a></li><li><a href="#module-services-tdarr-advanced">Advanced Configuration</a></li><li><a href="#module-services-tdarr-distributed">Distributed Setup</a></li></ul>
+<p><em>Source:</em> <code>modules/services/misc/tdarr</code></p>
+<p><em>Upstream documentation:</em> <span class="url">https://docs.tdarr.io/</span></p>
+<p>Tdarr (<span class="url">https://tdarr.io</span>) is a distributed transcoding system for automating media library transcoding operations using FFmpeg and HandBrake. It provides a web interface for managing transcoding nodes and configuring media processing pipelines.</p>
+<h2 id="module-services-tdarr-basic-usage">Basic Usage</h2>
+<p>A minimal Tdarr setup with a server and one local node:</p>
+<pre><code>{
+  services.tdarr = {
+    enable = true;
+    nodes.main = { };
+  };
+}</code></pre>
+<p>This creates a Tdarr server accessible at <code>http://localhost:8265</code> (web UI) with one processing node. The service runs as the <code>tdarr</code> user with data stored in <code>/var/lib/tdarr</code>.</p>
+<div class="note"><p><strong>Note</strong></p><p>The <code>services.tdarr.enable</code> option is a convenience that enables both the server and all configured nodes. For finer control, use <code>services.tdarr.server.enable</code> and configure nodes independently.</p></div>
+<h3 id="module-services-tdarr-server-only">Server Only</h3>
+<p>To run only the Tdarr server without local nodes:</p>
+<pre><code>{
+  services.tdarr.server.enable = true;
+}</code></pre>
+<h3 id="module-services-tdarr-nodes-only">Nodes Only</h3>
+<p>To run node(s) connecting to a remote server:</p>
+<pre><code>{
+  services.tdarr.nodes.worker1 = {
+    serverURL = "http://192.168.1.100:8266";
+    serverIP = "192.168.1.100";
+    serverPort = 8266;
+    environmentFile = "/run/secrets/tdarr-node-env";
+    # /run/secrets/tdarr-node-env contains:
+    # apiKey=tapi_your_api_key_here
+  };
+}</code></pre>
+<div class="note"><p><strong>Note</strong></p><p><code>serverIP</code> and <code>serverPort</code> must match the host and port in <code>serverURL</code>. Although these fields are deprecated upstream in favour of <code>serverURL</code>, the node binary still uses them for internal API calls. Without them the node falls back to <code>0.0.0.0</code> and cannot reach the server.</p></div>
+<h2 id="module-services-tdarr-authentication">Authentication</h2>
+<p>Authentication should be enabled for any installation accessible beyond localhost. Secrets are passed via environment files to avoid leaking them into the Nix store:</p>
+<pre><code>{
+  services.tdarr = {
+    enable = true;
+    server = {
+      auth.enable = true;
+      environmentFile = "/run/secrets/tdarr-server-env";
+      # /run/secrets/tdarr-server-env contains:
+      # authSecretKey=your-secret-key
+      # seededApiKey=tapi_your_api_key_here
+    };
+    nodes.main = {
+      environmentFile = "/run/secrets/tdarr-node-env";
+      # /run/secrets/tdarr-node-env contains:
+      # apiKey=tapi_your_api_key_here
+    };
+  };
+}</code></pre>
+<div class="note"><p><strong>Warning</strong></p><p>When using unmapped nodes, files in Tdarr's library source and cache folders become accessible through the network API. Authentication is strongly recommended in this configuration.</p></div>
+<h2 id="module-services-tdarr-nodes">Node Configuration</h2>
+<h3 id="module-services-tdarr-nodes-multiple">Multiple Nodes</h3>
+<p>You can run multiple nodes on the same machine with different configurations:</p>
+<pre><code>{
+  services.tdarr = {
+    enable = true;
+    nodes = {
+      cpu-node = {
+        workers = {
+          transcodeCPU = 4;
+          healthcheckCPU = 2;
+        };
+      };
+      gpu-node = {
+        workers = {
+          transcodeGPU = 2;
+          transcodeCPU = 1;
+          healthcheckGPU = 1;
+        };
+      };
+    };
+  };
+}</code></pre>
+<h3 id="module-services-tdarr-nodes-workers">Worker Configuration</h3>
+<p>Workers determine how many parallel transcoding and healthcheck operations a node can perform:</p>
+<pre><code>{
+  services.tdarr.nodes.main = {
+    workers = {
+      transcodeCPU = 4; # default: 2
+      transcodeGPU = 1; # default: 0
+      healthcheckCPU = 2; # default: 1
+      healthcheckGPU = 0; # default: 0
+    };
+  };
+}</code></pre>
+<div class="note"><p><strong>Note</strong></p><p>GPU workers require appropriate hardware and drivers. Worker counts can also be adjusted at runtime through the Tdarr web UI.</p></div>
+<h3 id="module-services-tdarr-nodes-types">Node Types</h3>
+<p>Tdarr supports two node types:</p>
+<ul><li><strong>Mapped nodes</strong> (default): Access files directly from the library paths configured in the Tdarr web interface.</li><li><strong>Unmapped nodes</strong>: Receive files over the network, useful for nodes without direct storage access.</li></ul>
+<pre><code>{
+  services.tdarr.nodes = {
+    local.type = "mapped";
+    remote = {
+      type = "unmapped";
+    };
+  };
+}</code></pre>
+<h3 id="module-services-tdarr-nodes-path-translators">Path Translators</h3>
+<p>Path translators enable cross-mount-point file access by mapping server paths to node paths:</p>
+<pre><code>{
+  services.tdarr.nodes.remote-node = {
+    pathTranslators = [
+      {
+        server = "/media/videos";
+        node = "/mnt/nfs/videos";
+      }
+      {
+        server = "/media/music";
+        node = "/mnt/nfs/music";
+      }
+    ];
+  };
+}</code></pre>
+<div class="note"><p><strong>Note</strong></p><p><code>pathTranslators</code> cannot be set via environment variables (a tdarr upstream limitation), so they are written to the node's JSON config file. The module writes all node settings to this file to prevent tdarr from resetting <code>pathTranslators</code> to its empty default on startup.</p></div>
+<h2 id="module-services-tdarr-networking">Networking</h2>
+<h3 id="module-services-tdarr-networking-firewall">Firewall Configuration</h3>
+<pre><code>{
+  services.tdarr.server = {
+    enable = true;
+    openFirewall = true; # Opens ports 8265 (web UI) and 8266 (server API)
+  };
+}</code></pre>
+<h3 id="module-services-tdarr-networking-ports">Custom Ports</h3>
+<pre><code>{
+  services.tdarr.server = {
+    enable = true;
+    serverPort = 9266; # default: 8266
+    webUIPort = 9265; # default: 8265
+  };
+}</code></pre>
+<p>When using a custom server port, update nodes accordingly:</p>
+<pre><code>{
+  services.tdarr.nodes.main = {
+    serverURL = "http://192.168.1.100:9266";
+    serverIP = "192.168.1.100";
+    serverPort = 9266;
+  };
+}</code></pre>
+<h3 id="module-services-tdarr-networking-ipv6">IPv6 Support</h3>
+<p>Enable dual-stack networking for IPv4 and IPv6 support:</p>
+<pre><code>{
+  services.tdarr.server = {
+    enable = true;
+    serverDualStack = true;
+  };
+}</code></pre>
+<h2 id="module-services-tdarr-advanced">Advanced Configuration</h2>
+<h3 id="module-services-tdarr-advanced-plugins">Plugin Updates</h3>
+<p>Configure automatic plugin updates using cron expressions:</p>
+<pre><code>{
+  services.tdarr.server = {
+    enable = true;
+    cronPluginUpdate = "0 2 * * *"; # Daily at 2 AM
+  };
+}</code></pre>
+<h3 id="module-services-tdarr-advanced-datadir">Custom Data Directory</h3>
+<pre><code>{
+  services.tdarr = {
+    enable = true;
+    dataDir = "/mnt/storage/tdarr";
+  };
+}</code></pre>
+<h3 id="module-services-tdarr-advanced-node-datadir">Per-Node Data Directories</h3>
+<pre><code>{
+  services.tdarr.nodes = {
+    ssd-node.dataDir = "/mnt/ssd/tdarr-node";
+    hdd-node.dataDir = "/mnt/hdd/tdarr-node";
+  };
+}</code></pre>
+<h2 id="module-services-tdarr-distributed">Distributed Setup</h2>
+<p>Tdarr's distributed architecture allows running nodes on separate machines from the server.</p>
+<h3 id="module-services-tdarr-distributed-server">Server Machine</h3>
+<pre><code>{
+  services.tdarr.server = {
+    enable = true;
+    serverIP = "0.0.0.0";
+    openFirewall = true;
+    auth.enable = true;
+    environmentFile = "/run/secrets/tdarr-server-env";
+  };
+}</code></pre>
+<h3 id="module-services-tdarr-distributed-nodes">Worker Machines</h3>
+<pre><code>{
+  services.tdarr.nodes.remote-worker = {
+    serverURL = "http://192.168.1.100:8266";
+    serverIP = "192.168.1.100";
+    serverPort = 8266;
+    environmentFile = "/run/secrets/tdarr-node-env";
+    workers = {
+      transcodeCPU = 4;
+      healthcheckCPU = 2;
+    };
+  };
+}</code></pre>
+<div class="note"><p><strong>Note</strong></p><p><code>serverIP</code> and <code>serverPort</code> must be set alongside <code>serverURL</code> for remote nodes. Even though these fields are deprecated upstream, the node binary uses them for internal API calls and will attempt <code>0.0.0.0</code> if they are absent.</p>
+<p>Ensure the server's firewall allows incoming connections on the configured ports. Both server and nodes must have access to the same media and transcode cache paths (for mapped nodes).</p></div>
+<nav class="pager"><a href="taskserver.html">← Taskserver</a><a href="weechat.html">WeeChat →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

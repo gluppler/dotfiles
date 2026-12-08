@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>GitLab</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="forgejo.html">← previous</a><a href="jellystat.html">next →</a></header>
+<main>
+<h1 id="module-services-gitlab">GitLab</h1>
+<ul class="toc"><li><a href="#module-services-gitlab-prerequisites">Prerequisites</a></li><li><a href="#module-services-gitlab-configuring">Configuring</a></li><li><a href="#module-services-gitlab-maintenance">Maintenance</a></li><li><a href="#module-services-gitlab-registry-database-migration">GitLab Container Registry Migration to database metadata store</a></li><li><a href="#module-services-gitlab-runner">Runner</a></li></ul>
+<p>GitLab is a feature-rich git hosting service.</p>
+<h2 id="module-services-gitlab-prerequisites">Prerequisites</h2>
+<p>The <code>gitlab</code> service exposes only an Unix socket at <code>/run/gitlab/gitlab-workhorse.socket</code>. You need to configure a webserver to proxy HTTP requests to the socket.</p>
+<p>For instance, the following configuration could be used to use nginx as frontend proxy:</p>
+<pre><code>{
+  services.nginx = {
+    enable = true;
+    recommendedGzipSettings = true;
+    recommendedOptimisation = true;
+    recommendedProxySettings = true;
+    recommendedTlsSettings = true;
+    virtualHosts."git.example.com" = {
+      enableACME = true;
+      forceSSL = true;
+      locations."/" = {
+        proxyPass = "http://unix:/run/gitlab/gitlab-workhorse.socket";
+        proxyWebsockets = true;
+      };
+    };
+  };
+}</code></pre>
+<h2 id="module-services-gitlab-configuring">Configuring</h2>
+<p>GitLab depends on both PostgreSQL and Redis and will automatically enable both services. In the case of PostgreSQL, a database and a role will be created.</p>
+<p>The default state dir is <code>/var/gitlab/state</code>. This is where all data like the repositories and uploads will be stored.</p>
+<p>A basic configuration with some custom settings could look like this:</p>
+<pre><code>{
+  services.gitlab = {
+    enable = true;
+    databasePasswordFile = "/var/keys/gitlab/db_password";
+    initialRootPasswordFile = "/var/keys/gitlab/root_password";
+    https = true;
+    host = "git.example.com";
+    port = 443;
+    user = "git";
+    group = "git";
+    smtp = {
+      enable = true;
+      address = "localhost";
+      port = 25;
+    };
+    secrets = {
+      dbFile = "/var/keys/gitlab/db";
+      secretFile = "/var/keys/gitlab/secret";
+      otpFile = "/var/keys/gitlab/otp";
+      jwsFile = "/var/keys/gitlab/jws";
+    };
+    extraConfig = {
+      gitlab = {
+        email_from = "gitlab-no-reply@example.com";
+        email_display_name = "Example GitLab";
+        email_reply_to = "gitlab-no-reply@example.com";
+        default_projects_features = {
+          builds = false;
+        };
+      };
+    };
+  };
+}</code></pre>
+<p>If you're setting up a new GitLab instance, generate new secrets. You for instance use <code>tr -dc A-Za-z0-9 &lt; /dev/urandom | head -c 128 &gt; /var/keys/gitlab/db</code> to generate a new db secret. Make sure the files can be read by, and only by, the user specified by services.gitlab.user. GitLab encrypts sensitive data stored in the database. If you're restoring an existing GitLab instance, you must specify the secrets secret from <code>config/secrets.yml</code> located in your GitLab state folder.</p>
+<p>When <code>incoming_mail.enabled</code> is set to <code>true</code> in extraConfig an additional service called <code>gitlab-mailroom</code> is enabled for fetching incoming mail.</p>
+<p>Refer to <a href="../options.html#ch-options">Configuration Options</a> for all available configuration options for the services.gitlab module.</p>
+<h2 id="module-services-gitlab-maintenance">Maintenance</h2>
+<h3 id="module-services-gitlab-maintenance-backups">Backups</h3>
+<p>Backups can be configured with the options in services.gitlab.backup. Use the services.gitlab.backup.startAt option to configure regular backups.</p>
+<p>To run a manual backup, start the <code>gitlab-backup</code> service:</p>
+<pre><code>$ systemctl start gitlab-backup.service</code></pre>
+<h3 id="module-services-gitlab-maintenance-rake">Rake tasks</h3>
+<p>You can run GitLab's rake tasks with <code>gitlab-rake</code> which will be available on the system when GitLab is enabled. You will have to run the command as the user that you configured to run GitLab with.</p>
+<p>A list of all available rake tasks can be obtained by running:</p>
+<pre><code>$ sudo -u git -H gitlab-rake -T</code></pre>
+<h2 id="module-services-gitlab-registry-database-migration">GitLab Container Registry Migration to database metadata store</h2>
+<p>For a general explanation please read the official documentation (<span class="url">https://docs.gitlab.com/administration/packages/container_registry_metadata_database/</span>).</p>
+<p>With the NixOS module, please run the following steps for the three-step import:</p>
+<ul><li><code>systemctl stop gitlab-container-registry</code></li><li><code>sudo -u gitlab-container-registry database import --step-one --log-to-stdout /etc/gitlab-container-registry-config.json</code></li><li><code>sudo -u gitlab-container-registry database import --step-two --log-to-stdout /etc/gitlab-container-registry-config.json</code></li><li><code>sudo -u gitlab-container-registry database import --step-three --log-to-stdout /etc/gitlab-container-registry-config.json</code></li></ul>
+<p>Please make sure that <code>services.gitlab.registry.settings.database.enabled</code> is <code>true</code> or <code>"prefer"</code> before restarting the <code>gitlab-container-registry</code> systemd service.</p>
+<h2 id="module-services-gitlab-runner">Runner</h2>
+<p>GitLab Runner is a CI runner which is an executable which you can host yourself. A Gitlab pipeline runs operations over a Gitlab Runner. These can include building an executable, running a test suite, pushing a docker image, etc. The Gitlab Runner receives jobs from Gitlab which it then dispatches to the configured executors (<code>docker</code> (<code>podman</code>), or <code>shell</code> or <code>kubernetes</code> (<span class="url">https://docs.gitlab.com/runner/executors</span>)).</p>
+<p>The services.gitlab-runner.services (<span class="url">https://search.nixos.org/options?query=services.gitlab-runner.services</span>) documents a number of typical setups to configure multiple runners with different executors. See also the wiki section (<span class="url">https://wiki.nixos.org/wiki/Gitlab_runner#Configuring_a_podman-Executor_with_Nix_Store_Caching</span>), which gives a <strong>more elaborate</strong> example how to configure a Gitlab Runner with caching and reasonably good security practices.</p>
+<nav class="pager"><a href="forgejo.html">← Forgejo</a><a href="jellystat.html">Jellystat →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Contributing to this manual</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="writing-documentation.html">← previous</a><a href="options.html">next →</a></header>
+<main>
+<h1 id="chap-contributing">Contributing to this manual</h1>
+<ul class="toc"><li><a href="#sec-contributing-development-env">Development environment</a></li><li><a href="#sec-contributing-redirects">Testing redirects</a></li><li><a href="#sec-contributing-options">Contributing to the <code>configuration.nix</code> options documentation</a></li><li><a href="#sec-contributing-nixos-tools">Contributing to <code>nixos-*</code> tools' manpages</a></li></ul>
+<p>The sources of the NixOS manual are in the nixos/doc/manual (<span class="url">https://github.com/NixOS/nixpkgs/tree/master/nixos/doc/manual</span>) subdirectory of the Nixpkgs (<span class="url">https://github.com/NixOS/nixpkgs</span>) repository. This manual uses the Nixpkgs manual syntax (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/doc/README.md#syntax</span>) and stylistic conventions (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/doc/README.md#documentation-conventions</span>).</p>
+<p>You can quickly check your edits with the following:</p>
+<pre><code>$ cd /path/to/nixpkgs
+$ $EDITOR nixos/doc/manual/... # edit the manual
+$ nix-build nixos/release.nix -A manual.x86_64-linux</code></pre>
+<p>If the build succeeds, the manual will be in <code>./result/share/doc/nixos/index.html</code>.</p>
+<p>The above instructions don't deal with the appendix of available <code>configuration.nix</code> options, and the manual pages related to NixOS. These are built, and written in a different location and in a different format, as explained in the next sections.</p>
+<h2 id="sec-contributing-development-env">Development environment</h2>
+<p>In order to reduce repetition, consider using tools from the provided development environment:</p>
+<p>Load it from the NixOS documentation directory with</p>
+<pre><code>$ cd /path/to/nixpkgs/nixos/doc/manual
+$ nix-shell</code></pre>
+<p>To load the development utilities automatically when entering that directory, set up <code>nix-direnv</code> (<span class="url">https://nix.dev/guides/recipes/direnv</span>).</p>
+<p>Make sure that your local files aren't added to Git history by adding the following lines to <code>.git/info/exclude</code> at the root of the Nixpkgs repository:</p>
+<pre><code>/**/.envrc
+/**/.direnv</code></pre>
+<h3 id="sec-contributing-devmode">Live preview</h3>
+<p>Run <code>devmode</code> (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/de/devmode/README.md</span>) for a live preview while editing the manual: it rebuilds on every change and reloads the page in your browser automatically.</p>
+<p>Changes to the renderer 'pkgs/by-name/ni/nixos-render-docs' need a manual restart. Run: <code>devmode</code> again.</p>
+<h2 id="sec-contributing-redirects">Testing redirects</h2>
+<p>Once you have a successful build, you can open the relevant HTML (path mentioned above) in a browser along with the anchor, and observe the redirection.</p>
+<p>Note that if you already loaded the page and <em>then</em> input the anchor, you will need to perform a reload. This is because browsers do not re-run client JS code when only the anchor has changed.</p>
+<h2 id="sec-contributing-options">Contributing to the <code>configuration.nix</code> options documentation</h2>
+<p>The documentation for all the different <code>configuration.nix</code> options is automatically generated by reading the <code>description</code>s of all the NixOS options defined at <code>nixos/modules/</code>. If you want to improve such <code>description</code>, find it in the <code>nixos/modules/</code> directory, and edit it and open a pull request.</p>
+<p>To see how your changes render on the web, run again:</p>
+<pre><code>$ nix-build nixos/release.nix -A manual.x86_64-linux</code></pre>
+<p>And you'll see the changes to the appendix in the path <code>result/share/doc/nixos/options.html</code>.</p>
+<p>You can also build only the <code>configuration.nix(5)</code> manual page, via:</p>
+<pre><code>$ cd /path/to/nixpkgs
+$ nix-build nixos/release.nix -A nixos-configuration-reference-manpage.x86_64-linux</code></pre>
+<p>And observe the result via:</p>
+<pre><code>$ man --local-file result/share/man/man5/configuration.nix.5</code></pre>
+<p>If you're on a different architecture that's supported by NixOS (check file <code>nixos/release.nix</code> on Nixpkgs' repository) then replace <code>x86_64-linux</code> with the architecture. <code>nix-build</code> will complain otherwise, but should also tell you which architecture you have + the supported ones.</p>
+<h2 id="sec-contributing-nixos-tools">Contributing to <code>nixos-*</code> tools' manpages</h2>
+<p>The manual pages for the tools available in the installation image can be found in Nixpkgs by running (e.g for <code>nixos-rebuild</code>):</p>
+<pre><code>$ git ls | grep nixos-rebuild.8</code></pre>
+<p>Man pages are written in <code>mdoc(7)</code> format (<span class="url">https://mandoc.bsd.lv/man/mdoc.7.html</span>) and should be portable between mandoc and groff for rendering (except for minor differences, notably different spacing rules.)</p>
+<p>For a preview, run <code>man --local-file path/to/file.8</code>.</p>
+<p>Being written in <code>mdoc</code>, these manpages use semantic markup. This following subsections provides a guideline on where to apply which semantic elements.</p>
+<h3 id="ssec-contributing-nixos-tools-cli-and-args">Command lines and arguments</h3>
+<p>In any manpage, commands, flags and arguments to the <em>current</em> executable should be marked according to their semantics. Commands, flags and arguments passed to <em>other</em> executables should not be marked like this and should instead be considered as code examples and marked with <code>Ql</code>.</p>
+<ul><li>Use <code>Fl</code> to mark flag arguments, <code>Ar</code> for their arguments.</li><li>Repeating arguments should be marked by adding an ellipsis (spelled with periods, <code>...</code>).</li><li>Use <code>Cm</code> to mark literal string arguments, e.g. the <code>boot</code> command argument passed to <code>nixos-rebuild</code>.</li><li>Optional flags or arguments should be marked with <code>Op</code>. This includes optional repeating arguments.</li><li>Required flags or arguments should not be marked.</li><li>Mutually exclusive groups of arguments should be enclosed in curly brackets, preferably created with <code>Bro</code>/<code>Brc</code> blocks.</li></ul>
+<p>When an argument is used in an example it should be marked up with <code>Ar</code> again to differentiate it from a constant. For example, a command with a <code>--host name</code> option that calls ssh to retrieve the host's local time would signify this thusly:</p>
+<pre><code>This will run
+.Ic ssh Ar name Ic time
+to retrieve the remote time.</code></pre>
+<h3 id="ssec-contributing-nixos-tools-options-and-environment">Paths, NixOS options, environment variables</h3>
+<p>Constant paths should be marked with <code>Pa</code>, NixOS options with <code>Va</code>, and environment variables with <code>Ev</code>.</p>
+<p>Generated paths, e.g. <code>result/bin/run-hostname-vm</code> (where <code>hostname</code> is a variable or arguments) should be marked as <code>Ql</code> inline literals with their variable components marked appropriately.</p>
+<ul><li>When <code>hostname</code> refers to an argument, it becomes <code>.Ql result/bin/run- Ns Ar hostname Ns -vm</code></li><li>When <code>hostname</code> refers to a variable, it becomes <code>.Ql result/bin/run- Ns Va hostname Ns -vm</code></li></ul>
+<h3 id="ssec-contributing-nixos-tools-code-examples">Code examples and other commands</h3>
+<p>In free text names and complete invocations of other commands (e.g. <code>ssh</code> or <code>tar -xvf src.tar</code>) should be marked with <code>Ic</code>, fragments of command lines should be marked with <code>Ql</code>.</p>
+<p>Larger code blocks or those that cannot be shown inline should use indented literal display block markup for their contents, i.e.</p>
+<pre><code>.Bd -literal -offset indent
+...
+.Ed</code></pre>
+<p>Contents of code blocks may be marked up further, e.g. if they refer to arguments that will be substituted into them:</p>
+<pre><code>.Bd -literal -offset indent
+{
+  config.networking.hostname = "\c
+.Ar hostname Ns \c
+";
+}
+.Ed</code></pre>
+<nav class="pager"><a href="writing-documentation.html">← Writing NixOS Documentation</a><a href="options.html">Configuration Options →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

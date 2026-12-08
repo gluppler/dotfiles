@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>SSL/TLS Certificates with ACME</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="oh-my-zsh.html">← previous</a><a href="tpm2.html">next →</a></header>
+<main>
+<h1 id="module-security-acme">SSL/TLS Certificates with ACME</h1>
+<ul class="toc"><li><a href="#module-security-acme-prerequisites">Prerequisites</a></li><li><a href="#module-security-acme-nginx">Using ACME certificates in Nginx</a></li><li><a href="#module-security-acme-httpd">Using ACME certificates in Apache/httpd</a></li><li><a href="#module-security-acme-configuring">Manual configuration of HTTP-01 validation</a></li><li><a href="#module-security-acme-config-dns">Configuring ACME for DNS validation</a></li><li><a href="#module-security-acme-config-dns-with-vhosts">Using DNS validation with web server virtual hosts</a></li><li><a href="#module-security-acme-root-owned">Using ACME with services demanding root owned certificates</a></li><li><a href="#module-security-acme-regenerate">Regenerating certificates</a></li><li><a href="#module-security-acme-fix-jws">Fixing JWS Verification error</a></li><li><a href="#module-security-acme-reload-dependencies">Ensuring dependencies for services that need to be reloaded when a certificate changes</a></li></ul>
+<p>NixOS supports automatic domain validation &amp; certificate retrieval and renewal using the ACME protocol. Any provider can be used, but by default NixOS uses Let's Encrypt. The alternative ACME client lego (<span class="url">https://go-acme.github.io/lego/</span>) is used under the hood.</p>
+<p>Automatic cert validation and configuration for Apache and Nginx virtual hosts is included in NixOS, however if you would like to generate a wildcard cert or you are not using a web server you will have to configure DNS based validation.</p>
+<h2 id="module-security-acme-prerequisites">Prerequisites</h2>
+<p>To use the ACME module, you must accept the provider's terms of service by setting <code>security.acme.acceptTerms</code> to <code>true</code>. The Let's Encrypt ToS can be found here (<span class="url">https://letsencrypt.org/repository/</span>).</p>
+<p>You must also set an email address to be used when creating accounts with Let's Encrypt. You can set this for all certs with <code>security.acme.defaults.email</code> and/or on a per-cert basis with <code>security.acme.certs._name_.email</code>. This address is only used for registration and renewal reminders, and cannot be used to administer the certificates in any way.</p>
+<p>Alternatively, you can use a different ACME server by changing the <code>security.acme.defaults.server</code> option to a provider of your choosing, or just change the server for one cert with <code>security.acme.certs._name_.server</code>.</p>
+<p>You will need an HTTP server or DNS server for verification. For HTTP, the server must have a webroot defined that can serve <code>.well-known/acme-challenge</code>. This directory must be writeable by the user that will run the ACME client. For DNS, you must set up credentials with your provider/server for use with lego.</p>
+<h2 id="module-security-acme-nginx">Using ACME certificates in Nginx</h2>
+<p>NixOS supports fetching ACME certificates for you by setting <code>enableACME = true;</code> in a virtualHost config. We first create self-signed placeholder certificates in place of the real ACME certs. The placeholder certs are overwritten when the ACME certs arrive. For <code>foo.example.com</code> the config would look like this:</p>
+<pre><code>{
+  security.acme.acceptTerms = true;
+  security.acme.defaults.email = "admin+acme@example.com";
+  services.nginx = {
+    enable = true;
+    virtualHosts = {
+      "foo.example.com" = {
+        forceSSL = true;
+        enableACME = true;
+        # All serverAliases will be added as extra domain names on the certificate.
+        serverAliases = [ "bar.example.com" ];
+        locations."/" = {
+          root = "/var/www";
+        };
+      };
+
+      # We can also add a different vhost and reuse the same certificate
+      # but we have to append extraDomainNames manually beforehand:
+      # security.acme.certs."foo.example.com".extraDomainNames = [ "baz.example.com" ];
+      "baz.example.com" = {
+        forceSSL = true;
+        useACMEHost = "foo.example.com";
+        locations."/" = {
+          root = "/var/www";
+        };
+      };
+    };
+  };
+}</code></pre>
+<h2 id="module-security-acme-httpd">Using ACME certificates in Apache/httpd</h2>
+<p>Using ACME certificates with Apache virtual hosts is identical to using them with Nginx. The attribute names are all the same, just replace "nginx" with "httpd" where appropriate.</p>
+<h2 id="module-security-acme-configuring">Manual configuration of HTTP-01 validation</h2>
+<p>First off you will need to set up a virtual host to serve the challenges. This example uses a vhost called <code>certs.example.com</code>, with the intent that you will generate certs for all your vhosts and redirect everyone to HTTPS.</p>
+<pre><code>{
+  security.acme.acceptTerms = true;
+  security.acme.defaults.email = "admin+acme@example.com";
+
+  # /var/lib/acme/.challenges must be writable by the ACME user
+  # and readable by the Nginx user. The easiest way to achieve
+  # this is to add the Nginx user to the ACME group.
+  users.users.nginx.extraGroups = [ "acme" ];
+
+  services.nginx = {
+    enable = true;
+    virtualHosts = {
+      "acmechallenge.example.com" = {
+        # Catchall vhost, will redirect users to HTTPS for all vhosts
+        serverAliases = [ "*.example.com" ];
+        locations."/.well-known/acme-challenge" = {
+          root = "/var/lib/acme/.challenges";
+        };
+        locations."/" = {
+          return = "301 https://$host$request_uri";
+        };
+      };
+    };
+  };
+  # Alternative config for Apache
+  users.users.wwwrun.extraGroups = [ "acme" ];
+  services.httpd = {
+    enable = true;
+    virtualHosts = {
+      "acmechallenge.example.com" = {
+        # Catchall vhost, will redirect users to HTTPS for all vhosts
+        serverAliases = [ "*.example.com" ];
+        # /var/lib/acme/.challenges must be writable by the ACME user and readable by the Apache user.
+        # By default, this is the case.
+        documentRoot = "/var/lib/acme/.challenges";
+        extraConfig = ''
+          RewriteEngine On
+          RewriteCond %{HTTPS} off
+          RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge [NC]
+          RewriteRule (.*) https://%{HTTP_HOST}%{REQUEST_URI} [R=301]
+        '';
+      };
+    };
+  };
+}</code></pre>
+<p>Now you need to configure ACME to generate a certificate.</p>
+<pre><code>{
+  security.acme.certs."foo.example.com" = {
+    webroot = "/var/lib/acme/.challenges";
+    email = "foo@example.com";
+    # Ensure that the web server you use can read the generated certs
+    # Take a look at the group option for the web server you choose.
+    group = "nginx";
+    # Since we have a wildcard vhost to handle port 80,
+    # we can generate certs for anything!
+    # Just make sure your DNS resolves them.
+    extraDomainNames = [ "mail.example.com" ];
+  };
+}</code></pre>
+<p>The private key <code>key.pem</code> and certificate <code>fullchain.pem</code> will be put into <code>/var/lib/acme/foo.example.com</code>.</p>
+<p>Refer to <a href="../options.html#ch-options">Configuration Options</a> for all available configuration options for the security.acme module.</p>
+<h2 id="module-security-acme-config-dns">Configuring ACME for DNS validation</h2>
+<p>This is useful if you want to generate a wildcard certificate, since ACME servers will only hand out wildcard certs over DNS validation. There are a number of supported DNS providers and servers you can utilise, see the lego docs (<span class="url">https://go-acme.github.io/lego/dns/</span>) for provider/server specific configuration values. For the sake of these docs, we will provide a fully self-hosted example using bind.</p>
+<pre><code>{
+  services.bind = {
+    enable = true;
+    extraConfig = ''
+      include "/var/lib/secrets/dnskeys.conf";
+    '';
+    zones = [
+      rec {
+        name = "example.com";
+        file = "/var/db/bind/${name}";
+        master = true;
+        extraConfig = "allow-update { key rfc2136key.example.com.; };";
+      }
+    ];
+  };
+
+  # Now we can configure ACME
+  security.acme.acceptTerms = true;
+  security.acme.defaults.email = "admin+acme@example.com";
+  security.acme.certs."example.com" = {
+    domain = "*.example.com";
+    dnsProvider = "rfc2136";
+    environmentFile = "/var/lib/secrets/certs.secret";
+    # We don't need to wait for propagation since this is a local DNS server
+    dnsAuthoritativePropagationCheck = false;
+  };
+}</code></pre>
+<p>The <code>dnskeys.conf</code> and <code>certs.secret</code> must be kept secure and thus you should not keep their contents in your Nix config. Instead, generate them one time with a systemd service:</p>
+<pre><code>{
+  systemd.services.dns-rfc2136-conf = {
+    requiredBy = [
+      "acme-example.com.service"
+      "bind.service"
+    ];
+    before = [
+      "acme-example.com.service"
+      "bind.service"
+    ];
+    unitConfig = {
+      ConditionPathExists = "!/var/lib/secrets/dnskeys.conf";
+    };
+    serviceConfig = {
+      Type = "oneshot";
+      UMask = 77;
+    };
+    path = [ pkgs.bind ];
+    script = ''
+      mkdir -p /var/lib/secrets
+      chmod 755 /var/lib/secrets
+      tsig-keygen rfc2136key.example.com &gt; /var/lib/secrets/dnskeys.conf
+      chown named:root /var/lib/secrets/dnskeys.conf
+      chmod 400 /var/lib/secrets/dnskeys.conf
+
+      # extract secret value from the dnskeys.conf
+      while read x y; do if [ "$x" = "secret" ]; then secret="''${y:1:''${#y}-3}"; fi; done &lt; /var/lib/secrets/dnskeys.conf
+
+      cat &gt; /var/lib/secrets/certs.secret &lt;&lt; EOF
+      RFC2136_NAMESERVER='127.0.0.1:53'
+      RFC2136_TSIG_ALGORITHM='hmac-sha256.'
+      RFC2136_TSIG_KEY='rfc2136key.example.com'
+      RFC2136_TSIG_SECRET='$secret'
+      EOF
+      chmod 400 /var/lib/secrets/certs.secret
+    '';
+  };
+}</code></pre>
+<p>Now you're all set to generate certs! You should monitor the first invocation by running <code>systemctl start acme-example.com.service &amp; journalctl -fu acme-example.com.service</code> and watching its log output.</p>
+<h2 id="module-security-acme-config-dns-with-vhosts">Using DNS validation with web server virtual hosts</h2>
+<p>It is possible to use DNS-01 validation with all certificates, including those automatically configured via the Nginx/Apache <code>enableACME</code> option. This configuration pattern is fully supported and part of the module's test suite for Nginx + Apache.</p>
+<p>You must follow the guide above on configuring DNS-01 validation first, however instead of setting the options for one certificate (e.g. <code>security.acme.certs._name_.dnsProvider</code>) you will set them as defaults (e.g. <code>security.acme.defaults.dnsProvider</code>).</p>
+<pre><code>{
+  # Configure ACME appropriately
+  security.acme.acceptTerms = true;
+  security.acme.defaults.email = "admin+acme@example.com";
+  security.acme.defaults = {
+    dnsProvider = "rfc2136";
+    environmentFile = "/var/lib/secrets/certs.secret";
+    # We don't need to wait for propagation since this is a local DNS server
+    dnsAuthoritativePropagationCheck = false;
+  };
+
+  # For each virtual host you would like to use DNS-01 validation with,
+  # set acmeRoot = null
+  services.nginx = {
+    enable = true;
+    virtualHosts = {
+      "foo.example.com" = {
+        enableACME = true;
+        acmeRoot = null;
+      };
+    };
+  };
+}</code></pre>
+<p>And that's it! Next time your configuration is rebuilt, or when you add a new virtualHost, it will be DNS-01 validated.</p>
+<h2 id="module-security-acme-root-owned">Using ACME with services demanding root owned certificates</h2>
+<p>Some services refuse to start if the configured certificate files are not owned by root. PostgreSQL and OpenSMTPD are examples of these. There is no way to change the user the ACME module uses (it will always be <code>acme</code>), however you can use systemd's <code>LoadCredential</code> feature to resolve this elegantly. Below is an example configuration for OpenSMTPD, but this pattern can be applied to any service.</p>
+<pre><code>{
+  # Configure ACME however you like (DNS or HTTP validation), adding
+  # the following configuration for the relevant certificate.
+  # Note: You cannot use `systemctl reload` here as that would mean
+  # the LoadCredential configuration below would be skipped and
+  # the service would continue to use old certificates.
+  security.acme.certs."mail.example.com".postRun = ''
+    systemctl restart opensmtpd
+  '';
+
+  # Now you must augment OpenSMTPD's systemd service to load
+  # the certificate files.
+  systemd.services.opensmtpd.requires = [ "acme-mail.example.com.service" ];
+  systemd.services.opensmtpd.serviceConfig.LoadCredential =
+    let
+      certDir = config.security.acme.certs."mail.example.com".directory;
+    in
+    [
+      "cert.pem:${certDir}/cert.pem"
+      "key.pem:${certDir}/key.pem"
+    ];
+
+  # Finally, configure OpenSMTPD to use these certs.
+  services.opensmtpd =
+    let
+      credsDir = "/run/credentials/opensmtpd.service";
+    in
+    {
+      enable = true;
+      setSendmail = false;
+      serverConfiguration = ''
+        pki mail.example.com cert "${credsDir}/cert.pem"
+        pki mail.example.com key "${credsDir}/key.pem"
+        listen on localhost tls pki mail.example.com
+        action act1 relay host smtp://127.0.0.1:10027
+        match for local action act1
+      '';
+    };
+}</code></pre>
+<h2 id="module-security-acme-regenerate">Regenerating certificates</h2>
+<p>Should you need to regenerate a particular certificate in a hurry, such as when a vulnerability is found in Let's Encrypt, there is now a convenient mechanism for doing so. Running <code>systemctl clean --what=state acme-example.com.service</code> will remove all certificate files and the account data for the given domain, allowing you to then <code>systemctl start acme-example.com.service</code> to generate fresh ones.</p>
+<h2 id="module-security-acme-fix-jws">Fixing JWS Verification error</h2>
+<p>It is possible that your account credentials file may become corrupt and need to be regenerated. In this scenario lego will produce the error <code>JWS verification error</code>. The solution is to simply delete the associated accounts file and re-run the affected service(s).</p>
+<pre><code># Find the accounts folder for the certificate
+systemctl cat acme-example.com.service | grep -Po 'accounts/[^:]*'
+export accountdir="$(!!)"
+# Move this folder to some place else
+mv /var/lib/acme/.lego/$accountdir{,.bak}
+# Recreate the folder using systemd-tmpfiles
+systemd-tmpfiles --create
+# Get a new account and reissue certificates
+# Note: Do this for all certs that share the same account email address
+systemctl start acme-example.com.service</code></pre>
+<h2 id="module-security-acme-reload-dependencies">Ensuring dependencies for services that need to be reloaded when a certificate changes</h2>
+<p>Services that depend on ACME certificates and need to be reloaded can use one of two approaches to reload upon successful certificate acquisition or renewal:</p>
+<ol><li><p><strong>Using the <code>security.acme.certs.&lt;name&gt;.reloadServices</code> option</strong>: This will cause <code>systemctl try-reload-or-restart</code> to be run for the listed services.</p></li><li><p><strong>Using a separate reload unit</strong>: if you need perform more complex actions you can implement a separate reload unit but need to ensure that it lists the <code>acme-renew-&lt;name&gt;.service</code> unit both as <code>wantedBy</code> AND <code>after</code>. See the nginx module implementation with its <code>nginx-config-reload</code> service.</p></li></ol>
+<nav class="pager"><a href="oh-my-zsh.html">← Oh my ZSH</a><a href="tpm2.html">TPM2 →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

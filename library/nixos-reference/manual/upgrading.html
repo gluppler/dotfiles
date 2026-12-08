@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Upgrading NixOS</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="changing-config.html">← previous</a><a href="guides.html">next →</a></header>
+<main>
+<h1 id="sec-upgrading">Upgrading NixOS</h1>
+<ul class="toc"><li><a href="#sec-upgrading-automatic">Automatic Upgrades</a></li></ul>
+<p>The best way to keep your NixOS installation up to date is to use one of the NixOS <em>channels</em>. A channel is a Nix mechanism for distributing Nix expressions and associated binaries. The NixOS channels are updated automatically from NixOS's Git repository after certain tests have passed and a selection of packages has been built successfully (see <code>nixos/release-combined.nix</code> and <code>nixos/release-small.nix</code>). These channels are:</p>
+<ul><li><p><em>Stable channels</em>, such as <code>nixos-26.05</code> (<span class="url">https://channels.nixos.org/nixos-26.05</span>). These only get conservative bug fixes and package upgrades. For instance, a channel update may cause the Linux kernel on your system to be upgraded from 4.19.34 to 4.19.38 (a minor bug fix), but not from 4.19.x to 4.20.x (a major change that has the potential to break things). Stable channels are generally maintained until the next stable branch is created.</p></li><li><p>The <em>unstable channel</em>, <code>nixos-unstable</code> (<span class="url">https://channels.nixos.org/nixos-unstable</span>). This corresponds to NixOS's main development branch, and may thus see radical changes between channel updates. It's not recommended for production systems.</p></li><li><p><em>Small channels</em>, such as <code>nixos-26.05-small</code> (<span class="url">https://channels.nixos.org/nixos-26.05-small</span>) or <code>nixos-unstable-small</code> (<span class="url">https://channels.nixos.org/nixos-unstable-small</span>). These are identical to the stable and unstable channels described above, except that they contain fewer binary packages. This means they get updated faster than the regular channels (for instance, when a critical security patch is committed to NixOS's source tree), but may require more packages to be built from source than usual. They're mostly intended for server environments and as such contain few GUI applications.</p></li></ul>
+<p>To see what channels are available, go to <span class="url">https://channels.nixos.org</span>. (Note that the URIs of the various channels redirect to a directory that contains the channel's latest version and includes ISO images and VirtualBox appliances.) Please note that during the release process, channels that are not yet released will be present here as well. See the Getting NixOS page <span class="url">https://nixos.org/download/</span> to find the newest supported stable release.</p>
+<p>When you first install NixOS, you're automatically subscribed to the NixOS channel that corresponds to your installation source. For instance, if you installed from a 26.05 ISO, you will be subscribed to the <code>nixos-26.05</code> channel.</p>
+<p>Commands below are prefixed with <code>#</code> and have to be run as root in a login shell:</p>
+<pre><code>$ sudo -i</code></pre>
+<p>Without <code>sudo</code>:</p>
+<pre><code>$ su -</code></pre>
+<p>To see which NixOS channel you're subscribed to, run:</p>
+<pre><code># nix-channel --list | grep nixos
+nixos https://channels.nixos.org/nixos-unstable</code></pre>
+<p>To switch to a different NixOS channel, do</p>
+<pre><code># nix-channel --add https://channels.nixos.org/channel-name nixos</code></pre>
+<p>(Be sure to include the <code>nixos</code> parameter at the end.) For instance, to use the NixOS 26.05 stable channel:</p>
+<pre><code># nix-channel --add https://channels.nixos.org/nixos-26.05 nixos</code></pre>
+<p>If you have a server, you may want to use the "small" channel instead:</p>
+<pre><code># nix-channel --add https://channels.nixos.org/nixos-26.05-small nixos</code></pre>
+<p>And if you want to live on the bleeding edge:</p>
+<pre><code># nix-channel --add https://channels.nixos.org/nixos-unstable nixos</code></pre>
+<p>You can then upgrade NixOS to the latest version in your chosen channel by running</p>
+<pre><code># nixos-rebuild switch --upgrade</code></pre>
+<p>which is equivalent to the more verbose <code>nix-channel --update nixos; nixos-rebuild switch</code>.</p>
+<div class="note"><p><strong>Note</strong></p><p>Channels are set per user. <code>nix-channel</code> reads and writes <code>$HOME/.nix-channels</code>, so it acts on the channels of whoever owns the current <code>$HOME</code>. A login shell sets <code>$HOME</code> to <code>/root</code>, which is why the commands above act on root's channels — the ones <code>/etc/nixos/configuration.nix</code> uses.</p>
+<p>Plain <code>sudo</code> and <code>su</code> keep your own <code>$HOME</code>. <code>nix-channel --list</code> then lists your own channels, and prints nothing when you have none. <code>nix-channel --add</code> adds the channel for your user alone.</p></div>
+<div class="note"><p><strong>Warning</strong></p><p>It is generally safe to switch back and forth between channels. The only exception is that a newer NixOS may also have a newer Nix version, which may involve an upgrade of Nix's database schema. This cannot be undone easily, so in that case you will not be able to go back to your original channel.</p></div>
+<h2 id="sec-upgrading-automatic">Automatic Upgrades</h2>
+<p>You can keep a NixOS system up-to-date automatically by adding the following to <code>configuration.nix</code>:</p>
+<pre><code>{
+  system.autoUpgrade.enable = true;
+  system.autoUpgrade.allowReboot = true;
+}</code></pre>
+<p>This enables a periodically executed systemd service named <code>nixos-upgrade.service</code>. If the <code>allowReboot</code> option is <code>false</code>, it runs <code>nixos-rebuild switch --upgrade</code> to upgrade NixOS to the latest version in the current channel. (To see when the service runs, see <code>systemctl list-timers</code>.) If <code>allowReboot</code> is <code>true</code>, then the system will automatically reboot if the new generation contains a different kernel, initrd or kernel modules. You can also specify a channel explicitly, e.g.</p>
+<pre><code>{ system.autoUpgrade.channel = "https://channels.nixos.org/nixos-26.05"; }</code></pre>
+<nav class="pager"><a href="changing-config.html">← Changing the Configuration</a><a href="guides.html">Guides →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

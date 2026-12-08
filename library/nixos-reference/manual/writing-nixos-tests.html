@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Writing Tests</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="nixos-tests.html">← previous</a><a href="running-nixos-tests.html">next →</a></header>
+<main>
+<h1 id="sec-writing-nixos-tests">Writing Tests</h1>
+<ul class="toc"><li><a href="#sec-calling-nixos-tests">Calling a test</a></li><li><a href="#ssec-nixos-test-machines">Test machines</a></li><li><a href="#ssec-test-script">Writing the test script</a></li><li><a href="#sec-override-nixos-test">Overriding a test</a></li><li><a href="#sec-test-options-reference">Test Options Reference</a></li><li><a href="#sec-test-sandbox-breakpoint">Debugging test machines</a></li></ul>
+<p>A NixOS test is a module that has the following structure:</p>
+<pre><code>{
+  # QEMU virtual machines:
+  nodes = {
+    vm1 =
+      { config, pkgs, ... }:
+      {
+        # ...
+      };
+    vm2 =
+      { config, pkgs, ... }:
+      {
+        # ...
+      };
+    # …
+  };
+
+  # systemd-nspawn containers:
+  containers = {
+    container1 =
+      { config, pkgs, ... }:
+      {
+        # ...
+      };
+    container2 =
+      { config, pkgs, ... }:
+      {
+        # ...
+      };
+  };
+
+  testScript = ''
+    Python code…
+  '';
+}</code></pre>
+<p>We refer to the whole test above as a test module, whereas the values in <code>nodes.&lt;name&gt;</code> and <code>containers.&lt;name&gt;</code> are NixOS modules themselves.</p>
+<p>The option <code>testScript</code> is a piece of Python code that executes the test (described <a href="#ssec-test-script">below</a>). During the test, it will start one or more virtual machines and/or <code>systemd-nspawn</code> containers, the configuration of which is described by the options <code>nodes</code> and <code>containers</code>, respectively.</p>
+<p>An example of a single-node test is <code>login.nix</code> (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/nixos/tests/login.nix</span>). It only needs a single machine to test whether users can log in on the virtual console, whether device ownership is correctly maintained when switching between consoles, and so on. An interesting multi-node test is <code>nfs/simple.nix</code> (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/nixos/tests/nfs/simple.nix</span>). It uses two client nodes to test correct locking across server crashes.</p>
+<p>A test can contain both virtual machines and containers. If configured to share a common VLAN, they can reach each other over the network. See [](https://github.com/applicative-systems/nixpkgs/blob/78100f9077ab50604ab9c9514e442bbc7ac7ca5b/nixos/tests/nixos-test-driver/containers.nix) for an example of this and <a href="running-nixos-tests.html#sec-running-nixos-tests-requirements">System Requirements</a> for the system requirements for this scenario.</p>
+<h2 id="sec-calling-nixos-tests">Calling a test</h2>
+<p>Tests are invoked differently depending on whether the test is part of NixOS or lives in a different project.</p>
+<h3 id="sec-call-nixos-test-in-nixos">Testing within NixOS</h3>
+<p>Tests that are part of NixOS are added to <code>nixos/tests/all-tests.nix</code> (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/nixos/tests/all-tests.nix</span>).</p>
+<pre><code>{ hostname = runTest ./hostname.nix; }</code></pre>
+<p>Overrides can be added by defining an anonymous module in <code>all-tests.nix</code>.</p>
+<pre><code>{
+  hostname = runTest {
+    imports = [ ./hostname.nix ];
+    defaults.networking.firewall.enable = false;
+  };
+}</code></pre>
+<p>You can run a test with attribute name <code>hostname</code> in <code>nixos/tests/all-tests.nix</code> by invoking:</p>
+<pre><code>cd /my/git/clone/of/nixpkgs
+nix-build -A nixosTests.hostname</code></pre>
+<p>In-tree tests run with a few changes to defaults, notably</p>
+<ul><li>The <code>pkgs.*</code> are read only by default. You can opt out with <code>node.pkgsReadOnly = false;</code> at the test level.</li><li><code>nix.enable</code> defaults to <code>false</code> to reduce build closure size; in particular the reverse build closure of <code>nix</code> and its dependencies.</li></ul>
+<h3 id="sec-call-nixos-test-outside-nixos">Testing outside the NixOS project</h3>
+<p>Outside the <code>nixpkgs</code> repository, you can use the <code>runNixOSTest</code> function from <code>pkgs.testers</code>:</p>
+<pre><code>let
+  pkgs = import &lt;nixpkgs&gt; { };
+
+in
+pkgs.testers.runNixOSTest {
+  name = "test";
+  imports = [ ./test.nix ];
+  defaults.services.foo.package = mypkg;
+}</code></pre>
+<p><code>runNixOSTest</code> returns a derivation that runs the test.</p>
+<p>Out-of-tree tests evaluate with a set of defaults that balances the principle of least surprise in the general case, but has a few differences from in-tree NixOS tests. See <a href="#sec-call-nixos-test-in-nixos">Testing within NixOS</a>.</p>
+<h2 id="ssec-nixos-test-machines">Test machines</h2>
+<p>A NixOS test usually consists of one or more test machines. Each machine is either a QEMU virtual machine or a <code>systemd-nspawn</code> container.</p>
+<p>QEMU virtual machines are defined in the <code>nodes</code> attribute set, whereas <code>systemd-nspawn</code> containers are defined in the <code>containers</code> attribute set.</p>
+<p>To set NixOS options for all machines in the test, use the attribute <code>defaults</code>. These options are applied to both virtual machines and containers. You can set separate defaults for virtual machines and containers using the attributes <code>nodeDefaults</code> and <code>containerDefaults</code>, respectively.</p>
+<h3 id="sec-nixos-test-vms-vs-containers">Virtual machines vs. containers</h3>
+<p>QEMU virtual machines and <code>systemd-nspawn</code> containers offer different trade-offs which make them suitable for different use cases.</p>
+<p>Some advantages of containers over virtual machines are:</p>
+<ul><li>Containers share the kernel of the host system; they are significantly faster to start up than virtual machines.</li><li>Containers are more lightweight in terms of resource usage, which allows running more of them in parallel on a single host.</li><li>Containers can easily be run in virtualised environments, e.g., CI systems.</li><li>Containers allow direct bind-mounting of host device nodes, which enables testing of GPU code (CUDA), for example.</li></ul>
+<p>Some advantages of virtual machines over containers are:</p>
+<ul><li>Virtual machines run a separate kernel, which allows testing kernel features (kernel modules, etc.).</li><li>Virtual machines allow testing NixOS modules that use systemd's namespacing options (such as <code>ProtectSystem=</code> or <code>MountAPIVFS=</code>).</li><li>Virtual machines allow testing <code>specialisation</code>. (Switching to a specialisation requires the creation of SUID/SGID wrappers, which is disallowed in <code>systemd-nspawn</code> within the Nix sandbox.)</li><li>Virtual machines allow the execution of <code>setuid</code> binaries.</li></ul>
+<p>Both backends support testing graphical applications on X11. Virtual machines provide emulated display hardware, while containers use a headless X server. See <a href="running-nixos-tests-interactively.html#sec-nixos-test-interactive-graphical">running tests interactively</a> for how to view container displays during debugging.</p>
+<p>Refer to the sections on <a href="#ssec-nixos-test-qemu-vms">QEMU virtual machines</a> and <a href="#ssec-nixos-test-nspawn-containers">systemd-nspawn containers</a> below for more details on configuring each type of machine.</p>
+<h3 id="sec-nixos-test-machines-config">Configuring test machines</h3>
+<p>The following special NixOS option can be used to configure machines in a NixOS test, whether they are virtual machines or containers:</p>
+<ul><li><p><strong><code>virtualisation.vlans</code></strong></p>
+<p>The virtual networks to which the VM is connected. See <code>nat.nix</code> (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/nixos/tests/nat.nix</span>) for an example.</p></li></ul>
+<h4 id="ssec-nixos-test-nspawn-containers">Configuring <code>systemd-nspawn</code> containers</h4>
+<p>Some options are specific to <code>systemd-nspawn</code> containers:</p>
+<p><code>virtualisation.systemd-nspawn.options</code></p>
+<p>:  A list of additional command-line options to pass to <code>systemd-nspawn</code> when starting the container. For example, to bind mount a directory from the host into the container, you could use: <code>[ "--bind=/host/dir:/container/dir" ]</code>.</p>
+<p>For more options, see the module <code>nspawn-container</code> (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/virtualisation/nspawn-container/default.nix</span>).</p>
+<p>Note that the paths used in <code>--bind</code> or <code>--bind-ro</code> options have to be accessible from within the Nix sandbox. Use the Nix option <code>sandbox-paths</code> (<span class="url">https://nix.dev/manual/nix/stable/command-ref/conf-file#conf-sandbox-paths</span>) and/or the module <code>programs.nix-required-mounts</code> on the host to add additional paths to the sandbox.</p>
+<h4 id="ssec-nixos-test-qemu-vms">Configuring QEMU virtual machines</h4>
+<p>Some options are specific to QEMU virtual machines:</p>
+<ul><li><p><strong><code>virtualisation.memorySize</code></strong></p>
+<p>The memory of the VM in MiB (1024×1024 bytes).</p></li><li><p><strong><code>virtualisation.writableStore</code></strong></p>
+<p>By default, the Nix store in the VM is not writable. If you enable this option, a writable union file system is mounted on top of the Nix store to make it appear writable. This is necessary for tests that run Nix operations that modify the store.</p></li></ul>
+<p>For more options, see the module <code>qemu-vm.nix</code> (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/virtualisation/qemu-vm.nix</span>).</p>
+<h2 id="ssec-test-script">Writing the test script</h2>
+<p>The test script is a sequence of Python statements that perform various actions, such as starting machines, executing commands in them, and so on. For example, if you specified a virtual machine in <code>nodes.machine</code>, there will be a Python variable <code>machine</code> available in the test script that represents that virtual machine. The following example would start the machine, wait until it has finished booting, and then execute a command and check that the output is more-or-less correct:</p>
+<pre><code>machine.start()
+machine.wait_for_unit("default.target")
+t.assertIn("Linux", machine.succeed("uname"), "Wrong OS")</code></pre>
+<p>The first line is technically unnecessary; machines are implicitly started when you first execute an action on them (such as <code>wait_for_unit</code> or <code>succeed</code>). If you have multiple machines, you can speed up the test by starting them in parallel:</p>
+<pre><code>start_all()</code></pre>
+<p>Under the variable <code>t</code>, all assertions from <code>unittest.TestCase</code> (<span class="url">https://docs.python.org/3/library/unittest.html</span>) are available.</p>
+<p>If the hostname of a machine contains characters that can't be used in a Python variable name, those characters will be replaced with underscores in the variable name, so <code>nodes.machine-a</code> will be exposed to Python as <code>machine_a</code>.</p>
+<h3 id="ssec-machine-objects">Methods available on machine objects</h3>
+<p>The following methods are available on machine objects (like <code>machine</code> in the examples above):</p>
+<div class="note"><p>The reference of <code>Machine</code> methods is generated from the nixpkgs sources when the manual is built, so it is not part of this import.</p></div>
+<h3 id="ssec-testing-user-units">Testing user units</h3>
+<p>To test user units declared by <code>systemd.user.services</code> the optional <code>user</code> argument can be used:</p>
+<pre><code>machine.start()
+machine.wait_for_x()
+machine.wait_for_unit("xautolock.service", "x-session-user")</code></pre>
+<p>This applies to <code>systemctl</code>, <code>get_unit_info</code>, <code>wait_for_unit</code>, <code>start_job</code> and <code>stop_job</code>.</p>
+<h3 id="ssec-failing-tests-early">Failing tests early</h3>
+<p>To fail tests early when certain invariants are no longer met (instead of waiting for the build to time out), the decorator <code>polling_condition</code> is provided. For example, if we are testing a program <code>foo</code> that should not quit after being started, we might write the following:</p>
+<pre><code>@polling_condition
+def foo_running():
+    machine.succeed("pgrep -x foo")
+
+
+machine.succeed("foo --start")
+machine.wait_until_succeeds("pgrep -x foo")
+
+with foo_running:
+    ...  # Put `foo` through its paces</code></pre>
+<p><code>polling_condition</code> takes the following (optional) arguments:</p>
+<ul><li><p><strong><code>interval</code></strong></p>
+<p>specifies how often the condition should be polled, as a <code>datetime.timedelta</code>:</p></li></ul>
+<pre><code>import datetime as dt
+
+
+@polling_condition(interval=dt.timedelta(seconds=10))
+def foo_running():
+    machine.succeed("pgrep -x foo")</code></pre>
+<ul><li><p><strong><code>description</code></strong></p>
+<p>is used in the log when the condition is checked. If this is not provided, the description is pulled from the docstring of the function. These two are therefore equivalent:</p></li></ul>
+<pre><code>@polling_condition
+def foo_running():
+    "check that foo is running"
+    machine.succeed("pgrep -x foo")</code></pre>
+<pre><code>@polling_condition(description="check that foo is running")
+def foo_running():
+    machine.succeed("pgrep -x foo")</code></pre>
+<h3 id="ssec-python-packages-in-test-script">Adding Python packages to the test script</h3>
+<p>When additional Python libraries are required in the test script, they can be added using the parameter <code>extraPythonPackages</code>. For example, you could add <code>numpy</code> like this:</p>
+<pre><code>{
+  extraPythonPackages = p: [ p.numpy ];
+
+  nodes = { };
+
+  # Type checking on extra packages doesn't work yet
+  skipTypeCheck = true;
+
+  testScript = ''
+    import numpy as np
+    assert str(np.zeros(4)) == "[0. 0. 0. 0.]"
+  '';
+}</code></pre>
+<p>In that case, <code>numpy</code> is chosen from the generic <code>python3Packages</code>.</p>
+<h3 id="ssec-test-script-checks">Linting and type checking test scripts</h3>
+<p>Test scripts are automatically linted with Pyflakes (<span class="url">https://pypi.org/project/pyflakes/</span>) and type-checked with Mypy (<span class="url">https://mypy.readthedocs.io/en/stable/</span>). If there are any linting or type checking errors, the test will fail to evaluate.</p>
+<p>For faster dev cycles it's also possible to disable the code-linters (this shouldn't be committed though):</p>
+<pre><code>{
+  skipLint = true;
+  nodes.machine =
+    { config, pkgs, ... }:
+    {
+      # configuration…
+    };
+
+  testScript = ''
+    Python code…
+  '';
+}</code></pre>
+<p>This will produce a Nix warning at evaluation time. To fully disable the linter, wrap the test script in comment directives to disable the Black linter directly (again, don't commit this within the Nixpkgs repository):</p>
+<pre><code>{
+  testScript = ''
+    # fmt: off
+    Python code…
+    # fmt: on
+  '';
+}</code></pre>
+<p>Similarly, the type checking of test scripts can be disabled in the following way:</p>
+<pre><code>{
+  skipTypeCheck = true;
+  nodes.machine =
+    { config, pkgs, ... }:
+    {
+      # configuration…
+    };
+}</code></pre>
+<h2 id="sec-override-nixos-test">Overriding a test</h2>
+<p>The NixOS test framework returns tests with multiple overriding methods.</p>
+<ul><li><p><strong><code>overrideTestDerivation</code> <em>function</strong></em></p>
+<p>Like applying <code>overrideAttrs</code> on the test derivation.</p>
+<p>This is a convenience for <code>extend</code> with an override on the <code>rawTestDerivationArg</code> option.</p>
+<ul><li><p><strong><em>function</strong></em></p>
+<p>An extension function, e.g. <code>finalAttrs: prevAttrs: { /* … */ }</code>, the result of which is passed to <code>mkDerivation</code> (<span class="url">https://nixos.org/manual/nixpkgs/stable/#sec-using-stdenv</span>). Just as with <code>overrideAttrs</code>, an abbreviated form can be used, e.g. <code>prevAttrs: { /* … */ }</code> or even <code>{ /* … */ }</code>. See <code>lib.extends</code> (<span class="url">https://nixos.org/manual/nixpkgs/stable/#function-library-lib.fixedPoints.extends</span>).</p></li></ul></li><li><p><strong><code>extendNixOS { module = </code> <em>module</em> <code>; specialArgs = </code> <em>specialArgs</em> <code>; }</code></strong></p>
+<p>Evaluates the test with additional NixOS modules and/or arguments.</p>
+<ul><li><p><strong><code>module</code></strong></p>
+<p>A NixOS module to add to all the machines in the test. Sets test option <code>extraBaseModules</code>.</p></li><li><p><strong><code>specialArgs</code></strong></p>
+<p>An attribute set of arguments to pass to all NixOS modules. These override the existing arguments, as well as any <code>_module.args.&lt;name&gt;</code> that the modules may define. Sets test option <code>node.specialArgs</code>.</p></li></ul>
+<p>This is a convenience function for <code>extend</code> that overrides the aforementioned test options.</p>
+<div class="note" id="ex-nixos-test-extendNixOS"><p><strong>Example</strong></p><h1 id="using-extendnixos-in-passthru-tests-to-make-openssh-tests-overrideattrs-f-tests-nixos-coherent">Using extendNixOS in <code>passthru.tests</code> to make <code>(openssh.tests.overrideAttrs f).tests.nixos</code> coherent</h1>
+<pre><code>mkDerivation (finalAttrs: {
+  # …
+  passthru = {
+    tests = {
+      nixos = nixosTests.openssh.extendNixOS {
+        module = {
+          services.openssh.package = finalAttrs.finalPackage;
+        };
+      };
+    };
+  };
+})</code></pre></div></li><li><p><strong><code>extend { modules = </code> <em>modules</em> <code>; specialArgs = </code> <em>specialArgs</em> <code>; }</code></strong></p>
+<p>Adds new <code>nixosTest</code> modules and/or module arguments to the test, which are evaluated together with the existing modules and <a href="#sec-test-options-reference">built-in options</a>.</p>
+<p>If you're only looking to extend the _NixOS_ configurations of the test, and not something else about the test, you may use the <code>extendNixOS</code> convenience function instead.</p>
+<ul><li><p><strong><code>modules</code></strong></p>
+<p>A list of modules to add to the test. These are added to the existing modules and then evaluated (<span class="url">https://nixos.org/manual/nixpkgs/stable/index.html#module-system-lib-evalModules</span>) together.</p></li><li><p><strong><code>specialArgs</code></strong></p>
+<p>An attribute of arguments to pass to the test. These override the existing arguments, as well as any <code>_module.args.&lt;name&gt;</code> that the modules may define. See <code>evalModules</code>/<code>specialArgs</code> (<span class="url">https://nixos.org/manual/nixpkgs/stable/#module-system-lib-evalModules-param-specialArgs</span>).</p></li></ul></li></ul>
+<h2 id="sec-test-options-reference">Test Options Reference</h2>
+<p>The following options can be used when writing tests.</p>
+<div class="note"><p>The option list <code>test-options-list</code> is generated from the nixpkgs sources when the manual is built, so it is not part of this import.</p></div>
+<h2 id="sec-test-sandbox-breakpoint">Debugging test machines</h2>
+<p>You can set the <code>enableDebugHook</code> option to pause a test on the first failure and have it print instructions on how to enter the sandbox shell of the test. Suppose you have the following test module:</p>
+<pre><code>{
+  name = "foo";
+
+  nodes.machine = { };
+
+  enableDebugHook = true;
+  sshBackdoor.enable = true;
+
+  testScript = ''
+    start_all()
+    machine.succeed("false") # this will fail
+  '';
+}</code></pre>
+<p>The test will fail with an output like this:</p>
+<pre><code>vm-test-run-foo&gt; !!! Breakpoint reached, run 'sudo /nix/store/eeeee-attach/bin/attach &lt;PID&gt;'</code></pre>
+<p>You can then enter the sandbox shell:</p>
+<pre><code>$ sudo /nix/store/eeeee-attach/bin/attach &lt;PID&gt;
+bash#</code></pre>
+<p>There, you can attach to a <code>pdb</code> (<span class="url">https://docs.python.org/3/library/pdb.html</span>) session to step through the Python test script:</p>
+<pre><code>bash# socat readline tcp:127.0.0.1:4444
+pdb$</code></pre>
+<p>Note that it is also possible to set breakpoints in the test script using <code>debug.breakpoint()</code>.</p>
+<h3 id="sec-test-vm-ssh-access">SSH access to test VMs</h3>
+<div class="note"><p><strong>Note</strong></p><p>For debugging with SSH access into the machines, it's recommended to try using <a href="running-nixos-tests-interactively.html#sec-running-nixos-tests-interactively">the interactive driver</a> with its <a href="running-nixos-tests-interactively.html#sec-nixos-test-ssh-access">SSH backdoor</a> first.</p>
+<p>This feature is mostly intended to debug flaky test failures that aren't reproducible elsewhere.</p></div>
+<p>If you set the <code>sshBackdoor.enable</code> option, QEMU virtual machines will open an SSH backdoor based on AF_VSOCK (see <a href="running-nixos-tests-interactively.html#sec-nixos-test-ssh-access">SSH Access for test VMs</a>). Once you are in the sandbox shell, you can access the VMs (for example, <code>machine</code>) with SSH over vsock:</p>
+<pre><code>bash# ssh -F ./ssh_config -o User=root vsock-mux//tmp/.../machine_host.socket</code></pre>
+<p>The socket paths are printed at the beginning of the test. See <a href="running-nixos-tests-interactively.html#sec-nixos-test-ssh-access">SSH Access for test VMs</a> for more context.</p>
+<h3 id="sec-test-container-ssh-access">SSH access to test containers</h3>
+<p>If you set the <code>sshBackdoor.enable</code> option, each <code>systemd-nspawn</code> container will open an SSH backdoor. Once the container starts, it will print instructions on how to log into the container via SSH. If the test fails, attach to the sandbox as described above, and then use the provided SSH command to log into the container. For example:</p>
+<pre><code>$ sudo /nix/store/eeeee-attach &lt;PID&gt;
+bash# ssh -o User=root -o ProxyCommand="socat - UNIX-CLIENT:/run/systemd/nspawn/unix-export/machine/ssh" bash
+[root@machine:~]# hostname
+machine</code></pre>
+<nav class="pager"><a href="nixos-tests.html">← NixOS Tests</a><a href="running-nixos-tests.html">Running Tests →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Linux Kernel</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="qemu-guest.html">← previous</a><a href="system-state.html">next →</a></header>
+<main>
+<h1 id="sec-kernel-config">Linux Kernel</h1>
+<ul class="toc"><li><a href="#sec-linux-config-customizing">Building a custom kernel</a></li><li><a href="#sec-linux-rust">Rust</a></li><li><a href="#sec-linux-config-developing-modules">Developing kernel modules</a></li><li><a href="#sec-linux-zfs">ZFS</a></li></ul>
+<p>You can override the Linux kernel and associated packages using the option <code>boot.kernelPackages</code>. For instance, this selects the Linux 3.10 kernel:</p>
+<pre><code>{ boot.kernelPackages = pkgs.linuxKernel.packages.linux_3_10; }</code></pre>
+<p>Note that this not only replaces the kernel, but also packages that are specific to the kernel version, such as the NVIDIA video drivers. This ensures that driver packages are consistent with the kernel.</p>
+<p>While <code>pkgs.linuxKernel.packages</code> contains all available kernel packages, you may want to use one of the unversioned <code>pkgs.linuxPackages_*</code> aliases such as <code>pkgs.linuxPackages_latest</code>, that are kept up to date with new versions.</p>
+<p>Please note that the current convention in NixOS is to only keep actively maintained kernel versions on both unstable and the currently supported stable release(s) of NixOS. This means that a non-longterm kernel will be removed after it's abandoned by the kernel developers, even on stable NixOS versions. If you pin your kernel onto a non-longterm version, expect your evaluation to fail as soon as the version is out of maintenance.</p>
+<p>A kernel will be removed from nixpkgs when the first batch of stable kernels _after_ the final release is published. E.g. when 6.15.11 is the final release of the 6.15 series and is released together with 6.16.3 and 6.12.43, it will be removed on the release of 6.16.4 and 6.12.44. Custom kernel variants such as linux-hardened are also affected by this.</p>
+<p>Longterm versions of kernels will be removed before the next stable NixOS that will exceed the maintenance period of the kernel version.</p>
+<p>The default Linux kernel configuration should be fine for most users. You can see the configuration of your current kernel with the following command:</p>
+<pre><code>zcat /proc/config.gz</code></pre>
+<p>If you want to change the kernel configuration, you can use the <code>packageOverrides</code> feature (see <a href="customizing-packages.html#sec-customising-packages">Customising Packages</a>). For instance, to enable support for the kernel debugger KGDB:</p>
+<pre><code>{
+  nixpkgs.config.packageOverrides =
+    pkgs:
+    pkgs.lib.recursiveUpdate pkgs {
+      linuxKernel.kernels.linux_6_18 = pkgs.linuxKernel.kernels.linux_6_18.override {
+        extraConfig = ''
+          KGDB y
+        '';
+      };
+    };
+}</code></pre>
+<p><code>extraConfig</code> takes a list of Linux kernel configuration options, one per line. The name of the option should not include the prefix <code>CONFIG_</code>. The option value is typically <code>y</code>, <code>n</code> or <code>m</code> (to build something as a kernel module).</p>
+<p>Kernel modules for hardware devices are generally loaded automatically by <code>udev</code>. You can force a module to be loaded via <code>boot.kernelModules</code>, e.g.</p>
+<pre><code>{
+  boot.kernelModules = [
+    "fuse"
+    "kvm-intel"
+    "coretemp"
+  ];
+}</code></pre>
+<p>If the module is required early during the boot (e.g. to mount the root file system), you can use <code>boot.initrd.kernelModules</code>:</p>
+<pre><code>{ boot.initrd.kernelModules = [ "cifs" ]; }</code></pre>
+<p>This causes the specified modules and their dependencies to be added to the initial ramdisk.</p>
+<p>Kernel runtime parameters can be set through <code>boot.kernel.sysctl</code>, e.g.</p>
+<pre><code>{ boot.kernel.sysctl."net.ipv4.tcp_keepalive_time" = 120; }</code></pre>
+<p>sets the kernel's TCP keepalive time to 120 seconds. To see the available parameters, run <code>sysctl -a</code>.</p>
+<h2 id="sec-linux-config-customizing">Building a custom kernel</h2>
+<p>Please refer to the Nixpkgs manual for the various ways of building a custom kernel (<span class="url">https://nixos.org/nixpkgs/manual#sec-linux-kernel</span>).</p>
+<p>To use your custom kernel package in your NixOS configuration, set</p>
+<pre><code>{ boot.kernelPackages = pkgs.linuxPackagesFor yourCustomKernel; }</code></pre>
+<h2 id="sec-linux-rust">Rust</h2>
+<p>The Linux kernel does not have Rust language support enabled by default. For kernel versions 6.7 or newer, experimental Rust support can be enabled. In a NixOS configuration, set:</p>
+<pre><code>{
+  boot.kernelPatches = [
+    {
+      name = "Rust Support";
+      patch = null;
+      features = {
+        rust = true;
+      };
+    }
+  ];
+}</code></pre>
+<h2 id="sec-linux-config-developing-modules">Developing kernel modules</h2>
+<p>This section was moved to the Nixpkgs manual (<span class="url">https://nixos.org/nixpkgs/manual#sec-linux-kernel-developing-modules</span>).</p>
+<h2 id="sec-linux-zfs">ZFS</h2>
+<p>It's a common issue that the latest stable version of ZFS doesn't support the latest available Linux kernel. It is recommended to use the latest available LTS that's compatible with ZFS. Usually this is the default kernel provided by nixpkgs (i.e. <code>pkgs.linuxPackages</code>).</p>
+<nav class="pager"><a href="qemu-guest.html">← QEMU Guest</a><a href="system-state.html">Necessary system state →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

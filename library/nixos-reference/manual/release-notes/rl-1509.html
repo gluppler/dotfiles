@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Release 15.09 ("Dingo", 2015/09/30)</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../../index.html">Library</a><a href="../../index.html">NixOS</a><a href="../index.html">Manual</a><span class="grow"></span><a href="rl-1603.html">← previous</a><a href="rl-1412.html">next →</a></header>
+<main>
+<h1 id="sec-release-15.09">Release 15.09 ("Dingo", 2015/09/30)</h1>
+
+<p>In addition to numerous new and upgraded packages, this release has the following highlights:</p>
+<ul><li><p>The Haskell (<span class="url">http://haskell.org/</span>) packages infrastructure has been re-designed from the ground up ("Haskell NG"). NixOS now distributes the latest version of every single package registered on Hackage (<span class="url">http://hackage.haskell.org/</span>) -- well in excess of 8,000 Haskell packages. Detailed instructions on how to use that infrastructure can be found in the User's Guide to the Haskell Infrastructure (<span class="url">https://nixos.org/nixpkgs/manual/#users-guide-to-the-haskell-infrastructure</span>). Users migrating from an earlier release may find helpful information below, in the list of backwards-incompatible changes. Furthermore, we distribute 51(!) additional Haskell package sets that provide every single LTS Haskell (<span class="url">http://www.stackage.org/</span>) release since version 0.0 as well as the most recent Stackage Nightly (<span class="url">http://www.stackage.org/</span>) snapshot. The announcement "Full Stackage Support in Nixpkgs" (<span class="url">https://nixos.org/nix-dev/2015-September/018138.html</span>) gives additional details.</p></li><li><p>Nix has been updated to version 1.10, which among other improvements enables cryptographic signatures on binary caches for improved security.</p></li><li><p>You can now keep your NixOS system up to date automatically by setting</p></li></ul>
+<pre><code>{ system.autoUpgrade.enable = true; }</code></pre>
+<p>This will cause the system to periodically check for updates in your current channel and run <code>nixos-rebuild</code>.</p>
+<ul><li><p>This release is based on Glibc 2.21, GCC 4.9 and Linux 3.18.</p></li><li><p>GNOME has been upgraded to 3.16.</p></li><li><p>Xfce has been upgraded to 4.12.</p></li><li><p>KDE 5 has been upgraded to KDE Frameworks 5.10, Plasma 5.3.2 and Applications 15.04.3. KDE 4 has been updated to kdelibs-4.14.10.</p></li><li><p>E19 has been upgraded to 0.16.8.15.</p></li></ul>
+<p>The following new services were added since the last release:</p>
+<ul><li><p><code>services/mail/exim.nix</code></p></li><li><p><code>services/misc/apache-kafka.nix</code></p></li><li><p><code>services/misc/canto-daemon.nix</code></p></li><li><p><code>services/misc/confd.nix</code></p></li><li><p><code>services/misc/devmon.nix</code></p></li><li><p><code>services/misc/gitit.nix</code></p></li><li><p><code>services/misc/ihaskell.nix</code></p></li><li><p><code>services/misc/mbpfan.nix</code></p></li><li><p><code>services/misc/mediatomb.nix</code></p></li><li><p><code>services/misc/mwlib.nix</code></p></li><li><p><code>services/misc/parsoid.nix</code></p></li><li><p><code>services/misc/plex.nix</code></p></li><li><p><code>services/misc/ripple-rest.nix</code></p></li><li><p><code>services/misc/ripple-data-api.nix</code></p></li><li><p><code>services/misc/subsonic.nix</code></p></li><li><p><code>services/misc/sundtek.nix</code></p></li><li><p><code>services/monitoring/cadvisor.nix</code></p></li><li><p><code>services/monitoring/das_watchdog.nix</code></p></li><li><p><code>services/monitoring/grafana.nix</code></p></li><li><p><code>services/monitoring/riemann-tools.nix</code></p></li><li><p><code>services/monitoring/teamviewer.nix</code></p></li><li><p><code>services/network-filesystems/u9fs.nix</code></p></li><li><p><code>services/networking/aiccu.nix</code></p></li><li><p><code>services/networking/asterisk.nix</code></p></li><li><p><code>services/networking/bird.nix</code></p></li><li><p><code>services/networking/charybdis.nix</code></p></li><li><p><code>services/networking/docker-registry-server.nix</code></p></li><li><p><code>services/networking/fan.nix</code></p></li><li><p><code>services/networking/firefox/sync-server.nix</code></p></li><li><p><code>services/networking/gateone.nix</code></p></li><li><p><code>services/networking/heyefi.nix</code></p></li><li><p><code>services/networking/i2p.nix</code></p></li><li><p><code>services/networking/lambdabot.nix</code></p></li><li><p><code>services/networking/mstpd.nix</code></p></li><li><p><code>services/networking/nix-serve.nix</code></p></li><li><p><code>services/networking/nylon.nix</code></p></li><li><p><code>services/networking/racoon.nix</code></p></li><li><p><code>services/networking/skydns.nix</code></p></li><li><p><code>services/networking/shout.nix</code></p></li><li><p><code>services/networking/softether.nix</code></p></li><li><p><code>services/networking/sslh.nix</code></p></li><li><p><code>services/networking/tinc.nix</code></p></li><li><p><code>services/networking/tlsdated.nix</code></p></li><li><p><code>services/networking/tox-bootstrapd.nix</code></p></li><li><p><code>services/networking/tvheadend.nix</code></p></li><li><p><code>services/networking/zerotierone.nix</code></p></li><li><p><code>services/scheduling/marathon.nix</code></p></li><li><p><code>services/security/fprintd.nix</code></p></li><li><p><code>services/security/hologram.nix</code></p></li><li><p><code>services/security/munge.nix</code></p></li><li><p><code>services/system/cloud-init.nix</code></p></li><li><p><code>services/web-servers/shellinabox.nix</code></p></li><li><p><code>services/web-servers/uwsgi.nix</code></p></li><li><p><code>services/x11/unclutter.nix</code></p></li><li><p><code>services/x11/display-managers/sddm.nix</code></p></li><li><p><code>system/boot/coredump.nix</code></p></li><li><p><code>system/boot/loader/loader.nix</code></p></li><li><p><code>system/boot/loader/generic-extlinux-compatible</code></p></li><li><p><code>system/boot/networkd.nix</code></p></li><li><p><code>system/boot/resolved.nix</code></p></li><li><p><code>system/boot/timesyncd.nix</code></p></li><li><p><code>tasks/filesystems/exfat.nix</code></p></li><li><p><code>tasks/filesystems/ntfs.nix</code></p></li><li><p><code>tasks/filesystems/vboxsf.nix</code></p></li><li><p><code>virtualisation/virtualbox-host.nix</code></p></li><li><p><code>virtualisation/vmware-guest.nix</code></p></li><li><p><code>virtualisation/xen-dom0.nix</code></p></li></ul>
+<p>When upgrading from a previous release, please be aware of the following incompatible changes:</p>
+<ul><li><code>sshd</code> no longer supports DSA and ECDSA host keys by default. If you have existing systems with such host keys and want to continue to use them, please set</li></ul>
+<pre><code>{ system.stateVersion = "14.12"; }</code></pre>
+<p>The new option <code>system.stateVersion</code> ensures that certain configuration changes that could break existing systems (such as the <code>sshd</code> host key setting) will maintain compatibility with the specified NixOS release. NixOps sets the state version of existing deployments automatically.</p>
+<ul><li><p><code>cron</code> is no longer enabled by default, unless you have a non-empty <code>services.cron.systemCronJobs</code>. To force <code>cron</code> to be enabled, set <code>services.cron.enable = true</code>.</p></li><li><p>Nix now requires binary caches to be cryptographically signed. If you have unsigned binary caches that you want to continue to use, you should set <code>nix.requireSignedBinaryCaches = false</code>.</p></li><li><p>Steam now doesn't need root rights to work. Instead of using <code>*-steam-chrootenv</code>, you should now just run <code>steam</code>. <code>steamChrootEnv</code> package was renamed to <code>steam</code>, and old <code>steam</code> package -- to <code>steamOriginal</code>.</p></li><li><p>CMPlayer has been renamed to bomi upstream. Package <code>cmplayer</code> was accordingly renamed to <code>bomi</code></p></li><li><p>Atom Shell has been renamed to Electron upstream. Package <code>atom-shell</code> was accordingly renamed to <code>electron</code></p></li><li><p>Elm is not released on Hackage anymore. You should now use <code>elmPackages.elm</code> which contains the latest Elm platform.</p></li><li><p>The CUPS printing service has been updated to version <code>2.0.2</code>. Furthermore its systemd service has been renamed to <code>cups.service</code>.</p>
+<p>Local printers are no longer shared or advertised by default. This behavior can be changed by enabling <code>services.printing.defaultShared</code> or <code>services.printing.browsing</code> respectively.</p></li><li><p>The VirtualBox host and guest options have been named more consistently. They can now found in <code>virtualisation.virtualbox.host.*</code> instead of <code>services.virtualboxHost.*</code> and <code>virtualisation.virtualbox.guest.*</code> instead of <code>services.virtualboxGuest.*</code>.</p>
+<p>Also, there now is support for the <code>vboxsf</code> file system using the <code>fileSystems</code> configuration attribute. An example of how this can be used in a configuration:</p></li></ul>
+<pre><code>{
+  fileSystems."/shiny" = {
+    device = "myshinysharedfolder";
+    fsType = "vboxsf";
+  };
+}</code></pre>
+<ul><li>"<code>nix-env -qa</code>" no longer discovers Haskell packages by name. The only packages visible in the global scope are <code>ghc</code>, <code>cabal-install</code>, and <code>stack</code>, but all other packages are hidden. The reason for this inconvenience is the sheer size of the Haskell package set. Name-based lookups are expensive, and most <code>nix-env -qa</code> operations would become much slower if we'd add the entire Hackage database into the top level attribute set. Instead, the list of Haskell packages can be displayed by running:</li></ul>
+<pre><code>nix-env -f "&lt;nixpkgs&gt;" -qaP -A haskellPackages</code></pre>
+<p>Executable programs written in Haskell can be installed with:</p>
+<pre><code>nix-env -f "&lt;nixpkgs&gt;" -iA haskellPackages.pandoc</code></pre>
+<p>Installing Haskell _libraries_ this way, however, is no longer supported. See the next item for more details.</p>
+<ul><li><p>Previous versions of NixOS came with a feature called <code>ghc-wrapper</code>, a small script that allowed GHC to transparently pick up on libraries installed in the user's profile. This feature has been deprecated; <code>ghc-wrapper</code> was removed from the distribution. The proper way to register Haskell libraries with the compiler now is the <code>haskellPackages.ghcWithPackages</code> function. The User's Guide to the Haskell Infrastructure (<span class="url">https://nixos.org/nixpkgs/manual/#users-guide-to-the-haskell-infrastructure</span>) provides more information about this subject.</p></li><li><p>All Haskell builds that have been generated with version 1.x of the <code>cabal2nix</code> utility are now invalid and need to be re-generated with a current version of <code>cabal2nix</code> to function. The most recent version of this tool can be installed by running <code>nix-env -i cabal2nix</code>.</p></li><li><p>The <code>haskellPackages</code> set in Nixpkgs used to have a function attribute called <code>extension</code> that users could override in their <code>~/.nixpkgs/config.nix</code> files to configure additional attributes, etc. That function still exists, but it's now called <code>overrides</code>.</p></li><li><p>The OpenBLAS library has been updated to version <code>0.2.14</code>. Support for the <code>x86_64-darwin</code> platform was added. Dynamic architecture detection was enabled; OpenBLAS now selects microarchitecture-optimized routines at runtime, so optimal performance is achieved without the need to rebuild OpenBLAS locally. OpenBLAS has replaced ATLAS in most packages which use an optimized BLAS or LAPACK implementation.</p></li><li><p>The <code>phpfpm</code> is now using the default PHP version (<code>pkgs.php</code>) instead of PHP 5.4 (<code>pkgs.php54</code>).</p></li><li><p>The <code>locate</code> service no longer indexes the Nix store by default, preventing packages with potentially numerous versions from cluttering the output. Indexing the store can be activated by setting <code>services.locate.includeStore = true</code>.</p></li><li><p>The Nix expression search path (<code>NIX_PATH</code>) no longer contains <code>/etc/nixos/nixpkgs</code> by default. You can override <code>NIX_PATH</code> by setting <code>nix.nixPath</code>.</p></li><li><p>Python 2.6 has been marked as broken (as it no longer receives security updates from upstream).</p></li><li><p>Any use of module arguments such as <code>pkgs</code> to access library functions, or to define <code>imports</code> attributes will now lead to an infinite loop at the time of the evaluation.</p>
+<p>In case of an infinite loop, use the <code>--show-trace</code> command line argument and read the line just above the error message.</p>
+<pre><code>$ nixos-rebuild build --show-trace
+…
+while evaluating the module argument `pkgs' in "/etc/nixos/my-module.nix":
+infinite recursion encountered</code></pre>
+<p>Any use of <code>pkgs.lib</code>, should be replaced by <code>lib</code>, after adding it as argument of the module. The following module</p>
+<pre><code>{ config, pkgs, ... }:
+
+with pkgs.lib;
+
+{
+  options = {
+    foo = mkOption {
+      # …
+    };
+  };
+  config = mkIf config.foo {
+    # …
+  };
+}</code></pre>
+<p>should be modified to look like:</p>
+<pre><code>{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+
+with lib;
+
+{
+  options = {
+    foo = mkOption {
+      # option declaration
+    };
+  };
+  config = mkIf config.foo {
+    # option definition
+  };
+}</code></pre>
+<p>When <code>pkgs</code> is used to download other projects to import their modules, and only in such cases, it should be replaced by <code>(import &lt;nixpkgs&gt; {})</code>. The following module</p>
+<pre><code>{ config, pkgs, ... }:
+
+let
+  myProject = pkgs.fetchurl {
+    src = url;
+    sha256 = hash;
+  };
+
+in
+{
+  imports = [ "${myProject}/module.nix" ];
+}</code></pre>
+<p>should be modified to look like:</p>
+<pre><code>{ config, pkgs, ... }:
+
+let
+  myProject = (import &lt;nixpkgs&gt; { }).fetchurl {
+    src = url;
+    sha256 = hash;
+  };
+
+in
+{
+  imports = [ "${myProject}/module.nix" ];
+}</code></pre></li></ul>
+<p>Other notable improvements:</p>
+<ul><li><p>The nixos and nixpkgs channels were unified, so one _can_ use <code>nix-env -iA nixos.bash</code> instead of <code>nix-env -iA nixos.pkgs.bash</code>. See the commit (<span class="url">https://github.com/NixOS/nixpkgs/commit/2cd7c1f198</span>) for details.</p></li><li><p>Users running an SSH server who worry about the quality of their <code>/etc/ssh/moduli</code> file with respect to the vulnerabilities discovered in the Diffie-Hellman key exchange (<span class="url">https://stribika.github.io/2015/01/04/secure-secure-shell.html</span>) can now replace OpenSSH's default version with one they generated themselves using the new <code>services.openssh.moduliFile</code> option.</p></li><li><p>A newly packaged TeX Live 2015 is provided in <code>pkgs.texlive</code>, split into 6500 nix packages. For basic user documentation see the source (<span class="url">https://github.com/NixOS/nixpkgs/blob/release-15.09/pkgs/tools/typesetting/tex/texlive/default.nix#L1</span>). Beware of an issue (<span class="url">https://github.com/NixOS/nixpkgs/issues/9757</span>) when installing a too large package set. The plan is to deprecate and maybe delete the original TeX packages until the next release.</p></li><li><p><code>buildEnv.env</code> on all Python interpreters is now available for nix-shell interoperability.</p></li></ul>
+<nav class="pager"><a href="rl-1603.html">← Release 16.03 ("Emu", 2016/03/31)</a><a href="rl-1412.html">Release 14.12 ("Caterpillar", 2014/12/30) →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="../license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>

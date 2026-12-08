@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"/>
+<title>Writing NixOS Modules</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --fg: #fff; --text: #e8e8e8; --dim: #aaa; --faint: #666; --line: #2e2e2e; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--fg); scroll-padding-top: 64px; }
+body { margin: 0; font: 15px/1.7 "Azeret Mono", "Noto Sans Math", monospace; font-variant-ligatures: none; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 24px; background: var(--bg); border-bottom: 1px solid var(--faint); font-size: 12px; }
+.bar .site { font-family: Michroma, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.bar .grow { flex: 1; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, h4, h5 { font-family: Michroma, sans-serif; font-weight: 400; letter-spacing: .06em; line-height: 1.4; }
+h1 { font-size: 26px; text-transform: uppercase; margin: 28px 0 10px; }
+h2 { font-size: 17px; text-transform: uppercase; margin: 64px 0 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 13.5px; margin: 34px 0 8px; }
+h4, h5 { font-size: 12.5px; margin: 28px 0 6px; color: var(--dim); }
+p, li, td { color: var(--text); }
+.lede { color: var(--dim); max-width: 760px; }
+a { color: var(--fg); text-decoration-color: var(--faint); text-underline-offset: 3px; transition: color 160ms ease, text-decoration-color 160ms ease; }
+a:hover, a:focus-visible { text-decoration-color: var(--fg); }
+.bar a { transition: color 160ms ease, opacity 160ms ease; }
+.bar a:hover, .bar a:focus-visible { opacity: .82; }
+.toc a { display: inline-block; transition: color 160ms ease, transform 160ms ease; }
+.toc a:hover, .toc a:focus-visible { transform: translateX(4px); }
+.pager a { transition: color 160ms ease, transform 160ms ease; }
+.pager a:hover, .pager a:focus-visible { transform: translateX(3px); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+h2:target, h3:target, h4:target { animation: target-flash 900ms ease-out; }
+@keyframes target-flash {
+  0% { background: rgba(255, 255, 255, .14); box-shadow: -6px 0 0 var(--fg); }
+  100% { background: transparent; box-shadow: 0 0 0 transparent; }
+}
+table { border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { font-family: Michroma, sans-serif; font-weight: 400; font-size: 10.5px; letter-spacing: .08em; color: var(--dim); }
+.wide { overflow-x: auto; }
+pre { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Azeret Mono", monospace; }
+code { font-family: "Azeret Mono", monospace; }
+.note { border-left: 2px solid var(--fg); margin: 20px 0; padding: 2px 0 2px 16px; transition: border-color 180ms ease; }
+.note p { margin: 6px 0; }
+.label { font-family: Michroma, sans-serif; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.toc { columns: 2 260px; margin: 16px 0 8px; padding: 0; list-style: none; font-size: 13px; }
+.toc li { break-inside: avoid; padding: 2px 0; }
+figure { margin: 26px 0; }
+figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fff; padding: 12px; }
+figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+figcaption { color: var(--dim); font-size: 12.5px; margin: 10px auto 0; max-width: 760px; text-align: center; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 72px; padding-top: 16px;
+  border-top: 1px solid var(--faint); font-size: 13px; }
+footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
+@media (max-width: 640px) { main { padding: 16px 16px 64px; } .bar { padding: 8px 16px; } h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.url { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header class="bar"><a class="site" href="../../index.html">Library</a><a href="../index.html">NixOS</a><a href="index.html">Manual</a><span class="grow"></span><a href="sources.html">← previous</a><a href="option-declarations.html">next →</a></header>
+<main>
+<h1 id="sec-writing-modules">Writing NixOS Modules</h1>
+
+<p>NixOS has a modular system for declarative configuration. This system combines multiple <em>modules</em> to produce the full system configuration. One of the modules that constitute the configuration is <code>/etc/nixos/configuration.nix</code>. Most of the others live in the <code>nixos/modules</code> (<span class="url">https://github.com/NixOS/nixpkgs/tree/master/nixos/modules</span>) subdirectory of the Nixpkgs tree.</p>
+<p>Each NixOS module is a file that handles one logical aspect of the configuration, such as a specific kind of hardware, a service, or network settings. A module configuration does not have to handle everything from scratch; it can use the functionality provided by other modules for its implementation. Thus a module can <em>declare</em> options that can be used by other modules, and conversely can <em>define</em> options provided by other modules in its own implementation. For example, the module <code>pam.nix</code> (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/security/pam.nix</span>) declares the option <code>security.pam.services</code> that allows other modules (e.g. <code>sshd.nix</code> (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/services/networking/ssh/sshd.nix</span>)) to define PAM services; and it defines the option <code>environment.etc</code> (declared by <code>etc.nix</code> (<span class="url">https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/system/etc/etc.nix</span>)) to cause files to be created in <code>/etc/pam.d</code>.</p>
+<p>In <a href="configuration-syntax.html#sec-configuration-syntax">Configuration Syntax</a>, we saw the following structure of NixOS modules:</p>
+<pre><code>{ config, pkgs, ... }:
+
+{
+  # option definitions
+}</code></pre>
+<p>This is actually an <em>abbreviated</em> form of module that only defines options, but does not declare any. The structure of full NixOS modules is shown in <a href="#ex-module-syntax">Example: Structure of NixOS Modules</a>.</p>
+<div class="note" id="ex-module-syntax"><p><strong>Example</strong></p><h3 id="structure-of-nixos-modules">Structure of NixOS Modules</h3>
+<pre><code>{ config, pkgs, ... }:
+
+{
+  imports = [
+    # paths of other modules
+  ];
+
+  options = {
+    # option declarations
+  };
+
+  config = {
+    # option definitions
+  };
+}</code></pre></div>
+<p>The meaning of each part is as follows.</p>
+<ul><li><p>The first line makes the current Nix expression a function. The variable <code>pkgs</code> contains Nixpkgs (by default, it takes the <code>nixpkgs</code> entry of <code>NIX_PATH</code>, see the Nix manual (<span class="url">https://nixos.org/manual/nix/stable/#sec-common-env</span>) for further details), while <code>config</code> contains the full system configuration. This line can be omitted if there is no reference to <code>pkgs</code> and <code>config</code> inside the module.</p></li><li><p>This <code>imports</code> list enumerates the paths to other NixOS modules that should be included in the evaluation of the system configuration. A default set of modules is defined in the file <code>modules/module-list.nix</code>. These don't need to be added in the import list.</p></li><li><p>The attribute <code>options</code> is a nested set of <em>option declarations</em> (described below).</p></li><li><p>The attribute <code>config</code> is a nested set of <em>option definitions</em> (also described below).</p></li></ul>
+<p><a href="#locate-example">Example: NixOS Module for the "locate" Service</a> shows a module that handles the regular update of the "locate" database, an index of all files in the file system. This module declares two options that can be defined by other modules (typically the user's <code>configuration.nix</code>): <code>services.locate.enable</code> (whether the database should be updated) and <code>services.locate.interval</code> (when the update should be done). It implements its functionality by defining two options declared by other modules: <code>systemd.services</code> (the set of all systemd services) and <code>systemd.timers</code> (the list of commands to be executed periodically by <code>systemd</code>).</p>
+<p>Care must be taken when writing systemd services using <code>Exec*</code> directives. By default systemd performs substitution on <code>%&lt;char&gt;</code> specifiers in these directives, expands environment variables from <code>$FOO</code> and <code>${FOO}</code>, splits arguments on whitespace, and splits commands on <code>;</code>. All of these must be escaped to avoid unexpected substitution or splitting when interpolating into an <code>Exec*</code> directive, e.g. when using an <code>extraArgs</code> option to pass additional arguments to the service. The functions <code>utils.escapeSystemdExecArg</code> and <code>utils.escapeSystemdExecArgs</code> are provided for this, see <a href="#exec-escaping-example">Example: Escaping in Exec directives</a> for an example. When using these functions system environment substitution should <em>not</em> be disabled explicitly.</p>
+<div class="note" id="locate-example"><p><strong>Example</strong></p><h3 id="nixos-module-for-the-locate-service">NixOS Module for the "locate" Service</h3>
+<pre><code>{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  inherit (lib)
+    concatStringsSep
+    mkIf
+    mkOption
+    optionalString
+    types
+    ;
+  cfg = config.services.locate;
+in
+{
+  options.services.locate = {
+    enable = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        If enabled, NixOS will periodically update the database of
+        files used by the locate command.
+      '';
+    };
+
+    interval = mkOption {
+      type = types.str;
+      default = "02:15";
+      example = "hourly";
+      description = ''
+        Update the locate database at this interval. Updates by
+        default at 2:15 AM every day.
+
+        The format is described in
+        systemd.time(7).
+      '';
+    };
+
+    # Other options omitted for documentation
+  };
+
+  config = {
+    systemd.services.update-locatedb = {
+      description = "Update Locate Database";
+      path = [ pkgs.su ];
+      script = ''
+        mkdir -p $(dirname ${toString cfg.output})
+        chmod 0755 $(dirname ${toString cfg.output})
+        exec updatedb \
+          --localuser=${cfg.localuser} \
+          ${optionalString (!cfg.includeStore) "--prunepaths='/nix/store'"} \
+          --output=${toString cfg.output} ${concatStringsSep " " cfg.extraFlags}
+      '';
+    };
+
+    systemd.timers.update-locatedb = mkIf cfg.enable {
+      description = "Update timer for locate database";
+      partOf = [ "update-locatedb.service" ];
+      wantedBy = [ "timers.target" ];
+      timerConfig.OnCalendar = cfg.interval;
+    };
+  };
+}</code></pre></div>
+<div class="note" id="exec-escaping-example"><p><strong>Example</strong></p><h3 id="escaping-in-exec-directives">Escaping in Exec directives</h3>
+<pre><code>{
+  config,
+  pkgs,
+  utils,
+  ...
+}:
+
+let
+  cfg = config.services.echo;
+  echoAll = pkgs.writeScript "echo-all" ''
+    #! ${pkgs.runtimeShell}
+    for s in "$@"; do
+      printf '%s\n' "$s"
+    done
+  '';
+  args = [
+    "a%Nything"
+    "lang=\${LANG}"
+    ";"
+    "/bin/sh -c date"
+  ];
+in
+{
+  systemd.services.echo = {
+    description = "Echo to the journal";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig.Type = "oneshot";
+    serviceConfig.ExecStart = ''
+      ${echoAll} ${utils.escapeSystemdExecArgs args}
+    '';
+  };
+}</code></pre></div>
+<nav class="pager"><a href="sources.html">← Getting the Sources</a><a href="option-declarations.html">Option Declarations →</a></nav>
+<footer>NixOS Manual by Eelco Dolstra and the Nixpkgs/NixOS contributors, licensed under the <a href="license.html">MIT License</a>, from github.com/NixOS/nixpkgs (<code>nixos/doc/manual</code>). Adapted for offline reading from revision <code>c55530517</code>, the nixpkgs revision pinned in <code>flake.lock</code>, by <code>library/nixos-src/build.py</code>; see its NOTICE.md for the changes.</footer>
+</main>
+</body>
+</html>
