@@ -46,7 +46,8 @@ NIX_ACTIVE_DIRS = (
     "tests/fixtures",
     "tools",
 )
-VALID_ONLY = {"comments", "compositor", "spec", "kingdom-hearts", "worktrees"}
+VALID_ONLY = {"comments", "compositor", "spec", "kingdom-hearts", "worktrees", "local-state"}
+LOCAL_HARNESS_DIRS = (".agents", ".claude", ".codex", ".gemini", ".herdr")
 HYPRLAND_RE = re.compile(
     r"\b(hyprland|hyprpaper|hyprlock|hypridle|hyprpolkitagent|xdg-desktop-portal-hyprland|hyprctl|hyprpm|hyprcursor|HYPRLAND_INSTANCE_SIGNATURE)\b",
     re.IGNORECASE,
@@ -418,6 +419,23 @@ def check_worktrees(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
     return info, errors
 
 
+def check_local_harness_state(root: Path) -> list[str]:
+    if not (root / ".git").exists():
+        return []
+    result = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-z", "--", *LOCAL_HARNESS_DIRS],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode:
+        return ["Cannot check whether local harness settings are tracked"]
+    return [
+        f"{path}: keep harness settings local and remove this path from Git"
+        for path in result.stdout.split("\0") if path
+    ]
+
+
 def run_policy_checks(
     root: Path,
     only: set[str] | None = None,
@@ -426,7 +444,7 @@ def run_policy_checks(
     check_wt: bool = False,
 ) -> dict[str, Any]:
     root = root.resolve()
-    selected = only or {"comments", "compositor", "spec", "kingdom-hearts"}
+    selected = only or {"comments", "compositor", "spec", "kingdom-hearts", "local-state"}
     unknown = selected - VALID_ONLY
     if unknown:
         return {
@@ -451,6 +469,8 @@ def run_policy_checks(
     if "kingdom-hearts" in selected:
         kh_path, kh_errs = check_kingdom_hearts(root, allow_missing_local_assets)
         errors.extend(kh_errs)
+    if "local-state" in selected:
+        errors.extend(check_local_harness_state(root))
     if check_wt or "worktrees" in selected:
         wt_info, wt_errs = check_worktrees(root)
         errors.extend(wt_errs)

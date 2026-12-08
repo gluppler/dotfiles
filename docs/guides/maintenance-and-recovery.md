@@ -22,16 +22,16 @@ Perform updates on an isolated branch, never directly on `main` without validati
    ```
 3. Build target configuration without activating and inspect closure differences:
    ```sh
-   nix build --no-link --print-out-paths .#nixosConfigurations.t14.config.system.build.toplevel
+   nix build --no-link --print-out-paths .#nixosConfigurations.niri.config.system.build.toplevel
    nix store diff-closures /run/current-system <new-system-path>
    ```
 4. Test temporarily before committing to boot entries (with owner authorization):
    ```sh
-   sudo nixos-rebuild test --flake .#t14
+   sudo nixos-rebuild test --flake .#niri
    ```
 5. Commit to boot/switch only after verifying desktop, networking, audio, and size/policy gates:
    ```sh
-   sudo nixos-rebuild switch --flake .#t14
+   sudo nixos-rebuild switch --flake .#niri
    ```
 
 **Invariance rule:** Never raise `system.stateVersion` or `home.stateVersion` automatically during Nixpkgs release upgrades.
@@ -66,7 +66,7 @@ If a configuration fails to boot:
    sudo mount /dev/<efi-part> /mnt/boot
    sudo nixos-enter --root /mnt
    ```
-3. Inside `nixos-enter`, roll back or rebuild a known-good Git commit from the local clone (`nixos-rebuild boot --flake .#t14`), then exit, unmount, and reboot.
+3. Inside `nixos-enter`, roll back or rebuild a known-good Git commit from the local clone (`nixos-rebuild boot --flake .#niri`), then exit, unmount, and reboot.
 
 ---
 
