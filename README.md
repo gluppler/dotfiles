@@ -47,6 +47,7 @@ before switching. For personal theme assets, see
 | `Super+Enter` or `Super+Alt+1` | Open Foot. |
 | `Super+Alt+2` / `Super+Alt+3` | Open Yazi / LibreWolf. |
 | `Super+Alt+4` | Mute or unmute audio. |
+| `Super+Alt+Space` | Show or hide the shortcut strip on the focused display. |
 | `Super+Alt+E` / `Super+Alt+T` | Open Neovim or attach to the workstation tmux session. |
 | `Super+Alt+A` | List audio devices and streams. |
 | `Super+Alt+-` / `Super+Alt+=` | Lower or raise output volume by 5%. The media keys also work. |
@@ -60,6 +61,7 @@ before switching. For personal theme assets, see
 | `Super+Ctrl+↑` / `Super+Ctrl+↓` | Focus the workspace above or below. |
 | `Super+1` through `Super+9` | Focus a numbered workspace. |
 | `Super+Escape` | Open the Pause Menu and its key map. |
+| `Super+S` | Open Save Point to see the running NixOS revision and the latest configured backup. |
 | `Super+N` | Open notifications. |
 | `Super+T` | Lock onto the focused window or release the current target. |
 | `Super+]` / `Super+[` | Lock onto and focus the next or previous window. |

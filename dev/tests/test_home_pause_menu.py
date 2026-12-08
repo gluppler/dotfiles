@@ -33,7 +33,9 @@ class HomePauseMenuTests(unittest.TestCase):
         pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
         save = pause.split('label: "Save Point"', 1)[1].split('label: "Power"', 1)[0]
         self.assertIn('["nixos-version", "--json"]', save)
+        self.assertIn('restic snapshots --no-lock --json latest', save)
         self.assertIn('timeout: "15s"', save)
+        self.assertIn('Mod+Alt+Space  ショートカット', pause)
         self.assertNotIn("--list-generations", save)
         self.assertNotIn("nixos-rebuild", save)
         self.assertRegex(pause, r"onOpenChanged: \{\s+pendingConfirmIndex = -1\s+if \(open\) \{\s+openRequestedSection\(\)")
@@ -62,6 +64,7 @@ class HomePauseMenuTests(unittest.TestCase):
             restic("backup", "--host", "first", "--time", "2024-12-09 12:00:00", "note.txt",
                    zone="Asia/Kuala_Lumpur")
             restic("backup", "--host", "second", "--time", "2024-12-09 09:00:00", "note.txt")
+            (folder / "repository" / "locks").chmod(0o500)
             status = subprocess.run(query, env=env, text=True, capture_output=True, timeout=15, check=True)
             self.assertEqual(status.stdout.strip(), "2024-12-09T09:00:00Z")
 

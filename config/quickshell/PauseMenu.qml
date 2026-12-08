@@ -122,7 +122,7 @@ Rectangle {
               command: ["nixos-version", "--json"] },
             { label: "Last backup", title: "保存日", desc: "Read the latest backup time from the configured Restic repository",
               action: "inspect", timeout: "15s",
-              command: ["bash", "-o", "pipefail", "-c", "restic snapshots --json latest | jq -er '.[0].time'"] }
+              command: ["bash", "-o", "pipefail", "-c", "restic snapshots --no-lock --json latest | jq -er '.[0].time'"] }
         ] },
         { label: "Power", title: "電源", slots: [
             { label: "Lock", title: "施錠", desc: "Lock the session", command: ["systemctl", "--user", "start", "swaylock.service"] },
@@ -832,6 +832,7 @@ Rectangle {
         "Mod+Enter  Terminal",
         "Mod+Alt+1..3 Terminal / Files / Web",
         "Mod+Alt+4   Toggle Audio Mute",
+        "Mod+Alt+Space  ショートカット",
         "Mod+Alt+B Bluetooth setup",
         "Mod+Alt+W Wi-Fi setup",
         "Mod+Alt+V VPN menu",
