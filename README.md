@@ -41,7 +41,16 @@ before switching. For personal theme assets, see
 
 | Keys | Action |
 | --- | --- |
-| `Super+Space` | Open the Command Menu. |
+| `Super+Space` | Open the Command Menu. In Quickshell, select with `↑`/`↓` or `j`/`k`, confirm with `Enter` or `l`, and cancel with `Escape` or `h`. |
+| `Super+Enter` or `Super+Alt+1` | Open Foot. |
+| `Super+Alt+2` / `Super+Alt+3` | Open Yazi / LibreWolf. |
+| `Super+Alt+4` | Mute or unmute audio. |
+| `Super+Alt+E` | Open Neovim in Foot. |
+| `Super+Alt+L` | Lock the session. |
+| `Super+←` / `Super+→` | Focus the column to the left or right. |
+| `Super+↑` / `Super+↓` | Focus a stacked window, or travel to the next workspace at the edge. |
+| `Super+Ctrl+↑` / `Super+Ctrl+↓` | Focus the workspace above or below. |
+| `Super+1` through `Super+9` | Focus a numbered workspace. |
 | `Super+Escape` | Open the Pause Menu and its key map. |
 | `Super+N` | Open notifications. |
 | `Super+W` | Open the Niri overview. |

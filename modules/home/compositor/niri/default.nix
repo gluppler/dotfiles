@@ -146,6 +146,12 @@ in
       Mod+Print { spawn-sh "region=$(${lib.getExe pkgs.slurp}) && ${lib.getExe pkgs.grim} -g \"$region\""; }
 
       Mod+Return { spawn "foot"; }
+      Mod+Alt+1 repeat=false { spawn "foot"; }
+      Mod+Alt+2 repeat=false { spawn "foot" "-e" "yazi"; }
+      Mod+Alt+3 repeat=false { spawn "librewolf"; }
+      Mod+Alt+4 repeat=false { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+      Mod+Alt+E repeat=false { spawn "foot" "-e" "nvim"; }
+      Mod+Alt+L repeat=false { spawn-sh "${lockSession}"; }
       ${if nativeShell then ''
       Mod+Space { spawn "kh-shell-ctl" "commandMenu" "toggle"; }
       Mod+D { spawn "kh-shell-ctl" "commandMenu" "toggle"; }
@@ -170,6 +176,10 @@ in
       Mod+W { toggle-overview; }
       Mod+Left { focus-column-left; }
       Mod+Right { focus-column-right; }
+      Mod+Up { focus-window-or-workspace-up; }
+      Mod+Down { focus-window-or-workspace-down; }
+      Mod+Ctrl+Up { focus-workspace-up; }
+      Mod+Ctrl+Down { focus-workspace-down; }
       Mod+H { focus-column-left; }
       Mod+L { focus-column-right; }
       Mod+1 { focus-workspace 1; }

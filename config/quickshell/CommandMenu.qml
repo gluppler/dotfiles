@@ -13,9 +13,9 @@ Rectangle {
     property real shown: 0
     signal hidden()
     readonly property var slots: [
-        { label: "Attack", desc: "Open foot terminal (OpenMono Nerd Font)", command: ["foot"] },
+        { label: "Attack", desc: "Open foot terminal", command: ["foot"] },
         { label: "Magic", desc: "Launch Yazi file manager", command: ["foot", "-e", "yazi"] },
-        { label: "Items", desc: "Open LibreWolf & offline library", command: ["librewolf"] },
+        { label: "Items", desc: "Open LibreWolf", command: ["librewolf"] },
         { label: "Drive", desc: "Attach tmux engineering session", command: ["foot", "-e", "tmux"] }
     ]
 
@@ -74,7 +74,9 @@ Rectangle {
     Keys.onUpPressed: selectedIndex = (selectedIndex - 1 + slots.length) % slots.length
     Keys.onDownPressed: selectedIndex = (selectedIndex + 1) % slots.length
     Keys.onReturnPressed: activateSlot(selectedIndex)
-    Keys.onEscapePressed: {
+    Keys.onEscapePressed: dismiss()
+
+    function dismiss() {
         if (adapter && adapter.commandMenuOpen) {
             adapter.toggleCommandMenu()
         }
@@ -85,6 +87,12 @@ Rectangle {
             event.accepted = true
         } else if (event.key === Qt.Key_K) {
             selectedIndex = (selectedIndex - 1 + slots.length) % slots.length
+            event.accepted = true
+        } else if (event.key === Qt.Key_L && event.modifiers === Qt.NoModifier) {
+            activateSlot(selectedIndex)
+            event.accepted = true
+        } else if (event.key === Qt.Key_H && event.modifiers === Qt.NoModifier) {
+            dismiss()
             event.accepted = true
         } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_4) {
             var idx = event.key - Qt.Key_1

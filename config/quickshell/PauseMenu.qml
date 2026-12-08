@@ -31,7 +31,7 @@ Rectangle {
 
     focus: true
     width: 280
-    height: keyMapOpen ? 268 : (slots.length * rowPitch + 76)
+    height: (keyMapOpen ? keyMap.implicitHeight : slots.length * rowPitch) + 76
     color: palette.surface1
     border.color: palette.accentGold
     border.width: palette.borderWidth
@@ -93,7 +93,7 @@ Rectangle {
     }
 
     function triggerSlot(idx) {
-        if (idx < 0 || idx >= slots.length) return
+        if (keyMapOpen || idx < 0 || idx >= slots.length) return
         var item = slots[idx]
         if (item.action === "keymap") {
             keyMapOpen = !keyMapOpen
@@ -117,16 +117,17 @@ Rectangle {
         closeRequested()
     }
 
-    Keys.onUpPressed: {
-        pendingConfirmIndex = -1
-        selectedIndex = (selectedIndex - 1 + slots.length) % slots.length
+    function confirmSelection(event) {
+        if (!event.isAutoRepeat) triggerSlot(selectedIndex)
     }
-    Keys.onDownPressed: {
+
+    function moveSelection(step) {
+        if (keyMapOpen) return
         pendingConfirmIndex = -1
-        selectedIndex = (selectedIndex + 1) % slots.length
+        selectedIndex = (selectedIndex + step + slots.length) % slots.length
     }
-    Keys.onReturnPressed: triggerSlot(selectedIndex)
-    Keys.onEscapePressed: {
+
+    function dismiss() {
         if (keyMapOpen) {
             keyMapOpen = false
         } else if (pendingConfirmIndex >= 0) {
@@ -135,16 +136,26 @@ Rectangle {
             closeRequested()
         }
     }
+
+    Keys.onUpPressed: moveSelection(-1)
+    Keys.onDownPressed: moveSelection(1)
+    Keys.onReturnPressed: function(event) { confirmSelection(event) }
+    Keys.onEnterPressed: function(event) { confirmSelection(event) }
+    Keys.onEscapePressed: dismiss()
     Keys.onPressed: function(event) {
+        if (event.modifiers !== Qt.NoModifier) return
         if (event.key === Qt.Key_J) {
-            pendingConfirmIndex = -1
-            selectedIndex = (selectedIndex + 1) % slots.length
-            event.accepted = true
+            moveSelection(1)
         } else if (event.key === Qt.Key_K) {
-            pendingConfirmIndex = -1
-            selectedIndex = (selectedIndex - 1 + slots.length) % slots.length
-            event.accepted = true
+            moveSelection(-1)
+        } else if (event.key === Qt.Key_L) {
+            confirmSelection(event)
+        } else if (event.key === Qt.Key_H) {
+            dismiss()
+        } else {
+            return
         }
+        event.accepted = true
     }
 
     ColumnLayout {
@@ -154,7 +165,7 @@ Rectangle {
 
         Text {
             Layout.fillWidth: true
-            text: root.keyMapOpen ? "KEY MAP (ESC BACK)" : "PAUSE"
+            text: root.keyMapOpen ? "KEY MAP (ESC / H BACK)" : "PAUSE"
             color: root.palette.accentGold
             font.family: root.palette.fontMenu || root.palette.fontUi
             font.pixelSize: 12
@@ -163,6 +174,7 @@ Rectangle {
         }
 
         Column {
+            id: keyMap
             visible: root.keyMapOpen
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -170,14 +182,22 @@ Rectangle {
             Repeater {
                 model: [
                     "Mod+Space  Command Menu",
+                    "Mod+Enter  Terminal",
+                    "Mod+Alt+1..3 Terminal / Files / Web",
+                    "Mod+Alt+4   Toggle Audio Mute",
+                    "Mod+Alt+E   Neovim",
+                    "Mod+Alt+L   Lock Screen",
                     "Mod+Esc    Pause Menu",
                     "Mod+N      Notifications",
                     "Mod+R      Situation Run",
                     "Mod+Shift+R Situation Dismiss",
                     "Mod+T      Lock-On Cycle",
                     "Mod+W      Overview",
-                    "Mod+Shift+N DND Audio Toggle",
+                    "Mod+Shift+N Do Not Disturb",
                     "Mod+Shift+F Drive Form Cycle",
+                    "Mod+Left/Right Focus Columns",
+                    "Mod+Up/Down Focus Window or World",
+                    "Mod+Ctrl+Up/Down Focus Workspace",
                     "Mod+1..9   Workspaces"
                 ]
                 delegate: Text {
