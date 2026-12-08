@@ -18,6 +18,17 @@ def render(text: str, source: str = "README.md", output: str = "primer/page.html
 
 
 class PrimerImportTests(unittest.TestCase):
+    def test_a_missing_mirror_archive_names_its_download(self) -> None:
+        record = next(line for line in (ROOT / "library/sources.lock").read_text().splitlines()
+                      if line.startswith(primer.RECORD + "|"))
+        missing = ROOT / "library/mirror/no-such-archive.tar.gz"
+        with self.assertRaises(SystemExit) as raised:
+            primer.read_archive(missing)
+        message = str(raised.exception.code)
+        self.assertIn(str(missing), message)
+        self.assertIn(record.split("|")[3], message)
+        self.assertIn(primer.RECORD, message)
+
     def test_nested_lists_and_indented_code_render(self) -> None:
         out = render("* Top\n    * Inner\n        * Deepest\n\nText\n\n    code line\n    second\n\nAfter")
         self.assertEqual(out.count("<ul>"), 3)

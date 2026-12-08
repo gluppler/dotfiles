@@ -17,6 +17,17 @@ def render(text: str, anchors: dict | None = None, titles: dict | None = None, o
 
 
 class NixosManualImportTests(unittest.TestCase):
+    def test_a_missing_mirror_archive_names_its_download(self) -> None:
+        record = next(line for line in (ROOT / "library/sources.lock").read_text().splitlines()
+                      if line.startswith(manual.RECORD + "|"))
+        missing = ROOT / "library/mirror/no-such-archive.tar.gz"
+        with self.assertRaises(SystemExit) as raised:
+            manual.read_archive(missing)
+        message = str(raised.exception.code)
+        self.assertIn(str(missing), message)
+        self.assertIn(record.split("|")[3], message)
+        self.assertIn(manual.RECORD, message)
+
     def test_admonitions_render_as_notes_inside_and_outside_lists(self) -> None:
         out = render("1. Step\n\n   ::: {.warning}\n   Careful.\n   :::\n\n:::note\nPlain.\n:::")
         self.assertEqual(out.count('<div class="note">'), 2)

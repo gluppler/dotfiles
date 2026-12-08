@@ -61,6 +61,9 @@ def credit(file):
 
 def read_archive(archive):
     record = next(line for line in (LIBRARY / 'sources.lock').read_text().splitlines() if line.startswith(RECORD + '|'))
+    if not archive.is_file():
+        raise SystemExit(f'{archive} is missing. Download {record.split("|")[3]} '
+                         f'(sources.lock record {RECORD}) to that path, or pass the archive path.')
     data = archive.read_bytes()
     if sha256(data).hexdigest() != record.split('|')[2]:
         raise ValueError(f'{archive} does not match {RECORD} in sources.lock')
