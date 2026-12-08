@@ -191,6 +191,15 @@ class ScratchTests(unittest.TestCase):
                 os.utime(path, (OLD, OLD))
         self.assertEqual([r["path"] for r in scratch.unleased()], [str(peer)])
 
+    def test_a_clone_has_the_canonical_main_whatever_the_callers_branch(self) -> None:
+        repo = scratch.clone("Claude", "main-ref", 1, None)
+        try:
+            def head(where: Path, ref: str) -> str:
+                return subprocess.run(["git", "-C", str(where), "rev-parse", ref], capture_output=True, text=True, check=True).stdout.strip()
+            self.assertEqual(head(repo, "refs/heads/main"), head(scratch.ROOT, "refs/heads/main"))
+        finally:
+            self.assertFalse(scratch.delete(repo.parent))
+
     def test_a_lease_outside_a_scratch_folder_does_not_hide_a_clone(self) -> None:
         clone = self.fake_clone("x/repo")
         (clone.parent / scratch.LEASE).write_text(json.dumps({"owner": "claude", "expires": time.time() + 3600}))

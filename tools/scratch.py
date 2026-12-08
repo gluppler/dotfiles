@@ -240,7 +240,7 @@ def clone(owner: str, purpose: str, hours: float, rev: str | None) -> Path:
     now = time.time()
     (folder / LEASE).write_text(json.dumps({"owner": owner, "purpose": purpose, "created": now,
                                             "expires": now + hours * 3600}))
-    subprocess.run(["git", "clone", "-q", "--shared", str(ROOT), str(folder / "repo")], check=True)
+    subprocess.run(["git", "clone", "-q", "--shared", "--branch", "main", str(ROOT), str(folder / "repo")], check=True)
     if rev:
         subprocess.run(["git", "-C", str(folder / "repo"), "checkout", "-q", rev], check=True)
     return folder / "repo"
