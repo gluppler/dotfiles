@@ -135,11 +135,12 @@ with a FAT EFI partition. LUKS2 provisioning is deferred.
 2. Inspect any hardware differences with
    `nixos-generate-config --show-hardware-config --no-filesystems --root /mnt`.
    For a different machine or disk layout, configure a matching host before
-   using the installer. The flake couples the local account with its Home
-   Manager configuration, so update both when adapting it to another user.
+   using the installer. Set `desktopUser` in `niriSystem` in
+   [flake.nix](../../flake.nix) to use a different login. The same setting
+   selects the NixOS account and the Home Manager profile.
 3. From the checkout, install the matching profile. Set the configured
-   user's password interactively before rebooting. The stock profile user is
-   `gluppler`.
+   user's password interactively before rebooting. The stock profile uses
+   `gluppler`. Substitute the configured login if you changed `desktopUser`.
 
    ```sh
    sudo nixos-install --flake .#niri
@@ -164,10 +165,10 @@ generation. Restore personal files separately from a
 
 ## Stage local theme assets
 
-The default build uses fallback assets. For the full local theme, place
-Televo's extracted `Kingdom Hearts ReCollection` directory inside
-`kingdom-hearts/`. From your checkout, run this command as your desktop user
-after the first activation.
+The flake installs its configured desktop assets and theme settings.
+Use this optional step to add artwork and sounds from your own copy.
+Place Televo's extracted `Kingdom Hearts ReCollection` directory inside
+`kingdom-hearts/`. Run this command from your checkout as your desktop user.
 
 ```sh
 kh-stage-assets "$PWD/kingdom-hearts"

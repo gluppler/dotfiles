@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ desktopUser, lib, ... }:
 
 {
   imports = [
@@ -25,7 +25,7 @@
     services.greetd.enable = lib.mkForce false;
   };
 
-  users.users.gluppler = {
+  users.users.${desktopUser} = {
     isNormalUser = true;
     extraGroups = [ "wheel" "video" "input" "seat" ];
   };

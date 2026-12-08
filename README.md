@@ -22,35 +22,20 @@ Yazi, Neovim, and LibreWolf.
 
 ## Install
 
-The included host profile is for an Intel ThinkPad T14 Gen 2. Review the
-[host and boot settings](hosts/nixos/default.nix) and
-[disk and hardware settings](hosts/nixos/hardware.nix) before applying
-the profile or adapting it to your machine.
-
-On x86-64 NixOS with flakes enabled, build the pinned profile from the checkout.
-
-```sh
-nix build --no-link --no-write-lock-file .#nixosConfigurations.niri.config.system.build.toplevel
-```
-
-Test the profile before making it the boot default.
-
-```sh
-sudo nixos-rebuild test --flake .#niri
-```
-
-Sign in to Niri in the greeter or run `niri-session` from a text login.
-Check the desktop, screen lock and unlock, audio, and the network connections
-you use. Check Bluetooth pairing if you use a Bluetooth device.
-When the checks pass, make the profile the boot default.
+On the configured x86-64 ThinkPad running NixOS, run this from the checkout
+with flakes enabled. The stock profile uses the `gluppler` login.
 
 ```sh
 sudo nixos-rebuild switch --flake .#niri
 ```
 
-The [installation guide](docs/guides/installation-and-provisioning.md) covers
-fresh installs from live media and rollback. The [local theme instructions](docs/guides/installation-and-provisioning.md#stage-local-theme-assets)
-show how to add assets from your copy of Televo's Kingdom Hearts Re:Collection.
+The pinned flake builds and applies NixOS, the desktop applications, and
+the Home Manager profile together. Sign in to Niri in the greeter.
+
+See the [installation guide](docs/guides/installation-and-provisioning.md)
+for a fresh disk, a different account or machine, or a test activation
+before switching. For personal theme assets, see
+[local theme customization](docs/guides/installation-and-provisioning.md#stage-local-theme-assets).
 
 ## Keyboard shortcuts
 

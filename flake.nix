@@ -16,8 +16,8 @@
   outputs = { self, nixpkgs, home-manager, quickshell, ... }@inputs:
     let
       khPalette = import ./theme/kingdom-hearts/palette.nix;
-      mkSystem = { hostModule, compositorModule, system }: nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit inputs khPalette; };
+      mkSystem = { hostModule, compositorModule, system, desktopUser ? "gluppler" }: nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit inputs khPalette desktopUser; };
         modules = [
           {
             nixpkgs.hostPlatform = system;
@@ -30,7 +30,7 @@
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "hm-bak";
             home-manager.extraSpecialArgs = { inherit inputs khPalette; };
-            home-manager.users.gluppler = {
+            home-manager.users.${desktopUser} = {
               imports = [
                 ./modules/home/apps
                 ./modules/home/kh-assets.nix
@@ -45,6 +45,7 @@
         ];
       };
       niriSystem = mkSystem {
+        desktopUser = "gluppler";
         hostModule = ./hosts/nixos/default.nix;
         compositorModule = ./modules/home/compositor/niri/default.nix;
         system = "x86_64-linux";
