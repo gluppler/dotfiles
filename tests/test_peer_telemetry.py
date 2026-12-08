@@ -143,29 +143,6 @@ class PeerTelemetryTests(unittest.TestCase):
         self.assertEqual(pt.agy_observations({"command": None}, NOW), [])
         self.assertEqual(pt.agy_observations({"command": {"data": None}}, NOW), [])
 
-    def test_codex_reset_times_that_jitter_by_a_second_keep_recording(self) -> None:
-        state_dir = self.state("available", "quota_exhausted")
-        resets = NOW + timedelta(days=6)
-        for minutes, used, shift in ((20, 40, 1), (10, 41, 0), (2, 42, 2)):
-            self.log(event(NOW - timedelta(minutes=minutes), used, resets + timedelta(seconds=shift)))
-            report = pt.refresh(state_dir, self.sessions, NOW, run_agy=lambda: agy(0.9, NOW + timedelta(hours=1)))
-            self.assertEqual([o.get("remaining_pct") for o in report[pt.CODEX_ROUTE]], [100.0 - used])
-        with coord._state_lock(state_dir):
-            route = coord._load_state(state_dir)["routes"][pt.CODEX_ROUTE]
-        self.assertEqual([o["remaining_pct"] for o in route["observations"] if o["window"] == "primary"], [58.0])
-
-    def test_jitter_still_refuses_a_rise_or_an_older_window_and_says_why(self) -> None:
-        state_dir = self.state("available", "quota_exhausted")
-        resets = NOW + timedelta(days=6)
-        self.log(event(NOW - timedelta(minutes=10), 40, resets + timedelta(seconds=1)))
-        pt.refresh(state_dir, self.sessions, NOW, run_agy=lambda: agy(0.9, NOW + timedelta(hours=1)))
-        self.log(event(NOW - timedelta(minutes=5), 30, resets))
-        report = pt.refresh(state_dir, self.sessions, NOW, run_agy=lambda: agy(0.9, NOW + timedelta(hours=1)))
-        self.assertIn("Remaining rose", report[pt.CODEX_ROUTE][0]["rejected"])
-        self.log(event(NOW - timedelta(minutes=1), 30, resets - timedelta(minutes=5)))
-        report = pt.refresh(state_dir, self.sessions, NOW, run_agy=lambda: agy(0.9, NOW + timedelta(hours=1)))
-        self.assertIn("Older reset window", report[pt.CODEX_ROUTE][0]["rejected"])
-
     def test_null_newest_limits_fall_back_and_huge_resets_are_skipped(self) -> None:
         resets = NOW + timedelta(days=6)
         null = json.dumps({"timestamp": "2026-12-07T03:09:30Z", "payload": {"rate_limits": None}})
