@@ -33,7 +33,9 @@ class ReviewGateTests(unittest.TestCase):
         subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "base"], check=True)
         self.merged = subprocess.run([*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
         subprocess.run([*git, "checkout", "-q", "-b", "side"], check=True)
-        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "side"], check=True)
+        (self.repo / "side.txt").write_text("side\n")
+        subprocess.run([*git, "add", "side.txt"], check=True)
+        subprocess.run([*git, "commit", "-q", "-m", "side"], check=True)
         self.side = subprocess.run([*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
         self.state_dir = self.root / "state"
         seed = self.root / "seed.json"
@@ -125,6 +127,32 @@ class ReviewGateTests(unittest.TestCase):
         self.task("codex-copied", "Codex", copy)
         self.task("codex-short", "Codex", copy[:9])
         self.assertEqual(self.owed("Claude"), ["codex-short"])
+
+    def test_a_candidate_squashed_into_main_is_not_owed(self) -> None:
+        git = ["git", "-C", str(self.repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
+
+        def commit_on(branch: str, files: dict[str, str]) -> str:
+            subprocess.run([*git, "checkout", "-q", "-B", branch, self.merged], check=True)
+            for name, text in files.items():
+                (self.repo / name).write_text(text)
+                subprocess.run([*git, "add", name], check=True)
+                subprocess.run([*git, "commit", "-q", "-m", name], check=True)
+            return subprocess.run([*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+
+        squashed = commit_on("squashed", {"a.txt": "a\n", "b.txt": "b\n"})
+        pending = commit_on("pending", {"c.txt": "c\n"})
+        clashing = commit_on("clashing", {"a.txt": "other\n"})
+        subprocess.run([*git, "checkout", "-q", "main"], check=True)
+        for name, text in {"a.txt": "a\n", "b.txt": "b\n", "z.txt": "z\n"}.items():
+            (self.repo / name).write_text(text)
+        subprocess.run([*git, "add", "a.txt", "b.txt", "z.txt"], check=True)
+        subprocess.run([*git, "commit", "-q", "-m", "integrate squashed with other work"], check=True)
+        cherry = subprocess.run([*git, "cherry", "main", squashed], capture_output=True, text=True, check=True).stdout
+        self.assertIn("+", cherry)
+        self.task("codex-squashed", "Codex", squashed)
+        self.task("codex-pending", "Codex", pending)
+        self.task("codex-clashing", "Codex", clashing)
+        self.assertEqual(self.owed("Claude"), ["codex-clashing", "codex-pending"])
 
     def test_claim_can_continue_while_both_peers_wait_for_review(self) -> None:
         self.task("codex-open", "Codex", self.side)

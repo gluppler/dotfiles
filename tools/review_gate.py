@@ -18,11 +18,17 @@ def _same(a: Any, b: Any) -> bool:
 def _in_main(sha: str, repo: Path) -> bool:
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         return False
+    def git(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, timeout=30)
+
     try:
-        done = subprocess.run(["git", "-C", str(repo), "cherry", "main", sha], capture_output=True, text=True, timeout=30)
+        done = git("cherry", "main", sha)
+        if done.returncode == 0 and all(line.startswith("-") for line in done.stdout.splitlines()):
+            return True
+        merged, tree = git("merge-tree", "--write-tree", "main", sha), git("rev-parse", "main^{tree}")
     except (OSError, subprocess.SubprocessError):
         return False
-    return done.returncode == 0 and all(line.startswith("-") for line in done.stdout.splitlines())
+    return merged.returncode == 0 == tree.returncode and merged.stdout.split("\n", 1)[0] == tree.stdout.strip()
 
 
 def _git(repo: Path, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
