@@ -23,6 +23,20 @@ Even in 24/7 autonomous mode, no peer may bypass:
 
    When you integrate another peer's approved candidate, supply your own peer name with `--owner` and your eligible route with `--integration-route`. The coordinator checks that the route belongs to you and permits work when you obtain the lock and after candidate validation. The task keeps its recorded owner and independent reviewer.
 
+## Queue observation between sessions
+
+`python3 -B tools/queue_watch.py --repo <primary-worktree>` writes a snapshot
+to `daily-driver-state/queue-watch.json` under the Git common directory.
+The macOS user LaunchAgent `dev.dotfiles.queue-watch` runs this command every
+60 seconds. Read `observed_at` to confirm that the observer is current.
+
+The snapshot retains open and unclaimed work and distinguishes recorded
+approval from verified integration. It records `last_drained` once when all
+tracked work is resolved and the coordinator has validation evidence for the
+exact current `main`. Check that evidence before starting deferred loop work.
+The observer uses local Git and registry reads. Goal activation follows the
+quota rules below.
+
 ## 24/7 Peer Wake Mechanisms
 
 | Peer | Continuous Wake Mechanism | Safety / Quota Guard |

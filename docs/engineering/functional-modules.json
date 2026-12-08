@@ -840,6 +840,18 @@
       "outputs": []
     },
     {
+      "id": "automation-queue-watcher",
+      "responsibility": "Observe shared task and canonical main progress without contacting providers. Record a queue-clear transition after verified integration and exact-main validation.",
+      "interface": "Python CLI tools/queue_watch.py [--repo] writes queue-watch.json in the shared Git coordination directory. The macOS user LaunchAgent runs one observation per minute.",
+      "tests": ["tests/test_queue_watch.py"],
+      "source": ["tools/queue_watch.py"],
+      "dependencies": {
+        "first_party": ["enforcement-coordination"],
+        "upstream": ["python3-stdlib", "git"]
+      },
+      "outputs": []
+    },
+    {
       "id": "peer-ping",
       "responsibility": "Let Claude, Codex and Antigravity ping each other across worktrees: messages persist in the shared registry inbox, and an idle recipient is woken through Herdr agent prompt with a fixed text that never carries peer content, only when its pane is bound by worktree folder and session ID and coord.py allows work on its route, with a locked 120 s cooldown and a three-hop reply limit.",
       "interface": "Command tools/peer_ping.py [--state-dir] send|inbox|deliver, runnable from any directory; deliver is meant for the user LaunchAgent dev.dotfiles.peer-ping every 60 seconds once the owner approves it. Python send(), inbox(), deliver() and wake().",
