@@ -71,15 +71,18 @@ const state = {
     adapter: {
         windows: [{id}], lockOnTargetId: "", workspaceSnapshotReady: true,
         focusedOutput: "DP-1", activeWorkspace: 2,
-        spawnCommand(command) { calls.push(Array.from(command)); },
-        cycleTarget(delta) { calls.push(delta); },
-        focusWindow(id) { calls.push(id); },
-        workspaceOn(output, index) { return output === "DP-1" && index === 3; },
-        focusWorkspaceOn(output, index) { calls.push([output, index]); },
+        spawnCommand(command) { calls.push(Array.from(command)); return true; },
+        cycleTarget() { return false; },
+        focusTarget() {
+            if (!this.lockOnTargetId) return false;
+            calls.push(this.lockOnTargetId);
+            return true;
+        },
+        focusWorkspaceOn(output, index) { calls.push([output, index]); return true; },
         toggleCommandMenu() { state.open = !state.open; },
     },
     _stream: {connected: true},
-    _exec(action) { calls.push(JSON.parse(action)); },
+    _exec(action) { calls.push(JSON.parse(action)); return true; },
 };
 const context = vm.createContext(state);
 const readFunction = (source, name) => {
@@ -92,7 +95,7 @@ state.categories = vm.runInContext(categories, context);
 Object.defineProperty(state, "slots", {
     get() { return state.category < 0 ? state.categories : state.categories[state.category].entries; },
 });
-for (const name of ["select", "move", "back", "cycleTarget", "focusTarget", "nextWorkspace", "activateSlot"]) {
+for (const name of ["select", "move", "back", "activateSlot"]) {
     vm.runInContext(readFunction(menu, name), context);
 }
 state.adapter.openOverview = vm.runInContext("(" + readFunction(adapter, "openOverview") + ")", context);
@@ -102,13 +105,16 @@ const reopen = () => {
     state.open = true;
     state.select(-1, 0);
 };
-assert.deepEqual(Array.from(state.categories, row => row.label), ["Launch", "Windows", "Workspaces", "System"]);
+assert.deepEqual(Array.from(state.categories, row => row.label), ["起動", "窓", "世界", "設定"]);
 state.move(-1);
 assert.equal(state.selectedIndex, 3);
 state.activateSlot(1);
+state.activateSlot(0);
+assert.equal(state.errorText, "対象なし", "empty active workspace reports unavailable cycle");
+assert.equal(state.open, true);
 state.activateSlot(2);
 assert.equal(state.selectedIndex, 2);
-assert.equal(state.errorText, "No eligible window target");
+assert.equal(state.errorText, "対象なし");
 assert.equal(state.open, true);
 assert.deepEqual(calls, []);
 state.back();
@@ -122,7 +128,7 @@ reopen();
 state.activateSlot(0);
 state.adapter.workspaceSnapshotReady = false;
 state.activateSlot(1);
-assert.equal(state.errorText, "Compositor unavailable");
+assert.equal(state.errorText, "接続なし");
 assert.equal(state.open, true);
 state.adapter.workspaceSnapshotReady = true;
 state.activateSlot(1);

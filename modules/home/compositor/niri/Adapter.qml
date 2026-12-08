@@ -179,16 +179,15 @@ QtObject {
     }
 
     function _exec(action, valid) {
-        if (!_stream.connected) return
+        if (!_stream.connected) return false
         _actionQueue.push({ action, valid })
         if (_commands.connected) _drainQueue()
         else _commands.connected = true
+        return true
     }
 
     function openOverview() {
-        if (!_stream.connected) return false
-        _exec(JSON.stringify({OpenOverview: {}}))
-        return true
+        return _exec(JSON.stringify({OpenOverview: {}}))
     }
 
     function focusWorkspace(index) {
@@ -197,21 +196,20 @@ QtObject {
 
     function focusWorkspaceOn(output, index) {
         const workspace = workspaceOn(output, index)
-        if (!workspace || !/^\d+$/.test(workspace.id)) return
+        if (!workspace || !/^\d+$/.test(workspace.id)) return false
         const id = workspace.id
-        _exec('{"FocusWorkspace":{"reference":{"Id":' + id + '}}}',
+        return _exec('{"FocusWorkspace":{"reference":{"Id":' + id + '}}}',
               () => workspaceOn(output, index)?.id === id)
     }
 
     function focusWindow(id) {
-        if (_windowsReady && _workspacesReady && _hasWindow(id) && /^\d+$/.test(id)) {
-            _exec('{"FocusWindow":{"id":' + id + '}}', () => _hasWindow(id))
-        }
+        if (!_windowsReady || !_workspacesReady || !_hasWindow(id) || !/^\d+$/.test(id)) return false
+        return _exec('{"FocusWindow":{"id":' + id + '}}', () => _hasWindow(id))
     }
 
     function spawnCommand(cmd) {
         const command = Array.isArray(cmd) ? cmd : [String(cmd)]
-        _exec(JSON.stringify({Spawn: {command}}))
+        return _exec(JSON.stringify({Spawn: {command}}))
     }
 
     function toggleCommandMenu() {
@@ -226,16 +224,17 @@ QtObject {
     }
 
     function focusTarget() {
-        focusWindow(lockOnTargetId)
+        return focusWindow(lockOnTargetId)
     }
 
     function cycleTarget(delta) {
-        if (!_windowsReady || !_workspacesReady) return
+        if (!_windowsReady || !_workspacesReady) return false
         const current = lockOnTargetId || _focusedWindowId
         const index = windows.findIndex(window => window.id === current)
-        if (index < 0) return
-        const next = (index + delta + windows.length) % windows.length
-        lockOnTargetId = windows[next].id
-        focusTarget()
+        if (index < 0) return false
+        const next = windows[(index + delta + windows.length) % windows.length].id
+        if (!focusWindow(next)) return false
+        lockOnTargetId = next
+        return true
     }
 }

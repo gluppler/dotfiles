@@ -19,24 +19,24 @@ Rectangle {
     signal driveFormRequested()
 
     readonly property var categories: [
-        { label: "Launch", desc: "Choose an application", entries: [
-            { label: "Terminal", desc: "Open foot", command: ["foot"] },
-            { label: "Files", desc: "Open Yazi", command: ["foot", "-e", "yazi"] },
-            { label: "Browser", desc: "Open LibreWolf", command: ["librewolf"] },
-            { label: "tmux", desc: "Attach the workstation session", command: ["foot", "-e", "tmux", "new-session", "-A", "-s", "workstation"] }
+        { label: "起動", desc: "起動先を選択", entries: [
+            { label: "端末", desc: "Foot を起動", command: ["foot"] },
+            { label: "書類", desc: "Yazi を起動", command: ["foot", "-e", "yazi"] },
+            { label: "閲覧", desc: "LibreWolf を起動", command: ["librewolf"] },
+            { label: "tmux", desc: "作業を再開", command: ["foot", "-e", "tmux", "new-session", "-A", "-s", "workstation"] }
         ] },
-        { label: "Windows", desc: "Choose a window target", entries: [
-            { label: "Next target", desc: "Focus the next window", run: () => cycleTarget(1) },
-            { label: "Previous target", desc: "Focus the previous window", run: () => cycleTarget(-1) },
-            { label: "Focus target", desc: "Focus the locked window", run: () => focusTarget() }
+        { label: "窓", desc: "操作対象を選択", entries: [
+            { label: "次の対象", desc: "次の窓へ移動", run: () => adapter.cycleTarget(1) },
+            { label: "前の対象", desc: "前の窓へ移動", run: () => adapter.cycleTarget(-1) },
+            { label: "対象へ", desc: "選択対象に移動", run: () => adapter.focusTarget() }
         ] },
-        { label: "Workspaces", desc: "Choose a workspace action", entries: [
-            { label: "World Map", desc: "Open the Niri overview", run: () => adapter.openOverview() },
-            { label: "Next world", desc: "Focus the workspace below", run: () => nextWorkspace() }
+        { label: "世界", desc: "移動先を選択", entries: [
+            { label: "世界地図", desc: "作業環境の一覧", run: () => adapter.openOverview() },
+            { label: "次の世界", desc: "下の世界へ移動", run: () => adapter.focusWorkspaceOn(adapter.focusedOutput, adapter.activeWorkspace + 1) }
         ] },
-        { label: "System", desc: "Choose a desktop control", entries: [
-            { label: "Pause Menu", desc: "Open desktop controls", run: () => pauseRequested() },
-            { label: "Drive Form", desc: "Cycle the workflow mode", run: () => driveFormRequested() }
+        { label: "設定", desc: "操作を選択", entries: [
+            { label: "一時停止", desc: "設定を開く", run: () => pauseRequested() },
+            { label: "形態切替", desc: "作業環境を変更", run: () => driveFormRequested() }
         ] }
     ]
     readonly property var slots: category < 0 ? categories : categories[category].entries
@@ -107,24 +107,6 @@ Rectangle {
         else adapter.toggleCommandMenu()
     }
 
-    function cycleTarget(step) {
-        if (!adapter.windows.length) return false
-        return adapter.cycleTarget(step)
-    }
-
-    function focusTarget() {
-        const id = adapter.lockOnTargetId
-        if (!adapter.windows.some(window => window.id === id)) return false
-        return adapter.focusWindow(id)
-    }
-
-    function nextWorkspace() {
-        const output = adapter.focusedOutput
-        const index = adapter.activeWorkspace + 1
-        if (!adapter.workspaceOn(output, index)) return false
-        return adapter.focusWorkspaceOn(output, index)
-    }
-
     function activateSlot(index) {
         if (!open || index < 0 || index >= slots.length) return
         if (soundCue) soundCue.play("button-pressed")
@@ -136,12 +118,12 @@ Rectangle {
         selectedIndex = index
         const item = slots[index]
         if (category !== 3 && !adapter.workspaceSnapshotReady) {
-            errorText = "Compositor unavailable"
+            errorText = "接続なし"
             return
         }
         const outcome = item.run ? item.run() : adapter.spawnCommand(item.command)
         if (outcome === false) {
-            errorText = category === 1 ? "No eligible window target" : "Workspace unavailable"
+            errorText = ["起動失敗", "対象なし", "移動先なし", "操作失敗"][category]
         } else if (open) {
             adapter.toggleCommandMenu()
         }
