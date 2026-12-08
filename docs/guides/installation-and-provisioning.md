@@ -1,7 +1,10 @@
-# Installation, Provisioning and Hardware Onboarding Guide
+# Install and activate the NixOS workstation
 
-- **Status:** Phase 10b HVF QEMU `vm-niri` benchmarks passed; ThinkPad T14 Gen 2 installed NixOS minimal (`26.05`) hardware, filesystem, and bootloader inventory is recorded in [t14-hardware-discovery.md](../engineering/t14-hardware-discovery.md) (`16 GB` RAM, unencrypted `1.8T` Btrfs `/`+`home`+`nix`, `16.9G` `swap`, `/boot/EFI` and UEFI NVRAM clean of FreeBSD after stale `Boot0000` removal on `2026-12-05`). [hosts/nixos/default.nix](../../hosts/nixos/default.nix) (`niri` / `nixos` targets, Limine, LUKS2 deferred) is reconciled; physical deployment remains pending owner authorization.
-- **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 35, 36.
+The `niri` and `nixos` flake outputs use the same x86-64 ThinkPad T14
+Gen 2 profile. The laptop already runs NixOS minimal. This workstation profile
+has VM evidence and awaits physical deployment. Review the [host configuration](../../hosts/nixos/default.nix)
+and the [read-only hardware inventory](../engineering/t14-hardware-discovery.md)
+before using it.
 
 > [!CAUTION]
 > Never partition, format, encrypt, change boot entries, or activate NixOS configurations on physical machines without explicit human authorization.
@@ -19,7 +22,9 @@ project evidence):
 ```sh
 uname -srmo
 lsblk -o NAME,TYPE,SIZE,FSTYPE,FSVER,LABEL,MOUNTPOINTS
-findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS / /boot
+for mountpoint in / /home /nix /boot; do
+  findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS --mountpoint "$mountpoint"
+done
 lspci -nnk | grep -EA3 'VGA|3D|Display|Network|Ethernet|NVMe|Audio'
 lsusb
 awk '/^MemTotal:/ {print}' /proc/meminfo
@@ -100,35 +105,94 @@ On the MacBook M2 development host, Nix does not need to be installed on macOS t
 
 Per Decision `0016`, all agents share that single NixOS VM directory (`/tmp/dotfiles-nixos-vm/nixos-vm.qcow2`, guarded by `nixos-vm.lock` in `tools/qemu_eval.py`) and must clean up after every session (`python3 tools/qemu_eval.py --cleanup` after each run, or `--cleanup --purge-disk` at the end of a test campaign) so no orphaned VMs or stray `qemu-system-*` processes remain.
 
-Inside the AArch64 Linux evaluation guest, run
-`nix flake check --no-build --no-write-lock-file` from the project
-checkout. The flake checks force evaluation of `aarch64-linux` (`vm-niri`)
-and `x86_64-linux` (`vm-niri-x86_64`, `nixos`, `niri`) derivations using the
-same lockfile. Use `nix flake check --no-write-lock-file`
-when the guest has a store with space to build the outputs. A successful
-evaluation alone does not verify the compositor session or its resource use.
+Use `vm-niri` for AArch64 or `vm-niri-x86_64` for x86-64. In the Linux
+guest, run `nix flake check --no-build --no-write-lock-file` from the
+checkout to evaluate its system checks against the pinned inputs. Remove
+`--no-build` to also build the checks when the guest has enough storage.
+Boot the guest and exercise the session to test runtime behavior.
 
 ---
 
-## 4. Declarative Installation & Activation Workflow
+## Apply to an existing NixOS installation
 
-1. **VM validation first:** Evaluate and boot the `vm` host in QEMU before touching any physical disk.
-2. **Fresh installation (after explicit owner authorization):**
-   - Partition and initialize LUKS2 + chosen filesystem (manual documented steps or `disko` if D4 selects it).
-   - Mount root/boot at `/mnt`, generate `hardware.nix` (`nixos-generate-config --no-filesystems --root /mnt`), and install from the pinned flake:
-     ```sh
-     nixos-install --flake .#niri
-     ```
-   - Set user password interactively with `passwd` (never in Nix files).
-3. **Existing-system configuration activation (authorized only):**
+1. Open a local checkout on x86-64 Linux with flakes enabled. Use the pinned
+   `flake.lock`.
+2. Compare the host settings with the read-only inventory above. Check the
+   account, root device, Btrfs subvolumes, EFI mount, and swap device.
+3. Build the host configuration without activating it.
+
    ```sh
-   nixos-rebuild test --flake .#niri
-   nixos-rebuild switch --flake .#niri
+   nix flake check --no-build --no-write-lock-file
+   nix build --no-link --no-write-lock-file .#nixosConfigurations.niri.config.system.build.toplevel
    ```
-4. **Kingdom Hearts local asset staging (D14):**
-   - Add owner-supplied `Kingdom-Hearts-ReCollection.zip` and artwork to the local Nix store by SHA-256 checksum (`nix-store --add-fixed sha256 <file>`).
-   - Keep `kingdom-hearts/` out of Git and out of public binary caches; use the asset-free fallback profile in automated CI/VM tests.
-5. **New-machine onboarding:**
-   - Copy `hosts/<template>/` to `hosts/<new-host>/`, set `system.stateVersion` and `home.stateVersion` once at install time, import only required `modules/hardware/*` and `profiles/*`, and register any new first-party modules in `docs/engineering/functional-modules.json` (`<= 65,536 B`).
-6. **Personal data restoration:**
-   - Restore SSH/GPG keys, browser profiles, local databases, and documents from encrypted `restic` backups (see [maintenance-and-recovery.md](maintenance-and-recovery.md)).
+
+4. After authorization, test the running system. Verify login, networking,
+   audio, and the desktop before making it the boot default.
+
+   ```sh
+   sudo nixos-rebuild test --flake .#niri
+   ```
+
+5. Once the authorized test passes, activate the configuration and update
+   the boot default.
+
+   ```sh
+   sudo nixos-rebuild switch --flake .#niri
+   ```
+
+## Install from a live USB
+
+Use a UEFI-booted x86-64 NixOS installer with flakes enabled and a local
+checkout. Confirm the mount points and devices against the actual host
+profile before installing. The recorded ThinkPad layout is unencrypted Btrfs
+with a FAT EFI partition. LUKS2 provisioning is deferred.
+
+1. With owner authorization, mount the prepared target layout. The profile
+   expects Btrfs root at `/mnt`, the `home` and `nix` subvolumes at
+   `/mnt/home` and `/mnt/nix`, and the EFI partition at `/mnt/boot`.
+   Verify the persistent swap device as well.
+2. Inspect any hardware differences with
+   `nixos-generate-config --show-hardware-config --no-filesystems --root /mnt`.
+   For a different machine or disk layout, configure a matching host before
+   using the installer. The flake couples the local account with its Home
+   Manager configuration, so update both when adapting it to another user.
+3. From the checkout, install the matching profile. Set the configured
+   user's password interactively before rebooting. The stock profile user is
+   `gluppler`.
+
+   ```sh
+   sudo nixos-install --flake .#niri
+   sudo nixos-enter --root /mnt -c 'passwd gluppler'
+   ```
+
+See the [NixOS installation manual](https://nixos.org/manual/nixos/stable/#sec-installation)
+for the generic live media procedure.
+
+## First login and recovery
+
+Select Niri in the greeter. From a text login, run `niri-session`.
+Open the Command Menu with `Super+Space` and the Pause Menu with
+`Super+Escape`.
+
+After a temporary `nixos-rebuild test`, reboot to return to the previous
+boot default. If a deployed generation fails, select a known-good generation
+in Limine or use the recovery specialisation for a text login. On a running
+system, `sudo nixos-rebuild switch --rollback` returns to the prior system
+generation. Restore personal files separately from a
+[verified backup](maintenance-and-recovery.md#4-personal-data-backup--restore-restic).
+
+## Stage local theme assets
+
+The default build uses fallback assets. For the full local theme, place
+Televo's extracted `Kingdom Hearts ReCollection` directory inside
+`kingdom-hearts/`. From your checkout, run this command as your desktop user
+after the first activation.
+
+```sh
+kh-stage-assets "$PWD/kingdom-hearts"
+```
+
+Pass a wallpaper filename as the second argument to select it from
+`Wallpapers/`. The helper copies available fonts, wallpaper, icons, and
+menu sounds to your XDG data directory. Keep the local asset directory
+outside Git and public binary caches.
