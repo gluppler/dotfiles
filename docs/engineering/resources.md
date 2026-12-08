@@ -18,6 +18,29 @@ from physical performance measurements. [ThinkPad hardware inventory](t14-hardwa
 | Desktop support services combined (`seatd`, `systemd`, `dbus`, `iwd`, `resolved`, `networkd`, `pipewire`, `polkit`) | `<= 80 MiB` PSS | `<= 128 MiB` PSS | `<= 160 MiB` PSS |
 | Opt-in heavy workloads (multi-tab `LibreWolf`, VMs, `KiCad`) | Tracked separately | — | Must not inflate idle base |
 
+## ThinkPad minimal NixOS baseline
+
+On 2026-12-08, the physical Intel ThinkPad ran NixOS
+`26.05.15439.9aa1957a9779` with Linux `7.3.6` on AC power.
+The one-minute run used five samples while SSH was connected.
+The workstation desktop profile had yet to be installed.
+
+- Median system memory use was 627,156 KiB
+  (612.5 MiB). The range was 626,532 to 628,948 KiB.
+- Total CPU use was 0.083% across eight logical CPUs
+  over 60.11 seconds. Swap use at the final sample was 0 KiB.
+- The kernel reported `intel_pstate` with `powersave` and
+  `balance_performance`. The `i915` driver was bound.
+
+One follow-up cgroup snapshot charged 38.7 MiB to `systemd-udevd`, 20.3 MiB
+to `systemd-journald`, 17.8 MiB to NetworkManager, and 10.2 MiB to
+`wpa_supplicant`. Cgroup charges include cache and kernel pages.
+
+The captured counters and method are in
+`daily-driver-state/validation/thinkpad-minimal-baseline-20261208T140950Z/` under the shared Git directory.
+Repeat the workload with the stock desktop on the same hardware to measure
+the workstation profile. Capture battery discharge in a separate battery run.
+
 ## Whole-System Computing Resource Efficiency (Non-Negotiable, Decision 0018)
 
 All computing resources share the exact same strict zero-spike, zero-ballooning, justified-use-only rules without sacrificing quality, interactivity, or Kingdom Hearts experience:
