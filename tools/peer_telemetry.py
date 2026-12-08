@@ -149,7 +149,8 @@ def refresh(
 
 
 def _blocked(state_dir: Path, route: str, now: datetime) -> bool:
-    return coord.evaluate_route(state_dir, route, "checkpoint", now_iso=now.isoformat())["state"] in {"blocked", "unknown_route"}
+    decision = coord.evaluate_route(state_dir, route, "checkpoint", now_iso=now.isoformat())
+    return decision["state"] in {"blocked", "unknown_route"} or decision.get("passive_recovery_only") is True
 
 
 def _latched(state_dir: Path, route: str) -> bool:

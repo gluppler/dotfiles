@@ -371,7 +371,7 @@ def set_context_state(state_dir: Path, route_id: str, exhausted: bool) -> dict[s
         return route
 
 
-def _verified_recovery_at(route: dict[str, Any], now: datetime) -> datetime | None:
+def _verified_recovery_at(route: dict[str, Any], now: datetime, *, historical=False) -> datetime | None:
     timestamp = route.get("reactivated_at")
     authorization = route.get("last_auth_source")
     if not timestamp or not authorization or authorization != route.get("reactivation_source"):
@@ -384,8 +384,10 @@ def _verified_recovery_at(route: dict[str, Any], now: datetime) -> datetime | No
             continue
         observed_at = observation.get("observed_at")
         expires_at = observation.get("expires_at")
-        if observed_at and expires_at and recovered_at <= _parse_iso(observed_at) <= now < _parse_iso(expires_at):
-            return recovered_at
+        if observed_at and expires_at:
+            observed, expires = _parse_iso(observed_at), _parse_iso(expires_at)
+            if recovered_at <= observed <= now and observed < expires and (historical or now < expires):
+                return recovered_at
     return None
 
 
@@ -433,11 +435,14 @@ def _evaluate_in_state(
     if action == "probe":
         return {"allowed": False, "state": "blocked", "reason": "Automatic probing is prohibited"}
 
-    recovered_at = _verified_recovery_at(route, now_dt)
+    fresh = _verified_recovery_at(route, now_dt)
+    recovered_at = fresh or _verified_recovery_at(route, now_dt, historical=True)
+    passive = False
     for other in state["routes"].values():
         if other["route_id"] != route_id and _correlates_fail_closed(route, other):
             if other.get("latched_block") or other.get("availability") in HARD_BLOCKS:
                 if _superseded_sibling_quota_block(route, other, recovered_at):
+                    passive = not fresh
                     continue
                 return {
                     "allowed": False,
@@ -477,11 +482,12 @@ def _evaluate_in_state(
             elif observed == latest[0]:
                 latest[1].append(obs)
 
-    if not by_win_latest:
+    if passive or not by_win_latest:
         return {
             "allowed": action == "checkpoint",
             "state": "missing_or_stale_telemetry",
             "reason": "No fresh trusted telemetry available; automated work denied",
+            "passive_recovery_only": passive,
         }
 
     remaining = []

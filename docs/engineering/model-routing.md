@@ -54,8 +54,12 @@ for its own route after an older quota block on a possibly related route.
 A passive reading can move a reported reset back by one second while usage
 continues. The guard retains the later reset in that case and rejects any
 increase in allowance before that reset.
-The related route stays blocked. A confirmed shared account or quota pool
-still blocks dispatch. Evaluate dispatch eligibility after each reactivation.
+The related route stays blocked. A confirmed shared account, shared quota pool,
+or newer block still blocks dispatch. When the verified recovery sample expires,
+the recovered route can write a checkpoint while it waits for fresh trusted
+telemetry. The refresher skips provider queries during this wait. A passive
+reading can restore work eligibility from the previous recovery.
+Evaluate dispatch eligibility after each reactivation.
 Recover canonical state, inspect the worktree, read the latest handoff, find
 open tasks and coordinate with eligible peers before claiming work. Recovery
 prompts need ordinary dispatch eligibility.

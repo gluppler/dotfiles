@@ -523,14 +523,26 @@ class CoordQuotaTests(unittest.TestCase):
                              auth_token="one-shot", now_iso=recovered)
             self.assertTrue(coord.evaluate_route(state, route, "work", now_iso=recovered)["allowed"])
             self.assertFalse(coord.evaluate_route(state, sibling, "work", now_iso=recovered)["allowed"])
-            self.assertFalse(coord.evaluate_route(state, route, "work", now_iso=expiry)["allowed"])
+
+            def unexpected_request(_):
+                self.fail("Expired recovery telemetry must not issue a provider request")
+
+            denied = coord.dispatch(state, "expired-recovery", route, "work", unexpected_request, now_iso=expiry)
+            self.assertFalse(denied["dispatched"])
+            self.assertEqual(denied["decision"]["state"], "missing_or_stale_telemetry")
+            self.assertTrue(coord.evaluate_route(state, route, "checkpoint", now_iso=expiry)["allowed"])
+
+            later = "2026-12-04T02:07:00Z"
+            coord.record_observation(state, route, "weekly", 95, later, "2026-12-04T02:12:00Z", "passive notification")
+            self.assertTrue(coord.evaluate_route(state, route, "work", now_iso=later)["allowed"])
+            self.assertFalse(coord.evaluate_route(state, sibling, "work", now_iso=later)["allowed"])
 
             with coord._state_lock(state):
                 saved = coord._load_state(state)
                 for rid in (route, sibling):
                     saved["routes"][rid]["quota_pools"] = ["confirmed-shared"]
                 coord._save_state(state, saved)
-            self.assertFalse(coord.evaluate_route(state, route, "work", now_iso=recovered)["allowed"])
+            self.assertEqual(coord.evaluate_route(state, route, "work", now_iso=later)["state"], "blocked")
 
     def test_quota_trip_and_acceptance_are_ordered(self) -> None:
         with tempfile.TemporaryDirectory() as td:

@@ -148,6 +148,35 @@ class PeerTelemetryTests(unittest.TestCase):
         self.assertEqual(calls, [])
         self.assertIn("skipped: blocked", report[pt.AGY_ROUTE])
 
+    def test_telemetry_refresh_does_not_probe_after_a_recovery_sample_expires(self) -> None:
+        seed = self.root / "seed.json"
+        seed.write_text(json.dumps({"version": 1, "routes": [
+            {"peer": "Gemini", "harness": "antigravity cli", "session": pt.AGY_ROUTE.rsplit(":", 1)[1]},
+            {"peer": "Gemini", "harness": "herdr", "session": "g2"},
+        ]}))
+        state_dir = self.root / "state"
+        state_dir.mkdir()
+        coord.init_state(state_dir, seed)
+        recovered = (NOW - timedelta(minutes=10)).isoformat()
+        expiry = (NOW - timedelta(minutes=1)).isoformat()
+        coord.trip_circuit_breaker(state_dir, "route", "gemini:herdr:g2", "quota_exhausted", "fixture",
+                                  at=(NOW - timedelta(minutes=15)).isoformat())
+
+        def verify():
+            coord.record_observation(state_dir, pt.AGY_ROUTE, "5h", 90, recovered, expiry, "fixture")
+            return True
+
+        coord.reactivate(state_dir, pt.AGY_ROUTE, "authorized_check", "owner", check_fn=verify,
+                         auth_token="one-shot", now_iso=recovered)
+        checkpoint = coord.evaluate_route(state_dir, pt.AGY_ROUTE, "checkpoint", now_iso=NOW.isoformat())
+        self.assertTrue(checkpoint["allowed"])
+        self.assertEqual(checkpoint["state"], "missing_or_stale_telemetry")
+
+        def unexpected_query():
+            self.fail("A stale recovery sample must not trigger a provider query")
+
+        pt.refresh(state_dir, self.sessions, NOW, run_agy=unexpected_query)
+
     def test_a_future_dated_log_does_not_hide_valid_readings(self) -> None:
         resets = NOW + timedelta(days=6)
         valid = self.sessions / "2026" / "12" / "07" / "rollout-a.jsonl"
