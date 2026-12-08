@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class SystemVpnTests(unittest.TestCase):
     def run_switch(self, *args, active_target=False, load="loaded", listing=0,
-                   lock=0, start=0, connect=0, stop_target=0, interrupt=False):
+                   lock=0, start=0, connect=0, stop_target=0, signal=""):
         source = (ROOT / "modules/system/vpn.nix").read_text("utf-8")
         script = source.split('writeShellScriptBin "vpn-switch" \'\'', 1)[1].split("\n  '';", 1)[0]
         script = (
@@ -25,7 +25,7 @@ id() {{ printf '0\n'; }}
 flock() {{ return {lock}; }}
 tailscale() {{
   printf 'tailscale %s\n' "$*"
-  if [ {int(interrupt)} -eq 1 ]; then kill -TERM "$BASHPID"; fi
+  if [ -n "{signal}" ]; then kill -s "{signal}" "$BASHPID"; fi
   return {connect}
 }}
 systemctl() {{
@@ -68,7 +68,8 @@ systemctl() {{
             ("connect failure", {"connect": 3}, connect_actions + stop + restore, 3),
             ("existing target", {"connect": 3, "active_target": True}, connect_actions + restore, 3),
             ("start failure", {"start": 4}, connect_actions[:-1] + stop + restore, 4),
-            ("interruption", {"interrupt": True}, connect_actions + stop + restore, 143),
+            ("termination", {"signal": "TERM"}, connect_actions + stop + restore, 143),
+            ("closed terminal", {"signal": "HUP"}, connect_actions + stop + restore, 129),
             ("unsafe to restore", {"connect": 3, "stop_target": 7}, connect_actions + stop, 3),
         ):
             with self.subTest(label=label):

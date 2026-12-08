@@ -1,5 +1,9 @@
+import json
+import os
 import re
+import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -29,7 +33,6 @@ class HomePauseMenuTests(unittest.TestCase):
         pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
         save = pause.split('label: "Save Point"', 1)[1].split('label: "Power"', 1)[0]
         self.assertIn('["nixos-version", "--json"]', save)
-        self.assertIn('"restic snapshots --latest 1 --json | jq', save)
         self.assertIn('timeout: "15s"', save)
         self.assertNotIn("--list-generations", save)
         self.assertNotIn("nixos-rebuild", save)
@@ -39,6 +42,29 @@ class HomePauseMenuTests(unittest.TestCase):
         shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
         self.assertIn('function savePoint(): void', shell)
         self.assertIn('root.togglePauseMenu(null, "Save Point")', shell)
+
+    @unittest.skipUnless(shutil.which("restic") and shutil.which("jq"), "requires Restic and jq")
+    def test_save_point_selects_latest_instant_across_hosts(self) -> None:
+        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        entry = pause.split('label: "Last backup"', 1)[1].split("} ]", 1)[0]
+        query = json.loads('["' + entry.split('command: ["', 1)[1].split('"] }', 1)[0] + '"]')
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch)
+            work = folder / "work"
+            work.mkdir()
+            (work / "note.txt").write_text("snapshot fixture", encoding="utf-8")
+            env = dict(os.environ, RESTIC_REPOSITORY=str(folder / "repository"),
+                       RESTIC_PASSWORD="disposable-test", RESTIC_CACHE_DIR=str(folder / "cache"))
+            def restic(*args, zone="UTC"):
+                return subprocess.run(["restic", *args], cwd=work, env=dict(env, TZ=zone),
+                                      text=True, capture_output=True, timeout=20, check=True)
+            restic("init")
+            restic("backup", "--host", "first", "--time", "2024-12-09 12:00:00", "note.txt",
+                   zone="Asia/Kuala_Lumpur")
+            restic("backup", "--host", "second", "--time", "2024-12-09 09:00:00", "note.txt")
+            status = subprocess.run(query, env=env, text=True, capture_output=True, timeout=15, check=True)
+            self.assertEqual(status.stdout.strip(), "2024-12-09T09:00:00Z")
+
 
     def test_usb_preview_refreshes_after_monitor_subscription_and_hotplug(self) -> None:
         result = subprocess.run(

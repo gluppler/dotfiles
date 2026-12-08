@@ -44,6 +44,7 @@ let
         exit "$status"
       }
       trap restore_vpns EXIT
+      trap 'exit 129' HUP
       trap 'exit 130' INT
       trap 'exit 143' TERM
       while IFS= read -r unit; do

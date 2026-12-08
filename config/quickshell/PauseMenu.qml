@@ -122,7 +122,7 @@ Rectangle {
               command: ["nixos-version", "--json"] },
             { label: "Last backup", title: "保存日", desc: "Read the latest backup time from the configured Restic repository",
               action: "inspect", timeout: "15s",
-              command: ["bash", "-o", "pipefail", "-c", "restic snapshots --latest 1 --json | jq -er 'max_by(.time) | .time'"] }
+              command: ["bash", "-o", "pipefail", "-c", "restic snapshots --json latest | jq -er '.[0].time'"] }
         ] },
         { label: "Power", title: "電源", slots: [
             { label: "Lock", title: "施錠", desc: "Lock the session", command: ["systemctl", "--user", "start", "swaylock.service"] },
