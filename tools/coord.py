@@ -854,6 +854,7 @@ def record_review(
             report_path, report_digest = _read_review_report(report_path, candidate_sha)
         task["reviewer"] = reviewer
         task["review_verdict"] = verdict
+        task["reviewed_sha"] = candidate_sha
         task["review_report_path"] = report_path
         task["review_report_sha256"] = report_digest
         task["review_approved_sha"] = candidate_sha if verdict == "approved" else None
@@ -1343,6 +1344,11 @@ def main(argv: list[str] | None = None) -> int:
     p_claim.add_argument("--baseline", required=True)
     p_claim.add_argument("--description", required=True)
 
+    p_wd = sub.add_parser("withdraw-candidate")
+    p_wd.add_argument("--task", required=True)
+    p_wd.add_argument("--owner", required=True)
+    p_wd.add_argument("--reason", required=True)
+
     p_rev = sub.add_parser("record-review")
     p_rev.add_argument("--task", required=True)
     p_rev.add_argument("--candidate", required=True)
@@ -1440,6 +1446,15 @@ def main(argv: list[str] | None = None) -> int:
             for row in stale:
                 print(f"leftover scratch: {row['path']} (owner {row['owner']})", file=sys.stderr)
             print("refused: release your leased clones with tools/scratch.py release, run tools/scratch.py clean for expired leases, and remove any unleased clone you made (Decision 0025)", file=sys.stderr)
+            return 2
+    if args.cmd in ("claim-task", "withdraw-candidate"):
+        import review_gate
+        if args.cmd == "withdraw-candidate":
+            print(json.dumps(review_gate.withdraw(sdir, args.task, args.owner, args.reason), indent=2))
+            return 0
+        rows = review_gate.blocking(sdir, args.owner)
+        if rows:
+            print(review_gate.refusal(rows, args.owner), file=sys.stderr)
             return 2
     if args.cmd == "claim-task":
         res = claim_task(sdir, args.task, args.owner, args.spec_sha256, args.baseline, args.description)
