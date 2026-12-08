@@ -1223,7 +1223,8 @@ def integrate_candidate(
                     if state["tasks"].get(task_id) != task or state.get("spec_sha256") != current_spec:
                         raise RuntimeError("Task or specification changed during integration reconciliation")
                     state["tasks"][task_id].update(
-                        status="integrated", candidate_sha=candidate_sha, integration_commit=landing, integration_owner=owner,
+                        status="integrated", candidate_sha=candidate_sha, integration_commit=landing,
+                        integration_owner=task.get("landing_owner") or owner,
                     )
                     if carried:
                         state["tasks"][task_id].update(approval_carried_from=approved, carried_change_id=carried)
@@ -1254,6 +1255,8 @@ def integrate_candidate(
                     raise RuntimeError("Task or specification changed during candidate validation")
                 _require_integration_owner(latest, task, owner, integration_route)
                 _require_review_report(task, approved)
+                latest["tasks"][task_id]["landing_owner"] = owner
+                _save_state(state_dir, latest)
 
             cmd = ["git", "-C", str(main_wt), "merge"]
             cmd.append("--no-ff" if no_ff else "--ff-only")

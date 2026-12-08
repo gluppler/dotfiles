@@ -243,9 +243,9 @@ class CarriedApprovalTests(unittest.TestCase):
         self.git("checkout", "-q", "main")
         return rebased
 
-    def integrate(self, sha: str) -> dict:
+    def integrate(self, sha: str, peer: str = "Claude", route: str = "claude:claude-code") -> dict:
         with mock.patch.object(coord, "_validate_integration_tree", return_value={"fixture": "passed"}):
-            return coord.integrate_candidate(self.state_dir, self.repo, sha, "Claude", "t", integration_route="claude:claude-code")
+            return coord.integrate_candidate(self.state_dir, self.repo, sha, peer, "t", integration_route=route)
 
     def test_only_identical_changes_at_the_same_place_carry(self) -> None:
         self.commit_files({"g.txt": "unrelated\n"}, "main moves on")
@@ -288,7 +288,10 @@ class CarriedApprovalTests(unittest.TestCase):
             self.integrate(rebased)
         self.assertEqual((self.git("rev-parse", "main"), coord._load_state(self.state_dir)["tasks"]["t"]["status"]),
                          (rebased, "checkpointed"))
-        self.assertTrue(self.integrate(rebased)["already_integrated"])
+        now = datetime.now(timezone.utc)
+        coord.record_observation(self.state_dir, "codex:current-codex-session", "5h", 80.0, iso(now), iso(now + timedelta(minutes=30)),
+                                 "fixture")
+        self.assertTrue(self.integrate(rebased, "Codex", "codex:current-codex-session")["already_integrated"])
         task = coord._load_state(self.state_dir)["tasks"]["t"]
         self.assertEqual((task["status"], task["integration_commit"], task["integration_owner"]), ("integrated", rebased, "Claude"))
         self.assertEqual((task["approval_carried_from"], task["carried_change_id"]),
