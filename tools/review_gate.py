@@ -31,7 +31,10 @@ def _in_main(sha: str, repo: Path) -> bool:
         if objects.returncode:
             return False
         with tempfile.TemporaryDirectory(prefix="review-gate-objects-") as scratch:
-            env = {**os.environ, "GIT_OBJECT_DIRECTORY": scratch, "GIT_ALTERNATE_OBJECT_DIRECTORIES": objects.stdout.strip()}
+            store = objects.stdout.strip().replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+            inherited = os.environ.get("GIT_ALTERNATE_OBJECT_DIRECTORIES")
+            alternates = os.pathsep.join([f'"{store}"', *([inherited] if inherited else [])])
+            env = {**os.environ, "GIT_OBJECT_DIRECTORY": scratch, "GIT_ALTERNATE_OBJECT_DIRECTORIES": alternates}
             merged = subprocess.run(["git", "-C", str(repo), "merge-tree", "--write-tree", "main", sha],
                                     capture_output=True, text=True, timeout=30, env=env)
         tree = git("rev-parse", "main^{tree}")

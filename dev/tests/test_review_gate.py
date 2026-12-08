@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -27,7 +28,8 @@ class ReviewGateTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        self.repo = self.root / "repo"
+        self.repo = self.root / 'a "quoted": repo'
+        self.repo.parent.mkdir(parents=True, exist_ok=True)
         git = ["git", "-C", str(self.repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
         subprocess.run(["git", "init", "-q", "-b", "main", str(self.repo)], check=True)
         subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "base"], check=True)
@@ -156,6 +158,23 @@ class ReviewGateTests(unittest.TestCase):
         before = sorted(p.relative_to(store) for p in store.rglob("*") if p.is_file())
         self.assertEqual(self.owed("Claude"), ["codex-clashing", "codex-pending"])
         self.assertEqual(sorted(p.relative_to(store) for p in store.rglob("*") if p.is_file()), before)
+
+    def test_queue_merge_checks_keep_inherited_alternates(self) -> None:
+        seen = []
+        real = subprocess.run
+
+        def spy(cmd, *args, **kwargs):
+            if "merge-tree" in cmd:
+                seen.append(kwargs["env"]["GIT_ALTERNATE_OBJECT_DIRECTORIES"])
+            return real(cmd, *args, **kwargs)
+
+        with mock.patch.dict(os.environ, {"GIT_ALTERNATE_OBJECT_DIRECTORIES": "/inherited/objects"}), \
+                mock.patch.object(gate.subprocess, "run", side_effect=spy):
+            gate._in_main(self.side, self.repo)
+        store = str(self.repo / ".git" / "objects")
+        self.assertEqual(len(seen), 1)
+        self.assertTrue(seen[0].endswith(":/inherited/objects"))
+        self.assertIn(store.replace('"', '\\"'), seen[0])
 
     def test_claim_can_continue_while_both_peers_wait_for_review(self) -> None:
         self.task("codex-open", "Codex", self.side)
