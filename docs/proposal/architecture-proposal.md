@@ -6,7 +6,10 @@
 * **Inputs:** [Constitution](../CONSTITUTION.md), [historical charter](../CHARTER.md) (A1–A15), [historical audit](../audit/historical-audit.md), [library coverage](library-coverage.md), [enforcement design](engineering-enforcement.md), and [Kingdom Hearts Visual Design](kingdom-hearts-visual-design.md).
 
 Claims marked *(unverified)* must be checked against the pinned Nixpkgs and
-Home Manager in the single shared HVF QEMU NixOS VM (`D0016`); live `nix flake check --no-build` and `.drvPath` evaluation for the four active Niri configurations passed in QEMU ([evaluation report](../engineering/qemu-eval-report.md)).
+Home Manager in the shared QEMU NixOS VM (`D0016`). The initial QEMU run
+evaluated four configurations, including the two guest profiles. The guest
+builds are now exposed under `checks`.
+[Evaluation report](../engineering/qemu-eval-report.md)
 
 ## 1. What this system is
 
@@ -232,9 +235,9 @@ Each level proves only what it says (emulated vs native hardware claims are neve
 | Level | Check | Proves | Where it runs |
 | --- | --- | --- | --- |
 | 0 | `tools/check_size.py`, `tools/check_policy.py`, `tests/`, `build.py --check` | Size/policy gates (`<= 65,536 B`), unit tests, offline library sync | Mac host |
-| 1 | `nix flake check --no-build --no-write-lock-file` | Locked flake & all 4 active Niri `nixosConfigurations` evaluate | Single shared HVF QEMU NixOS VM (`D0016`) |
+| 1 | `nix flake check --no-build --no-write-lock-file` | The pinned flake evaluates the workstation profiles and the guest check for the current architecture | Single shared HVF QEMU NixOS VM (`D0016`) |
 | 2–3 | Single-VM boot, Limine + recovery `specialisation`, stand-in assets, Niri idle + active MiB RAM & 4-pillar gate (`D0017`–`D0018`), `vpn-switch` | Full 4-pillar acceptance, exact KH Quickshell UI, MiB budgets on `aarch64` | Single shared HVF QEMU NixOS VM (`/tmp/dotfiles-nixos-vm/`, cleaned up after every session) |
-| 4 | Native `x86_64-linux` closure build & live USB test (`t14-niri`) | Real `x86_64` closure & drivers before wiping disk | ThinkPad T14 live USB + external SSD store (`B6`) |
+| 4 | Native `x86_64-linux` closure build and live USB test (`niri`) | Native closure and drivers on the ThinkPad | ThinkPad T14 live USB + external SSD store (`B6`) |
 | 5 | Physical acceptance: iGPU, Wi-Fi, sleep, battery, T14 MiB idle/active RAM | Real hardware acceptance | ThinkPad T14, then HP Omen 15 (authorized) |
 
 ## 12. Maintenance

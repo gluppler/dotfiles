@@ -59,7 +59,7 @@
 | Bootloader | `systemd-boot 260.5` | `boot.loader.systemd-boot.enable = lib.mkDefault false` + `boot.loader.limine` (`efiSupport`, `maxGenerations = 10`) |
 | Initrd modules | Includes `sdhci_pci` | `[ "xhci_pci" "thunderbolt" "nvme" "usb_storage" "sd_mod" "sdhci_pci" ]` |
 | Kernel & State | `pkgs.linuxPackages_latest` (`7.3.6`), `stateVersion = "26.05"` | `boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest`, `system.stateVersion = "26.05"`, plus `specialisation.recovery` |
-| Flake outputs | Default dotfiles naming (no `t14` prefix; Niri-only) | `nixosConfigurations.niri` & `nixosConfigurations.nixos` (Niri), `vm-niri`, `vm-niri-x86_64` |
+| Flake outputs | Default dotfiles naming (no `t14` prefix; Niri-only) | `nixosConfigurations.niri` and `nixosConfigurations.nixos` |
 
 ## 3. Stale FreeBSD UEFI NVRAM Entry Cleanup (`Boot0000` — Completed 2026-12-05)
 

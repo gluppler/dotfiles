@@ -78,8 +78,23 @@ Use the shared `/tmp/dotfiles-nixos-vm/` directory and its
 `python3 -B tools/qemu_eval.py --cleanup`. Add `--purge-disk` when the shared
 disk is no longer needed for the run. [Single-VM decision](../decisions.md#0016--single-shared-nixos-vm-and-mandatory-session-cleanup-accepted-by-owner-2026-12-04)
 
-Use `vm-niri` for AArch64 or `vm-niri-x86_64` for x86-64. In the Linux
-guest, run `nix flake check --no-build --no-write-lock-file` from the
-checkout to evaluate checks against the pinned inputs. Remove
-`--no-build` to also build the checks when the guest has enough storage.
-Boot the guest and exercise the session to verify runtime behavior.
+In the Linux guest, run `nix flake check --no-build --no-write-lock-file`
+from the checkout to evaluate the checks for that architecture. Drop
+`--no-build` to build those checks in the guest.
+
+To install the evaluation system, boot the NixOS installer inside the
+shared VM. Mount its disposable Btrfs volume labeled `nixos` at `/mnt`
+and its FAT EFI partition labeled `ESP` at `/mnt/boot`. From the checkout
+in the installer, build the system closure in the guest disk's Nix store,
+then install that closure.
+
+```sh
+vm_system=$(sudo nix --extra-experimental-features 'nix-command flakes' build \
+  --store /mnt --no-link --print-out-paths --no-write-lock-file \
+  .#checks.aarch64-linux.vm-niri) &&
+  sudo nixos-install --root /mnt --system "$vm_system"
+```
+
+In the x86-64 guest, use `.#checks.x86_64-linux.vm-niri-x86_64` in the
+same command. Boot the installed system and exercise the session to
+verify runtime behavior.

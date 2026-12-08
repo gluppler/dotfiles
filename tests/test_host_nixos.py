@@ -1,3 +1,4 @@
+import re
 import unittest
 from pathlib import Path
 
@@ -45,10 +46,27 @@ class HostNixosTests(unittest.TestCase):
         self.assertNotIn("cryptroot", hardware)
 
         flake_src = (ROOT / "flake.nix").read_text("utf-8")
-        for target in ("vm-niri", "vm-niri-x86_64", "niri", "nixos"):
-            self.assertIn(target, flake_src)
         self.assertNotIn("t14-niri", flake_src)
         self.assertNotIn("mangowm", flake_src.lower())
+
+    def test_stock_install_targets_and_guest_checks(self) -> None:
+        flake = (ROOT / "flake.nix").read_text("utf-8")
+        stock = re.search(r"(?ms)^\s*nixosConfigurations = \{(.*?)^\s*\};", flake)
+        self.assertIsNotNone(stock)
+        self.assertCountEqual(
+            re.findall(r"(?m)^\s*([\w-]+)\s*=", stock[1]),
+            ("niri", "nixos"),
+        )
+        self.assertRegex(flake, r"(?m)^\s*inherit nixosConfigurations;$")
+        for system, profile in (
+            ("aarch64-linux", "vm-niri"),
+            ("x86_64-linux", "vm-niri-x86_64"),
+        ):
+            self.assertRegex(
+                flake,
+                rf"checks\.{system} = nixpkgs\.lib\.mapAttrs profileCheck \{{\s*"
+                rf"inherit \(vmConfigurations\) {profile};",
+            )
 
 
 if __name__ == "__main__":

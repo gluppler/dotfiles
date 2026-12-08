@@ -50,7 +50,7 @@
         compositorModule = ./modules/home/compositor/niri/default.nix;
         system = "x86_64-linux";
       };
-      nixosConfigurations = {
+      vmConfigurations = {
         vm-niri = mkSystem {
           hostModule = ./tests/fixtures/nixos/default.nix;
           compositorModule = ./modules/home/compositor/niri/default.nix;
@@ -61,6 +61,8 @@
           compositorModule = ./modules/home/compositor/niri/default.nix;
           system = "x86_64-linux";
         };
+      };
+      nixosConfigurations = {
         niri = niriSystem;
         nixos = niriSystem;
       };
@@ -70,10 +72,11 @@
     in {
       inherit nixosConfigurations;
       checks.aarch64-linux = nixpkgs.lib.mapAttrs profileCheck {
-        inherit (nixosConfigurations) vm-niri;
+        inherit (vmConfigurations) vm-niri;
       };
       checks.x86_64-linux = nixpkgs.lib.mapAttrs profileCheck {
-        inherit (nixosConfigurations) vm-niri-x86_64 nixos niri;
+        inherit (vmConfigurations) vm-niri-x86_64;
+        inherit (nixosConfigurations) nixos niri;
       };
     };
 }
