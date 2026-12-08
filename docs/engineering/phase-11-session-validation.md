@@ -205,3 +205,21 @@ capture. ThinkPad hardware, DMA-BUF capture, and application-specific clients
 remain unverified. The fixture, trace, and parsed result are under
 `daily-driver-state/validation/niri-portal-native-receiver/` in the shared
 Git directory.
+
+### Patched x86-64 browser replay
+
+The software-rendered x86-64 guest ran portal candidate
+`9d9d28fb8cee56bb61b0bd9ca2243aa5b3d7dd9a`. Two consecutive LibreWolf
+161.0-1 sessions selected the output with the keyboard. The rendered
+video preview changed from red to blue in both sessions. Each stopped
+track reached its ended state and its PipeWire node disappeared while
+LibreWolf stayed open. The same portal backend process survived both
+sessions.
+
+`daily-driver-state/validation/portal-browser-keyboard-patched-twice-x86_64/`
+in the shared Git directory contains the runtime input manifest,
+screenshots, and `repeated-browser-result.json`. `check-result.py`
+verifies the screenshots, keyboard actions, and session cleanup without
+launching a VM. Asymmetric frame markers showed vertical inversion in the AArch64 software
+preview. The x86-64 replay sampled center pixels and did not measure
+orientation. ThinkPad capture remains unverified.

@@ -57,6 +57,10 @@
             --replace-fail 'if (!(device->available_nodes' 'if (!device || !(device->available_nodes'
           substituteInPlace src/screencast/pipewire_screencast.c \
             --replace-fail 'if (!cast->avoid_dmabufs) {' 'if (!cast->avoid_dmabufs && cast->ctx->gbm) {'
+          substituteInPlace src/screencast/wlr_screencopy.c \
+            --replace-fail $'\tcast->wlr_session.wlr_frame = frame;\n' "" \
+            --replace-fail $'\tzwlr_screencopy_frame_v1_add_listener(frame, &wlr_frame_listener, cast);' \
+              $'\tcast->wlr_session.wlr_frame = frame;\n\tzwlr_screencopy_frame_v1_add_listener(frame, &wlr_frame_listener, cast);'
         '';
       }))
       pkgs.xdg-desktop-portal-gtk
