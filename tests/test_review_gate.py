@@ -76,7 +76,8 @@ class ReviewGateTests(unittest.TestCase):
     def test_a_peer_that_cannot_review_is_not_held_back(self) -> None:
         self.task("codex-open", "Codex", self.side)
         self.assertEqual(self.owed("Gemini"), [])
-        self.assertEqual(self.owed("Nobody"), [])
+        with self.assertRaises(LookupError):
+            self.owed("Codex peer")
 
     def test_only_the_owner_withdraws_and_a_new_candidate_is_owed_again(self) -> None:
         self.task("codex-open", "Codex", self.side)
@@ -92,12 +93,38 @@ class ReviewGateTests(unittest.TestCase):
             coord._save_state(self.state_dir, state)
         self.assertEqual(self.owed("Claude"), ["codex-open"])
 
-    def test_a_blocked_review_hands_back_only_the_sha_it_reviewed(self) -> None:
+    def test_a_blocked_review_hands_back_only_the_sha_its_report_names(self) -> None:
         self.task("codex-open", "Codex", self.side)
         coord.record_review(self.state_dir, "codex-open", self.side, "Claude", "blocked")
+        self.assertEqual(self.owed("Claude"), ["codex-open"])
+        report = self.root / "review.md"
+        report.write_text(f"Blocked {self.side}\n")
+        coord.record_review(self.state_dir, "codex-open", self.side, "Claude", "blocked", str(report))
         self.assertEqual(self.owed("Claude"), [])
         self.task("codex-open", "Codex", "e" * 40, review_verdict="blocked", reviewed_sha=self.side)
         self.assertEqual(self.owed("Claude"), ["codex-open"])
+
+    def test_a_blocked_review_recorded_before_the_gate_counts_when_its_report_names_the_sha(self) -> None:
+        named, other = self.root / "named.md", self.root / "other.md"
+        named.write_text(f"Blocked {self.side}\n")
+        other.write_text(f"Blocked {self.merged}\n")
+        self.task("legacy-named", "Codex", self.side, review_verdict="blocked", review_report_path=str(named))
+        self.task("legacy-other", "Codex", self.side, review_verdict="blocked", review_report_path=str(other))
+        self.task("legacy-missing", "Codex", self.side, review_verdict="blocked", review_report_path=str(self.root / "gone.md"))
+        self.assertEqual(self.owed("Claude"), ["legacy-missing", "legacy-other"])
+
+    def test_a_candidate_whose_patch_is_already_in_main_is_not_owed(self) -> None:
+        git = ["git", "-C", str(self.repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
+        subprocess.run([*git, "checkout", "-q", "-b", "copy", self.merged], check=True)
+        (self.repo / "a.txt").write_text("a\n")
+        subprocess.run([*git, "add", "a.txt"], check=True)
+        subprocess.run([*git, "commit", "-q", "-m", "a"], check=True)
+        copy = subprocess.run([*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+        subprocess.run([*git, "checkout", "-q", "main"], check=True)
+        subprocess.run([*git, "cherry-pick", copy], check=True, capture_output=True)
+        self.task("codex-copied", "Codex", copy)
+        self.task("codex-short", "Codex", copy[:9])
+        self.assertEqual(self.owed("Claude"), ["codex-short"])
 
     def test_claim_task_refuses_and_names_what_waits(self) -> None:
         self.task("codex-open", "Codex", self.side)
@@ -109,6 +136,10 @@ class ReviewGateTests(unittest.TestCase):
             self.assertEqual(coord.main(args), 2)
         self.assertIn(f"codex-open by Codex at {self.side}", stderr.getvalue())
         self.assertIn("Decision 0026", stderr.getvalue())
+        out = io.StringIO()
+        with mock.patch.object(gate.queue, "__defaults__", (self.repo,)), contextlib.redirect_stdout(out):
+            self.assertEqual(coord.main(["--state-dir", str(self.state_dir), "review-queue", "--owner", "Gemini"]), 0)
+        self.assertEqual([r["task"] for r in json.loads(out.getvalue())], ["codex-open"])
         with coord._state_lock(self.state_dir):
             self.assertNotIn("new", coord._load_state(self.state_dir)["tasks"])
         gate.withdraw(self.state_dir, "codex-open", "Codex", "superseded")

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -14,12 +15,19 @@ def _same(a: Any, b: Any) -> bool:
 
 
 def _in_main(sha: str, repo: Path) -> bool:
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return False
     try:
-        return subprocess.run(
-            ["git", "-C", str(repo), "merge-base", "--is-ancestor", sha, "main"],
-            capture_output=True, timeout=30,
-        ).returncode == 0
+        done = subprocess.run(["git", "-C", str(repo), "cherry", "main", sha], capture_output=True, text=True, timeout=30)
     except (OSError, subprocess.SubprocessError):
+        return False
+    return done.returncode == 0 and all(line.startswith("-") for line in done.stdout.splitlines())
+
+
+def _report_names(path: Any, sha: str) -> bool:
+    try:
+        return bool(path) and sha.encode("ascii") in Path(path).read_bytes()
+    except (OSError, UnicodeError):
         return False
 
 
@@ -29,7 +37,11 @@ def owed(task: dict[str, Any]) -> bool:
         return False
     if sha in {task.get("review_approved_sha"), task.get("withdrawn_sha")}:
         return False
-    return not (task.get("review_verdict") == "blocked" and task.get("reviewed_sha") == sha)
+    if task.get("review_verdict") != "blocked":
+        return True
+    if "reviewed_sha" in task:
+        return task["reviewed_sha"] != sha
+    return not _report_names(task.get("review_report_path"), sha)
 
 
 def waiting(state: dict[str, Any], claimer: str, repo: Path = REPO) -> list[dict[str, str]]:
@@ -46,9 +58,17 @@ def eligible(state_dir: Path, state: dict[str, Any], claimer: str) -> bool:
     return any(coord.evaluate_route(state_dir, rid, "review").get("allowed") for rid in routes)
 
 
+def queue(state_dir: Path, claimer: str, repo: Path = REPO) -> list[dict[str, str]]:
+    with coord._state_lock(state_dir):
+        state = coord._load_state(state_dir)
+    return waiting(state, claimer, repo)
+
+
 def blocking(state_dir: Path, claimer: str, repo: Path = REPO) -> list[dict[str, str]]:
     with coord._state_lock(state_dir):
         state = coord._load_state(state_dir)
+    if not any(_same(route.get("peer"), claimer) for route in state["routes"].values()):
+        raise LookupError(f"{claimer!r} names no agent with a route; claim under the agent's own name (Decision 0026)")
     if not eligible(state_dir, state, claimer):
         return []
     return waiting(state, claimer, repo)

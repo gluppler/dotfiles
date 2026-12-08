@@ -850,11 +850,11 @@ def record_review(
         if reviewer.casefold() == str(task.get("owner")).strip().casefold():
             raise RuntimeError("Self-approval prohibited: reviewer must differ from task owner")
         report_digest = None
-        if verdict == "approved":
+        if verdict == "approved" or report_path:
             report_path, report_digest = _read_review_report(report_path, candidate_sha)
         task["reviewer"] = reviewer
         task["review_verdict"] = verdict
-        task["reviewed_sha"] = candidate_sha
+        task["reviewed_sha"] = candidate_sha if report_digest else None
         task["review_report_path"] = report_path
         task["review_report_sha256"] = report_digest
         task["review_approved_sha"] = candidate_sha if verdict == "approved" else None
@@ -1344,6 +1344,7 @@ def main(argv: list[str] | None = None) -> int:
     p_claim.add_argument("--baseline", required=True)
     p_claim.add_argument("--description", required=True)
 
+    sub.add_parser("review-queue").add_argument("--owner", required=True)
     p_wd = sub.add_parser("withdraw-candidate")
     p_wd.add_argument("--task", required=True)
     p_wd.add_argument("--owner", required=True)
@@ -1447,12 +1448,19 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"leftover scratch: {row['path']} (owner {row['owner']})", file=sys.stderr)
             print("refused: release your leased clones with tools/scratch.py release, run tools/scratch.py clean for expired leases, and remove any unleased clone you made (Decision 0025)", file=sys.stderr)
             return 2
-    if args.cmd in ("claim-task", "withdraw-candidate"):
+    if args.cmd in ("claim-task", "withdraw-candidate", "review-queue"):
         import review_gate
         if args.cmd == "withdraw-candidate":
             print(json.dumps(review_gate.withdraw(sdir, args.task, args.owner, args.reason), indent=2))
             return 0
-        rows = review_gate.blocking(sdir, args.owner)
+        if args.cmd == "review-queue":
+            print(json.dumps(review_gate.queue(sdir, args.owner), indent=2))
+            return 0
+        try:
+            rows = review_gate.blocking(sdir, args.owner)
+        except LookupError as exc:
+            print(f"refused: {exc}", file=sys.stderr)
+            return 2
         if rows:
             print(review_gate.refusal(rows, args.owner), file=sys.stderr)
             return 2
