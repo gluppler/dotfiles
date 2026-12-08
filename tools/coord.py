@@ -1457,12 +1457,9 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(review_gate.queue(sdir, args.owner), indent=2))
             return 0
         try:
-            rows = review_gate.blocking(sdir, args.owner)
+            review_gate.require_known_peer(sdir, args.owner)
         except LookupError as exc:
             print(f"refused: {exc}", file=sys.stderr)
-            return 2
-        if rows:
-            print(review_gate.refusal(rows, args.owner), file=sys.stderr)
             return 2
     if args.cmd == "claim-task":
         res = claim_task(sdir, args.task, args.owner, args.spec_sha256, args.baseline, args.description)

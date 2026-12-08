@@ -53,25 +53,17 @@ def waiting(state: dict[str, Any], claimer: str, repo: Path = REPO) -> list[dict
     return rows
 
 
-def eligible(state_dir: Path, state: dict[str, Any], claimer: str) -> bool:
-    routes = [rid for rid, route in state["routes"].items() if _same(route.get("peer"), claimer)]
-    return any(coord.evaluate_route(state_dir, rid, "review").get("allowed") for rid in routes)
-
-
 def queue(state_dir: Path, claimer: str, repo: Path = REPO) -> list[dict[str, str]]:
     with coord._state_lock(state_dir):
         state = coord._load_state(state_dir)
     return waiting(state, claimer, repo)
 
 
-def blocking(state_dir: Path, claimer: str, repo: Path = REPO) -> list[dict[str, str]]:
+def require_known_peer(state_dir: Path, owner: str) -> None:
     with coord._state_lock(state_dir):
-        state = coord._load_state(state_dir)
-    if not any(_same(route.get("peer"), claimer) for route in state["routes"].values()):
-        raise LookupError(f"{claimer!r} names no agent with a route; claim under the agent's own name (Decision 0026)")
-    if not eligible(state_dir, state, claimer):
-        return []
-    return waiting(state, claimer, repo)
+        routes = coord._load_state(state_dir)["routes"]
+    if not any(_same(route.get("peer"), owner) for route in routes.values()):
+        raise LookupError(f"{owner!r} names no agent with a route")
 
 
 def withdraw(state_dir: Path, task_id: str, owner: str, reason: str) -> dict[str, Any]:
@@ -91,12 +83,3 @@ def withdraw(state_dir: Path, task_id: str, owner: str, reason: str) -> dict[str
         task["updated_at"] = coord._now_iso()
         coord._save_state(state_dir, state)
         return task
-
-
-def refusal(rows: list[dict[str, str]], claimer: str) -> str:
-    lines = [f"waiting for review: {r['task']} by {r['owner']} at {r['candidate']}" for r in rows]
-    lines.append(
-        f"refused: {claimer} is eligible to review and {len(rows)} candidate(s) of other peers wait. Review them with"
-        " record-review, or their owners withdraw stale ones with withdraw-candidate (Decision 0026)"
-    )
-    return "\n".join(lines)

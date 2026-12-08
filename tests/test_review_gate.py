@@ -58,7 +58,7 @@ class ReviewGateTests(unittest.TestCase):
             coord._save_state(self.state_dir, state)
 
     def owed(self, claimer: str) -> list[str]:
-        return [row["task"] for row in gate.blocking(self.state_dir, claimer, self.repo)]
+        return [row["task"] for row in gate.queue(self.state_dir, claimer, self.repo)]
 
     def test_only_other_peers_unreviewed_candidates_outside_main_are_owed(self) -> None:
         self.task("codex-open", "Codex", self.side)
@@ -73,11 +73,10 @@ class ReviewGateTests(unittest.TestCase):
         self.assertEqual(self.owed("claude "), ["codex-blocked-older", "codex-open"])
         self.assertEqual(self.owed("Codex"), ["claude-own"])
 
-    def test_a_peer_that_cannot_review_is_not_held_back(self) -> None:
+    def test_review_queue_is_readable_without_review_eligibility(self) -> None:
         self.task("codex-open", "Codex", self.side)
-        self.assertEqual(self.owed("Gemini"), [])
-        with self.assertRaises(LookupError):
-            self.owed("Codex peer")
+        self.assertEqual(self.owed("Gemini"), ["codex-open"])
+        self.assertFalse(coord.evaluate_route(self.state_dir, "gemini:antigravity-cli", "review")["allowed"])
 
     def test_only_the_owner_withdraws_and_a_new_candidate_is_owed_again(self) -> None:
         self.task("codex-open", "Codex", self.side)
@@ -126,26 +125,27 @@ class ReviewGateTests(unittest.TestCase):
         self.task("codex-short", "Codex", copy[:9])
         self.assertEqual(self.owed("Claude"), ["codex-short"])
 
-    def test_claim_task_refuses_and_names_what_waits(self) -> None:
+    def test_claim_can_continue_while_both_peers_wait_for_review(self) -> None:
         self.task("codex-open", "Codex", self.side)
+        self.task("claude-open", "Claude", self.side)
         args = ["--state-dir", str(self.state_dir), "claim-task", "--task", "new", "--owner", "Claude",
-                "--spec-sha256", "s", "--baseline", self.merged, "--description", "d"]
-        stderr = io.StringIO()
-        with mock.patch.object(scratch, "leftovers", return_value=[]), \
-                mock.patch.object(gate.blocking, "__defaults__", (self.repo,)), contextlib.redirect_stderr(stderr):
-            self.assertEqual(coord.main(args), 2)
-        self.assertIn(f"codex-open by Codex at {self.side}", stderr.getvalue())
-        self.assertIn("Decision 0026", stderr.getvalue())
+                "--spec-sha256", "s", "--baseline", self.merged, "--description", "Independent work"]
         out = io.StringIO()
-        with mock.patch.object(gate.queue, "__defaults__", (self.repo,)), contextlib.redirect_stdout(out):
-            self.assertEqual(coord.main(["--state-dir", str(self.state_dir), "review-queue", "--owner", "Gemini"]), 0)
-        self.assertEqual([r["task"] for r in json.loads(out.getvalue())], ["codex-open"])
-        with coord._state_lock(self.state_dir):
-            self.assertNotIn("new", coord._load_state(self.state_dir)["tasks"])
-        gate.withdraw(self.state_dir, "codex-open", "Codex", "superseded")
-        with mock.patch.object(scratch, "leftovers", return_value=[]), \
-                mock.patch.object(gate.blocking, "__defaults__", (self.repo,)), contextlib.redirect_stdout(io.StringIO()):
+        with mock.patch.object(scratch, "leftovers", return_value=[]), contextlib.redirect_stdout(out):
             self.assertEqual(coord.main(args), 0)
+        self.assertEqual(json.loads(out.getvalue())["status"], "claimed")
+        self.assertEqual(self.owed("Claude"), ["codex-open"])
+        self.assertEqual(self.owed("Codex"), ["claude-open"])
+        with self.assertRaisesRegex(RuntimeError, "lacks independent review approval"):
+            coord.integrate_candidate(self.state_dir, self.repo, self.side, "Claude", "claude-open")
+
+    def test_claim_rejects_an_unknown_peer(self) -> None:
+        args = ["--state-dir", str(self.state_dir), "claim-task", "--task", "new", "--owner", "Codex peer",
+                "--spec-sha256", "s", "--baseline", self.merged, "--description", "Independent work"]
+        err = io.StringIO()
+        with mock.patch.object(scratch, "leftovers", return_value=[]), contextlib.redirect_stderr(err):
+            self.assertEqual(coord.main(args), 2)
+        self.assertIn("names no agent with a route", err.getvalue())
 
 
 if __name__ == "__main__":
