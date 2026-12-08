@@ -6,7 +6,7 @@
       "responsibility": "Reconcile repository files against functional module boundaries, detect disguised implementation, enforce 65,536-byte source/output/executable limits, dependency closures, and asset budgets.",
       "interface": "CLI tools/check_size.py (--root, --manifest, --mode, --outputs-json, --baseline, --json) and Python check_size(). Source-only Python tool; no Nix deployment output.",
       "tests": [
-        "tests/test_size_gate.py"
+        "dev/tests/test_size_gate.py"
       ],
       "source": [
         "tools/check_size.py"
@@ -24,7 +24,7 @@
       "responsibility": "Enforce language-aware no-comments policy, active compositor compliance (Niri only; MangoWM retired, Hyprland excluded), specification SHA-256 verification, Kingdom Hearts reference discovery, and worktree ancestry checks.",
       "interface": "CLI tools/check_policy.py (--root, --only, --expect-spec-sha256, --allow-missing-local-assets, --check-worktrees, --json) and Python run_policy_checks(). Source-only Python tool; no Nix deployment output.",
       "tests": [
-        "tests/test_policy_gate.py"
+        "dev/tests/test_policy_gate.py"
       ],
       "source": [
         "tools/check_policy.py"
@@ -42,7 +42,7 @@
       "responsibility": "Shared atomic local coordination state, deterministic quota circuit breaker, dispatch identity/pool guard, durable checkpoints, exclusive task claims, and serialized main integration.",
       "interface": "CLI tools/coord.py and Python API (init_state, record_observation, trip_circuit_breaker, evaluate_route, dispatch, reactivate, claim_task, transfer_task, write_checkpoint, integrate_candidate). Source-only Python tool; no Nix deployment output.",
       "tests": [
-        "tests/test_coord_quota.py"
+        "dev/tests/test_coord_quota.py"
       ],
       "source": [
         "tools/coord.py"
@@ -62,7 +62,7 @@
       "responsibility": "Schedule a single account-bound Codex Goal wake on macOS, verify included quota, and display the outcome locally.",
       "interface": "Python CLI tools/codex_wake.py arm and launchd-only fire subcommand. Shared timer state lives in the Git common directory.",
       "tests": [
-        "tests/test_codex_wake.py"
+        "dev/tests/test_codex_wake.py"
       ],
       "source": [
         "tools/codex_wake.py"
@@ -86,10 +86,11 @@
       "responsibility": "Wire nixpkgs, Home Manager, and Quickshell into the workstation and the evaluation guests.",
       "interface": "Workstation targets nixosConfigurations.{niri,nixos}. Guest system derivations at checks.aarch64-linux.vm-niri and checks.x86_64-linux.vm-niri-x86_64.",
       "tests": [
-        "tests/test_prototype_modules.py"
+        "dev/tests/test_prototype_modules.py"
       ],
       "source": [
-        "flake.nix"
+        "flake.nix",
+        "dev/nixos-checks.nix"
       ],
       "dependencies": {
         "first_party": [
@@ -117,7 +118,7 @@
       "responsibility": "Centralized Kingdom Hearts palette, typography, border, and spacing tokens.",
       "interface": "Nix attribute set imported as khPalette and serialized to quickshell/palette.json.",
       "tests": [
-        "tests/test_theme_kh.py"
+        "dev/tests/test_theme_kh.py"
       ],
       "source": [
         "theme/kingdom-hearts/palette.nix"
@@ -133,7 +134,7 @@
       "responsibility": "Shared NixOS base for flakes, boot, network, Niri session registration, desktop authentication, audio, power-device reporting, backlight access, and the user shell.",
       "interface": "NixOS module imported by host profiles.",
       "tests": [
-        "tests/test_system_base.py"
+        "dev/tests/test_system_base.py"
       ],
       "source": [
         "modules/system/base.nix"
@@ -156,7 +157,7 @@
       "responsibility": "Mutually-exclusive multi-VPN client alternatives (WireGuard primary, Tailscale secondary fallback, OpenVPN tertiary fallback) with on-demand vpn-switch switcher.",
       "interface": "NixOS options under networking.vpnAlternatives.* and vpn-switch CLI wrapper.",
       "tests": [
-        "tests/test_system_vpn.py"
+        "dev/tests/test_system_vpn.py"
       ],
       "source": [
         "modules/system/vpn.nix"
@@ -175,12 +176,12 @@
     {
       "id": "host-vm",
       "responsibility": "Multi-arch QEMU NixOS evaluation host (aarch64-linux default, x86_64-linux override) with Btrfs, Limine EFI default, and autologin test user.",
-      "interface": "NixOS host module tests/fixtures/nixos/default.nix.",
+      "interface": "NixOS host module dev/tests/fixtures/nixos/default.nix.",
       "tests": [
-        "tests/test_host_vm.py"
+        "dev/tests/test_host_vm.py"
       ],
       "source": [
-        "tests/fixtures/nixos/default.nix"
+        "dev/tests/fixtures/nixos/default.nix"
       ],
       "dependencies": {
         "first_party": [
@@ -197,7 +198,7 @@
       "responsibility": "Shared Home Manager keyboard-first environment: zsh, tmux, foot, yazi, neovim, and LibreWolf.",
       "interface": "Home Manager module consuming khPalette.",
       "tests": [
-        "tests/test_home_shell.py"
+        "dev/tests/test_home_shell.py"
       ],
       "source": [
         "modules/home/apps/default.nix",
@@ -230,7 +231,7 @@
       "responsibility": "Build a small color font from seven pinned Re:Collection icons for Yazi file and directory rows.",
       "interface": "Color font at share/fonts/truetype/ReCollectionFileIcons.ttf with per-role glyphs listed in the icon manifest.",
       "tests": [
-        "tests/test_recollection_yazi_icons.py"
+        "dev/tests/test_recollection_yazi_icons.py"
       ],
       "source": [
         "config/yazi/recollection-icons.json",
@@ -253,7 +254,7 @@
       "responsibility": "Shared Kingdom Hearts Quickshell shell, menus, target model, gauges, notifications, and palette-based wallpaper.",
       "interface": "Home Manager module consuming khPalette and compositor Adapter.qml.",
       "tests": [
-        "tests/test_home_quickshell.py"
+        "dev/tests/test_home_quickshell.py"
       ],
       "source": [
         "modules/home/quickshell/default.nix",
@@ -282,7 +283,7 @@
       "responsibility": "Niri compositor configuration, keyboard controls, session locking and idle services, on-demand XWayland, and Quickshell CompositorAdapter IPC.",
       "interface": "Home Manager module and quickshell/Adapter.qml implementing CompositorAdapter.",
       "tests": [
-        "tests/test_compositor_niri.py"
+        "dev/tests/test_compositor_niri.py"
       ],
       "source": [
         "modules/home/compositor/niri/default.nix",
@@ -305,7 +306,7 @@
       "responsibility": "Builds all 17 top-level library/<topic>-reference/ note shelves, secret-knowledge/, and library/index.html in Jon's Arm Reference layout. Every shelf index carries a Full references section of deep links into the imported Arm, C, C++, Go and Rust references and the electronics guide, and a directory of every other shelf; every note page carries its shelf's Full references. Verifies library/reference/ is removed.",
       "interface": "CLI library/notes-src/build.py (--check).",
       "tests": [
-        "tests/test_library_notes_builder.py"
+        "dev/tests/test_library_notes_builder.py"
       ],
       "source": [
         "library/notes-src/build.py",
@@ -326,7 +327,7 @@
       "responsibility": "Imports The System Design Primer (CC BY 4.0, pinned doc-system-design) into library/system-design-reference/primer/ in Jon's Arm Reference layout: README sections as pages, system design and object-oriented solutions, sources and diagrams. Verifies the archive hash and resolves every local link.",
       "interface": "CLI library/system-design-src/build.py [archive] [--check]; Python normalize(), html_blocks(), notebook(), build().",
       "tests": [
-        "tests/test_system_design_import.py"
+        "dev/tests/test_system_design_import.py"
       ],
       "source": [
         "library/system-design-src/build.py"
@@ -346,7 +347,7 @@
       "responsibility": "Decision 0024 gate: fails when a word-counted library page or assembly source loses a word, a page's inline figures or a listing, figure or data file loses a byte, a file disappears or is a link, the floor is missing, invalid or lower than main's, a recorded move (library/content-moves.json, active until main contains it) drops its group's words or bytes, a shelf index has no link back to the library, or a note shelf page lacks Full references. Byte-unit imports are checked by file count and total bytes.",
       "interface": "CLI tools/check_library.py [--root] [--base REV] [--raise-floor] [--init]; Python measure(), compare(), lowered(), raised(), connections(). Data in library/content-floor.json and library/content-moves.json.",
       "tests": [
-        "tests/test_check_library.py"
+        "dev/tests/test_check_library.py"
       ],
       "source": [
         "tools/check_library.py"
@@ -365,7 +366,7 @@
       "responsibility": "Builds library/arm-reference from the pinned Jon's Arm Reference sources in library/arm-src: every Armv8-A and Armv9-A instruction and system register page in the shared reference layout, each with a Library link back to library/index.html.",
       "interface": "CLI library/arm-src/build.py (--check).",
       "tests": [
-        "tests/test_library_arm_builder.py"
+        "dev/tests/test_library_arm_builder.py"
       ],
       "source": [
         "library/arm-src/build.py"
@@ -385,7 +386,7 @@
       "responsibility": "Wires runtime.js and expr.py into the electronics guide page renderer and contents progress tracker, and defines chapter quizzes and timed exams.",
       "interface": "Modules imported by library/electronics-src/build.py (--check).",
       "tests": [
-        "tests/test_electronics_quizzes.py"
+        "dev/tests/test_electronics_quizzes.py"
       ],
       "source": [
         "library/electronics-src/page.py",
@@ -405,7 +406,7 @@
       "responsibility": "Declarative MiB-scale idle memory tuning: zram zstd swap, journald RAM cap, disabled idle bloat services, and sysctl tuning.",
       "interface": "NixOS module imported by modules/system/base.nix.",
       "tests": [
-        "tests/test_system_memory.py"
+        "dev/tests/test_system_memory.py"
       ],
       "source": [
         "modules/system/memory.nix"
@@ -423,7 +424,7 @@
       "responsibility": "Default NixOS hardware host profile (16 GB RAM, Intel microcode/graphics, TLP, thermald, Limine, Btrfs root/home/nix, swap, linuxPackages_latest, recovery specialisation).",
       "interface": "NixOS host module hosts/nixos/default.nix.",
       "tests": [
-        "tests/test_host_nixos.py"
+        "dev/tests/test_host_nixos.py"
       ],
       "source": [
         "hosts/nixos/default.nix",
@@ -444,7 +445,7 @@
       "responsibility": "Serialize the shared QEMU NixOS VM and enforce the approved memory ceilings against captured meminfo and smaps_rollup samples.",
       "interface": "CLI tools/qemu_eval.py, including --parse-meminfo --memory-phase and --parse-smaps-rollup --component.",
       "tests": [
-        "tests/test_qemu_eval.py"
+        "dev/tests/test_qemu_eval.py"
       ],
       "source": [
         "tools/qemu_eval.py"
@@ -463,7 +464,7 @@
       "responsibility": "Declarative Kingdom Hearts Limine theme, Plymouth boot splash, and Wayland SDDM Light KH Title-Screen greeter.",
       "interface": "NixOS module imported by modules/system/base.nix exposing workstation.khBoot.enableGreeter.",
       "tests": [
-        "tests/test_system_kh_boot.py"
+        "dev/tests/test_system_kh_boot.py"
       ],
       "source": [
         "modules/system/kh-boot.nix"
@@ -486,7 +487,7 @@
       "responsibility": "Local Kingdom Hearts asset staging script and optional declarative XDG data wiring without committing copyrighted assets.",
       "interface": "Home Manager module exposing workstation.khAssets.{sourceDir,wallpaper,enableSounds} and kh-stage-assets CLI.",
       "tests": [
-        "tests/test_home_kh_assets.py"
+        "dev/tests/test_home_kh_assets.py"
       ],
       "source": [
         "modules/home/kh-assets.nix"
@@ -505,7 +506,7 @@
       "responsibility": "Declarative Kingdom Hearts GTK3/4 CSS, Bibata-Modern-Amber cursor, Qt stylesheet, and LibreWolf userChrome/userContent.",
       "interface": "Home Manager module consuming khPalette.",
       "tests": [
-        "tests/test_home_kh_theme.py"
+        "dev/tests/test_home_kh_theme.py"
       ],
       "source": [
         "modules/home/kh-theme.nix"
@@ -526,7 +527,7 @@
       "responsibility": "Interactive quiz and timed exam suites for electronics chapters 14-23 (parts, Smith chart, RF/SI/EM, Verilog/FPGAs).",
       "interface": "Module imported by library/electronics-src/quizzes.py.",
       "tests": [
-        "tests/test_electronics_parts_quizzes.py"
+        "dev/tests/test_electronics_parts_quizzes.py"
       ],
       "source": [
         "library/electronics-src/quizzes_parts.py"
@@ -546,7 +547,7 @@
       "responsibility": "Electronics guide chapters 21-23 covering the Smith chart, RF/signal integrity/EM, Verilog/FPGAs/timing, and offline Logisim components.",
       "interface": "Chapter modules registered in library/electronics-src/build.py.",
       "tests": [
-        "tests/test_electronics_advanced.py"
+        "dev/tests/test_electronics_advanced.py"
       ],
       "source": [
         "library/electronics-src/build.py",
@@ -569,7 +570,7 @@
       "responsibility": "Offline Rustlings-format Rust exercises, Golings-format Go exercises, and Icarus-compatible Verilog exercises with solutions and verify.py runner.",
       "interface": "Standalone offline practice directories under library/practice/{rust,go,verilog}/.",
       "tests": [
-        "tests/test_library_practice_sets.py"
+        "dev/tests/test_library_practice_sets.py"
       ],
       "source": [
         "library/practice/rust/Cargo.toml",
@@ -632,7 +633,7 @@
       "responsibility": "Turnable 3D spatial equation models (Charter A12) for advanced chapters 21-26: Smith reflection helix, Poynting TEM triad, 3-input LUT Boolean cube, 2-link Jacobian duality, lifted SE(2) trajectory, and rotating Park (d, q) stator flux frame.",
       "interface": "Python registration module library/electronics-src/in3d_advanced.py imported by build.py.",
       "tests": [
-        "tests/test_design_quality_checklist.py"
+        "dev/tests/test_design_quality_checklist.py"
       ],
       "source": [
         "library/electronics-src/in3d_advanced.py"
@@ -653,7 +654,7 @@
       "responsibility": "KiB-level system meminfo and per-process smaps_rollup (Pss_Anon/Pss_File/Pss_Shmem, Slab, PageTables) audit tool.",
       "interface": "Python CLI tools/mem_kib_audit.py (--meminfo, --smaps, --top, --json) and audit_meminfo/audit_smaps/build_report helpers.",
       "tests": [
-        "tests/test_mem_kib_audit.py"
+        "dev/tests/test_mem_kib_audit.py"
       ],
       "source": [
         "tools/mem_kib_audit.py"
@@ -671,7 +672,7 @@
       "responsibility": "Decision 0019 ultra-low KiB-oriented NixOS defaults: dbus-broker, 4M volatile journald, disabled unused daemons, low-RAM VM sysctls, and optional stripped kernel.",
       "interface": "NixOS module modules/system/ultra-low-ram.nix imported by modules/system/base.nix.",
       "tests": [
-        "tests/test_system_ultra_low_ram.py"
+        "dev/tests/test_system_ultra_low_ram.py"
       ],
       "source": [
         "modules/system/ultra-low-ram.nix"
@@ -689,7 +690,7 @@
       "responsibility": "Expanded offline robotics chapters (24 dynamics/control, 25 mobile SLAM/planning, 26 BLDC FOC/real-time systems).",
       "interface": "Chapter modules registered in library/electronics-src/build.py.",
       "tests": [
-        "tests/test_robotics_chapters.py"
+        "dev/tests/test_robotics_chapters.py"
       ],
       "source": [
         "library/electronics-src/robotics_dynamics.py",
@@ -711,7 +712,7 @@
       "responsibility": "Generate and verify offline, asset-free HTML/SVG Kingdom Hearts desktop mockups directly from theme/kingdom-hearts/palette.nix.",
       "interface": "Python CLI tools/build_kh_mockups.py (--check) writing docs/mockups/{index,system-a-title,system-b-desktop}.html; shared page shell, overview and title screens.",
       "tests": [
-        "tests/test_kh_mockups.py"
+        "dev/tests/test_kh_mockups.py"
       ],
       "source": [
         "tools/build_kh_mockups.py"
@@ -732,7 +733,7 @@
       "responsibility": "Interactive Niri desktop mockup surface: worlds, Command Menu, gauges, Situation Command, World Map, Drive Forms and Pause Menu with their motion and keyboard model.",
       "interface": "Python function kh_desktop_mockup.render(palette) -> (body, css, script) consumed by tools/build_kh_mockups.py.",
       "tests": [
-        "tests/test_kh_desktop_mockup.py"
+        "dev/tests/test_kh_desktop_mockup.py"
       ],
       "source": [
         "tools/kh_desktop_mockup.py"
@@ -775,7 +776,7 @@
       "responsibility": "Compiled native C11 Wayland wlr-layer-shell Kingdom Hearts desktop daemon (kh-shell), control CLI (kh-shell-ctl), Nix derivation, and Home Manager integration replacing resident Qt6/QML/V4 Quickshell when system.ultraLowRam.disableResidentQtShell is true.",
       "interface": "pkgs/kh-native-shell/default.nix and modules/home/kh-native-shell/default.nix.",
       "tests": [
-        "tests/test_kh_native_shell.py"
+        "dev/tests/test_kh_native_shell.py"
       ],
       "source": [
         "pkgs/kh-native-shell/default.nix",
@@ -799,7 +800,7 @@
       "responsibility": "Compiled native C11 Wayland wlr-layer-shell Kingdom Hearts greetd greeter replacing resident Qt6 sddm when system.ultraLowRam.disableResidentQtShell is true.",
       "interface": "kh-greeter binary launched via services.greetd in modules/system/kh-boot.nix.",
       "tests": [
-        "tests/test_kh_native_greeter.py"
+        "dev/tests/test_kh_native_greeter.py"
       ],
       "source": [
         "pkgs/kh-native-shell/kh_greeter_main.c"
@@ -820,7 +821,7 @@
       "responsibility": "Translate the documented Claude Code status-line rate_limits payload into coord.py quota observations for the claude:claude-code route.",
       "interface": "Status-line command tools/claude_statusline.py reading the session JSON on stdin and printing remaining allowance; Python record() and observations().",
       "tests": [
-        "tests/test_claude_statusline.py"
+        "dev/tests/test_claude_statusline.py"
       ],
       "source": [
         "tools/claude_statusline.py",
@@ -842,7 +843,7 @@
       "responsibility": "Enforce Decision 0022 on visual surfaces: motion with a reduced-motion path, offline assets, listed 3D figures with reasons, animated library figures, Quickshell animation and visibility-bound loops, and a shrinking list of tracked violations.",
       "interface": "CLI tools/check_design.py (--root, --manifest, --json) and Python check_design(), reading docs/engineering/design-quality.json. Source-only Python tool; no Nix deployment output.",
       "tests": [
-        "tests/test_design_gate.py"
+        "dev/tests/test_design_gate.py"
       ],
       "source": [
         "tools/check_design.py"
@@ -860,7 +861,7 @@
       "responsibility": "Refresh Codex and Antigravity quota observations in coord.py from local, zero-inference sources: the newest Codex session log's token_count rate_limits and agy usage --json. Codex is skipped when its own route is latched; Antigravity is skipped whenever coord.py reports its route blocked, so no provider query reaches a blocked pool.",
       "interface": "Command tools/peer_telemetry.py [--state-dir] [--codex-sessions], run by a user LaunchAgent every 5 minutes; Python refresh(), codex_observations() and agy_observations().",
       "tests": [
-        "tests/test_peer_telemetry.py"
+        "dev/tests/test_peer_telemetry.py"
       ],
       "source": [
         "tools/peer_telemetry.py"
@@ -881,7 +882,7 @@
       "responsibility": "Observe shared task and canonical main progress without contacting providers. Record a queue-clear transition after verified integration and exact-main validation.",
       "interface": "Python CLI tools/queue_watch.py [--repo] writes queue-watch.json in the shared Git coordination directory. The macOS user LaunchAgent runs one observation per minute.",
       "tests": [
-        "tests/test_queue_watch.py"
+        "dev/tests/test_queue_watch.py"
       ],
       "source": [
         "tools/queue_watch.py"
@@ -902,7 +903,7 @@
       "responsibility": "Let Claude, Codex and Antigravity ping each other across worktrees: messages persist in the shared registry inbox, and an idle recipient is woken through Herdr agent prompt with a fixed text that never carries peer content, only when its pane is bound by worktree folder and session ID and coord.py allows work on its route, with a locked 120 s cooldown and a three-hop reply limit.",
       "interface": "Command tools/peer_ping.py [--state-dir] send|inbox|deliver, runnable from any directory; deliver is meant for the user LaunchAgent dev.dotfiles.peer-ping every 60 seconds once the owner approves it. Python send(), inbox(), deliver() and wake().",
       "tests": [
-        "tests/test_peer_ping.py"
+        "dev/tests/test_peer_ping.py"
       ],
       "source": [
         "tools/peer_ping.py"
@@ -924,7 +925,7 @@
       "responsibility": "SVG figures and transmission-line wave/ladder/reflection helpers for chapter 13.",
       "interface": "Module library/electronics-src/tlines_figs.py imported by tlines.py.",
       "tests": [
-        "tests/test_ch13_tlines_figs.py"
+        "dev/tests/test_ch13_tlines_figs.py"
       ],
       "source": [
         "library/electronics-src/tlines_figs.py"
@@ -942,7 +943,7 @@
       "responsibility": "Electronics guide chapter 13 sections covering transmission lines, impedance, reflections, and terminations.",
       "interface": "Chapter module library/electronics-src/tlines.py registered in build.py.",
       "tests": [
-        "tests/test_ch13_tlines.py"
+        "dev/tests/test_ch13_tlines.py"
       ],
       "source": [
         "library/electronics-src/tlines.py"
@@ -963,7 +964,7 @@
       "responsibility": "Electronics guide chapter 14 covering resistor technologies, noise, thermal coefficient, and bridges.",
       "interface": "Chapter module library/electronics-src/resistors.py registered in build.py.",
       "tests": [
-        "tests/test_ch14_resistors.py"
+        "dev/tests/test_ch14_resistors.py"
       ],
       "source": [
         "library/electronics-src/resistors.py"
@@ -983,7 +984,7 @@
       "responsibility": "SVG figures and dielectric/ESR/ESL impedance helpers for chapter 15.",
       "interface": "Module library/electronics-src/capacitors_figs.py imported by capacitors.py.",
       "tests": [
-        "tests/test_ch15_capacitors_figs.py"
+        "dev/tests/test_ch15_capacitors_figs.py"
       ],
       "source": [
         "library/electronics-src/capacitors_figs.py"
@@ -1001,7 +1002,7 @@
       "responsibility": "Electronics guide chapter 15 sections covering capacitor types, decoupling, antiresonance, and mains filtering.",
       "interface": "Chapter module library/electronics-src/capacitors.py registered in build.py.",
       "tests": [
-        "tests/test_ch15_capacitors.py"
+        "dev/tests/test_ch15_capacitors.py"
       ],
       "source": [
         "library/electronics-src/capacitors.py"
@@ -1022,7 +1023,7 @@
       "responsibility": "SVG figures and magnetic/bead/choke helpers for chapter 16.",
       "interface": "Module library/electronics-src/inductors_figs.py imported by inductors.py.",
       "tests": [
-        "tests/test_ch16_inductors_figs.py"
+        "dev/tests/test_ch16_inductors_figs.py"
       ],
       "source": [
         "library/electronics-src/inductors_figs.py"
@@ -1040,7 +1041,7 @@
       "responsibility": "Electronics guide chapter 16 sections covering inductors, ferrites, saturation, and common-mode chokes.",
       "interface": "Chapter module library/electronics-src/inductors.py registered in build.py.",
       "tests": [
-        "tests/test_ch16_inductors.py"
+        "dev/tests/test_ch16_inductors.py"
       ],
       "source": [
         "library/electronics-src/inductors.py"
@@ -1061,7 +1062,7 @@
       "responsibility": "SVG figures and trailing narrative sections for discrete semiconductors chapter 17.",
       "interface": "Modules library/electronics-src/discretes_figs.py and discretes_tail.py imported by discretes.py.",
       "tests": [
-        "tests/test_ch17_discretes_support.py"
+        "dev/tests/test_ch17_discretes_support.py"
       ],
       "source": [
         "library/electronics-src/discretes_figs.py",
@@ -1082,7 +1083,7 @@
       "responsibility": "Electronics guide chapter 17 core sections covering diodes, MOSFETs, IGBTs, and drivers.",
       "interface": "Chapter module library/electronics-src/discretes.py registered in build.py.",
       "tests": [
-        "tests/test_ch17_discretes.py"
+        "dev/tests/test_ch17_discretes.py"
       ],
       "source": [
         "library/electronics-src/discretes.py"
@@ -1103,7 +1104,7 @@
       "responsibility": "SVG figures and trailing narrative sections for integrated circuits chapter 18.",
       "interface": "Modules library/electronics-src/ics_figs.py and ics_tail.py imported by ics.py.",
       "tests": [
-        "tests/test_ch18_ics_support.py"
+        "dev/tests/test_ch18_ics_support.py"
       ],
       "source": [
         "library/electronics-src/ics_figs.py",
@@ -1124,7 +1125,7 @@
       "responsibility": "Electronics guide chapter 18 core sections covering wafers, SoCs, PLLs, clocks, and I/O cells.",
       "interface": "Chapter module library/electronics-src/ics.py registered in build.py.",
       "tests": [
-        "tests/test_ch18_ics.py"
+        "dev/tests/test_ch18_ics.py"
       ],
       "source": [
         "library/electronics-src/ics.py"
@@ -1145,7 +1146,7 @@
       "responsibility": "SVG figures and cell/timing helpers for memory technologies chapter 19.",
       "interface": "Module library/electronics-src/memory_figs.py imported by memory.py.",
       "tests": [
-        "tests/test_ch19_memory_figs.py"
+        "dev/tests/test_ch19_memory_figs.py"
       ],
       "source": [
         "library/electronics-src/memory_figs.py"
@@ -1163,7 +1164,7 @@
       "responsibility": "Electronics guide chapter 19 sections covering SRAM, DRAM, flash, and fly-by topology.",
       "interface": "Chapter module library/electronics-src/memory.py registered in build.py.",
       "tests": [
-        "tests/test_ch19_memory.py"
+        "dev/tests/test_ch19_memory.py"
       ],
       "source": [
         "library/electronics-src/memory.py"
@@ -1184,7 +1185,7 @@
       "responsibility": "SVG figures and component-geometry helpers for practical parts chapter 20.",
       "interface": "Module library/electronics-src/parts_figs.py imported by parts.py.",
       "tests": [
-        "tests/test_ch20_parts_figs.py"
+        "dev/tests/test_ch20_parts_figs.py"
       ],
       "source": [
         "library/electronics-src/parts_figs.py"
@@ -1202,7 +1203,7 @@
       "responsibility": "Electronics guide chapter 20 sections covering connectors, switches, protection, indicators, and RF antennas.",
       "interface": "Chapter module library/electronics-src/parts.py registered in build.py.",
       "tests": [
-        "tests/test_ch20_parts.py"
+        "dev/tests/test_ch20_parts.py"
       ],
       "source": [
         "library/electronics-src/parts.py"
@@ -1223,7 +1224,7 @@
       "responsibility": "Create leased shared-object scratch clones of the repository for agents, find leftover clones in temporary folders, and remove the ones no live process uses (Decision 0025).",
       "interface": "CLI tools/scratch.py (clone, release, renew, scan, check, clean) and Python leftovers(); called by tools/coord.py claim-task and integrate-candidate and by the Claude Code Stop, SubagentStop and SessionEnd hooks. Source-only Python tool; no Nix deployment output.",
       "tests": [
-        "tests/test_scratch.py"
+        "dev/tests/test_scratch.py"
       ],
       "source": [
         "tools/scratch.py"
@@ -1241,7 +1242,7 @@
       "responsibility": "List exact candidates that still need review, validate claiming peers, and let owners withdraw stale candidates (Decisions 0026 and 0028).",
       "interface": "Python queue(), require_known_peer() and withdraw() in tools/review_gate.py. Called by tools/coord.py review-queue, claim-task and withdraw-candidate.",
       "tests": [
-        "tests/test_review_gate.py"
+        "dev/tests/test_review_gate.py"
       ],
       "source": [
         "tools/review_gate.py"
@@ -1283,6 +1284,11 @@
       "path": "README.md",
       "category": "documentation",
       "reason": "Project introduction and index"
+    },
+    {
+      "path": "dev/README.md",
+      "category": "documentation",
+      "reason": "Contributor instructions for source checks and disposable guests"
     },
     {
       "path": "AGENTS.md",

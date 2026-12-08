@@ -1059,8 +1059,21 @@ def _validate_integration_tree(main_wt: Path, main_head: str, candidate_sha: str
         _run_candidate_check(
             [*git, "-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", candidate_sha],
         ).check_returncode()
+        test_dirs = [path for path in ("dev/tests", "tests") if (tree / path).is_dir()]
+        if len(test_dirs) != 1:
+            raise RuntimeError("Candidate must have exactly one test directory: dev/tests or tests")
+        unit_tests = [
+            "-c",
+            "import sys, unittest\n"
+            "suite = unittest.defaultTestLoader.discover(sys.argv[1])\n"
+            "result = unittest.TextTestRunner(verbosity=0).run(suite)\n"
+            "if result.testsRun == 0:\n"
+            "    sys.exit('No unit tests ran')\n"
+            "sys.exit(not result.wasSuccessful())",
+            test_dirs[0],
+        ]
         checks = [
-            ["-m", "unittest", "discover", "-s", "tests", "-q"],
+            unit_tests,
             ["tools/check_policy.py", "--allow-missing-local-assets"],
             ["tools/check_size.py", "--mode", "head"],
             ["tools/build_kh_mockups.py", "--check"],

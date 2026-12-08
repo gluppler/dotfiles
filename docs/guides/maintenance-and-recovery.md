@@ -17,7 +17,7 @@ Perform updates on an isolated branch, never directly on `main` without validati
    ```sh
    python3 tools/check_size.py --root . --mode working
    python3 tools/check_policy.py --root .
-   python3 -m unittest discover -s tests -p "test_*.py"
+   python3 -m unittest discover -s dev/tests -p "test_*.py"
    nix flake check
    ```
 3. Build target configuration without activating and inspect closure differences:

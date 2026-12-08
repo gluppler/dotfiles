@@ -50,33 +50,15 @@
         compositorModule = ./modules/home/compositor/niri/default.nix;
         system = "x86_64-linux";
       };
-      vmConfigurations = {
-        vm-niri = mkSystem {
-          hostModule = ./tests/fixtures/nixos/default.nix;
-          compositorModule = ./modules/home/compositor/niri/default.nix;
-          system = "aarch64-linux";
-        };
-        vm-niri-x86_64 = mkSystem {
-          hostModule = ./tests/fixtures/nixos/default.nix;
-          compositorModule = ./modules/home/compositor/niri/default.nix;
-          system = "x86_64-linux";
-        };
-      };
       nixosConfigurations = {
         niri = niriSystem;
         nixos = niriSystem;
       };
-      profileCheck = _: profile:
-        let toplevel = profile.config.system.build.toplevel;
-        in builtins.seq toplevel.drvPath toplevel;
     in {
       inherit nixosConfigurations;
-      checks.aarch64-linux = nixpkgs.lib.mapAttrs profileCheck {
-        inherit (vmConfigurations) vm-niri;
-      };
-      checks.x86_64-linux = nixpkgs.lib.mapAttrs profileCheck {
-        inherit (vmConfigurations) vm-niri-x86_64;
-        inherit (nixosConfigurations) nixos niri;
+      checks = import ./dev/nixos-checks.nix {
+        inherit mkSystem nixosConfigurations;
+        inherit (nixpkgs) lib;
       };
     };
 }

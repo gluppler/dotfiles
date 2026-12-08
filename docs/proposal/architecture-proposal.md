@@ -71,7 +71,6 @@ flake.lock
 hosts/
   t14/               default.nix (hostname, user, which profiles), hardware.nix (generated on the machine)
   omen15/            same shape
-  vm/                QEMU test machine used by tests; x86_64 and aarch64
 modules/
   system/            base, boot, nix settings, networking, audio, desktop session, security, users
   home/              zsh, foot, tmux, neovim, git, ssh, yazi, Niri compositor, quickshell-ui, lock and idle, browser, library
@@ -81,7 +80,9 @@ theme/
   kingdom-hearts/    palette.nix, fonts.nix, assets.nix, and folders for bootloader (limine/grub), plymouth, sddm, browser
 library/             offline library (already present)
 devshells/           per-workload shells: c-cpp, rust, go, python, embedded-arm, wasm, kernel, reverse-engineering
-tests/               NixOS VM tests
+dev/
+  nixos-checks.nix   NixOS checks, including the x86-64 and AArch64 guests
+  tests/             Unit tests and NixOS guest fixtures
 docs/                charter, audit, proposal, decisions, guides, progress
 ```
 
@@ -234,7 +235,7 @@ Each level proves only what it says (emulated vs native hardware claims are neve
 
 | Level | Check | Proves | Where it runs |
 | --- | --- | --- | --- |
-| 0 | `tools/check_size.py`, `tools/check_policy.py`, `tests/`, `build.py --check` | Size/policy gates (`<= 65,536 B`), unit tests, offline library sync | Mac host |
+| 0 | `tools/check_size.py`, `tools/check_policy.py`, `dev/tests/`, `build.py --check` | Size/policy gates (`<= 65,536 B`), unit tests, offline library sync | Mac host |
 | 1 | `nix flake check --no-build --no-write-lock-file` | The pinned flake evaluates the workstation profiles and the guest check for the current architecture | Single shared HVF QEMU NixOS VM (`D0016`) |
 | 2–3 | Single-VM boot, Limine + recovery `specialisation`, stand-in assets, Niri idle + active MiB RAM & 4-pillar gate (`D0017`–`D0018`), `vpn-switch` | Full 4-pillar acceptance, exact KH Quickshell UI, MiB budgets on `aarch64` | Single shared HVF QEMU NixOS VM (`/tmp/dotfiles-nixos-vm/`, cleaned up after every session) |
 | 4 | Native `x86_64-linux` closure build and live USB test (`niri`) | Native closure and drivers on the ThinkPad | ThinkPad T14 live USB + external SSD store (`B6`) |

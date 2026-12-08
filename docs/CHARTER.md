@@ -712,7 +712,7 @@ modules/home/
 profiles/
 themes/
 assets/
-tests/
+dev/tests/
 docs/
 CLAUDE.md
 AGENTS.md

@@ -3,7 +3,7 @@
 NixOS dotfiles for a Kingdom Hearts desktop with Niri, Quickshell, and Home Manager.
 The desktop pairs a light startup theme with a dark, keyboard-driven workspace.
 
-## Desktop design preview
+## Desktop previews
 
 ![Curved desktop with the terminal and Neovim](docs/images/curved-desktop.jpg)
 
@@ -11,7 +11,7 @@ The desktop pairs a light startup theme with a dark, keyboard-driven workspace.
 
 [![Re:Collection icons next to files and folders in Yazi](docs/images/yazi-icons.png)](docs/images/curved-file-manager.png)
 
-The previews show the intended 1440p desktop with Televo’s Kingdom Hearts Re:Collection art.
+The curved images show the 1440p design. The Yazi thumbnail is a running terminal capture with Televo’s Re:Collection file icons.
 
 [Startup and sign-in design preview](docs/mockups/system-a-title.html) ·
 [Curved desktop and Pause Menu design preview](docs/mockups/system-b-desktop.html)
@@ -22,8 +22,10 @@ Yazi, Neovim, and LibreWolf.
 
 ## Install
 
-On the configured x86-64 ThinkPad running NixOS, run this from the checkout
-with flakes enabled. The stock profile uses the `gluppler` login.
+Use an x86-64 NixOS installation with flakes enabled. The included ThinkPad
+profile expects the disk layout in [hosts/nixos/hardware.nix](hosts/nixos/hardware.nix).
+Set [your login](docs/guides/installation-and-provisioning.md#choose-your-login)
+once if your account differs from the profile default, then run from the checkout.
 
 ```sh
 sudo nixos-rebuild switch --flake .#niri
@@ -57,7 +59,7 @@ before switching. For personal theme assets, see
 | `Print` | Select a region to capture. |
 | `Super+Print` | Select and save a region. |
 
-## Configuration
+## Where to change your setup
 
 | Change | File or directory |
 | --- | --- |
@@ -66,3 +68,9 @@ before switching. For personal theme assets, see
 | Command Menu, Pause Menu, and HUD | [config/quickshell/](config/quickshell/) |
 | Terminal, shell, editor, and applications | [modules/home/apps/](modules/home/apps/) |
 | Colors and application theming | [theme/kingdom-hearts/](theme/kingdom-hearts/) and [modules/home/kh-theme.nix](modules/home/kh-theme.nix) |
+
+The packages in [pkgs/](pkgs/) build the project’s fonts, icons and
+other desktop components. [flake.lock](flake.lock) pins the system and
+Home Manager dependencies.
+
+[Contributor checks](dev/) · [Offline reference library](library/index.html)

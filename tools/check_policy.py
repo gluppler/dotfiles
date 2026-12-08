@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 IMPL_DIRS = (
+    "dev",
     "tools",
     "tests",
     "modules",
@@ -44,6 +45,8 @@ NIX_ACTIVE_DIRS = (
     "home",
     "quickshell",
     "tests/fixtures",
+    "dev/tests/fixtures",
+    "dev/nixos-checks.nix",
     "tools",
 )
 VALID_ONLY = {"comments", "compositor", "spec", "kingdom-hearts", "worktrees", "local-state"}
@@ -230,14 +233,16 @@ def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
     return violations
 
 
-def _iter_impl_files(root: Path, dirs: tuple[str, ...]) -> list[Path]:
+def _iter_impl_files(root: Path, paths: tuple[str, ...]) -> list[Path]:
     files: list[Path] = []
     for p in sorted(root.iterdir()):
         if p.is_file() and p.suffix.lower() in {".py", ".sh", ".nix"}:
             files.append(p)
-    for d in dirs:
-        base = root / d
-        if base.is_dir():
+    for rel in paths:
+        base = root / rel
+        if base.is_file():
+            files.append(base)
+        elif base.is_dir():
             for p in sorted(base.rglob("*")):
                 if p.is_file() and "__pycache__" not in p.parts and p.suffix.lower() != ".pyc":
                     files.append(p)
@@ -266,7 +271,7 @@ def check_compositor_compliance(root: Path) -> list[str]:
     violations: list[str] = []
     for p in _iter_impl_files(root, NIX_ACTIVE_DIRS):
         rel = p.relative_to(root).as_posix()
-        if rel in {"tools/check_policy.py", "tests/test_policy_gate.py"}:
+        if rel == "tools/check_policy.py":
             continue
         for idx, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             if HYPRLAND_RE.search(line):
