@@ -25,7 +25,7 @@ class SystemKhBootTests(unittest.TestCase):
         ):
             self.assertIn(token, src)
 
-        for host_path in ("hosts/nixos/default.nix", "hosts/vm/default.nix"):
+        for host_path in ("hosts/nixos/default.nix", "tests/fixtures/nixos/default.nix"):
             host_src = (ROOT / host_path).read_text("utf-8")
             self.assertIn("boot.plymouth.enable = lib.mkForce false", host_src)
             self.assertIn("services.displayManager.sddm.enable = lib.mkForce false", host_src)

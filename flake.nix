@@ -32,7 +32,7 @@
             home-manager.extraSpecialArgs = { inherit inputs khPalette; };
             home-manager.users.gluppler = {
               imports = [
-                ./modules/home/shell.nix
+                ./modules/home/apps
                 ./modules/home/kh-assets.nix
                 ./modules/home/kh-theme.nix
                 ./modules/home/quickshell/default.nix
@@ -51,12 +51,12 @@
       };
       nixosConfigurations = {
         vm-niri = mkSystem {
-          hostModule = ./hosts/vm/default.nix;
+          hostModule = ./tests/fixtures/nixos/default.nix;
           compositorModule = ./modules/home/compositor/niri/default.nix;
           system = "aarch64-linux";
         };
         vm-niri-x86_64 = mkSystem {
-          hostModule = ./hosts/vm/default.nix;
+          hostModule = ./tests/fixtures/nixos/default.nix;
           compositorModule = ./modules/home/compositor/niri/default.nix;
           system = "x86_64-linux";
         };

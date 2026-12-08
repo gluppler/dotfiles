@@ -3,7 +3,7 @@
 {
   imports = [
     (modulesPath + "/profiles/qemu-guest.nix")
-    ../../modules/system/base.nix
+    ../../../modules/system/base.nix
   ];
 
   nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";

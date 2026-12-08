@@ -2,8 +2,8 @@
 
 The `niri` and `nixos` flake outputs use the same x86-64 ThinkPad T14
 Gen 2 profile. Review the [host configuration](../../hosts/nixos/default.nix)
-and the [hardware inventory](../engineering/t14-hardware-discovery.md) before
-applying it.
+and [hardware settings](../../hosts/nixos/hardware.nix) against the recorded
+[hardware inventory](../engineering/t14-hardware-discovery.md) before applying it.
 
 > [!CAUTION]
 > Never partition, format, encrypt, change boot entries, or activate NixOS configurations on physical machines without explicit human authorization.
@@ -14,7 +14,7 @@ applying it.
 
 Because NixOS minimal is already installed on the ThinkPad T14, you can inspect
 it directly from the installed system without booting a live USB. Run these
-read-only checks on the T14 and compare against `hosts/nixos/default.nix`
+read-only checks on the T14 and compare them with the [ThinkPad hardware settings](../../hosts/nixos/hardware.nix)
 (omitting serial numbers, MAC addresses, and raw disk UUIDs when recording
 project evidence):
 
@@ -54,7 +54,7 @@ sudo nixos-generate-config --show-hardware-config --no-filesystems
 `--show-hardware-config` prints an inventory to standard output. With
 `--no-filesystems`, the output omits the live USB's filesystem and swap
 configuration. Use its device and kernel module findings to compare against
-`hosts/nixos/default.nix`. [Pinned NixOS configuration generator](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/installer/tools/nixos-generate-config.pl#L648)
+`hosts/nixos/hardware.nix`. [Pinned NixOS configuration generator](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/installer/tools/nixos-generate-config.pl#L648)
 
 | Area | Evidence to record |
 | --- | --- |

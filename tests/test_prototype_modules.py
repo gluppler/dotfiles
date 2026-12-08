@@ -68,7 +68,7 @@ class PrototypeModulesTests(unittest.TestCase):
             self.assertIn(color, palette_src)
 
         hex_re = re.compile(r"#[0-9a-fA-F]{6}\b")
-        for qml in list((ROOT / "modules/home/quickshell").glob("*.qml")) + list(
+        for qml in list((ROOT / "config/quickshell").glob("*.qml")) + list(
             (ROOT / "modules/home/compositor").rglob("*.qml")
         ):
             self.assertIsNone(hex_re.search(qml.read_text("utf-8")), f"hardcoded hex in {qml}")
@@ -83,7 +83,7 @@ class PrototypeModulesTests(unittest.TestCase):
                 self.assertRegex(src, rf"\bfunction\s+{method}\s*\(")
 
     def test_quickshell_ipc_and_flake_configurations(self) -> None:
-        shell_src = (ROOT / "modules/home/quickshell/shell.qml").read_text("utf-8")
+        shell_src = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
         self.assertIn("IpcHandler", shell_src)
         self.assertIn('target: "commandMenu"', shell_src)
         self.assertIn("function toggle", shell_src)

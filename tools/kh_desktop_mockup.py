@@ -181,7 +181,7 @@ WORLDS = [
 
 PANES = {
     "nvim": (
-        '<span class="c">modules/home/quickshell/CommandMenu.qml</span>\n'
+        '<span class="c">config/quickshell/CommandMenu.qml</span>\n'
         '<span class="k">Item</span> {\n  <span class="k">property bool</span> open: <span class="g">false</span>\n'
         '  <span class="k">property bool</span> reducedMotion: Theme.reducedMotion\n'
         '  <span class="k">Behavior on</span> cursorY {\n    <span class="k">NumberAnimation</span> {\n'

@@ -19,6 +19,7 @@ IMPL_DIRS = (
     "tests",
     "modules",
     "hosts",
+    "config",
     "profiles",
     "theme",
     "desktop",
@@ -32,6 +33,7 @@ IMPL_DIRS = (
 NIX_ACTIVE_DIRS = (
     "modules",
     "hosts",
+    "config",
     "profiles",
     "theme",
     "desktop",
@@ -41,6 +43,7 @@ NIX_ACTIVE_DIRS = (
     "scripts",
     "home",
     "quickshell",
+    "tests/fixtures",
     "tools",
 )
 VALID_ONLY = {"comments", "compositor", "spec", "kingdom-hearts", "worktrees"}

@@ -57,25 +57,25 @@ class DesignQualityChecklistTests(unittest.TestCase):
             self.assertIn("prefers-reduced-motion", html_text, name)
             self.assertIn("L 42,11 C 46,11 46,16 42,16", html_text, name)
 
-        hud = (ROOT / "modules/home/quickshell/HudGauges.qml").read_text("utf-8")
+        hud = (ROOT / "config/quickshell/HudGauges.qml").read_text("utf-8")
         for token in ("animatedHp", "animatedMp", "animatedDrive", "Behavior on", "NumberAnimation"):
             self.assertIn(token, hud)
         self.assertNotIn("Timer {", hud)
 
-        cmd = (ROOT / "modules/home/quickshell/CommandMenu.qml").read_text("utf-8")
+        cmd = (ROOT / "config/quickshell/CommandMenu.qml").read_text("utf-8")
         self.assertIn("SequentialAnimation", cmd)
         self.assertNotIn("Timer {", cmd)
 
-        pause = (ROOT / "modules/home/quickshell/PauseMenu.qml").read_text("utf-8")
+        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
         self.assertIn("SequentialAnimation", pause)
         self.assertNotIn("Timer {", pause)
 
-        sit = (ROOT / "modules/home/quickshell/SituationCommand.qml").read_text("utf-8")
+        sit = (ROOT / "config/quickshell/SituationCommand.qml").read_text("utf-8")
         for token in ("gaugeHpEmerald", "NumberAnimation", "SequentialAnimation"):
             self.assertIn(token, sit)
 
         hex_re = re.compile(r"#[0-9a-fA-F]{6}\b")
-        for qml in (ROOT / "modules/home/quickshell").glob("*.qml"):
+        for qml in (ROOT / "config/quickshell").glob("*.qml"):
             self.assertIsNone(hex_re.search(qml.read_text("utf-8")), f"hardcoded hex in {qml}")
 
     def test_chapters_13_to_20_meet_animated_figure_gate(self) -> None:

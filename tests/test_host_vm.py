@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class HostVmTests(unittest.TestCase):
     def test_vm_host_uses_aarch64_limine_btrfs_and_default_hostname(self) -> None:
-        src = (ROOT / "hosts/vm/default.nix").read_text("utf-8")
+        src = (ROOT / "tests/fixtures/nixos/default.nix").read_text("utf-8")
         for token in (
             "aarch64-linux",
             "limine",

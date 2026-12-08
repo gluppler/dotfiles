@@ -13,8 +13,9 @@ Yazi, Neovim, and LibreWolf.
 ## Install
 
 The included host profile is for an Intel ThinkPad T14 Gen 2. Review the
-[account, disks, and boot settings](hosts/nixos/default.nix) before applying
-it or adapting it to your machine.
+[host and boot settings](hosts/nixos/default.nix) and
+[disk and hardware settings](hosts/nixos/hardware.nix) before applying
+the profile or adapting it to your machine.
 
 From a checkout on NixOS with flakes enabled, apply the prepared profile.
 
@@ -45,8 +46,8 @@ sounds from your own copy.
 
 | Change | File or directory |
 | --- | --- |
-| Host account, boot, and system settings | [hosts/nixos/](hosts/nixos/) and [modules/system/](modules/system/) |
+| ThinkPad hardware, boot, and system settings | [hosts/nixos/](hosts/nixos/) and [modules/system/](modules/system/) |
 | Niri bindings and window rules | [modules/home/compositor/niri/](modules/home/compositor/niri/) |
-| Command Menu, Pause Menu, and HUD | [modules/home/quickshell/](modules/home/quickshell/) |
-| Terminal, shell, editor, and applications | [modules/home/shell.nix](modules/home/shell.nix) |
+| Command Menu, Pause Menu, and HUD | [config/quickshell/](config/quickshell/) |
+| Terminal, shell, editor, and applications | [modules/home/apps/](modules/home/apps/) |
 | Colors and application theming | [theme/kingdom-hearts/](theme/kingdom-hearts/) and [modules/home/kh-theme.nix](modules/home/kh-theme.nix) |

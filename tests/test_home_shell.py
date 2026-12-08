@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class HomeShellTests(unittest.TestCase):
     def test_home_shell_configures_expected_tools_and_librewolf_policy(self) -> None:
-        src = (ROOT / "modules/home/shell.nix").read_text("utf-8")
+        src = "\n".join(path.read_text("utf-8") for path in sorted((ROOT / "modules/home/apps").glob("*.nix")))
         for token in (
             "zsh",
             "tmux",

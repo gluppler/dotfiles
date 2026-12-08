@@ -54,13 +54,18 @@ class PolicyGateTests(unittest.TestCase):
             )
             self.assertEqual(check_policy.check_no_comments(root), [])
 
+            qml = root / "config/quickshell/Shell.qml"
+            qml.parent.mkdir(parents=True)
+            qml.write_text("Item { /* redundant comment */ }\n", encoding="utf-8")
+
             (root / "modules" / "bad.nix").write_text("{ /* block comment */ }\n", encoding="utf-8")
             (root / "tools" / "bypass.py").write_text("x = 1  # do not use type: here\n", encoding="utf-8")
             violations = check_policy.check_no_comments(root)
-            self.assertEqual(len(violations), 2)
+            self.assertEqual(len(violations), 3)
             joined = "\n".join(violations)
             self.assertIn("modules/bad.nix:1", joined)
             self.assertIn("tools/bypass.py:1", joined)
+            self.assertIn("config/quickshell/Shell.qml:1", joined)
 
     def test_compositor_gate_rejects_active_hyprland_allows_historical_docs(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -81,9 +86,16 @@ class PolicyGateTests(unittest.TestCase):
                 "{ wayland.windowManager.hyprland.enable = true; }\n",
                 encoding="utf-8",
             )
+            fixture = root / "tests/fixtures/nixos/default.nix"
+            fixture.parent.mkdir(parents=True)
+            fixture.write_text('{ environment.systemPackages = [ pkgs.hyprland ]; }\n', encoding="utf-8")
+            qml = root / "config/quickshell/Shell.qml"
+            qml.parent.mkdir(parents=True)
+            qml.write_text('Item { property string compositorName: "hyprland" }\n', encoding="utf-8")
             errs = check_policy.check_compositor_compliance(root)
-            self.assertEqual(len(errs), 1)
-            self.assertIn("modules/bad.nix:1", errs[0])
+            self.assertCountEqual([error.split(":")[0] for error in errs], [
+                "modules/bad.nix", "tests/fixtures/nixos/default.nix", "config/quickshell/Shell.qml",
+            ])
 
     def test_compositor_gate_rejects_retired_mangowm_fallback_and_active_files(self) -> None:
         with tempfile.TemporaryDirectory() as td:

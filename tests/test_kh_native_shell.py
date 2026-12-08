@@ -89,7 +89,7 @@ class KhNativeShellTests(unittest.TestCase):
         self.assertIn("kh-shell-ctl", niri_nix)
         self.assertIn('spawn-at-startup "kh-shell"', niri_nix)
 
-        shell_nix = (ROOT / "modules/home/shell.nix").read_text("utf-8")
+        shell_nix = (ROOT / "modules/home/apps/ssh.nix").read_text("utf-8")
         self.assertIn("enableDefaultConfig = false;", shell_nix)
 
 
