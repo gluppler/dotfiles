@@ -304,6 +304,11 @@ WORLDS = [
     ("05 連絡", [("foot · aerc", "sh", 48)]),
 ]
 
+def menu_icon(name: str, group: str = "Config") -> str:
+    return (f'<svg viewBox="0 0 24 24" data-kh-icon="{group}/{name}.png" aria-hidden="true">'
+            '<use href="#crest" width="24" height="24"/></svg>')
+
+
 PANES = {
     "nvim": (
         '<span class="k">layout</span> {\n  gaps <span class="g">24</span>\n'
@@ -311,7 +316,7 @@ PANES = {
         '    active-color <span class="s">"#f4cf70"</span>\n'
         '    inactive-color <span class="s">"#476283"</span>\n  }\n}'
     ),
-    "yazi": "  library/\n  modules/\n<span class=\"g\">› theme/</span>\n  tools/\n  flake.nix\n  flake.lock\n\n<span class=\"c\">4 dirs · 2 files</span>",
+    "yazi": "\n".join(f"{menu_icon(i)} {n}" for n, i in (("書類/", "Chest"), ("flake.nix", "PC Detected"), ("資料.pdf", "Key Item"), ("写真.jpg", "Map"))),
     "web": "<span class=\"g\">Journal</span>  Offline Portal · /library/index.html\n\n  Electronics guide\n  Wayland desktop notes\n  NixOS reference\n  Rust reference",
     "sh": "<span class=\"s\">&gt;</span> ls ~/.config/foot\n<span class=\"c\">foot.ini</span>\n<span class=\"s\">&gt;</span> _",
     "btop": "cpu  <span class=\"g\">▁▂▁▁▃▁▁</span>  6%\nmem  <span class=\"k\">█████░░░░░</span> 5.6 / 24 GiB\nswap 0 B",
@@ -652,11 +657,6 @@ if(location.hash==='#pause')overlay('pause');
 addEventListener('pagehide',()=>clearInterval(secondHand),{once:true});
 addEventListener('resize',()=>{worldsBar();placeReticle();state.mode==='cmd'&&renderCmd()});
 """
-
-
-def menu_icon(name: str, group: str = "Config") -> str:
-    return (f'<svg viewBox="0 0 24 24" data-kh-icon="{group}/{name}.png" aria-hidden="true">'
-            '<use href="#crest" width="24" height="24"/></svg>')
 
 
 def render(p: dict[str, str]) -> tuple[str, str, str]:

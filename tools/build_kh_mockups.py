@@ -304,6 +304,7 @@ def render_system_b(p: dict[str, str]) -> str:
     )
     css += ".stage .kh-wallpaper{background-position:center;background-size:cover;background-repeat:no-repeat}"
     css += ".stage .kh-wallpaper::after{background:linear-gradient(180deg,#08132966 0%,#0d2a5226 50%,#08172d80 100%)}"
+    css += ".win[data-kind=yazi] pre svg{width:1em;height:1em;vertical-align:-.17em;margin-inline-end:.3em}"
     return page(p, "system-b-desktop.html", "作業環境", body, css, script)
 
 

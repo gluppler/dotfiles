@@ -7,12 +7,9 @@ The desktop pairs a light startup theme with a dark, keyboard-driven workspace.
 
 ![Curved desktop with the terminal and Neovim](docs/images/curved-desktop.jpg)
 
-<details>
-<summary>Yazi file manager</summary>
+### Yazi file manager
 
-![Curved Yazi file manager workspace](docs/images/curved-file-manager.jpg)
-
-</details>
+[![Re:Collection icons next to files and folders in Yazi](docs/images/yazi-icons.png)](docs/images/curved-file-manager.png)
 
 The previews show the intended 1440p desktop with Televo’s Kingdom Hearts Re:Collection art.
 
