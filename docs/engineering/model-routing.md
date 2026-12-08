@@ -51,6 +51,9 @@ blocked while checking. Failed or interrupted verification leaves the block
 in place. Clear only the verified scope and keep all other applicable blocks.
 Fresh telemetry from a successful, authorized check can establish eligibility
 for its own route after an older quota block on a possibly related route.
+A passive reading can move a reported reset back by one second while usage
+continues. The guard retains the later reset in that case and rejects any
+increase in allowance before that reset.
 The related route stays blocked. A confirmed shared account or quota pool
 still blocks dispatch. Evaluate dispatch eligibility after each reactivation.
 Recover canonical state, inspect the worktree, read the latest handoff, find

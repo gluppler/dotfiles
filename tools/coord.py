@@ -244,9 +244,12 @@ def record_observation(
                 continue
             if monotonic_within_reset and reset_at and prev.get("reset_at"):
                 previous_reset = _parse_iso(prev["reset_at"])
-                if _parse_iso(reset_at) < previous_reset:
-                    raise ValueError(f"Older reset window rejected for {route_id}/{window}")
-                if _parse_iso(reset_at) == previous_reset and val > float(prev["remaining_pct"]):
+                reported_reset = _parse_iso(reset_at)
+                if reported_reset < previous_reset:
+                    if previous_reset - reported_reset > timedelta(seconds=1) or obs_dt >= reported_reset:
+                        raise ValueError(f"Older reset window rejected for {route_id}/{window}")
+                    reset_at = prev["reset_at"]
+                if (obs_dt < previous_reset or reported_reset == previous_reset) and val > float(prev["remaining_pct"]):
                     raise ValueError(f"Remaining rose within one reset window for {route_id}/{window}")
             previous_at = _parse_iso(prev["observed_at"])
             if obs_dt < previous_at:

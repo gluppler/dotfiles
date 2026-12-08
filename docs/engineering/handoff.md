@@ -47,10 +47,18 @@ reserved. See [model routing](model-routing.md) for reactivation.
 
 ## One-shot Codex wake on macOS
 
-From an explicitly reactivated Codex thread with an active goal, run
-`python3 -B tools/codex_wake.py arm` after integration and approval. The
-existing App Server must see the exact thread and worktree. Python needs
-the installed `websockets` package. The command records the account
+After integration and approval, run these commands from the worktree of
+the explicitly reactivated Codex thread with an active goal. Keep your
+current directory in that worktree.
+
+```sh
+primary=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+python3 -B "$primary/tools/codex_wake.py" arm
+```
+
+The wake runs the integrated code from the primary worktree. The existing
+App Server must see the exact thread and its worktree. Python needs the
+installed `websockets` package. The command records the account
 fingerprint and the next reported quota reset in the Git common directory,
 then uses the current macOS login session's launchd to schedule one wake.
 The returned time is rounded up to the next minute. Re-arm when a later

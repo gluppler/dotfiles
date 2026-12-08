@@ -223,6 +223,8 @@ def wake(path, state_dir, connect=app_server, clock=time.time, verify_spec=None)
 
 
 def accepted_spec(root):
+    if root.resolve() != coord._primary_worktree(root).resolve():
+        raise ValueError("Run tools/codex_wake.py from the primary worktree path")
     for relative in ("tools/codex_wake.py", "tools/coord.py"):
         accepted = subprocess.check_output(["git", "show", f"main:{relative}"], cwd=root)
         if (root / relative).read_bytes() != accepted:
@@ -245,6 +247,11 @@ def launch_job(label, root, timer_path, when):
 
 def arm(root, state_dir):
     spec = accepted_spec(root)
+    worktree = Path(subprocess.check_output(
+        ["git", "rev-parse", "--show-toplevel"], text=True
+    ).strip()).resolve()
+    if coord.default_state_dir(worktree) != state_dir:
+        raise ValueError("Arm the wake from a worktree of this repository")
     thread = str(UUID(os.environ["CODEX_THREAD_ID"]))
     now = int(time.time())
     with coord._state_lock(state_dir):
@@ -254,7 +261,7 @@ def arm(root, state_dir):
             or state["routes"][ROUTE].get("context_exhausted")
         ):
             raise ValueError("Arm the wake from the explicitly reactivated interactive session")
-        timer = {"thread": thread, "worktree": str(root), "spec_sha256": state["spec_sha256"]}
+        timer = {"thread": thread, "worktree": str(worktree), "spec_sha256": state["spec_sha256"]}
     with app_server() as request:
         timer["goal"] = goal_identity(thread_goal(request, timer, "active"))
         account, _, resets = quota(request, now)

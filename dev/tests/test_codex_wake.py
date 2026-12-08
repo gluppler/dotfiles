@@ -2,12 +2,14 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import plistlib
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch
 
@@ -68,7 +70,7 @@ class WakeTests(unittest.TestCase):
         self.requests.append(method)
         if method == "thread/read":
             return {"thread": {
-                "id": self.thread, "cwd": "/worktree", "modelProvider": "openai",
+                "id": self.thread, "cwd": self.timer["worktree"], "modelProvider": "openai",
                 "status": {"type": "idle"},
             }}
         if method == "thread/goal/get":
@@ -87,6 +89,81 @@ class WakeTests(unittest.TestCase):
             self.path, self.state_dir, self.connect,
             lambda: self.now if now is None else now, verify_spec=verify_spec,
         )
+
+    def test_arm_from_linked_worktree_registers_canonical_script(self):
+        primary = self.state_dir / "primary"
+        linked = self.state_dir / "linked"
+        unrelated = self.state_dir / "unrelated"
+        primary.mkdir()
+        unrelated.mkdir()
+
+        def git(*args):
+            subprocess.run(["git", "-C", str(primary), *args], check=True)
+
+        git("init", "--quiet", "-b", "main")
+        source = Path(codex_wake.__file__).resolve().parents[1]
+        for relative in ("tools/codex_wake.py", "tools/coord.py", "docs/CONSTITUTION.md"):
+            target = primary / relative
+            target.parent.mkdir(exist_ok=True)
+            target.write_bytes((source / relative).read_bytes())
+        git("add", ".")
+        git("-c", "user.name=Wake Test", "-c", "user.email=wake@example.test",
+            "commit", "--quiet", "--no-gpg-sign", "-m", "Wake fixture")
+        git("worktree", "add", "--quiet", "--detach", str(linked))
+        git("-C", str(unrelated), "init", "--quiet")
+
+        state = coord.default_state_dir(primary)
+        coord._save_state(state, {
+            "version": 1, "spec_sha256": sha256((primary / "docs" / "CONSTITUTION.md").read_bytes()).hexdigest(),
+            "routes": {codex_wake.ROUTE: {}}, "reservations": {}, "checkpoints": {},
+        })
+        self.thread = "e2707bff-5f74-4983-bd6e-ba15b410d0c3"
+        self.goal.update(threadId=self.thread, status="active")
+        reset = int(time.time()) + 3600
+        self.response["rateLimits"]["primary"]["resetsAt"] = reset
+        self.response["rateLimits"]["secondary"]["resetsAt"] = reset + 3600
+        self.timer["worktree"] = str(linked.resolve())
+        self.addCleanup(os.chdir, Path.cwd())
+
+        real_run = subprocess.run
+        jobs = []
+
+        def run(command, **kwargs):
+            if command[0] == "/bin/launchctl":
+                jobs.append(plistlib.loads(Path(command[-1]).read_bytes()))
+                return subprocess.CompletedProcess(command, 0)
+            return real_run(command, **kwargs)
+
+        with (
+            patch.dict(os.environ, CODEX_THREAD_ID=self.thread),
+            patch.object(codex_wake, "app_server", self.connect),
+            patch.object(subprocess, "run", side_effect=run),
+        ):
+            os.chdir(unrelated)
+            with self.assertRaisesRegex(ValueError, "worktree of this repository"):
+                codex_wake.arm(primary.resolve(), state)
+            self.assertEqual(self.requests, [])
+            self.assertEqual(jobs, [])
+
+            os.chdir(linked / "tools")
+            with self.assertRaisesRegex(ValueError, "primary worktree"):
+                codex_wake.arm(linked.resolve(), state)
+            self.assertEqual(self.requests, [])
+            self.assertEqual(jobs, [])
+
+            (linked / "tools" / "coord.py").write_text("raise RuntimeError('linked branch code')\n")
+            path, _ = codex_wake.arm(primary.resolve(), state)
+
+        timer = json.loads(path.read_text())
+        self.assertEqual(path.parent, state / "codex-wakes")
+        self.assertEqual(timer["worktree"], str(linked.resolve()))
+        self.assertEqual(timer["due"], (reset // 60 + 1) * 60)
+        self.assertEqual(self.requests, ["thread/read", "thread/goal/get", "account/rateLimits/read"])
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0]["WorkingDirectory"], str(primary.resolve()))
+        self.assertEqual(jobs[0]["ProgramArguments"], [
+            sys.executable, "-B", str(primary.resolve() / "tools" / "codex_wake.py"), "fire", str(path),
+        ])
 
     def test_due_time_recovers_existing_goal_once(self):
         self.assertIsNone(self.run_wake(self.now - 1))

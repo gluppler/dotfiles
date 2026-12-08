@@ -62,6 +62,27 @@ class PeerTelemetryTests(unittest.TestCase):
         self.log(event(NOW + timedelta(hours=1), 13, resets))
         self.assertEqual(pt.codex_observations(self.sessions, NOW), [])
 
+    def test_codex_consumption_survives_one_second_of_reset_timestamp_drift(self) -> None:
+        state_dir = self.state("available", "quota_exhausted")
+        reset = NOW + timedelta(days=6)
+        original = NOW - timedelta(minutes=31)
+        self.log(event(original, 65, reset))
+        pt.refresh(state_dir, self.sessions, original)
+
+        actual_reset = reset - timedelta(seconds=1)
+        self.log(event(NOW, 66, actual_reset))
+        observation = pt.refresh(state_dir, self.sessions, NOW)[pt.CODEX_ROUTE][0]
+        self.assertEqual(observation["remaining_pct"], 34)
+        self.assertEqual(observation["reset_at"], pt._obs("primary", 34, NOW, actual_reset)["reset_at"])
+        assessment = coord.evaluate_route(state_dir, pt.CODEX_ROUTE, "work", now_iso=NOW.isoformat())
+        self.assertEqual(assessment["effective_remaining_pct"], 34)
+
+        later = NOW + timedelta(seconds=1)
+        self.log(event(later, 60, reset + timedelta(seconds=1)))
+        self.assertEqual(pt.refresh(state_dir, self.sessions, later)[pt.CODEX_ROUTE], [])
+        self.log(event(later, 67, reset - timedelta(seconds=2)))
+        self.assertEqual(pt.refresh(state_dir, self.sessions, later)[pt.CODEX_ROUTE], [])
+
     def test_agy_reads_only_the_gemini_pool_under_both_window_names(self) -> None:
         found = pt.agy_observations(agy(0.97, NOW + timedelta(hours=4)), NOW)
         self.assertEqual(sorted(o["window"] for o in found), ["5h", "gemini-5h"])
