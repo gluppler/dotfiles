@@ -330,10 +330,10 @@ SCENES = [
 ]
 
 BOOT_ENTRIES = [
-    ("NixOS · generation 142", "current", "Boot the current generation, built today from main."),
-    ("NixOS · generation 141", "2 days", "Boot the previous generation if 142 misbehaves."),
+    ("NixOS", "current", "Start the current desktop configuration."),
+    ("Previous configuration", "rollback", "Start the previous desktop configuration."),
     ("Recovery", "no theme", "Plain text console, no Plymouth, no greeter."),
-    ("Firmware setup", "UEFI", "Restart into the ThinkPad firmware settings."),
+    ("Firmware setup", "UEFI", "Restart into the firmware settings."),
 ]
 
 START_ENTRIES = [
@@ -404,7 +404,7 @@ def render_system_a(p: dict[str, str]) -> str:
     data = {"scenes": SCENES, "boot": BOOT_ENTRIES, "start": START_ENTRIES, "log": LOG_LINES}
     seg = "".join(f'<button type="button" role="tab">{label} · {tool}</button>' for _, label, tool in SCENES)
     boot = (
-        f'<div class="scene" data-scene="boot">{watermarks()}<div class="logo">NixOS · Niri<small>Limine · ThinkPad T14</small></div>'
+        f'<div class="scene" data-scene="boot">{watermarks()}<div class="logo">NixOS<small>Limine</small></div>'
         f'{kh3_menu("boot", BOOT_ENTRIES)}<p class="timer" id="timer">Booting in <b>5</b> s<i></i></p></div>'
     )
     splash = (

@@ -174,7 +174,7 @@ background:linear-gradient(90deg,#3b82f6,#76b5ed 70%,#bfe6ff);clip-path:polygon(
 WORLDS = [
     ("01 Code", [("foot · tmux 0:nvim", "nvim", 46), ("yazi", "yazi", 26), ("librewolf", "web", 30)]),
     ("02 Web", [("librewolf · journal", "web", 62), ("foot", "sh", 34)]),
-    ("03 Labs", [("qemu · vm-niri", "sh", 50), ("btop", "btop", 40)]),
+    ("03 Files", [("foot · files", "sh", 50), ("yazi", "yazi", 40)]),
     ("04 Docs", [("zathura", "doc", 58)]),
     ("05 Comms", [("foot · aerc", "sh", 48)]),
 ]
@@ -191,7 +191,7 @@ PANES = {
     ),
     "yazi": "  library/\n  modules/\n<span class=\"g\">› theme/</span>\n  tools/\n  flake.nix\n  flake.lock\n\n<span class=\"c\">4 dirs · 2 files</span>",
     "web": "<span class=\"g\">Journal</span>  Offline Portal · /library/index.html\n\n  Electronics guide\n  Wayland desktop notes\n  NixOS reference\n  Rust reference",
-    "sh": "<span class=\"s\">❯</span> nix flake check\n<span class=\"c\">checking flake output 'nixosConfigurations'…</span>\n<span class=\"s\">❯</span> ",
+    "sh": "<span class=\"s\">❯</span> ls ~/.config/foot\n<span class=\"c\">foot.ini</span>\n<span class=\"s\">❯</span> ",
     "btop": "cpu  <span class=\"g\">▁▂▁▁▃▁▁</span>  6%\nmem  <span class=\"k\">█████░░░░░</span> 5.6 / 24 GiB\nswap 0 B",
     "doc": "Wayland protocol\n\n  wlr-layer-shell-unstable-v1\n  xdg-shell\n  ext-session-lock-v1",
 }
@@ -384,7 +384,7 @@ audio:()=>row('Speakers',40,'40%',1)+row('HDMI · Display',0,'—')+row('Headpho
 wifi:()=>row('home-5g',82,'●●●●',1)+row('lab-2g',44,'●●○○')+row('cafe-guest',20,'●○○○'),vpn:()=>row('wg-home',0,'down')+row('wg-lab',0,'down'),
 bt:()=>row('Keyboard',100,'connected',1)+row('Headphones',0,'paired'),profile:()=>['lightweight','balanced','cinematic'].map(p=>row(p[0].toUpperCase()+p.slice(1),0,st.dataset.profile===p?'on':'',st.dataset.profile===p)).join(''),
 motion:()=>row('Reduced motion',0,st.classList.contains('rm')?'on':'off',st.classList.contains('rm')),
-gens:()=>row('142 · current',0,'today',1)+row('141',0,'2 days')+row('140',0,'5 days')+'<p class="c">+3 packages, −1, 41.2 MiB closure change</p>',
+gens:()=>row('Current configuration',0,'running',1)+row('Previous configuration',0,'available'),
 power:()=>row('Session',0,'unlocked')+'<div class="confirm" id="confirm">Press Enter again within 3 s.<i></i></div>'};
 return (P[kind]||(()=>''))()}
 function row(n,v,t,on){return `<div class="row"><span class="${on?'on':''}">${n}</span><span class="meter"><i style="--v:${v}%"></i></span><span>${t}</span></div>`}
@@ -427,8 +427,7 @@ $$('[data-profile-btn]').forEach(b=>b.addEventListener('click',()=>{setProfile(b
 $('#ambient').addEventListener('click',e=>{const p=st.dataset.ambient==='paused';st.dataset.ambient=p?'':'paused';e.target.setAttribute('aria-pressed',!p);e.target.textContent=p?'Pause ambient motion':'Resume ambient motion'});
 st.addEventListener('click',()=>st.focus());
 (async()=>{worldsBar();const g=[state.hp,state.mp,state.fc];state.hp=state.mp=state.fc=0;gauges();st.focus({preventScroll:true});
-await sleep(state.reduced?0:250);[state.hp,state.mp,state.fc]=g;gauges();await sleep(state.reduced?0:300);toggleCmd(true);
-setTimeout(()=>toast('nixos-rebuild','Generation 142 is active.'),state.reduced?0:900)})();
+await sleep(state.reduced?0:250);[state.hp,state.mp,state.fc]=g;gauges();await sleep(state.reduced?0:300);toggleCmd(true)})();
 addEventListener('resize',()=>{worldsBar();placeReticle();state.mode==='cmd'&&renderCmd()});
 """
 
