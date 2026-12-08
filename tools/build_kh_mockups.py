@@ -16,6 +16,8 @@ PALETTE_PATH = ROOT / "theme/kingdom-hearts/palette.nix"
 OUT_DIR = ROOT / "docs/mockups"
 FONT_DIR = "../../kingdom-hearts/Kingdom%20Hearts%20ReCollection/Fonts/Optimised%20for%20Websites"
 REPO_WALLPAPER_BASE = "../../kingdom-hearts/Kingdom%20Hearts%20ReCollection/Wallpapers/"
+REPO_ICON_BASE = REPO_WALLPAPER_BASE.replace("Wallpapers/", "Minimal/")
+MENU_GLOVE = REPO_ICON_BASE.replace("Minimal/", "Detailed/") + "Config/Menu%20Glove.png"
 WALLPAPERS = (
     "KH2FM Title Wallpaper.jpg",
     "Classic Style Wallpaper.jpg",
@@ -35,8 +37,8 @@ WALLPAPER_CSS = (
     "transition:opacity var(--slow) var(--ease)}"
     ".kh-wallpaper::after{content:\"\";position:absolute;inset:0}"
     ".kh-wallpaper.swap{opacity:0;transition-duration:var(--fast)}"
-    ".wp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;font-size:14px;color:var(--text-muted)}"
-    ".wp select{font:inherit;color:var(--text-primary);background:var(--surface1);border:1px solid var(--border);border-radius:var(--r);padding:6px 10px}"
+    ".wp{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin:0 0 .875rem;font-size:.875rem;color:var(--text-muted)}"
+    ".wp select{font:inherit;color:var(--text-primary);background:var(--surface1);border:.0625rem solid var(--border);border-radius:var(--r);padding:.375rem .625rem}"
     "@keyframes khGloveBob{50%{translate:14% 0}}"
 )
 WALLPAPER_JS = (
@@ -44,25 +46,68 @@ WALLPAPER_JS = (
     "s.addEventListener('change',()=>{w.classList.add('swap');setTimeout(()=>{document.documentElement.style.setProperty('--wp',"
     "'url(\"'+'__BASE__'+encodeURIComponent(s.value)+'\")');w.classList.remove('swap')},140)})})();"
 )
+ICON_JS = """
+const menuGlove='__GLOVE_URL__';
+function loadLocalIcons(container=document) {
+  for (const icon of container.querySelectorAll('[data-kh-icon]')) {
+    if (icon.dataset.iconRequested || (container===document && icon.closest('#cmd,#pause,#map,#drive'))) continue;
+    icon.dataset.iconRequested='true';
+    const source=new Image();
+    const glove=icon.dataset.khIcon==='glove';
+    source.src=glove?menuGlove:'__ICON_BASE__'+encodeURI(icon.dataset.khIcon);
+    source.decode().then(()=>{
+      const view=icon.viewBox.baseVal;
+      const image=document.createElementNS(icon.namespaceURI,'image');
+      for (const key of ['x','y','width','height']) image.setAttribute(key,view[key]);
+      if(glove) {
+        const size=Math.min(view.width,view.height/.7);
+        image.setAttribute('x',view.x+(view.width-size)/2);
+        image.setAttribute('y',view.y-size*.216);
+        image.setAttribute('width',size);
+        image.setAttribute('height',size);
+      }
+      image.setAttribute('href',source.src);
+      icon.replaceChildren(image);
+      icon.dataset.iconLoaded='true';
+    }).catch(()=>{});
+  }
+}
+loadLocalIcons();
+const pointer=new Image();
+pointer.alt='';
+pointer.className='kh-mouse-glove';
+pointer.src=menuGlove;
+pointer.decode().then(()=>{
+  document.body.append(pointer);
+  const root=document.documentElement;
+  const hide=()=>root.classList.remove('kh-mouse');
+  document.addEventListener('pointermove', e=>{
+    if(e.pointerType!=='mouse'||e.target.closest('input,textarea,[contenteditable],pre')) {hide();return}
+    pointer.style.translate=`${100*e.clientX/innerWidth}vw ${100*e.clientY/innerHeight}vh`;
+    root.classList.add('kh-mouse');
+  });
+  root.addEventListener('pointerleave',hide);
+  addEventListener('blur',hide);
+}).catch(()=>{});
+"""
 
 
 def wallpaper_picker() -> str:
     options = "".join(
-        f'<option{" selected" if name == DEFAULT_WALLPAPER else ""}>{name}</option>' for name in WALLPAPERS
+        f'<option{" selected" if name == DEFAULT_WALLPAPER else ""}>{name}</option>'
+        for name in WALLPAPERS
     )
-    return (
-        '<label class="wp"><span>Re:Collection wallpaper</span>'
-        f'<select id="wp-select">{options}</select>'
-        "<small>Loads from the local, git-ignored <code>kingdom-hearts/</code> folder in the primary worktree. "
-        "The drawn sky shows when it is absent.</small></label>"
+    note = (
+        "<code>kingdom-hearts/</code> 内の画像を使用。画像がなければ標準背景を表示。"
     )
+    return f'<label class="wp"><span>Re:Collection 壁紙</span><select id="wp-select">{options}</select><small>{note}</small></label>'
 
 
 WALLPAPER_LAYER = '<div class="kh-wallpaper" aria-hidden="true"></div>'
 PAGES = (
-    ("index.html", "Overview"),
-    ("system-a-title.html", "Title screens"),
-    ("system-b-desktop.html", "Desktop"),
+    ("index.html", "概要"),
+    ("system-a-title.html", "起動画面"),
+    ("system-b-desktop.html", "作業環境"),
 )
 
 
@@ -88,7 +133,7 @@ def glove_symbol(p: dict[str, str]) -> str:
     fill = "#ffffff"
     return (
         '<svg width="0" height="0" aria-hidden="true" style="position:absolute">'
-        '<symbol id="glove" viewBox="-2 -1 50 33">'
+        '<symbol id="glove" data-kh-icon="glove" viewBox="-2 -1 50 33">'
         f'<path d="M 8,10 C 12,4 18,3 23,6 L 23,2 C 26,0 29,2 28,6 L 26,11 L 42,11 C 46,11 46,16 42,16 L 28,16 '
         f'C 31,17 31,21 27,21 C 30,22 29,26 25,26 C 27,27 25,30 20,29 L 9,25 Z" fill="{ink}" opacity=".3" transform="translate(2,3)"/>'
         f'<rect x="0" y="10" width="8" height="14" rx="2" fill="{fill}" stroke="{ink}" stroke-width="2"/>'
@@ -98,7 +143,7 @@ def glove_symbol(p: dict[str, str]) -> str:
         f'<path d="M 22,16 L 28,16 M 21,21 L 26,21 M 13,12 Q 16,13 18,15 M 12,16 Q 15,17 17,19" fill="none" '
         f'stroke="{ink}" stroke-width="1.4" stroke-linecap="round"/>'
         "</symbol>"
-        '<symbol id="crest" viewBox="-46 -46 92 106">'
+        '<symbol id="crest" data-kh-icon="Config/Emblem.png" viewBox="-46 -46 92 106">'
         f'<path d="M 0,-36 C -26,-36 -44,-18 -44,4 C -44,32 0,58 0,58 C 0,58 44,32 44,4 C 44,-18 26,-36 0,-36 Z" '
         f'fill="none" stroke="currentColor" stroke-width="7" pathLength="100" class="crest-heart"/>'
         f'<path d="M -18,-38 L -10,-22 L 0,-42 L 10,-22 L 18,-38 L 15,-18 L -15,-18 Z" fill="{p["accentGold"]}" '
@@ -108,39 +153,49 @@ def glove_symbol(p: dict[str, str]) -> str:
 
 
 BASE_CSS = """
+@font-face{font-family:"Kingdom Hearts Display";src:url("assets/datascape-jp.woff2") format("woff2");font-weight:100 900;font-display:swap}
 __FACES__
 :root{__TOKENS__
---f-menu:"__fontMenu__","__fontUi__",system-ui,sans-serif;--f-title:"__fontTitle__",Georgia,serif;
---f-data:"__fontData__","__fontUi__",system-ui,sans-serif;--f-ui:"__fontUi__",system-ui,sans-serif;
---f-mono:"__fontMono__","__fontMonoFallback__",ui-monospace,SFMono-Regular,Menlo,monospace;
---ease:cubic-bezier(.16,1,.3,1);--fast:140ms;--base:220ms;--slow:420ms;--r:calc(var(--radius) * 1px)}
+--f-kh:"Kingdom Hearts Display","Noto Sans CJK JP","Hiragino Sans",sans-serif;
+--ease:cubic-bezier(.16,1,.3,1);--fast:140ms;--base:220ms;--slow:420ms;--r:calc(var(--radius) * .0625rem)}
 *{box-sizing:border-box}
-html{background:var(--surface0);color:var(--text-primary);font:16px/1.5 var(--f-ui);color-scheme:dark}
+html{background:var(--surface0);color:var(--text-primary);font:500 1rem/1.5 var(--f-kh);font-synthesis:none;letter-spacing:.015em;color-scheme:dark}
 body{margin:0;min-height:100vh}
 a{color:var(--accent-info);text-underline-offset:.2em}
 ::selection{background:var(--accent-gold);color:var(--surface0)}
-:focus-visible{outline:2px solid var(--accent-gold);outline-offset:3px;border-radius:var(--r)}
-::-webkit-scrollbar{height:10px;width:10px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px}
-.site{display:flex;align-items:center;gap:24px;padding:14px max(16px,4vw);border-bottom:1px solid var(--border);
+:focus-visible{outline:.125rem solid var(--accent-gold);outline-offset:.1875rem;border-radius:var(--r)}
+::-webkit-scrollbar{height:.625rem;width:.625rem}::-webkit-scrollbar-thumb{background:var(--border);border-radius:.375rem}
+.site{display:flex;align-items:center;gap:1.5rem;padding:.875rem max(1rem,4vw);border-bottom:.0625rem solid var(--border);
 background:linear-gradient(180deg,var(--surface1),var(--surface0))}
-.site b{font:600 15px/1 var(--f-menu);letter-spacing:.16em;color:var(--accent-gold);text-transform:uppercase}
-.site nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-.site nav a{padding:8px 14px;border:1px solid transparent;border-radius:var(--r);color:var(--text-primary);
-text-decoration:none;font:500 14px/1 var(--f-ui);transition:border-color var(--fast),background var(--fast)}
+.site b{font:600 .9375rem/1 var(--f-kh);color:var(--accent-gold);text-transform:uppercase}
+.site nav{display:flex;gap:.375rem;margin-left:auto;flex-wrap:wrap}
+.site nav a{padding:.5rem .875rem;border:.0625rem solid transparent;border-radius:var(--r);color:var(--text-primary);
+text-decoration:none;font:500 .875rem/1 var(--f-kh);transition:border-color var(--fast),background var(--fast)}
 .site nav a:hover{border-color:var(--border);background:var(--surface2)}
 .site nav a[aria-current]{border-color:var(--accent-gold);color:var(--text-highlight)}
-.page{max-width:1600px;margin:0 auto;padding:24px max(16px,3vw) 48px}
-h1{font:400 clamp(26px,3vw,40px)/1.15 var(--f-menu);letter-spacing:.04em;margin:8px 0 6px;text-wrap:balance}
-h2{font:400 22px/1.2 var(--f-menu);letter-spacing:.06em;margin:40px 0 12px;color:var(--text-highlight)}
-.lede{max-width:70ch;color:var(--text-muted);margin:0 0 20px}
-kbd{font:600 12px/1 var(--f-mono);padding:3px 6px;border:1px solid var(--border);border-bottom-width:2px;
-border-radius:4px;background:var(--surface2);color:var(--text-highlight);white-space:nowrap}
-.scroller{overflow-x:auto;padding-bottom:6px}
+.page{margin:0 auto;padding:1.5rem max(1rem,3vw) 3rem}
+h1{font:400 clamp(1.625rem,3vw,2.5rem)/1.15 var(--f-kh);margin:.5rem 0 .375rem;text-wrap:balance}
+h2{font:400 1.375rem/1.2 var(--f-kh);margin:2.5rem 0 .75rem;color:var(--text-highlight)}
+.lede{max-width:70ch;color:var(--text-muted);margin:0 0 1.25rem}
+kbd{font:600 .75rem/1 var(--f-kh);padding:.1875rem .375rem;border:.0625rem solid var(--border);border-bottom-width:.125rem;
+border-radius:.25rem;background:var(--surface2);color:var(--text-highlight);white-space:nowrap}
+.scroller{overflow-x:auto;padding-bottom:.375rem}
+[data-display] body{display:grid;place-content:center;min-height:100dvh;overflow:hidden}
+[data-display] .site,[data-display] main>:not(.scroller){display:none}
+[data-display] main{display:contents}
+[data-display] .scroller{padding:0}
+[data-display] :is(.stage,.screen){width:min(100vw,calc(100dvh * 16 / 9));min-width:0;margin:auto}
+.kh-mouse-glove{display:none;position:fixed;inset:0 auto auto 0;width:2.75rem;aspect-ratio:1;
+pointer-events:none;z-index:100;transform:translate(-95%,-45%)}
+.kh-mouse,.kh-mouse *{cursor:none!important}
+.kh-mouse .kh-mouse-glove{display:block}
+
 button{font:inherit}
-.btn{padding:9px 14px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface2);
+code,kbd,pre,input,select{font-family:inherit}
+.btn{padding:.5625rem .875rem;border-radius:var(--r);border:.0625rem solid var(--border);background:var(--surface2);
 color:var(--text-primary);cursor:pointer;transition:transform var(--fast) var(--ease),border-color var(--fast),background var(--fast)}
 .btn:hover{border-color:var(--accent-info);background:var(--surface3)}
-.btn:active{transform:translateY(1px) scale(.98)}
+.btn:active{transform:translateY(.0625rem) scale(.98)}
 .btn[aria-pressed="true"]{border-color:var(--accent-gold);color:var(--text-highlight)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:1ms!important;
 animation-iteration-count:1!important;transition-property:opacity,color,background-color,border-color,fill,stroke!important}}
@@ -150,9 +205,11 @@ html.away *,html.away *::before,html.away *::after{animation-play-state:paused!i
 
 def page(p: dict[str, str], name: str, title: str, body: str, css: str = "", script: str = "") -> str:
     tokens = "".join(f"--{kebab(k)}:{v};" for k, v in p.items() if not k.startswith("font"))
-    faces = "".join(
-        f'@font-face{{font-family:"{p[k]}";src:local("{p[k]}"),url("{FONT_DIR}/{p[k]}.woff2") format("woff2");font-display:swap}}'
-        for k in ("fontMenu", "fontTitle", "fontData")
+    clock_face = p["fontData"]
+    faces = (
+        f'@font-face{{font-family:"Kingdom Hearts Display";src:local("{clock_face}"),'
+        f'url("{FONT_DIR}/{clock_face}.woff2") format("woff2");font-weight:100 900;font-display:swap;'
+        'unicode-range:U+0000-2FFF}'
     )
     base = BASE_CSS.replace("__TOKENS__", tokens).replace("__FACES__", faces)
     for key, value in p.items():
@@ -160,281 +217,413 @@ def page(p: dict[str, str], name: str, title: str, body: str, css: str = "", scr
     links = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if href == name else ""}>{label}</a>' for href, label in PAGES
     )
+    assets = WALLPAPER_JS.replace("__BASE__", REPO_WALLPAPER_BASE) + (
+        ICON_JS.replace("__ICON_BASE__", REPO_ICON_BASE).replace("__GLOVE_URL__", MENU_GLOVE)
+    )
     return (
-        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<!doctype html><html lang="ja"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>{title}</title><style>{base}{WALLPAPER_CSS.replace('__WP__', REPO_WALLPAPER_BASE + quote(DEFAULT_WALLPAPER))}{css}</style></head><body>"
-        f'{glove_symbol(p)}<header class="site"><b>NixOS · Niri · Kingdom Hearts</b><nav aria-label="Mockups">{links}</nav></header>'
-        f"{body}<script>document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('away',document.hidden));{WALLPAPER_JS.replace('__BASE__', REPO_WALLPAPER_BASE)}{script}</script></body></html>\n"
+        f'{glove_symbol(p)}<header class="site"><b>NixOS · Kingdom Hearts</b><nav aria-label="試作一覧">{links}</nav></header>'
+        f"{body}<script>document.documentElement.toggleAttribute('data-display',new URLSearchParams(location.search).has('display'));document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('away',document.hidden));{assets}{script}</script></body></html>\n"
     )
 
 
 INDEX_CSS = """
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.card{display:block;padding:18px;border:1px solid var(--border);border-radius:calc(var(--r) * 2);background:var(--surface1);
-text-decoration:none;color:inherit;transition:transform var(--base) var(--ease),border-color var(--base)}
-a.card:hover{transform:translateY(-2px);border-color:var(--accent-info)}
-.card h3{font:400 18px/1.2 var(--f-menu);letter-spacing:.08em;margin:12px 0 4px;color:var(--text-highlight)}
-.card p{margin:0;color:var(--text-muted);font-size:14px}
-.mini{position:relative;height:120px;border-radius:var(--r);overflow:hidden}
-.mini.light{background:var(--light-canvas)}
-.mini.light i{position:absolute;left:12%;right:10%;height:16px;border-bottom:1px solid var(--light-rule)}
-.mini.light i:nth-child(1){top:28px}.mini.light i:nth-child(2){top:52px}.mini.light i:nth-child(3){top:76px}
-.mini.light b{position:absolute;left:12%;width:70%;top:28px;height:16px;transform-origin:left;
-background:linear-gradient(90deg,var(--light-select-bar-start),var(--light-select-bar-mid) 60%,transparent);
-animation:sel 3.2s var(--ease) infinite}
-.mini.light u{position:absolute;left:calc(12% - 12px);top:33px;width:7px;height:7px;border-radius:50%;
-background:var(--light-cursor-glow);box-shadow:0 0 10px var(--light-cursor-glow);animation:selDot 3.2s var(--ease) infinite}
-@keyframes sel{0%,22%{top:28px;transform:scaleX(1)}30%{transform:scaleX(.2)}38%,55%{top:52px;transform:scaleX(1)}
-63%{transform:scaleX(.2)}71%,90%{top:76px;transform:scaleX(1)}100%{top:28px}}
-@keyframes selDot{0%,22%{top:33px}38%,55%{top:57px}71%,90%{top:81px}100%{top:33px}}
-.mini.dark{background:radial-gradient(120% 90% at 50% 0%,#1d4f86,var(--surface0) 70%)}
-.mini.dark svg{position:absolute;right:10px;bottom:6px;width:72%}
-.hp{animation:hp 3.6s var(--ease) infinite}.trail{animation:trail 3.6s var(--ease) infinite}
-@keyframes hp{0%,20%{stroke-dasharray:80 100}28%,80%{stroke-dasharray:52 100}100%{stroke-dasharray:80 100}}
-@keyframes trail{0%,34%{stroke-dasharray:80 100}52%,80%{stroke-dasharray:52 100}100%{stroke-dasharray:80 100}}
-.mini.curve{background:var(--surface2)}
-.mini.curve span{position:absolute;left:8%;bottom:16px;width:12px;height:12px;border-radius:50%;background:var(--accent-gold);
-animation:ease 2.8s var(--ease) infinite}
-@keyframes ease{0%,15%{left:8%}55%,100%{left:86%}}
-.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.sw{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface1);font-size:13px}
-.sw i{width:28px;height:28px;border-radius:var(--r);border:1px solid #ffffff22;flex:none}
-.sw code{display:block;color:var(--text-muted);font:12px var(--f-mono)}
-table{border-collapse:collapse;width:100%;max-width:980px;font-size:14px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.overview{position:relative;isolation:isolate;min-height:min(54rem,79svh);display:grid;align-content:center;
+padding:clamp(1.25rem,5vw,4.5rem);border-block:.0625rem solid var(--border);background:var(--surface0)}
+.overview .kh-wallpaper{z-index:-1}
+.overview .kh-wallpaper::after{background:linear-gradient(90deg,var(--surface0) 10%,color-mix(in srgb,var(--surface0) 83%,transparent) 40%,transparent 82%)}
+.overview h1{margin:0 0 1.75rem}
+.views{display:grid;inline-size:min(100%,26rem);border-block-start:.0625rem solid var(--border)}
+.views a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;
+min-block-size:3.25rem;padding:.625rem 1rem;color:var(--text-primary);border-block-end:.0625rem solid var(--border);
+background:color-mix(in srgb,var(--surface0) 80%,transparent);text-decoration:none;
+transition:background var(--fast) var(--ease),color var(--fast)}
+.views a:is(:hover,:focus-visible){background:var(--surface3);color:var(--text-highlight)}
+.views a:focus-visible{outline-offset:-.125rem}
+.views b{font:600 1.125rem/1.3 var(--f-kh)}
+.views small{color:var(--text-primary);font:400 .875rem/1.3 var(--f-kh);text-align:right}
+.review-notes{margin-block-start:1.5rem}
+.review-notes summary{width:fit-content;padding:.5rem 0;color:var(--text-primary);cursor:pointer}
+@media(max-width:39.375rem){.site{align-items:flex-start;flex-direction:column;gap:.625rem}.site nav{margin-left:0}
+.overview{min-height:35rem}.overview .kh-wallpaper{background-position:68% center}
+.overview .kh-wallpaper::after{background:color-mix(in srgb,var(--surface0) 76%,transparent)}}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.625rem,1fr));gap:.625rem}
+.sw{display:flex;gap:.625rem;align-items:center;padding:.5rem;border:.0625rem solid var(--border);border-radius:var(--r);background:var(--surface1);font-size:.8125rem}
+.sw i{width:1.75rem;height:1.75rem;border-radius:var(--r);border:.0625rem solid #ffffff22;flex:none}
+.sw code{display:block;color:var(--text-muted);font:.75rem var(--f-kh)}
+table{border-collapse:collapse;width:100%;max-width:61.25rem;font-size:.875rem}
+th,td{text-align:left;padding:.5rem .625rem;border-bottom:.0625rem solid var(--border);vertical-align:top}
 th{color:var(--text-muted);font-weight:500}
 """
 
 
 def render_index(p: dict[str, str]) -> str:
+    startup_links = "".join(
+        f'<a href="system-a-title.html#{scene}"><b>{label}</b><small>{tool}</small></a>'
+        for scene, label, tool in SCENES
+    )
     swatches = "".join(
         f'<div class="sw"><i style="background:{v}"></i><span>{k}<code>{v}</code></span></div>'
         for k, v in p.items() if v.startswith("#")
     )
     motion = [
-        ("Command cursor", "Selection slab and glove glide to the next command", "140 ms", "Colour change only"),
-        ("Gauge change", "HP drains at once; the damage segment follows after 450 ms", "200 ms + 600 ms", "Value changes without travel"),
-        ("Panel entry", "Each surface enters from the edge it belongs to and leaves faster", "220 ms in, 140 ms out", "Fade only"),
-        ("World travel", "Workspaces move vertically, as Niri stacks them", "420 ms", "Instant switch"),
-        ("Drive Form", "Screen edge washes in the form colour once", "600 ms", "Status label takes the form colour"),
-        ("Ambient", "Light motes rise behind the windows in the Cinematic profile only", "14 to 24 s loops, paused when hidden", "Off"),
+        ("指令選択", "選択帯と手袋が次の項目へ移動", "140 ms", "色のみ変更"),
+        ("残量変化", "HP が即時変化し、450 ms 後に減少帯が追従", "200 ms + 600 ms", "数値のみ変更"),
+        ("画面切替", "担当する画面端から表示。終了は短く", "表示220 ms・終了140 ms", "明滅のみ"),
+        ("領域移動", "作業領域を上下に移動", "420 ms", "即時切替"),
+        ("作業形態", "画面端を形態色で一度照らす", "600 ms", "状態表示の色のみ変更"),
+        ("背景演出", "演出設定で光粒を表示。非表示時は停止", "14–24秒", "無効"),
     ]
     rows = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{d}</td></tr>" for a, b, c, d in motion)
-    hud = (
-        '<svg viewBox="0 0 220 70" aria-hidden="true"><path d="M 190 8 A 30 30 0 0 0 166 54 L 10 54" fill="none" '
-        'stroke="#ffffff1a" stroke-width="9" stroke-linecap="round" pathLength="100"/>'
-        f'<path class="trail" d="M 190 8 A 30 30 0 0 0 166 54 L 10 54" fill="none" stroke="{p["stateDanger"]}" '
-        'stroke-width="9" stroke-linecap="round" pathLength="100"/>'
-        f'<path class="hp" d="M 190 8 A 30 30 0 0 0 166 54 L 10 54" fill="none" stroke="{p["gaugeHpEmerald"]}" '
-        'stroke-width="9" stroke-linecap="round" pathLength="100"/>'
-        f'<circle cx="190" cy="38" r="22" fill="{p["surface2"]}" stroke="#c9d2e3" stroke-width="3"/></svg>'
-    )
     body = (
-        '<main class="page"><h1>Kingdom Hearts desktop for NixOS and Niri</h1>'
-        '<p class="lede">Design mockups for review. Each surface is keyboard driven and moves only to explain a change. '
-        'Colours, radius and type come from <code>theme/kingdom-hearts/palette.nix</code>.</p>'
-        '<div class="cards">'
-        '<a class="card" href="system-a-title.html"><div class="mini light" aria-hidden="true"><i></i><i></i><i></i><b></b><u></u></div>'
-        "<h3>Title screens</h3><p>Limine, Plymouth, the greeter and the browser start page in the light title-screen system.</p></a>"
-        f'<a class="card" href="system-b-desktop.html"><div class="mini dark" aria-hidden="true">{hud}</div>'
-        "<h3>Desktop</h3><p>Niri columns, Command Menu, gauges, Situation Command, World Map, Drive Forms and the Pause Menu.</p></a>"
-        '<div class="card"><div class="mini curve" aria-hidden="true"><span></span></div>'
-        "<h3>Motion</h3><p>Exponential ease-out for arrivals. Exits run faster than entries. Reduced motion keeps colour and state.</p></div>"
-        "</div>"
-        f"<h2>Motion rules</h2><div class=\"scroller\"><table><thead><tr><th>Change</th><th>What moves</th><th>Duration</th>"
-        f"<th>Reduced motion</th></tr></thead><tbody>{rows}</tbody></table></div>"
-        f'<h2>Palette tokens</h2><div class="swatches">{swatches}</div>'
-        "<h2>References</h2><ul class=\"lede\"><li>Kingdom Hearts title screens and the Re:Collection pack under "
-        "<code>&lt;primary_worktree&gt;/kingdom-hearts/</code> set the identity.</li>"
-        "<li>Hyper Aero (GPL-3.0, visual reference only) sets the resting desktop: glass edge surfaces and an open centre.</li>"
-        "<li>ProjectNier (MIT) sets the Pause Menu hierarchy: tabs, actions, a description and a work area.</li></ul></main>"
+        '<main class="page"><section class="overview">'
+        f'{WALLPAPER_LAYER}<h1>試作一覧</h1><nav class="views" aria-label="画面を選択">'
+        f'{startup_links}<a href="system-b-desktop.html"><b>待機画面</b></a>'
+        '<a href="system-b-desktop.html#working"><b>作業環境</b></a>'
+        '<a href="system-b-desktop.html#pause"><b>一時停止</b></a>'
+        '</nav></section>'
+        '<details class="review-notes"><summary>画面仕様・配色・参照資料</summary>'
+        f"<h2>画面演出</h2><div class=\"scroller\"><table><thead><tr><th>操作</th><th>変化</th><th>時間</th>"
+        f"<th>動作軽減</th></tr></thead><tbody>{rows}</tbody></table></div>"
+        f'<h2>配色</h2><div class="swatches">{swatches}</div>'
+        '<h2>参照資料</h2><ul class="lede"><li><code>kingdom-hearts/</code> の起動画面と Re:Collection。</li>'
+        '<li>Hyper Aero の周辺配置と ProjectNier の項目・操作・結果の構成。</li>'
+        '<li>space_dots Golden Era の曲面・粒子・透過。</li></ul></details></main>'
     )
-    return page(p, "index.html", "Mockups", body, INDEX_CSS)
+    return page(p, "index.html", "試作一覧", body, INDEX_CSS)
 
 
 def render_system_b(p: dict[str, str]) -> str:
     body, css, script = kh_desktop_mockup.render(p)
     sky = '<div class="sky" aria-hidden="true">'
     assert body.count(sky) == 1
-    body = body.replace(sky, WALLPAPER_LAYER + sky).replace('<div class="scroller">', wallpaper_picker() + '<div class="scroller">', 1)
-    css += ".stage .kh-wallpaper::after{background:linear-gradient(180deg,#081329cc 0%,#0d2a5299 50%,#08172de6 100%)}"
-    return page(p, "system-b-desktop.html", "Desktop mockup", body, css, script)
+    body = body.replace(sky, WALLPAPER_LAYER + sky).replace(
+        '<div class="scroller">', wallpaper_picker() + '<div class="scroller">', 1
+    )
+    css += ".stage .kh-wallpaper{background-position:center;background-size:cover;background-repeat:no-repeat}"
+    css += ".stage .kh-wallpaper::after{background:linear-gradient(180deg,#08132966 0%,#0d2a5226 50%,#08172d80 100%)}"
+    return page(p, "system-b-desktop.html", "作業環境", body, css, script)
 
 
 TITLE_CSS = """
-.tpage{max-width:1680px;margin:0 auto;padding:16px max(16px,2vw) 40px}
-.seg{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--border);border-radius:calc(var(--r) * 2);background:var(--surface1);margin-bottom:14px}
-.seg button{all:unset;cursor:pointer;padding:8px 14px;border-radius:var(--r);font:500 14px var(--f-ui);color:var(--text-muted);transition:background var(--fast),color var(--fast)}
+.tpage{margin:0 auto;padding:1rem max(1rem,2vw) 2.5rem}
+.seg{display:inline-flex;gap:.25rem;padding:.25rem;border:.0625rem solid var(--border);border-radius:calc(var(--r) * 2);background:var(--surface1);margin-bottom:.875rem}
+.seg button{all:unset;cursor:pointer;padding:.5rem .875rem;border-radius:var(--r);font:500 .875rem var(--f-kh);color:var(--text-muted);transition:background var(--fast),color var(--fast)}
+.seg button:focus-visible{outline:.125rem solid var(--accent-info);outline-offset:.125rem}
 .seg button[aria-selected="true"]{background:var(--surface3);color:var(--text-highlight)}
-.screen{position:relative;container-type:inline-size;aspect-ratio:16/9;min-width:960px;overflow:hidden;border-radius:10px;
-border:1px solid var(--light-rule);background:var(--light-canvas);color:var(--light-text-active);isolation:isolate}
+.screen{position:relative;container-type:inline-size;aspect-ratio:16/9;min-width:60rem;overflow:hidden;border-radius:.625rem;
+border:.0625rem solid var(--light-rule);background:var(--light-canvas);color:var(--light-text-active);isolation:isolate}
+.screen:focus-visible{outline-offset:-.1875rem}
 .scene{position:absolute;inset:0;opacity:0;transform:translateY(1cqw);pointer-events:none;transition:opacity var(--slow) var(--ease),transform var(--slow) var(--ease)}
 .scene.on{opacity:1;transform:none;pointer-events:auto}
-.wm{position:absolute;color:var(--light-watermark);pointer-events:none}
-.wm svg{width:100%;height:100%}
-.logo{position:absolute;left:8cqw;top:7cqw;font:400 6cqw/1 var(--f-title);letter-spacing:.06em;color:#9aa3b2;
-background:linear-gradient(180deg,#ffffff,#c9d2e3 45%,#6d7ea8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-filter:drop-shadow(.15cqw .2cqw 0 #18192333)}
-.logo small{display:block;font:400 1.1cqw var(--f-menu);letter-spacing:.5em;-webkit-text-fill-color:#6d7ea8;margin-top:1cqw}
-.menu{position:absolute;left:20cqw;top:26cqw;width:46cqw;margin:0;padding:0;list-style:none}
-.menu li{position:relative;z-index:1;height:3cqw;padding-left:1.4cqw;display:flex;align-items:center;justify-content:space-between;
-font:400 1.45cqw/1 var(--f-menu);letter-spacing:.08em;border-bottom:1px solid var(--light-rule);color:var(--light-text-active)}
-.menu li small{font:500 .8cqw var(--f-mono);letter-spacing:0;color:var(--light-text-muted);padding-right:1cqw}
-.menu .bar{position:absolute;z-index:0;left:0;top:0;width:100%;height:3cqw;transform-origin:left;
-background:linear-gradient(90deg,var(--light-select-bar-start),var(--light-select-bar-mid) 55%,transparent);
-transition:transform var(--fast) var(--ease)}
-.menu .bar.sweep{animation:sweep var(--base) var(--ease)}
-@keyframes sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-.menu .dot{position:absolute;z-index:2;left:-.4cqw;top:1cqw;width:1cqw;height:1cqw;border-radius:50%;background:var(--light-cursor-glow);
-box-shadow:0 0 .8cqw .2cqw var(--light-cursor-glow);transition:transform var(--fast) var(--ease);animation:glow 2.8s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 1.4cqw .5cqw var(--light-cursor-glow)}}
-.desc{position:absolute;left:12cqw;right:12cqw;bottom:3cqw;height:3cqw;display:flex;align-items:center;justify-content:center;
-font:400 1.1cqw var(--f-menu);letter-spacing:.04em;color:var(--light-text-active);
-background:linear-gradient(90deg,transparent,var(--light-desc-strip) 18%,var(--light-desc-strip) 82%,transparent)}
-.desc span{transition:opacity var(--fast)}.desc.swap span{opacity:0}
-.timer{position:absolute;left:20cqw;top:43cqw;width:46cqw;font:500 .9cqw var(--f-mono);color:var(--light-text-muted)}
-.timer i{display:block;height:2px;margin-top:.5cqw;background:var(--light-select-bar-start);transform-origin:left;transition:transform 1s linear}
-.plym{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:2cqw}
-.plym svg{width:11cqw;height:13cqw;color:var(--light-select-bar-start)}
-.crest-heart{stroke-dasharray:100;stroke-dashoffset:var(--off,100);transition:stroke-dashoffset 300ms linear}
-.plym p{margin:0;font:400 1.1cqw var(--f-menu);letter-spacing:.2em;color:var(--light-text-muted);min-height:1.6cqw;transition:opacity var(--fast)}
-.plym .prog{width:24cqw;height:.25cqw;background:var(--light-rule);overflow:hidden}
-.plym .prog i{display:block;height:100%;background:var(--light-select-bar-start);transform-origin:left;transform:scaleX(var(--p,0));transition:transform 300ms linear}
-.dev{position:absolute;left:3cqw;top:31cqw;font:400 1.5cqw var(--f-menu);letter-spacing:.6em;color:#9aa3b2;border-bottom:.15cqw solid #9aa3b2;padding:0 2cqw .4cqw 0}
-.kh1{position:absolute;left:3cqw;top:38cqw;width:52cqw;margin:0;padding:0;list-style:none}
-.kh1 li{position:relative;height:4.2cqw;display:flex;align-items:center;padding-left:5cqw;font:600 1.8cqw var(--f-menu);letter-spacing:.9em;color:#c0c6d0;transition:color var(--fast)}
-.kh1 li.on{color:var(--light-text-active)}
-.kh1 .rail{position:absolute;left:3.6cqw;right:0;top:3.1cqw;height:.9cqw;background:linear-gradient(90deg,#c0c6d0,#e4e9f2 70%,transparent);transition:transform var(--fast) var(--ease)}
-.kh1 .sq{position:absolute;left:1cqw;top:.6cqw;width:2.6cqw;height:2.6cqw;border:.45cqw solid var(--light-cursor-bevel);
-background:radial-gradient(circle,#ffd27a,var(--light-cursor-glow) 60%,#d97f12);transition:transform var(--fast) var(--ease)}
-.pw{position:absolute;left:30cqw;top:39.4cqw;display:flex;gap:.6cqw;align-items:center;font:500 1cqw var(--f-mono);color:var(--light-text-muted)}
-.pw i{width:.8cqw;height:.8cqw;border-radius:50%;background:var(--light-text-active);animation:pop var(--base) var(--ease)}
-@keyframes pop{from{transform:scale(0)}}
-.whiteout{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity var(--slow)}
-.whiteout.on{opacity:1}
-.search{position:absolute;left:20cqw;top:20cqw;width:46cqw;padding:1cqw 1.4cqw;border:1px solid var(--light-rule);border-radius:2cqw;
-font:400 1.2cqw var(--f-ui);color:var(--light-text-muted);background:#fff;box-shadow:0 .4cqw 1.4cqw #18192314}
-.search b{color:var(--light-text-active);font-weight:500}
-.caret{display:inline-block;width:2px;height:1.2cqw;background:var(--light-text-active);vertical-align:middle;animation:caret 1.1s steps(1) infinite}
-@keyframes caret{50%{opacity:0}}
-.hint{margin-top:12px;color:var(--text-muted);font-size:14px}
-@media (prefers-reduced-motion: reduce){.menu .dot,.caret{animation:none}}
+.scene [hidden]{display:none}
+.scene-title{margin:0;font:600 clamp(1.8125rem,4cqw,3.5rem)/1.18 var(--f-kh);color:var(--light-text-active)}
+.boot-pane,.login-pane{position:absolute;left:7cqw;top:9cqw;width:47cqw}
+.boot-entries{list-style:none;margin:2cqw 0 0;padding:0;border-top:.0625rem solid var(--light-rule)}
+.boot-entries button{position:relative;display:flex;gap:1.1cqw;align-items:center;justify-content:space-between;width:100%;
+min-height:2.875rem;padding:.7cqw 1.5cqw .7cqw 2.8cqw;border:0;border-bottom:.0625rem solid var(--light-rule);
+background:transparent;color:var(--light-text-active);font:600 max(1rem,1.4cqw) var(--f-kh);text-align:left;cursor:pointer}
+.boot-entries button[aria-current]{background:linear-gradient(90deg,var(--light-select-bar-start),var(--light-select-bar-mid) 56%,transparent)}
+.boot-entries button[aria-current]::before,.login-account::before{content:"";position:absolute;left:.75cqw;width:max(.5625rem,.85cqw);aspect-ratio:1;
+background:var(--light-cursor-glow);border:.125rem solid var(--light-cursor-bevel)}
+.boot-entries small{font:500 max(.8125rem,1cqw) var(--f-kh);color:var(--border)}
+.boot-info{padding:1.1cqw 1.5cqw;background:var(--light-desc-strip);margin:1.2cqw 0 0;color:var(--light-text-active)}
+.boot-info p{margin:0}.boot-info p+p{margin-top:.4cqw;color:var(--border)}
+#timer{font:600 max(.875rem,1.1cqw) var(--f-kh);font-variant-numeric:tabular-nums}
+.plym{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1.4cqw;
+background:color-mix(in srgb,var(--light-canvas) 94%,transparent);text-align:center}
+.plym svg{width:5cqw;height:5cqw;color:var(--border)}
+.plym progress{appearance:none;width:28cqw;height:.65cqw;min-height:.5rem;border:.0625rem solid var(--border);background:var(--light-rule)}
+.plym progress::-webkit-progress-bar{background:var(--light-rule)}
+.plym progress::-webkit-progress-value{background:var(--accent-info)}
+.plym progress::-moz-progress-bar{background:var(--accent-info)}
+.plym p{margin:0;color:var(--border);font:500 max(.9375rem,1.1cqw) var(--f-kh)}
+.scene .console{position:absolute;inset:0;z-index:2;padding:6cqw;background:var(--surface0);color:var(--text-primary)}
+.console h2{margin:0 0 2cqw;color:var(--text-primary)}
+.console pre{margin:0 0 2cqw;font:500 max(.9375rem,1.25cqw)/1.7 var(--f-kh);white-space:pre-wrap}
+.console p{color:var(--text-muted)}
+.login-pane{width:37cqw;top:10cqw}
+.login-account{position:relative;display:flex;align-items:center;gap:1cqw;margin:2.4cqw 0 1.5cqw;
+padding:.8cqw 1.25cqw .8cqw 2.8cqw;background:var(--light-desc-strip);min-height:2.5rem}
+.login-account svg,.browser-page a svg{width:max(1rem,1.25cqw);height:auto;flex:none}
+.login-pane label,.lock-pane label{display:block;margin-bottom:.45cqw;font-weight:600}
+.login-pane input,.lock-pane input{min-width:0;flex:1;padding:.6cqw 1cqw;font:inherit;border:.0625rem solid var(--border);border-radius:var(--r);
+background:var(--light-canvas);color:var(--light-text-active);color-scheme:light}
+.login-actions{display:flex;gap:.8cqw;align-items:stretch}
+.login-actions button,.login-power button{min-height:2.5625rem;padding:.55cqw 1.1cqw;font:600 max(.875rem,1.13cqw) var(--f-kh);cursor:pointer;
+border:.0625rem solid var(--border);border-radius:var(--r);color:var(--light-text-active);background:var(--light-select-bar-mid)}
+.login-pane :focus-visible,.boot-pane :focus-visible{outline-color:var(--border)}
+#loginStatus{min-height:3.3em;margin:1.3cqw 0 0;color:var(--border)}
+#loginStatus[data-error]{color:var(--light-text-active);font-weight:600}
+.login-power{position:absolute;inset-inline-start:7cqw;bottom:5cqw;display:flex;gap:.8cqw}
+.login-power button{background:var(--light-canvas)}
+.lock-pane{position:absolute;inset:0;display:grid;justify-content:center;align-content:center;justify-items:center;gap:1.5cqw;
+color:var(--text-primary);background:linear-gradient(90deg,color-mix(in srgb,var(--surface0) 65%,transparent),
+color-mix(in srgb,var(--surface0) 33%,transparent))}
+.screen:has([data-scene="lock"].on){background:var(--surface0);border-color:var(--border)}
+.screen:has([data-scene="lock"].on) .kh-wallpaper::after{display:none}
+.lock-pane .scene-title{color:inherit;font:500 clamp(1.75rem,3.6cqw,3.125rem)/1.15 var(--f-kh)}
+.lock-ring{display:grid;place-items:center;width:8cqw;aspect-ratio:1;border:.125rem solid var(--accent-gold);border-radius:50%;
+background:var(--surface0)}
+.lock-ring svg{width:4cqw;height:4cqw}
+.lock-pane form{width:min(30cqw,25.625rem);padding:1.1cqw;background:var(--surface0);border:.0625rem solid var(--border);border-radius:var(--r)}
+.lock-pane form p{min-height:2.8em;margin:.65cqw 0 0}
+.lock-pane form p[data-error]{color:var(--text-highlight)}
+.lock-pane time{position:absolute;left:4cqw;bottom:3cqw;font:400 2.7cqw/1 var(--f-kh);color:var(--text-highlight)}
+.browser-chrome{display:flex;align-items:center;gap:2cqw;padding:0 2cqw;height:4cqw;color:var(--text-primary);background:var(--surface1);
+font:500 max(.875rem,1.1cqw) var(--f-kh);border-bottom:.0625rem solid var(--border)}
+.browser-chrome span{background:var(--surface3);padding:.55cqw 1.4cqw;border-bottom:.125rem solid var(--accent-info)}
+.browser-page{position:absolute;left:7cqw;top:12cqw;width:43cqw}
+.browser-page h2{margin:0 0 1.9cqw;font-size:3.6cqw;color:var(--light-text-active)}
+.browser-page label{display:block;margin-bottom:.4cqw;font:600 max(.875rem,1cqw) var(--f-kh)}
+.browser-page input{width:100%;min-height:2.5rem;padding:.8cqw 1.1cqw;border:.0625rem solid var(--border);border-radius:var(--r);
+background:var(--light-canvas);color:var(--light-text-active);font:400 max(.9375rem,1.25cqw) var(--f-kh);color-scheme:light}
+.browser-page ul{margin:1.4cqw 0 0;padding:0;list-style:none;border-top:.0625rem solid var(--light-rule)}
+.browser-page a{display:grid;grid-template-columns:auto 1fr auto;gap:1cqw;align-items:center;min-height:2.375rem;padding:.5cqw 1.1cqw;
+border-bottom:.0625rem solid var(--light-rule);color:var(--light-text-active);text-decoration:none;font:600 max(.9375rem,1.2cqw) var(--f-kh);
+transition:background var(--fast)}
+.browser-page a[aria-current]{background:linear-gradient(90deg,var(--light-select-bar-start),var(--light-desc-strip) 85%)}
+.browser-page a:not([aria-current]):hover{background:var(--light-desc-strip)}
+.browser-page a:focus-visible,.browser-page input:focus-visible{outline-color:var(--border)}
+.browser-page a small,#startDesc{font:500 max(.8125rem,1cqw) var(--f-kh);color:var(--border)}
+.hint{margin-top:.75rem;color:var(--text-muted);font-size:.875rem}
 """
 
 SCENES = [
-    ("boot", "Boot", "Limine"),
-    ("splash", "Splash", "Plymouth"),
-    ("login", "Sign in", "Greeter"),
-    ("start", "Start page", "Browser"),
+    ("boot", "起動", "Limine"),
+    ("splash", "読込", "Plymouth"),
+    ("login", "認証", "SDDM"),
+    ("start", "閲覧", "LibreWolf"),
+    ("lock", "施錠", "swaylock"),
 ]
 
 BOOT_ENTRIES = [
-    ("NixOS", "current", "Start the current desktop configuration."),
-    ("Previous configuration", "rollback", "Start the previous desktop configuration."),
-    ("Recovery", "no theme", "Plain text console, no Plymouth, no greeter."),
-    ("Firmware setup", "UEFI", "Restart into the firmware settings."),
+    ("NixOS", "現行", "現行の構成を起動。"),
+    ("以前の構成", "前回", "現行の構成に問題があれば、以前の構成を起動。"),
+    ("復旧", "端末", "起動画面と認証を省略し、端末で起動。"),
 ]
 
 START_ENTRIES = [
-    ("Journal", "library", "Search the offline engineering library."),
-    ("Electronics guide", "27 chapters", "Circuits, signals, RF and robotics with live figures."),
-    ("NixOS options", "offline", "Search NixOS and Home Manager options without a network."),
-    ("Wayland notes", "notes", "Layer shell, session lock and Niri IPC."),
+    ("技術資料", "目録", "保存済みの技術資料を閲覧。", "index.html"),
+    ("電子工学", "回路", "回路・信号・無線・機構の資料。", "electronics/00-contents.html"),
+    ("NixOS 構成", "設定", "NixOS と Home Manager の項目を確認。", "nixos-reference/index.html"),
+    ("Wayland 解説", "画面", "画面層と施錠の仕組みを確認。", "wayland-desktop-reference/index.html"),
 ]
 
 LOG_LINES = [
-    "Mounting /nix", "Starting systemd-networkd", "Starting iwd", "Starting BlueZ",
-    "Starting PipeWire", "Reached graphical target",
+    "/nix を接続", "systemd-networkd 起動", "iwd 起動", "BlueZ 起動",
+    "PipeWire 起動", "画面準備完了",
 ]
 
 TITLE_JS = """
 const D=__DATA__,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const scr=$('#screen'),S={scene:0,boot:0,start:0,login:0,pw:0,left:5,timer:null};
-function show(i){S.scene=i;$$('.scene').forEach((s,j)=>s.classList.toggle('on',j===i));$$('.seg button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
-clearInterval(S.timer);if(D.scenes[i][0]==='boot')bootTimer();if(D.scenes[i][0]==='splash')splash();if(D.scenes[i][0]==='login')paintLogin();if(D.scenes[i][0]==='start')paintMenu('start');}
-function desc(id,t){const d=$('#'+id+'Desc');d.classList.add('swap');setTimeout(()=>{d.firstChild.textContent=t;d.classList.remove('swap')},110)}
-function paintMenu(id){const m=$('#'+id+'Menu'),li=m.querySelectorAll('li')[S[id]],bar=m.querySelector('.bar'),dot=m.querySelector('.dot');
-bar.style.transform=`translateY(${li.offsetTop}px)`;bar.classList.remove('sweep');void bar.offsetWidth;bar.classList.add('sweep');
-dot.style.transform=`translateY(${li.offsetTop}px)`;desc(id+'',D[id][S[id]][2])}
-function bootTimer(){S.left=5;paintMenu('boot');tick();S.timer=setInterval(tick,1000)}
-function tick(){$('#timer b').textContent=S.left;$('#timer i').style.transform=`scaleX(${S.left/5})`;
-if(S.left<=0){clearInterval(S.timer);show(1)}S.left--}
-function stopTimer(){clearInterval(S.timer);$('#timer').innerHTML='Timeout stopped. Enter boots the selected entry.<i style="transform:scaleX(0)"></i>'}
-async function splash(){const lines=D.log;const h=$('.crest-heart'),p=$('#prog'),t=$('#plymText');
-for(let k=0;k<=lines.length;k++){if(S.scene!==1)return;const f=k/lines.length;h.style.setProperty('--off',100-100*f);p.style.setProperty('--p',f);
-t.style.opacity=0;await new Promise(r=>setTimeout(r,140));t.textContent=lines[k]||'Welcome';t.style.opacity=1;await new Promise(r=>setTimeout(r,520))}
-setTimeout(()=>S.scene===1&&show(2),500)}
-function paintLogin(){const items=$$('.kh1 li');items.forEach((l,i)=>l.classList.toggle('on',i===S.login));
-const y=items[S.login].offsetTop;$('.kh1 .rail').style.transform=`translateY(${y}px)`;$('.kh1 .sq').style.transform=`translateY(${y}px)`}
-const keys={boot:{ArrowDown:()=>{stopTimer();S.boot=(S.boot+1)%4;paintMenu('boot')},ArrowUp:()=>{stopTimer();S.boot=(S.boot+3)%4;paintMenu('boot')},Enter:()=>show(1)},
-splash:{Escape:()=>show(2)},
-login:{ArrowDown:()=>{S.login=(S.login+1)%3;paintLogin()},ArrowUp:()=>{S.login=(S.login+2)%3;paintLogin()},
-Backspace:()=>{const p=$('#pw');p.lastElementChild&&p.lastElementChild.tagName==='I'&&p.lastElementChild.remove()},
-Enter:()=>{const w=$('#whiteout');w.classList.add('on');setTimeout(()=>location.href='system-b-desktop.html',500)}},
-start:{ArrowDown:()=>{S.start=(S.start+1)%4;paintMenu('start')},ArrowUp:()=>{S.start=(S.start+3)%4;paintMenu('start')}}};
-scr.addEventListener('keydown',e=>{const id=D.scenes[S.scene][0],f=keys[id][e.key];if(f){e.preventDefault();f()}
-else if(id==='login'&&e.key.length===1){const p=$('#pw');if(p.querySelectorAll('i').length<16)p.insertAdjacentHTML('beforeend','<i></i>')}});
+const scr=$('#screen'),S={scene:0,boot:0,start:0,left:5,timer:null};
+const bootPane=$('#bootPane'),bootRows=$$('#bootMenu button'),recovery=$('#recoveryView');
+const diagnostics=$('#splashDiagnostics'),powerView=$('#powerView'),loginPower=$('.login-power');
+const loginForm=$('#loginForm'),loginPin=$('#loginPin'),lockForm=$('#lockForm'),lockPin=$('#lockPin');
+const startQuery=$('#startQuery'),startRows=$$('#startMenu li');
+function show(i,generation=0){
+clearTimeout(S.timer);
+if(scr.contains(document.activeElement))scr.focus({preventScroll:true});
+S.scene=i;
+$$('.scene').forEach((s,j)=>{
+const active=j===i;
+s.classList.toggle('on',active);
+s.inert=!active;
+s.setAttribute('aria-hidden',String(!active));
+});
+$$('.seg button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+const scene=D.scenes[i][0];
+if(scene==='boot')bootTimer();
+if(scene==='splash'){diagnostics.hidden=true;$('#bootingGeneration').textContent=D.boot[generation][0];splash(0)}
+if(scene==='login'){powerView.hidden=true;loginForm.hidden=false;loginPower.hidden=false;resetAuth(loginForm)}
+if(scene==='start')moveStart();
+if(scene==='lock'){
+resetAuth(lockForm);
+$('#lockTime').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+}
+}
+function paintBoot(){
+for(const [index,button] of bootRows.entries()){
+if(index===S.boot)button.setAttribute('aria-current','true');
+else button.removeAttribute('aria-current');
+}
+$('#bootDesc').textContent=D.boot[S.boot][2];
+}
+function bootTimer(){
+recovery.hidden=true;
+bootPane.hidden=false;
+S.boot=0;S.left=5;paintBoot();tick();
+}
+function tick(){
+if(!S.left){openBoot();return}
+$('#timer').textContent='自動起動まで '+S.left--+' 秒';
+S.timer=setTimeout(tick,1000);
+}
+function stopTimer(){
+clearTimeout(S.timer);
+$('#timer').textContent='自動起動を停止。Enter で決定。';
+}
+function moveBoot(by){
+if(!recovery.hidden)return;
+const fromRow=bootRows.includes(document.activeElement);
+S.boot=(S.boot+by+bootRows.length)%bootRows.length;
+stopTimer();paintBoot();
+if(fromRow)bootRows[S.boot].focus();
+}
+function openBoot(){
+if(!recovery.hidden)return;
+if(S.boot===bootRows.length-1){
+stopTimer();bootPane.hidden=true;recovery.hidden=false;scr.focus();
+}else{show(1,S.boot);scr.focus()}
+}
+function splash(step){
+$('#prog').value=step;
+$('#plymText').textContent=Math.round(100*step/(D.log.length-1))+'% · '+D.log[step];
+$('#bootLog').textContent=D.log.slice(0,step+1).join('\\n');
+S.timer=setTimeout(()=>{if(step===D.log.length-1){show(2);scr.focus()}else splash(step+1)},850);
+}
+function resetAuth(form){
+form.reset();
+const status=form.querySelector('[role=status]');
+status.removeAttribute('data-error');
+status.textContent='試作です。入力して操作を確認できます。';
+}
+for(const form of [loginForm,lockForm])form.addEventListener('submit',event=>{
+event.preventDefault();
+const pin=form.querySelector('input'),status=form.querySelector('[role=status]');
+if(pin.value.trim()){
+form.reset();
+location.href='system-b-desktop.html';
+}else{
+status.setAttribute('data-error','');
+status.textContent='入力してください。';
+pin.value='';pin.focus();
+}
+});
+bootRows.forEach((button,index)=>{
+button.addEventListener('focus',()=>{S.boot=index;stopTimer();paintBoot()});
+button.addEventListener('click',()=>{S.boot=index;openBoot()});
+});
+$$('[data-restart-preview]').forEach(button=>button.addEventListener('click',()=>{show(0);scr.focus()}));
+$('#powerPreview').addEventListener('click',()=>{
+resetAuth(loginForm);loginForm.hidden=true;loginPower.hidden=true;powerView.hidden=false;scr.focus();
+});
+function moveStart(by=0){
+const visible=startRows.filter(row=>!row.hidden);
+S.start=visible.length?(S.start+by+visible.length)%visible.length:0;
+const selected=visible[S.start];
+for(const row of startRows){
+const link=row.firstElementChild;
+if(row===selected)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');
+}
+$('#startDesc').textContent=selected?.dataset.description||'該当資料なし';
+if(by&&startRows.some(row=>row.contains(document.activeElement)))selected?.firstElementChild.focus();
+return selected?.firstElementChild;
+}
+for(const row of startRows)row.firstElementChild.addEventListener('focus',()=>{
+S.start=startRows.filter(item=>!item.hidden).indexOf(row);moveStart();
+});
+function filterStart(){
+const query=startQuery.value.trim().toLowerCase();
+for(const row of startRows)row.hidden=!(row.textContent+' '+row.dataset.description).toLowerCase().includes(query);
+S.start=0;moveStart();
+}
+startQuery.addEventListener('input',filterStart);
+const keys={boot:{ArrowDown:()=>moveBoot(1),ArrowUp:()=>moveBoot(-1),Enter:openBoot,
+Escape:()=>{if(!recovery.hidden){show(0);scr.focus()}stopTimer()}},
+splash:{Escape:()=>{diagnostics.hidden=!diagnostics.hidden}},
+login:{Enter:()=>{if(powerView.hidden)loginPin.focus()},Escape:()=>{if(powerView.hidden){resetAuth(loginForm);scr.focus()}}},
+lock:{Enter:()=>lockPin.focus(),Escape:()=>{resetAuth(lockForm);scr.focus()}},
+start:{ArrowDown:()=>moveStart(1),ArrowUp:()=>moveStart(-1),Enter:()=>moveStart()?.click(),
+Escape:()=>{startQuery.value='';filterStart();scr.focus()}}};
+scr.addEventListener('keydown',e=>{
+const id=D.scenes[S.scene][0];
+if(e.isComposing||e.key==='Enter'&&e.target.closest('a,button,input[type=password]'))return;
+const action=keys[id][e.key];
+if(action){e.preventDefault();action()}
+});
 $$('.seg button').forEach((b,i)=>b.addEventListener('click',()=>{show(i);scr.focus()}));
-scr.addEventListener('click',()=>scr.focus());show(0);scr.focus({preventScroll:true});
+scr.addEventListener('click',e=>{if(!e.target.closest('input,a,label,button'))scr.focus()});
+function showLocation(){
+show(Math.max(0,D.scenes.findIndex(([id])=>location.hash==='#'+id)));
+scr.focus({preventScroll:true});
+}
+window.addEventListener('hashchange',showLocation);
+showLocation();
 """
 
 
-def watermarks() -> str:
-    shapes = [
-        ("6cqw", "6cqw", "70cqw", "8cqw", '<path d="M50 85 C20 60 5 45 5 28 C5 14 16 5 28 5 C38 5 46 11 50 20 C54 11 62 5 72 5 C84 5 95 14 95 28 C95 45 80 60 50 85Z" fill="none" stroke="currentColor" stroke-width="5"/>'),
-        ("9cqw", "7cqw", "84cqw", "30cqw", '<path d="M15 80 L25 30 L40 55 L50 15 L60 55 L75 30 L85 80 Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>'),
-        ("7cqw", "7cqw", "4cqw", "48cqw", '<circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="50" r="16" fill="currentColor"/>'),
-    ]
-    return "".join(
-        f'<div class="wm" style="width:{w};height:{h};left:{x};top:{y}"><svg viewBox="0 0 100 100" aria-hidden="true">{s}</svg></div>'
-        for w, h, x, y, s in shapes
-    )
-
-
-def kh3_menu(menu_id: str, entries: list[tuple[str, str, str]]) -> str:
-    items = "".join(f"<li>{a}<small>{b}</small></li>" for a, b, _ in entries)
-    return (
-        f'<ol class="menu" id="{menu_id}Menu"><div class="bar"></div><i class="dot"></i>{items}</ol>'
-        f'<p class="desc" id="{menu_id}Desc"><span></span></p>'
-    )
-
-
 def render_system_a(p: dict[str, str]) -> str:
-    data = {"scenes": SCENES, "boot": BOOT_ENTRIES, "start": START_ENTRIES, "log": LOG_LINES}
+    data = {"scenes": SCENES, "boot": BOOT_ENTRIES, "log": LOG_LINES}
     seg = "".join(f'<button type="button" role="tab">{label} · {tool}</button>' for _, label, tool in SCENES)
+    generations = "".join(
+        f'<li><button type="button">{label}<small>{state}</small></button></li>'
+        for label, state, _ in BOOT_ENTRIES
+    )
     boot = (
-        f'<div class="scene" data-scene="boot">{watermarks()}<div class="logo">NixOS<small>Limine</small></div>'
-        f'{kh3_menu("boot", BOOT_ENTRIES)}<p class="timer" id="timer">Booting in <b>5</b> s<i></i></p></div>'
+        '<div class="scene" data-scene="boot"><section class="boot-pane" id="bootPane">'
+        '<h2 class="scene-title">起動構成</h2>'
+        f'<ol class="boot-entries" id="bootMenu" aria-label="起動構成">{generations}</ol>'
+        '<div class="boot-info"><p id="timer"></p><p id="bootDesc" role="status"></p></div></section>'
+        '<section class="console" id="recoveryView" hidden><h2>復旧端末</h2>'
+        '<pre>NixOS · multi-user.target\nTTY</pre>'
+        '<p><kbd>Esc</kbd> 起動構成へ戻る</p></section></div>'
     )
     splash = (
         '<div class="scene" data-scene="splash"><div class="plym"><svg aria-hidden="true"><use href="#crest"/></svg>'
-        '<p id="plymText">Loading</p><div class="prog" id="prog"><i></i></div></div></div>'
+        '<h2 class="scene-title">起動準備</h2><p id="bootingGeneration"></p>'
+        f'<progress id="prog" max="{len(LOG_LINES) - 1}" value="0" aria-label="起動の進行"></progress>'
+        '<p id="plymText" role="status"></p><p><kbd>Esc</kbd> 診断表示</p></div>'
+        '<section class="console" id="splashDiagnostics" hidden><h2>起動診断</h2>'
+        '<pre id="bootLog"></pre><p><kbd>Esc</kbd> 進行表示</p></section></div>'
     )
     login = (
-        f'<div class="scene" data-scene="login">{watermarks()}<div class="logo" style="left:3cqw;top:5cqw">NixOS<small>Wayland greeter</small></div>'
-        '<p class="dev">SIGN IN TO NIRI</p><ol class="kh1"><div class="rail"></div><div class="sq"></div>'
-        '<li>USER</li><li>SESSION · NIRI</li><li>POWER</li></ol>'
-        '<div class="pw" id="pw">Password</div><div class="whiteout" id="whiteout"></div></div>'
+        '<div class="scene" data-scene="login"><form class="login-pane" id="loginForm" autocomplete="off">'
+        '<h2 class="scene-title">利用者認証</h2>'
+        f'<p class="login-account">{kh_desktop_mockup.menu_icon("Keyblade")}<strong>試作用アカウント</strong></p>'
+        '<label for="loginPin">暗証入力</label>'
+        '<div class="login-actions"><input id="loginPin" type="password"'
+        ' aria-describedby="loginStatus"><button type="submit">認証</button></div>'
+        '<p id="loginStatus" role="status"></p></form>'
+        '<div class="login-power"><button type="button" data-restart-preview>再起動</button>'
+        '<button type="button" id="powerPreview">電源切断</button></div>'
+        '<section class="console" id="powerView" hidden><h2>電源切断</h2>'
+        '<button type="button" class="btn" data-restart-preview>起動</button></section></div>'
+    )
+    bookmarks = "".join(
+        f'<li data-description="{description}"><a href="../../library/{path}">{kh_desktop_mockup.menu_icon(icon)}'
+        f'<span>{label}</span><small>{section}</small></a></li>'
+        for (label, section, description, path), icon in zip(START_ENTRIES, ("Map", "Material", "Ability", "PC Detected"), strict=True)
     )
     start = (
-        f'<div class="scene" data-scene="start">{watermarks()}'
-        '<div class="search">Search the library <b>niri layer-shell</b><span class="caret"></span></div>'
-        f'{kh3_menu("start", START_ENTRIES)}</div>'
+        '<div class="scene" data-scene="start"><div class="browser-chrome">LibreWolf<span>資料目録</span></div>'
+        '<section class="browser-page" aria-labelledby="browser-title"><h2 id="browser-title">技術資料</h2>'
+        '<label for="startQuery">資料検索</label><input type="search" id="startQuery" autocomplete="off">'
+        f'<ul id="startMenu" aria-label="資料一覧">{bookmarks}</ul>'
+        '<p id="startDesc" role="status"></p></section></div>'
+    )
+    lock = (
+        '<div class="scene" data-scene="lock"><section class="lock-pane" aria-labelledby="lock-title">'
+        '<span class="lock-ring"><svg viewBox="0 0 24 24" data-kh-icon="Config/Keyblade.png" aria-hidden="true">'
+        '<use href="#crest" width="24" height="24"/></svg></span><h2 class="scene-title" id="lock-title">画面施錠</h2>'
+        '<form id="lockForm" autocomplete="off"><label for="lockPin">暗証入力</label>'
+        '<div class="login-actions"><input id="lockPin" type="password" aria-describedby="lockStatus">'
+        '<button type="submit">解除</button></div><p id="lockStatus" role="status"></p></form>'
+        '<time id="lockTime"></time></section></div>'
     )
     body = (
-        '<main class="tpage"><h1>Title screens</h1><p class="lede">The light system from the Kingdom Hearts title screens: '
-        "a pale canvas, faint emblems, a sky-blue selection bar that sweeps to the chosen entry, a glowing cursor and a description strip. "
-        "Boot runs on into the splash and the greeter, as it will on the machine.</p>"
-        f'<div class="seg" role="tablist">{seg}</div>{wallpaper_picker()}'
-        f'<div class="scroller"><section class="screen" id="screen" tabindex="0" aria-label="Title screen mockup">{WALLPAPER_LAYER}{boot}{splash}{login}{start}</section></div>'
-        '<p class="hint"><kbd>↑</kbd><kbd>↓</kbd> move. <kbd>Enter</kbd> boots or signs in. Any key stops the Limine timeout. '
-        "Type to fill the password, then <kbd>Enter</kbd> opens the desktop mockup.</p></main>"
+        '<main class="tpage"><h1>起動画面</h1>'
+        f'<div class="seg" role="tablist" aria-label="起動画面の選択">{seg}</div>{wallpaper_picker()}'
+        f'<div class="scroller"><section class="screen" id="screen" tabindex="0" aria-label="起動と認証の試作">{WALLPAPER_LAYER}{boot}{splash}{login}{start}{lock}</section></div>'
+        '<p class="hint"><kbd>上</kbd><kbd>下</kbd> 選択。<kbd>Tab</kbd> 入力・操作。<kbd>Enter</kbd> 決定。</p></main>'
     )
     script = TITLE_JS.replace("__DATA__", json.dumps(data, ensure_ascii=False))
     css = TITLE_CSS + (".screen .kh-wallpaper::after{background:linear-gradient(90deg,var(--light-canvas) 0%,"
-                       "color-mix(in srgb,var(--light-canvas) 94%,transparent) 58%,transparent 79%)}")
-    return page(p, "system-a-title.html", "Title screen mockup", body, css, script)
+                       "color-mix(in srgb,var(--light-canvas) 97%,transparent) 59%,transparent 83%)}")
+    return page(p, "system-a-title.html", "起動画面", body, css, script)
 
 
 def build_pages(p: dict[str, str]) -> dict[str, str]:

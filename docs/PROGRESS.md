@@ -11,6 +11,8 @@ Updated by Codex at 2026-12-07 14:31 UTC.
 - Cross-worktree checkpoint discovery integrated at `c267dd8809ea4d3742dfb5990598389cc70cbadd` after independent review and the integration checks. Mockup changes still need visual review and their own integration candidate.
 - The VM capture path has working Screenshot and ScreenCast evidence, including changing frames and stream teardown. The Firefox VM evidence awaits review. The ThinkPad capture run remains open.
 
+- The host, application and desktop source layout is on main in `ffe586eff`. All four NixOS targets evaluate to the same system derivations as before the moves. The README links to the approved curved Japanese design preview. The 1440p AArch64 installed captures in the shared validation directory still show the flat desktop and reproduce the Foot color section and monospace errors. Stock visual acceptance requires the curved desktop with live applications, starting with Yazi, as well as the boot, login, idle, lock, browser and menu surfaces. The owner set a whole-stock system memory target below 100 MiB after visual and functional acceptance. Measure on the target hardware with the required features enabled.
+
 ## Active ledger (2026-12-04)
 
 | Task | Work owner | State | Next executable action |

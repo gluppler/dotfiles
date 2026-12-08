@@ -49,6 +49,9 @@ icons, images, audio, wallpapers and other inert assets require an explicit
 resource budget. Shaders, embedded scripts and other executable content count
 as implementation wherever stored.
 
+The licensed Japanese font subset for the offline desktop preview has a
+48 KiB budget and stays in `docs/mockups/assets/`.
+
 Record the pre-optimization baseline. Report authored configuration and
 implementation bytes, module and configuration file counts, largest modules,
 duplication, generated configuration and first-party deployment bytes,

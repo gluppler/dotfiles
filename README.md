@@ -3,8 +3,8 @@
 NixOS dotfiles for a Kingdom Hearts desktop with Niri, Quickshell, and Home Manager.
 The desktop pairs a light startup theme with a dark, keyboard-driven workspace.
 
-[Startup and sign-in preview](docs/mockups/system-a-title.html) ·
-[Desktop and Pause Menu preview](docs/mockups/system-b-desktop.html)
+[Startup and sign-in design preview](docs/mockups/system-a-title.html) ·
+[Curved desktop and Pause Menu design preview](docs/mockups/system-b-desktop.html)
 
 Open applications from the Command Menu, switch windows with Niri, and use
 the Pause Menu for session controls. The workspace includes foot, Zsh, tmux,

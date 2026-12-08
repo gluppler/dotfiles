@@ -35,8 +35,7 @@ class KhMockupsTests(unittest.TestCase):
             low = html_text.lower()
             for banned in ('href="http', 'src="http', "<img", "data:image", "base64,", "file:///"):
                 self.assertNotIn(banned, low, name)
-            for token in ("surface0", "fontMono", "fontMonoFallback"):
-                self.assertIn(PALETTE[token], html_text, name)
+            self.assertIn(PALETTE["surface0"], html_text, name)
             self.assertIn(f"--radius:{PALETTE['radius']}", html_text, name)
             self.assertIn("khGloveBob", html_text, name)
             self.assertIn("prefers-reduced-motion", html_text, name)
@@ -50,9 +49,26 @@ class KhMockupsTests(unittest.TestCase):
         for name, html in PAGES.items():
             self.assertIn(f"--surface0:{PALETTE['surface0']};", html, name)
             self.assertIn(f"--radius:{PALETTE['radius']};", html, name)
-            for key in ("fontMenu", "fontTitle", "fontData", "fontUi", "fontMono", "fontMonoFallback"):
-                self.assertIn(f'"{PALETTE[key]}"', html, f"{name} {key}")
+            self.assertIn(f'local("{PALETTE["fontData"]}")', html, name)
             self.assertNotIn("__", re.sub(r"<script>.*?</script>", "", html, flags=re.S), name)
+
+    def test_japanese_display_font_stays_offline_and_within_its_asset_budget(self) -> None:
+        font = ROOT / "docs/mockups/assets/datascape-jp.woff2"
+        self.assertEqual(font.read_bytes()[:4], b"wOF2")
+        self.assertLessEqual(font.stat().st_size, 96 * 1024)
+        self.assertTrue(font.with_name("OFL-datascape-jp.txt").is_file())
+        for html in PAGES.values():
+            self.assertIn('url("assets/datascape-jp.woff2")', html)
+
+    def test_every_mockup_uses_one_display_family(self) -> None:
+        for name, html in PAGES.items():
+            css = html.split("<style>")[1].split("</style>")[0]
+            self.assertEqual(set(re.findall(r"var\(--f-[a-z]+\)", css)), {"var(--f-kh)"}, name)
+            self.assertEqual(css.count('font-family:"Kingdom Hearts Display"'), 2, name)
+            self.assertIn("font-synthesis:none", css, name)
+        for name, selector in (("system-a-title.html", ".console pre"), ("system-b-desktop.html", ".win pre"),
+                               ("system-b-desktop.html", ".win footer"), ("system-b-desktop.html", ".desc code")):
+            self.assertRegex(PAGES[name], re.escape(selector) + r"\{[^{}]*font:[^{}]*var\(--f-kh\)")
 
     def test_pages_link_each_other_and_mark_the_current_one(self) -> None:
         for name, html in PAGES.items():
@@ -62,9 +78,20 @@ class KhMockupsTests(unittest.TestCase):
 
     def test_title_screens_follow_the_boot_order(self) -> None:
         html = PAGES["system-a-title.html"]
-        self.assertEqual(re.findall(r'data-scene="(\w+)"', html), ["boot", "splash", "login", "start"])
+        self.assertEqual(re.findall(r'<div class="scene" data-scene="(\w+)"', html),
+                         ["boot", "splash", "login", "start", "lock"])
+        self.assertEqual(re.findall(r'href="system-a-title\.html#(\w+)"', PAGES["index.html"]),
+                         ["boot", "splash", "login", "start", "lock"])
+        self.assertEqual(re.findall(r'href="system-b-desktop\.html#(\w+)"', PAGES["index.html"]),
+                         ["working", "pause"])
         self.assertIn("location.href='system-b-desktop.html'", html)
         self.assertIn("stopTimer", html)
+
+    def test_browser_start_choices_have_existing_offline_destinations(self) -> None:
+        for _, _, _, destination in build_kh_mockups.START_ENTRIES:
+            with self.subTest(destination=destination):
+                self.assertTrue((ROOT / "library" / destination).is_file())
+                self.assertIn(f'href="../../library/{destination}"', PAGES["system-a-title.html"])
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_page_scripts_parse(self) -> None:
