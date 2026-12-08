@@ -262,9 +262,9 @@ class CarriedApprovalTests(unittest.TestCase):
         self.git("checkout", "-q", "main")
         return rebased
 
-    def integrate(self, sha: str, peer: str = "Claude", route: str = "claude:claude-code") -> dict:
+    def integrate(self, sha: str, peer: str = "Claude", route: str = "claude:claude-code", **extra: object) -> dict:
         with mock.patch.object(coord, "_validate_integration_tree", return_value={"fixture": "passed"}):
-            return coord.integrate_candidate(self.state_dir, self.repo, sha, peer, "t", integration_route=route)
+            return coord.integrate_candidate(self.state_dir, self.repo, sha, peer, "t", integration_route=route, **extra)
 
     def test_only_identical_changes_at_the_same_place_carry(self) -> None:
         self.commit_files({"g.txt": "unrelated\n"}, "main moves on")
@@ -334,7 +334,7 @@ class CarriedApprovalTests(unittest.TestCase):
         base = self.git("rev-parse", "main")
         with coord._state_lock(self.state_dir):
             state = coord._load_state(self.state_dir)
-            state["tasks"]["t"]["landing_attempt"] = {"owner": "Claude", "candidate": rebased, "from": base}
+            state["tasks"]["t"]["landing_attempt"] = {"owner": "Claude", "candidate": rebased, "id": "interrupted-before-git"}
             coord._save_state(self.state_dir, state)
         descendant = self.branch_commit("other-task", rebased, {"h.txt": "another task\n"}, "another task")
         self.git("merge", "-q", "--ff-only", descendant)
@@ -345,6 +345,37 @@ class CarriedApprovalTests(unittest.TestCase):
         task = coord._load_state(self.state_dir)["tasks"]["t"]
         self.assertEqual((task["status"], task["integration_commit"], task["reconciled_by"]), ("integrated", descendant, "Codex"))
         self.assertNotIn("integration_owner", task)
+
+    def test_interrupted_landings_are_credited_only_by_their_reflog_marker(self) -> None:
+        self.commit_files({"g.txt": "unrelated\n"}, "main moves on")
+        rebased = self.rebase_onto_main("same", self.approved)
+        save, failed = coord._save_state, []
+
+        def fail_once(state_dir: Path, state: dict) -> None:
+            if not failed and state["tasks"]["t"].get("status") == "integrated":
+                failed.append(True)
+                raise OSError("injected state-write failure")
+            save(state_dir, state)
+
+        with mock.patch.object(coord, "_save_state", side_effect=fail_once), self.assertRaisesRegex(OSError, "injected"):
+            self.integrate(rebased, no_ff=True)
+        merge = self.git("rev-parse", "main")
+        self.assertNotEqual(merge, rebased)
+        now = datetime.now(timezone.utc)
+        coord.record_observation(self.state_dir, "codex:current-codex-session", "5h", 80.0, iso(now), iso(now + timedelta(minutes=30)),
+                                 "fixture")
+        self.integrate(rebased, "Codex", "codex:current-codex-session")
+        task = coord._load_state(self.state_dir)["tasks"]["t"]
+        self.assertEqual((task["integration_commit"], task["integration_owner"], task["reconciled_by"]), (merge, "Claude", "Codex"))
+
+        with coord._state_lock(self.state_dir):
+            state = coord._load_state(self.state_dir)
+            state["tasks"]["t"].update(status="checkpointed", integration_commit=None,
+                                       landing_attempt={"owner": "Claude", "candidate": rebased, "id": "never-ran"})
+            state["tasks"]["t"].pop("integration_owner")
+            coord._save_state(self.state_dir, state)
+        self.integrate(rebased, "Codex", "codex:current-codex-session")
+        self.assertNotIn("integration_owner", coord._load_state(self.state_dir)["tasks"]["t"])
 
     def test_a_changed_or_stacked_rebase_still_needs_review(self) -> None:
         self.commit_files({"g.txt": "unrelated\n"}, "main moves on")

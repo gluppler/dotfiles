@@ -1113,13 +1113,13 @@ def _reflog_integration_commit(main_wt: Path, main_head: str, candidate_sha: str
 
 
 def _proven_lander(main_wt: Path, attempt: Any, candidate_sha: str, landing: str) -> str | None:
-    """The peer whose recorded attempt moved main straight from its base to this exact candidate."""
-    if not isinstance(attempt, dict) or attempt.get("candidate") != candidate_sha or landing != candidate_sha:
+    """The peer whose own merge, marked with its attempt id in main's reflog, produced this landing."""
+    if not isinstance(attempt, dict) or attempt.get("candidate") != candidate_sha or not attempt.get("id"):
         return None
-    history = subprocess.run(["git", "-C", str(main_wt), "reflog", "show", "--format=%H", "refs/heads/main"],
-                             capture_output=True, text=True, check=False).stdout.splitlines()[::-1]
-    steps = list(zip(history, history[1:]))
-    return attempt.get("owner") if steps.count((attempt.get("from"), candidate_sha)) == 1 else None
+    log = subprocess.run(["git", "-C", str(main_wt), "reflog", "show", "--format=%H %gs", "refs/heads/main"],
+                         capture_output=True, text=True, check=False).stdout.splitlines()
+    marked = [line.split(" ", 1)[0] for line in log if f" coord-integrate {attempt['id']}:" in line]
+    return attempt.get("owner") if marked == [landing] else None
 
 
 def _require_integration_owner(
@@ -1267,7 +1267,7 @@ def integrate_candidate(
                     raise RuntimeError("Task or specification changed during candidate validation")
                 _require_integration_owner(latest, task, owner, integration_route)
                 _require_review_report(task, approved)
-                latest["tasks"][task_id]["landing_attempt"] = {"owner": owner, "candidate": candidate_sha, "from": main_head}
+                latest["tasks"][task_id]["landing_attempt"] = {"owner": owner, "candidate": candidate_sha, "id": lock_id}
                 _save_state(state_dir, latest)
 
             cmd = ["git", "-C", str(main_wt), "merge"]
@@ -1275,7 +1275,8 @@ def integrate_candidate(
             if no_ff:
                 cmd.extend(["--no-edit", "-m", f"Integrate {task_id} ({candidate_sha[:9]})"])
             cmd.append(candidate_sha)
-            mg = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            mg = subprocess.run(cmd, capture_output=True, text=True, check=False,
+                                env={**os.environ, "GIT_REFLOG_ACTION": f"coord-integrate {lock_id}"})
             if mg.returncode != 0:
                 if (gd / "MERGE_HEAD").exists():
                     ab = subprocess.run(
@@ -1295,7 +1296,7 @@ def integrate_candidate(
                 details = (mg.stdout + "\n" + mg.stderr).strip()
                 with _state_lock(state_dir):
                     failed = _load_state(state_dir)
-                    if failed["tasks"].get(task_id, {}).get("landing_attempt", {}).get("from") == main_head:
+                    if failed["tasks"].get(task_id, {}).get("landing_attempt", {}).get("id") == lock_id:
                         failed["tasks"][task_id].pop("landing_attempt")
                         _save_state(state_dir, failed)
                 raise RuntimeError(f"Integration merge failed safely: {details}")
