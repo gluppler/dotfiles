@@ -1,10 +1,13 @@
 # Desktop resource budgets
 
-> **Notice (Decision `0019`, 2026-12-07):** The numeric MiB budgets in the table below are **superseded interim baselines only**, not accepted floors. The owner rejected `384–512+ MiB` idle / `640–900 MiB` active floors and mandated `phase-20-ultra-low-ram-overhaul` to drive footprint down to the lowest achievable KiB/low-MiB range via a custom minimal kernel, daemon elimination, and a compiled native Wayland `wlr-layer-shell` Kingdom Hearts HUD.
+The table records earlier milestones. Decision `0019` sets the current goal
+to reduce the complete desktop to the lowest achievable footprint while
+retaining the required features, visual quality, and Quickshell.
 
-The physical reference is the ThinkPad T14 Gen 2 Intel with 24 GB RAM.
-These initial budgets are pending measurement and the acquisition of
-authorized hardware access.
+Run final resource tuning on the x86-64 Intel ThinkPad T14 Gen 2. The
+current reference unit reports 16,092,328 KiB of usable memory and uses
+the Intel Iris Xe iGPU with `i915`. Keep VM functional results separate
+from physical performance measurements. [ThinkPad hardware inventory](t14-hardware-discovery.md)
 
 | Measure | Stretch Goal | Target | Hard Ceiling |
 | --- | --- | --- | --- |

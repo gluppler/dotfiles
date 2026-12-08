@@ -25,6 +25,11 @@ fractional display scaling. Verify focus, label legibility, smooth curve
 edges, and visible material grain. Check that keyboard interaction survives
 changes in logical viewport size.
 
+The stock `niri` and `nixos` profiles target `x86_64-linux`. Use an installed
+x86-64 session for live comparisons with the approved workspace image.
+Use the Intel ThinkPad for final performance tuning. Record emulated x86-64
+captures as functional evidence and report ThinkPad measurements separately.
+
 Finish the workstation before returning to unrelated work. Make Tailscale
 the default on-demand VPN, apply the shared theme to LibreWolf and Neovim,
 and use a local Kingdom Hearts icon in Fastfetch. Validate those features

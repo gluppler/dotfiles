@@ -2,7 +2,7 @@
 
 ## Active work handoff
 
-Updated by Codex at 2026-12-07 14:31 UTC.
+Updated by Codex at 2026-12-08 12:15 UTC.
 
 - Follow the owner-approved [1440p layout and scaling requirement](proposal/kingdom-hearts-visual-design.md#1440p-layout-and-scaling) in every harness. Finish the workstation configuration and comparable resource validation before unrelated queue work. Use the [three base design references](proposal/kingdom-hearts-visual-design.md#desktop-look-and-feel-references) and keep Quickshell in the working desktop during resource optimization.
 
@@ -11,7 +11,7 @@ Updated by Codex at 2026-12-07 14:31 UTC.
 - Cross-worktree checkpoint discovery integrated at `c267dd8809ea4d3742dfb5990598389cc70cbadd` after independent review and the integration checks. Mockup changes still need visual review and their own integration candidate.
 - The VM capture path has working Screenshot and ScreenCast evidence, including changing frames and stream teardown. The Firefox VM evidence awaits review. The ThinkPad capture run remains open.
 
-- The host, application and desktop source layout is on main in `ffe586eff`. All four NixOS targets evaluate to the same system derivations as before the moves. The README links to the approved curved Japanese design preview. The 1440p AArch64 installed captures in the shared validation directory still show the flat desktop and reproduce the Foot color section and monospace errors. Stock visual acceptance requires the curved desktop with live applications, starting with Yazi, as well as the boot, login, idle, lock, browser and menu surfaces. The owner set a whole-stock system memory target below 100 MiB after visual and functional acceptance. Measure on the target hardware with the required features enabled.
+- The workstation uses the host and application layout integrated at `ffe586eff`. The README shows the approved curved workspace. Stock Yazi and Foot use the tested Re:Collection icons, transparency and grain from `45af212a3`. Live visual acceptance runs on x86-64. The full desktop curve, workspace layout and ThinkPad tuning remain open.
 
 ## Active ledger (2026-12-04)
 
