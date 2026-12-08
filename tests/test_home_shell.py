@@ -40,6 +40,19 @@ class HomeShellTests(unittest.TestCase):
             self.assertIn(token, src)
         self.assertNotIn("browser.search.defaultenginename", src)
 
+    def test_foot_uses_dark_colors_and_monospace_text_before_symbols(self) -> None:
+        src = (ROOT / "modules/home/apps/foot.nix").read_text("utf-8")
+        for token in (
+            'font = "monospace:size=11, ${khPalette.fontMonoFallback}:size=11"',
+            'defaultFonts.monospace = [ khPalette.fontMono "Inconsolata" ]',
+            "colors-dark = {",
+            "alpha = 0.72;",
+            "OFL.txt NERD-FONTS.md",
+            'cp -r licenses "$out/share/doc/',
+        ):
+            self.assertIn(token, src)
+        self.assertNotIn("      colors = {", src)
+
 
 if __name__ == "__main__":
     unittest.main()

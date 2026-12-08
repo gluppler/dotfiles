@@ -26,7 +26,7 @@
   lightCursorBevel = "#181923";
   lightCursorGlow = "#ffaa33";
   lightDescStrip = "#d7e2ef";
-  fontMono = "OpenMono Nerd Font";
+  fontMono = "OpenMono Nerd";
   fontMonoFallback = "Symbols Nerd Font Mono";
   fontMenu = "KHMenu";
   fontGummi = "KHGummi";

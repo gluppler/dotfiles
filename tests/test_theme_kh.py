@@ -34,7 +34,8 @@ class ThemeKhTests(unittest.TestCase):
         src = (ROOT / "theme/kingdom-hearts/palette.nix").read_text("utf-8")
         for color in CANONICAL_HEX:
             self.assertIn(color, src)
-        for font_tok in ("OpenMono Nerd Font", "Symbols Nerd Font Mono", "KHMenu", "KHGummi", "KHTitle", "KHData"):
+        self.assertIn('fontMono = "OpenMono Nerd";', src)
+        for font_tok in ("Symbols Nerd Font Mono", "KHMenu", "KHGummi", "KHTitle", "KHData"):
             self.assertIn(font_tok, src)
 
 

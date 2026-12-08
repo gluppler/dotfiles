@@ -76,7 +76,9 @@ translucency. Treat those as separate design controls.
 | `space_dots` | Make the whole display feel curved. Use restrained window borders, transparent terminal fills, material grain, and compact Japanese labels. | Bend the wallpaper, text, window edges, and menus together. Use Japanese with kanji for primary labels. Keep commands, application names, and key names literal. |
 
 Verify the display curvature, pointer alignment, and capture behavior
-in the live Niri design. Review grain and transparency in focused and
+in the live Niri design. The terminal uses a 0.72 background opacity and
+Niri applies grain at 0.08 behind Foot windows with blur disabled.
+Review grain and transparency in focused and
 inactive terminal windows over both bright and dark wallpaper. Preserve
 crisp text and keyboard focus when effects are reduced.
 
@@ -177,8 +179,22 @@ The dark terminal palette on `#10182b` (`surface0`) ensures readable contrast fo
 | **Bootloader / SDDM / Start Page Display Titles** | `KHTitle.otf` | `Inter` Bold | Display headings only |
 | **Diagnostic / Target Lock / Debug Badges** | `KHData.otf` | `OpenMono Nerd Font` | Datascape telemetry look |
 | **Optional Decorative Crests / Dividers** | `KHScala.otf` / `KHScalaScript.otf` | Vector SVG | Never used for body text |
-| **Terminal (`foot`), `tmux`, `Neovim`, `Yazi`, Code, Logs** | **OpenMono Nerd Font + Symbols Nerd Font Mono** | `Symbols Nerd Font Mono` | **Mandatory owner requirement (`D0017`)** |
+| **Terminal (`foot`), `tmux`, `Neovim`, `Yazi`, Code, Logs** | **OpenMono Nerd + Symbols Nerd Font Mono** | Inconsolata for text and Symbols Nerd Font Mono for icons | **Mandatory owner requirement (`D0017`)** |
 | **Dense UI Body, Forms, KiCad, Settings, Offline Library** | `Inter` | `DejaVu Sans` | Preserves legibility (`Nit 13`) |
+
+Home Manager installs the four OpenMono Nerd 1.001 desktop styles from the
+hash-pinned [upstream release](https://github.com/anomalyco/openmono/releases/tag/v1.001).
+The OpenMono font uses SIL OFL 1.1. The notice credits Renzhi Li (2015–2026),
+Ahmed Hatem (2025), and Anomaly (2026), with no Reserved Font Name for
+OpenMono. The release archive also lists 16 icon sets in `NERD-FONTS.md`
+under OFL-1.1, Apache-2.0, Bitstream Vera, CC-BY-4.0, MIT, and Unlicense.
+Its Pomicons notice reserves the name Pomicons. The package installs
+`OFL.txt`, `NERD-FONTS.md`, and all 16 notices under
+`share/doc/openmono-nerd/`. [OpenMono licence](https://github.com/anomalyco/openmono/blob/v1.001/OFL.txt)
+
+The installed package has a 13 MiB cap. Fontconfig prefers OpenMono Nerd for
+monospace text and falls back to Inconsolata. Foot lists Symbols Nerd Font
+Mono separately for glyphs absent from its text font.
 
 ### Icon Families (`Kingdom Hearts ReCollection/`)
 - **Lightweight Profile (Default for MiB-Strict Target):** `Minimal/` (`Chess Pieces`, `Config`, `Forms`, `Key Items`, `Magic`, `Summons`, `Worlds`) — smaller PNG/SVG textures, lower GPU/VRAM footprint.

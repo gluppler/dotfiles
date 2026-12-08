@@ -54,6 +54,8 @@ The licensed Japanese font subset for the offline desktop preview has a
 
 The README design images share a 5 MiB storage budget.
 
+The Re:Collection color glyph font for Yazi has a 32 KiB installed font budget.
+
 Record the pre-optimization baseline. Report authored configuration and
 implementation bytes, module and configuration file counts, largest modules,
 duplication, generated configuration and first-party deployment bytes,

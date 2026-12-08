@@ -116,6 +116,16 @@ in
       clip-to-geometry true
     }
 
+    window-rule {
+      match app-id="^foot$"
+      draw-border-with-background false
+      background-effect {
+        xray true
+        blur false
+        noise 0.08
+      }
+    }
+
     animations {
       slowdown 0.85
     }
