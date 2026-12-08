@@ -177,6 +177,14 @@ class PeerTelemetryTests(unittest.TestCase):
 
         pt.refresh(state_dir, self.sessions, NOW, run_agy=unexpected_query)
 
+        future = (NOW + timedelta(minutes=1)).isoformat()
+        coord.record_observation(state_dir, pt.AGY_ROUTE, "weekly", 95, future,
+                                 (NOW + timedelta(minutes=5)).isoformat(), "future sample")
+        checkpoint = coord.evaluate_route(state_dir, pt.AGY_ROUTE, "checkpoint", now_iso=NOW.isoformat())
+        self.assertTrue(checkpoint["allowed"])
+        self.assertTrue(checkpoint.get("passive_recovery_only"))
+        pt.refresh(state_dir, self.sessions, NOW, run_agy=unexpected_query)
+
     def test_a_future_dated_log_does_not_hide_valid_readings(self) -> None:
         resets = NOW + timedelta(days=6)
         valid = self.sessions / "2026" / "12" / "07" / "rollout-a.jsonl"

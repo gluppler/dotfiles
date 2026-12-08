@@ -463,7 +463,7 @@ def _evaluate_in_state(
     ]
 
     by_win_latest: dict[str, tuple[datetime, list[dict[str, Any]]]] = {}
-    for cand in peer_routes:
+    for cand in peer_routes if not passive else ():
         for obs in cand.get("observations", []):
             obs_t = obs.get("observed_at")
             if not obs_t or obs.get("reliability") not in TRUSTED_RELIABILITIES:
