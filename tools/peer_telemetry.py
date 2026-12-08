@@ -122,7 +122,8 @@ def _record(state_dir: Path, route: str, source: str, found: list[dict[str, Any]
                 state_dir, route, obs["window"], obs["remaining_pct"], obs["observed_at"], obs["expires_at"],
                 source, reset_at=obs["reset_at"], reliability="verified_local", monotonic_within_reset=True,
             )
-        except ValueError:
+        except ValueError as exc:
+            recorded.append({"window": obs["window"], "rejected": str(exc)})
             continue
         recorded.append(obs)
     return recorded

@@ -34,6 +34,7 @@ HARD_BLOCKS = {
 _submitting_local = ContextVar("submitting_local", default=False)
 VALID_ACTIONS = {"work", "small_safe", "checkpoint", "review", "probe", "delegate"}
 TRUSTED_RELIABILITIES = {"verified", "verified_local"}
+RESET_JITTER = timedelta(seconds=120)
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -243,10 +244,10 @@ def record_observation(
             if not prev.get("observed_at"):
                 continue
             if monotonic_within_reset and reset_at and prev.get("reset_at"):
-                previous_reset = _parse_iso(prev["reset_at"])
-                if _parse_iso(reset_at) < previous_reset:
+                shift = _parse_iso(reset_at) - _parse_iso(prev["reset_at"])
+                if shift < -RESET_JITTER:
                     raise ValueError(f"Older reset window rejected for {route_id}/{window}")
-                if _parse_iso(reset_at) == previous_reset and val > float(prev["remaining_pct"]):
+                if abs(shift) <= RESET_JITTER and val > float(prev["remaining_pct"]):
                     raise ValueError(f"Remaining rose within one reset window for {route_id}/{window}")
             previous_at = _parse_iso(prev["observed_at"])
             if obs_dt < previous_at:

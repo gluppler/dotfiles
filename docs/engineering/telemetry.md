@@ -15,7 +15,7 @@ cached and locally observed evidence only.
 
 Readings used to change only when someone recorded one, so routes went stale between turns and expired latches blocked live sessions. `tools/peer_telemetry.py` now runs every 5 minutes from the user LaunchAgent `dev.dotfiles.peer-telemetry`:
 
-- **Codex:** reads the newest `~/.codex/sessions/**/rollout-*.jsonl` `token_count` `rate_limits`. This is a local file read with no provider request. The observation keeps the log's own timestamp, so an idle Codex goes stale instead of looking fresh.
+- **Codex:** reads the newest `~/.codex/sessions/**/rollout-*.jsonl` `token_count` `rate_limits`. This is a local file read with no provider request. The observation keeps the log's own timestamp, so an idle Codex goes stale instead of looking fresh. Codex rounds its `resets_at` differently from one reading to the next, by up to a few seconds, so `tools/coord.py` treats reset times within two minutes of each other as the same window (`RESET_JITTER`). Before 2026-12-08 an exact comparison rejected every later reading as an older window, and the Codex route went stale for hours. The refresher now logs each rejected reading with its reason instead of an empty list.
 - **Antigravity:** runs `agy usage --json` for the Gemini pool only while `gemini:antigravity-cli:…` and its quota pool are not blocked, and rejects any response that reports inference tokens. Results are recorded under both window spellings (`5h`/`gemini-5h`, `weekly`/`gemini-weekly`), because older readings under either name otherwise keep the route stale.
 - **Claude:** unchanged. The status line records on every redraw. With no Claude turn for 30 minutes, the Claude reading goes stale, because Claude has no local quota cache to read.
 
