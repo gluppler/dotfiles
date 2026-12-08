@@ -3,6 +3,19 @@
 NixOS dotfiles for a Kingdom Hearts desktop with Niri, Quickshell, and Home Manager.
 The desktop pairs a light startup theme with a dark, keyboard-driven workspace.
 
+## Desktop design preview
+
+![Curved desktop with the terminal and Neovim](docs/images/curved-desktop.jpg)
+
+<details>
+<summary>Yazi file manager</summary>
+
+![Curved Yazi file manager workspace](docs/images/curved-file-manager.jpg)
+
+</details>
+
+The previews show the intended 1440p desktop with Televo’s Kingdom Hearts Re:Collection art.
+
 [Startup and sign-in design preview](docs/mockups/system-a-title.html) ·
 [Curved desktop and Pause Menu design preview](docs/mockups/system-b-desktop.html)
 

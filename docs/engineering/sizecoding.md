@@ -52,6 +52,8 @@ as implementation wherever stored.
 The licensed Japanese font subset for the offline desktop preview has a
 48 KiB budget and stays in `docs/mockups/assets/`.
 
+The two 1440p README design renders share a 1.5 MiB storage budget.
+
 Record the pre-optimization baseline. Report authored configuration and
 implementation bytes, module and configuration file counts, largest modules,
 duplication, generated configuration and first-party deployment bytes,

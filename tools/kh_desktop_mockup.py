@@ -129,7 +129,8 @@ conic-gradient(#8cd7ff var(--arc,6%),#83baff31 var(--arc,6%));font:400 max(.6875
 border:.125rem solid var(--border);background:var(--surface0);
 box-shadow:0 .58cqw 1.45cqw #0007;transition:border-color var(--base),box-shadow var(--base),opacity var(--base),filter var(--base)}
 .win:is([data-kind="sh"],[data-kind="yazi"],[data-kind="nvim"]){background:var(--surface-grain,none),color-mix(in srgb,var(--surface0) 78%,transparent)}
-.win.focus{border-color:var(--accent-gold);box-shadow:0 .7cqw 1.7cqw #0009}
+.win.focus{border-color:transparent;box-shadow:0 .7cqw 1.7cqw #0009}
+.win.focus::after{content:"";position:absolute;inset:0;border:inherit;border-color:var(--accent-gold);filter:blur(.075rem);pointer-events:none}
 .win header{display:flex;gap:.7cqw;padding:.7cqw 1.1cqw;font:500 max(.8125rem,.95cqw)/1.1 var(--f-kh);color:var(--text-primary);
 background:color-mix(in srgb,var(--surface0) 70%,transparent);border-bottom:.0625rem solid color-mix(in srgb,var(--accent-info) 30%,transparent)}
 .win header b{color:var(--accent-gold);font-weight:600}
