@@ -270,6 +270,27 @@ class CarriedApprovalTests(unittest.TestCase):
         self.assertEqual((task["status"], task["candidate_sha"], task["approval_carried_from"]), ("integrated", rebased, self.approved))
         self.assertEqual(task["review_approved_sha"], self.approved)
 
+    def test_recovery_after_a_failed_state_write_records_the_carried_approval(self) -> None:
+        self.commit_files({"g.txt": "unrelated\n"}, "main moves on")
+        rebased = self.rebase_onto_main("same", self.approved)
+        save, failed = coord._save_state, []
+
+        def fail_once(state_dir: Path, state: dict) -> None:
+            if not failed and state["tasks"]["t"].get("status") == "integrated":
+                failed.append(True)
+                raise OSError("injected state-write failure")
+            save(state_dir, state)
+
+        with mock.patch.object(coord, "_save_state", side_effect=fail_once), self.assertRaisesRegex(OSError, "injected"):
+            self.integrate(rebased)
+        self.assertEqual((self.git("rev-parse", "main"), coord._load_state(self.state_dir)["tasks"]["t"]["status"]),
+                         (rebased, "checkpointed"))
+        self.assertTrue(self.integrate(rebased)["already_integrated"])
+        task = coord._load_state(self.state_dir)["tasks"]["t"]
+        self.assertEqual((task["status"], task["integration_commit"], task["integration_owner"]), ("integrated", rebased, "Claude"))
+        self.assertEqual((task["approval_carried_from"], task["carried_change_id"]),
+                         (self.approved, gate.change_id(self.approved, self.repo)))
+
     def test_a_changed_or_stacked_rebase_still_needs_review(self) -> None:
         self.commit_files({"g.txt": "unrelated\n"}, "main moves on")
         changed = self.branch_commit("changed", self.git("rev-parse", "main"), {"f.txt": self.lines(10, "ten edited")}, "x")

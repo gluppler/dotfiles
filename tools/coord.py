@@ -1223,8 +1223,10 @@ def integrate_candidate(
                     if state["tasks"].get(task_id) != task or state.get("spec_sha256") != current_spec:
                         raise RuntimeError("Task or specification changed during integration reconciliation")
                     state["tasks"][task_id].update(
-                        status="integrated", candidate_sha=candidate_sha, integration_commit=landing,
+                        status="integrated", candidate_sha=candidate_sha, integration_commit=landing, integration_owner=owner,
                     )
+                    if carried:
+                        state["tasks"][task_id].update(approval_carried_from=approved, carried_change_id=carried)
                     _save_state(state_dir, state)
                 return {"integrated": True, "already_integrated": True, "main_head": main_head, "integration_commit": landing}
 
