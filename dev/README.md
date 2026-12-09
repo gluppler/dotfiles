@@ -6,7 +6,8 @@ to verify the configuration and to build disposable evaluation guests.
 From the repository root, run the source tests and policy checks.
 
 ```sh
-python3 -B -m unittest discover -s dev/tests
+PYTHONWARNINGS=error::DeprecationWarning NODE_OPTIONS=--throw-deprecation \
+  python3 -B -m unittest discover -s dev/tests
 python3 -B tools/check_policy.py
 python3 -B tools/check_size.py --mode head
 ```
@@ -15,9 +16,15 @@ On x86-64 Linux, evaluate the flake and build the x86-64 guest when a
 workstation change needs a disposable runtime test.
 
 ```sh
-nix flake check --no-build
+NIX_ABORT_ON_WARN=1 nix flake check --no-build --no-write-lock-file
 nix build .#checks.x86_64-linux.vm-niri-x86_64
 ```
+
+Check changed options and commands against current upstream documentation
+and the versions pinned in `flake.lock` before integration. If an API or
+option is deprecated, migrate it and rerun the affected feature from the
+installed x86-64 configuration. Record the tested revision and component
+version with the result. [Nix warning configuration](https://nix.dev/manual/nix/latest/command-ref/conf-file.html#conf-abort-on-warn)
 
 See the [QEMU runbook](../docs/engineering/qemu-eval-report.md) for the
 shared guest and cleanup policy.
