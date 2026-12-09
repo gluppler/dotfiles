@@ -57,6 +57,7 @@
       inherit nixosConfigurations;
       packages.x86_64-linux.niri-projection =
         nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/niri-projection/override.nix { };
+      devShells.x86_64-linux = import ./dev/shells.nix nixpkgs.legacyPackages.x86_64-linux;
       checks = import ./dev/nixos-checks.nix {
         inherit desktopUser mkSystem nixosConfigurations;
         inherit (nixpkgs) lib;

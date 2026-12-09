@@ -109,4 +109,4 @@ The packages in [pkgs/](pkgs/) build the project’s fonts, icons and
 other desktop components. [flake.lock](flake.lock) pins the system and
 Home Manager dependencies.
 
-[Contributor checks](dev/) · [Offline reference library](library/index.html)
+[Development environments](docs/guides/development.md) · [Contributor checks](dev/) · [Offline reference library](library/index.html)
