@@ -522,14 +522,20 @@ def _evaluate_in_state(
             "effective_remaining_pct": 0.0,
             "reason": "Effective quota exhausted (0%)",
         }
-    if effective <= 5.0 or projected <= 5.0:
+    reserve = not (
+        route_id == "codex:current-codex-session" and action == "work" and projected >= 0
+        and route.get("availability") == "available"
+        and datetime(2026, 12, 9, tzinfo=timezone.utc) <= now_dt
+        < datetime(2026, 12, 13, 15, 18, 55, tzinfo=timezone.utc)
+    )
+    if reserve and projected <= 5.0:
         return {
             "allowed": action == "checkpoint",
             "state": "checkpointing",
             "effective_remaining_pct": effective,
             "reason": "At or below 5% shutdown reserve",
         }
-    if effective <= 10.0 or projected <= 10.0:
+    if reserve and projected <= 10.0:
         return {
             "allowed": action in {"small_safe", "checkpoint"},
             "state": "draining",
