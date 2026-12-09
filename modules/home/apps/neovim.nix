@@ -14,6 +14,26 @@
       vim.keymap.set("n", "<leader>q", "<cmd>quit<CR>", { desc = "Close window" })
       vim.keymap.set("n", "<leader>e", "<cmd>Explore<CR>", { desc = "Browse files" })
       vim.keymap.set("n", "<leader>b", "<cmd>buffers<CR>", { desc = "List buffers" })
+      local shortcuts = {
+        { "n", "<cmd>bnext<CR>", "Next buffer" },
+        { "p", "<cmd>bprevious<CR>", "Previous buffer" },
+        { "x", "<cmd>bdelete<CR>", "Close buffer" },
+        { "s", "<cmd>split<CR>", "Split horizontally" },
+        { "v", "<cmd>vsplit<CR>", "Split vertically" },
+        { "h", "<C-w>h", "Focus left split" },
+        { "j", "<C-w>j", "Focus lower split" },
+        { "k", "<C-w>k", "Focus upper split" },
+        { "l", "<C-w>l", "Focus right split" },
+        { "f", ":edit ", "Open a file with path completion" },
+        { "g", ":grep ", "Search files and populate the quickfix list" },
+        { "c", "<cmd>copen<CR>", "Open quickfix list" },
+        { "]", "<cmd>cnext<CR>", "Next quickfix result" },
+        { "[", "<cmd>cprev<CR>", "Previous quickfix result" },
+        { "d", vim.diagnostic.open_float, "Show diagnostic details" },
+      }
+      for _, shortcut in ipairs(shortcuts) do
+        vim.keymap.set("n", "<leader>" .. shortcut[1], shortcut[2], { desc = shortcut[3] })
+      end
 
       vim.opt.number = true
       vim.opt.relativenumber = true

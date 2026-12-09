@@ -73,7 +73,8 @@ before switching. For personal theme assets, see
 
 | App | Keys |
 | --- | --- |
-| Neovim | In normal mode, press `Space` then `w` to save, `q` to close a window, `e` to browse files, or `b` to list buffers. Use `Ctrl+w` then `h/j/k/l` to move between splits. |
+| Neovim | In Normal mode, press `Space` then `w` to save, `q` to close the split, `e` to browse files, or `f` to open a path with `Tab` completion. Use `b` for the buffer list, `n`/`p` to switch buffers, and `x` to close the buffer. |
+| Neovim | After `Space`, use `s`/`v` to split, `h/j/k/l` to focus a split, `g` to enter a grep pattern, `c` for the quickfix list, `[`/`]` for the previous or next result, and `d` for diagnostic details. |
 | Yazi | `h/j/k/l` browse, `Space` selects, and `F1` opens the full key map. |
 | Yazi tabs | `Ctrl+t` duplicates the current folder in a new tab. `Ctrl+w` closes the current tab. `Ctrl+PageUp` and `Ctrl+PageDown` switch tabs. |
 | LibreWolf | `Ctrl+l` focuses the address bar, `Ctrl+t` opens a tab, `Ctrl+Tab` changes tabs, and `Ctrl+f` searches the page. Use `Tab` and `Shift+Tab` to move around the page. |
