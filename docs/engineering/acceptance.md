@@ -49,3 +49,28 @@ Verify required no-poll/no-retry behavior with fake time and zero captured
 outbound calls after state changes. Verify T14 runtime budgets and interaction
 parity separately on authorized hardware. See the
 [resource budgets](resources.md).
+
+## Workstation release compatibility
+
+Audit every configured component against its current official documentation and
+the documentation for the version shipped by the candidate. Record the
+installed version, the upstream references, the interfaces the dotfiles use,
+and the result in the release evidence. Include settings, options, binding
+actions, runtime APIs, and command-line flags. Record any deliberate divergence
+and the validation that supports it. Keep open findings in the
+[progress ledger](../PROGRESS.md).
+
+Evaluate the exact candidate in the x86-64 guest with Nix warnings treated as
+errors. Run the repository tests with Python and Node deprecation warnings
+treated as errors. Build the stock system, then exercise each changed path
+through the installed session and check its logs for deprecations. Run the
+applicable checks for optional profiles when they ship in the same release.
+
+```sh
+NIX_ABORT_ON_WARN=1 nix flake check --all-systems --no-build --no-write-lock-file
+```
+
+Treat a confirmed deprecation in the shipped configuration or a used interface
+as a release blocker. Record the replacement and rerun the checks against the
+new candidate. Keep the lockfile pinned through validation. Evaluate any
+required dependency update as a separate change against its release notes.
