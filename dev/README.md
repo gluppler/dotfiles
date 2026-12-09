@@ -40,11 +40,17 @@ compilation, and 32 render-plane policy cases. The workstation targets use
 the locked Nixpkgs Niri package.
 
 Use the printed output's `bin/niri` with the stock Niri configuration for
-both runs in the shared x86-64 test guest. Capture each run at 2560 × 1440.
-Leave `NIRI_WORKSPACE_PROJECTION` unset for the flat run. Set it to `1`
-in the projected compositor process for the second run.
+both runs in the shared x86-64 test guest. Run `niri msg --json outputs`
+with each instance's `NIRI_SOCKET`. Confirm the output you will capture
+reports 2560 × 1440 and `logical.transform` equal to `"Normal"`.
+Niri v26.04 uses `"Flipped180"` in its nested winit backend, so that backend
+exercises the flat path.
+[Niri v26.04 output configuration](https://github.com/niri-wm/niri/blob/v26.04/src/niri.rs)
 
-Native validation still needs to cover DRM scanout, capture and masking,
-pointer and touch targeting, input grabs, frame pacing, and idle resource
-use. The nested comparison covers the visual difference and basic
-interaction. Keep workstation activation gated on the native results.
+Leave `NIRI_WORKSPACE_PROJECTION` unset for the flat run. Set it to `1`
+in the projected compositor process for the second run. Compare captured
+pixels against the projection before reporting its resource costs.
+
+Validate DRM scanout, capture and masking, pointer and touch targeting,
+input grabs, frame pacing, and idle resource use on the Intel ThinkPad
+after owner authorization.
