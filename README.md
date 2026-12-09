@@ -9,9 +9,7 @@ The desktop pairs a light startup theme with a dark, keyboard-driven workspace.
 
 ### Yazi file manager
 
-[![Re:Collection icons next to files and folders in Yazi](docs/images/yazi-icons.png)](docs/images/curved-file-manager.png)
-
-The curved images show the 1440p design. The Yazi thumbnail is a running terminal capture with Televo’s Re:Collection file icons.
+[![Yazi design preview with Televo’s Re:Collection file and folder icons](docs/images/yazi-icons.png)](docs/images/curved-file-manager.png)
 
 [Startup and sign-in design preview](docs/mockups/system-a-title.html) ·
 [Curved desktop and Pause Menu design preview](docs/mockups/system-b-desktop.html)

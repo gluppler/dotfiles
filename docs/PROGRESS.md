@@ -2,16 +2,17 @@
 
 ## Active work handoff
 
-Updated by Codex at 2026-12-08 21:46 UTC.
+Updated by Codex on 2026-12-09.
 
 - Follow the owner-approved [1440p layout and scaling requirement](proposal/kingdom-hearts-visual-design.md#1440p-layout-and-scaling) in every harness. Finish the workstation configuration and comparable resource validation before unrelated queue work. Use the [three base design references](proposal/kingdom-hearts-visual-design.md#desktop-look-and-feel-references) and keep Quickshell in the working desktop during resource optimization.
 
 - Codex owns `stock-native-curvature-release`. Independent reviewers approved the exact source at `55a2d17544e4fe35f17b3a68eeff1afd30396494`. The pinned compositor built on the shared x86-64 guest and passed 193 tests. The pixel check did not detect projection. Both winit runs used the flat render path because their output transform was `Flipped180`. The projection guard requires `Normal`. The exact candidate booted in the same guest and displayed the stock 1440p greeter. The installed desktop replay, projected Screenshot and ScreenCast checks, live README captures, and matched resource measurements remain open.
+- The installed x86-64 replay opened the Command Menu with and without a target, opened the Pause Menu, and restored window focus on dismissal. Quickshell logged visibility binding loops. An isolated comparison in the same guest opened and closed both menus through Quickshell IPC. Both versions opened the Pause layer after the Save Point call. The baseline logged the loops. The corrected QML from `97c0d0a97` ran without those warnings. The original keyboard replay stopped after the Save Point keypress. The corrected stock keyboard and capture checks remain open.
 - Task ownership applies to the claimed files and acceptance criteria. Peers can continue independent work under their own claims. Run `python3 -B tools/coord.py status` for the current owner and durable checkpoint of each active task.
 - Cross-worktree checkpoint discovery integrated at `c267dd8809ea4d3742dfb5990598389cc70cbadd` after independent review and integration checks.
 - VM capture passed the AArch64 Screenshot and ScreenCast checks. The patched x86-64 LibreWolf replay delivered changing frames and removed each stream node across two sessions. ThinkPad capture remains open.
 
-- The consumer repository layout is on main at `7837b7da5`. The README still uses design previews for the full curved workspace. Replace those previews with the installed x86-64 captures after visual inspection. Stock Yazi and Foot include the Re:Collection icons, transparency, and grain from `45af212a3`.
+- The consumer repository layout is on main at `7837b7da5`. The README uses design previews for the curved workspace and the Yazi close-up. Replace those previews with the installed x86-64 captures after visual inspection. Stock Yazi and Foot include the Re:Collection icons, transparency, and grain from `45af212a3`.
 - The memory audit fix at `2d52934e4` reports cache, buffers, and the process sample count separately from system usage. The kernel and process counters remain separate when comparing current resource use. [Resource measurements](engineering/resources.md)
 
 - Main contains the reviewed Claude restack at `965cd5376` and the Codex wake and passive quota fixes at `8db09901d`. All seven restack tasks have exact integration records. The current interactive Codex thread's one-shot launchd job is registered for its next reported quota reset. Automatic activation still depends on the matching quota checkpoint and the loaded goal state.
