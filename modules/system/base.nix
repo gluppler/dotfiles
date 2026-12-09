@@ -12,6 +12,7 @@
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   boot.loader.limine.enable = lib.mkDefault true;
+  boot.loader.limine.enableNg = lib.mkDefault true;
   boot.loader.grub.enable = lib.mkDefault false;
 
   networking.networkmanager.enable = false;

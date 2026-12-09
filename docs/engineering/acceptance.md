@@ -74,3 +74,10 @@ Treat a confirmed deprecation in the shipped configuration or a used interface
 as a release blocker. Record the replacement and rerun the checks against the
 new candidate. Keep the lockfile pinned through validation. Evaluate any
 required dependency update as a separate change against its release notes.
+
+The NixOS Limine module still defaults to its deprecated Python installer.
+The workstation and its evaluation profiles select `limine-install-ng` through
+`boot.loader.limine.enableNg`. The flake checks assert that selection because
+the old default emits no evaluation warning. Retest normal boot and the
+recovery entry after changing the installer. [Pinned NixOS Limine module](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/system/boot/loader/limine/limine.nix),
+[current NixOS Limine module](https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/system/boot/loader/limine/limine.nix).

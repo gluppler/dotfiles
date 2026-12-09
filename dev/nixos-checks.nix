@@ -8,7 +8,10 @@ let
   };
   profileCheck = _: profile:
     let toplevel = profile.config.system.build.toplevel;
-    in builtins.seq toplevel.drvPath toplevel;
+    in
+    assert lib.assertMsg profile.config.boot.loader.limine.enableNg
+      "Enable boot.loader.limine.enableNg to use the supported Limine installer.";
+    builtins.seq toplevel.drvPath toplevel;
 in {
   aarch64-linux = lib.mapAttrs profileCheck {
     vm-niri = mkGuest "aarch64-linux";
