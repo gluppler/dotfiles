@@ -236,6 +236,7 @@ def hours_ok(hours: float) -> float:
 
 @contextlib.contextmanager
 def validation_runner() -> Iterator[Callable[..., subprocess.CompletedProcess[str]]]:
+    env = {**os.environ, "PYTHONWARNINGS": "error::DeprecationWarning", "NODE_OPTIONS": "--throw-deprecation"}
     cancelled: int | None = None
     process: subprocess.Popen[str] | None = None
 
@@ -260,7 +261,8 @@ def validation_runner() -> Iterator[Callable[..., subprocess.CompletedProcess[st
         nonlocal process
         check_cancellation()
         output = subprocess.PIPE if capture else None
-        with subprocess.Popen(args, cwd=cwd, stdout=output, stderr=output, text=True, start_new_session=True) as child:
+        with subprocess.Popen(args, cwd=cwd, env=env, stdout=output, stderr=output,
+                              text=True, start_new_session=True) as child:
             process = child
             try:
                 if cancelled is not None:

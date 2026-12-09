@@ -12,6 +12,9 @@ python3 -B tools/check_policy.py
 python3 -B tools/check_size.py --mode head
 ```
 
+The coordinator applies the same Python and Node deprecation checks to
+every exact-candidate validation.
+
 On x86-64 Linux, evaluate the flake and build the x86-64 guest when a
 workstation change needs a disposable runtime test.
 

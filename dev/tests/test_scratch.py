@@ -114,6 +114,16 @@ class ScratchTests(unittest.TestCase):
                 scratch.clone("coord", "candidate-validation", 1, None)
         self.assertEqual(list(self.base.iterdir()), [])
 
+    def test_validation_fails_on_deprecations_despite_caller_settings(self) -> None:
+        with patch.dict(os.environ, {"PYTHONWARNINGS": "ignore", "NODE_OPTIONS": "--no-deprecation"}):
+            with scratch.validation_runner() as run:
+                python = run([sys.executable, "-c", "import warnings; warnings.warn('deprecated', DeprecationWarning)"],
+                             capture=True)
+                options = run([sys.executable, "-c", "import os; print(os.environ['NODE_OPTIONS'])"], capture=True)
+        self.assertNotEqual(python.returncode, 0)
+        self.assertIn("DeprecationWarning: deprecated", python.stderr)
+        self.assertEqual(options.stdout.strip(), "--throw-deprecation")
+
     def test_cancellation_during_registration_or_cleanup_does_not_strand_the_checkout(self) -> None:
         source = """
 import os
