@@ -176,6 +176,11 @@ The dark terminal palette on `#10182b` (`surface0`) ensures readable contrast fo
 
 ## 2. Exact Typography & Televo Re:Collection Asset Map
 
+The mouse pointer shows the back of a closed glove with its index finger
+extended. The default pose points up-left. Links use an upright pose. Both
+place the click point at the fingertip. The Quickshell selection marker
+uses Televo's sideways Menu Glove. [Pointer artwork](../../theme/kingdom-hearts/pointer-glove.svg)
+
 ### Typography Stack
 | Surface Role | Primary Font (Assets On) | Fallback Font (Assets Off) | Notes |
 | --- | --- | --- | --- |

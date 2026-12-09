@@ -76,7 +76,7 @@ loadLocalIcons();
 const pointer=new Image();
 pointer.alt='';
 pointer.className='kh-mouse-glove';
-pointer.src=menuGlove;
+pointer.src='../../theme/kingdom-hearts/pointer-glove.svg';
 pointer.decode().then(()=>{
   document.body.append(pointer);
   const root=document.documentElement;
@@ -84,6 +84,7 @@ pointer.decode().then(()=>{
   document.addEventListener('pointermove', e=>{
     if(e.pointerType!=='mouse'||e.target.closest('input,textarea,[contenteditable],pre')) {hide();return}
     pointer.style.translate=`${100*e.clientX/innerWidth}vw ${100*e.clientY/innerHeight}vh`;
+    pointer.classList.toggle('on-link',e.target.closest('a[href],button:not(:disabled),summary,[role=button],[role=link]')!==null);
     root.classList.add('kh-mouse');
   });
   root.addEventListener('pointerleave',hide);
@@ -186,7 +187,8 @@ border-radius:.25rem;background:var(--surface2);color:var(--text-highlight);whit
 [data-display] .scroller{padding:0}
 [data-display] :is(.stage,.screen){width:min(100vw,calc(100dvh * 16 / 9));min-width:0;margin:auto}
 .kh-mouse-glove{display:none;position:fixed;inset:0 auto auto 0;width:2.75rem;aspect-ratio:1;
-pointer-events:none;z-index:100;transform:translate(-95%,-45%)}
+pointer-events:none;z-index:100;transform-origin:0 0;transform:rotate(var(--glove-angle,-36deg)) translate(-38%,-6%)}
+.kh-mouse-glove.on-link{--glove-angle:5deg}
 .kh-mouse,.kh-mouse *{cursor:none!important}
 .kh-mouse .kh-mouse-glove{display:block}
 

@@ -49,9 +49,11 @@ class SystemKhBootTests(unittest.TestCase):
         self.assertIn("CursorSize = cursorPackage.size;", boot)
         self.assertIn("name = cursorPackage.themeName;", home)
         self.assertIn("inherit (cursorPackage) size;", home)
-        self.assertIn("callPackage ./menu-glove.nix", cursor)
+        self.assertTrue((ROOT / "theme/kingdom-hearts/pointer-glove.svg").is_file())
+        self.assertIn("${./pointer-glove.svg}", cursor)
         self.assertIn("Bibata-Modern-Amber", cursor)
-        self.assertIn("pointer pointing_hand hand1 hand2", cursor)
+        self.assertIn('ln -s left_ptr "$theme/cursors/$alias"', cursor)
+        self.assertIn('for alias in pointer pointing_hand hand1; do\n    ln -s hand2', cursor)
 
     def test_sddm_uses_stock_typography_for_the_session_selector(self) -> None:
         theme = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
