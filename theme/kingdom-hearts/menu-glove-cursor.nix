@@ -2,7 +2,8 @@
 
 let
   cursorName = "Kingdom-Hearts-Glove";
-  cursorSize = 24;
+  cursorSize = 32;
+  cursorRasters = [ cursorSize 40 48 64 ];
   cursorFallback = "Bibata-Modern-Amber";
 in
 runCommand "kingdom-hearts-glove-cursor" {
@@ -17,7 +18,7 @@ runCommand "kingdom-hearts-glove-cursor" {
     local role="$1" angle="$2" tip_x="$3" tip_y="$4"
     local size raster width height x y
     magick glove.png -background none -rotate "$angle" -trim +repage "$role.png"
-    for size in 24 30 36 48; do
+    for size in ${toString cursorRasters}; do
       raster="$role-$size.png"
       read -r width height < <(magick "$role.png" -resize "$size"x"$size" \
         -write "PNG32:$raster" -format '%w %h\n' info:)
@@ -27,7 +28,7 @@ runCommand "kingdom-hearts-glove-cursor" {
       printf '%s %s %s %s\n' "$size" "$x" "$y" "$raster"
     done > "$role.conf"
     xcursorgen "$role.conf" "$theme/cursors/$role"
-    test "$(wc -c < "$theme/cursors/$role")" -le 24576
+    test "$(wc -c < "$theme/cursors/$role")" -le 32768
   }
 
   build_cursor left_ptr -36 6 10
