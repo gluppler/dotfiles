@@ -62,7 +62,7 @@ class PeerTelemetryTests(unittest.TestCase):
         self.log(event(NOW + timedelta(hours=1), 13, resets))
         self.assertEqual(pt.codex_observations(self.sessions, NOW), [])
 
-    def test_codex_consumption_survives_one_second_of_reset_timestamp_drift(self) -> None:
+    def test_codex_consumption_survives_the_observed_reset_timestamp_drift(self) -> None:
         state_dir = self.state("available", "quota_exhausted")
         reset = NOW + timedelta(days=6)
         original = NOW - timedelta(minutes=31)
@@ -81,7 +81,25 @@ class PeerTelemetryTests(unittest.TestCase):
         self.log(event(later, 60, reset + timedelta(seconds=1)))
         self.assertEqual(pt.refresh(state_dir, self.sessions, later)[pt.CODEX_ROUTE], [])
         self.log(event(later, 67, reset - timedelta(seconds=2)))
+        self.assertEqual([o["remaining_pct"] for o in pt.refresh(state_dir, self.sessions, later)[pt.CODEX_ROUTE]], [33])
+        saved = coord._load_state(state_dir)["routes"][pt.CODEX_ROUTE]["observations"][-1]
+        self.assertEqual(saved["reset_at"], pt._obs("primary", 33, later, reset)["reset_at"])
+
+        later += timedelta(seconds=1)
+        self.log(event(later, 68, reset - timedelta(seconds=3)))
         self.assertEqual(pt.refresh(state_dir, self.sessions, later)[pt.CODEX_ROUTE], [])
+
+    def test_other_routes_keep_their_reset_timestamp_tolerance(self) -> None:
+        state_dir = self.state("available", "available")
+        reset = NOW + timedelta(hours=4)
+        expiry = (NOW + timedelta(minutes=30)).isoformat()
+        coord.record_observation(state_dir, pt.AGY_ROUTE, "5h", 95, NOW.isoformat(), expiry,
+                                 pt.AGY_SOURCE, reset.isoformat(), "verified_local", monotonic_within_reset=True)
+        later = NOW + timedelta(seconds=1)
+        older_reset = reset - timedelta(seconds=2)
+        with self.assertRaisesRegex(ValueError, "Older reset window rejected"):
+            coord.record_observation(state_dir, pt.AGY_ROUTE, "5h", 94, later.isoformat(), expiry,
+                                     pt.AGY_SOURCE, older_reset.isoformat(), "verified_local", monotonic_within_reset=True)
 
     def test_agy_reads_only_the_gemini_pool_under_both_window_names(self) -> None:
         found = pt.agy_observations(agy(0.97, NOW + timedelta(hours=4)), NOW)

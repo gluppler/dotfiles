@@ -244,7 +244,13 @@ def record_observation(
                 previous_reset = _parse_iso(prev["reset_at"])
                 reported_reset = _parse_iso(reset_at)
                 if reported_reset < previous_reset:
-                    if previous_reset - reported_reset > timedelta(seconds=1) or obs_dt >= reported_reset:
+                    local_codex = (
+                        route_id == "codex:current-codex-session"
+                        and reliability == prev.get("reliability") == "verified_local"
+                        and source == prev.get("source")
+                    )
+                    tolerance = timedelta(seconds=2 if local_codex else 1)
+                    if previous_reset - reported_reset > tolerance or obs_dt >= reported_reset:
                         raise ValueError(f"Older reset window rejected for {route_id}/{window}")
                     reset_at = prev["reset_at"]
                 if (obs_dt < previous_reset or reported_reset == previous_reset) and val > float(prev["remaining_pct"]):
