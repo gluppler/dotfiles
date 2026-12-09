@@ -18,6 +18,7 @@ from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
+from time import monotonic
 from typing import Any, Callable, Iterator
 
 HARD_BLOCKS = {
@@ -189,7 +190,6 @@ def init_state(
                 "reactivation_required": entry.get("reactivation_required", False),
                 "context_exhausted": False,
                 "observations": entry.get("observations", []),
-                "spent_since_obs": 0.0,
                 "in_flight_requests": [],
                 "consumed_auth_tokens": [],
                 "source": entry.get("source"),
@@ -232,7 +232,6 @@ def record_observation(
         route = state["routes"][route_id]
         trusted = reliability in TRUSTED_RELIABILITIES
         obs = []
-        tied = False
         for prev in route.get("observations", []):
             previous_trusted = prev.get("reliability") in TRUSTED_RELIABILITIES
             if prev.get("window") != window or previous_trusted != trusted:
@@ -261,7 +260,6 @@ def record_observation(
             if obs_dt == previous_at:
                 if float(prev["remaining_pct"]) == val:
                     return route
-                tied = True
                 obs.append(prev)
         obs.append(
             {
@@ -275,22 +273,6 @@ def record_observation(
             }
         )
         route["observations"] = obs
-        if trusted and not tied:
-            pools = _route_pools(route)
-            peers = [
-                other for other in state["routes"].values()
-                if other is not route and _route_pools(other) & pools
-            ]
-            already_observed = any(
-                prev.get("window") == window
-                and prev.get("reliability") in TRUSTED_RELIABILITIES
-                and prev.get("observed_at")
-                and _parse_iso(prev["observed_at"]) >= obs_dt
-                for other in peers for prev in other.get("observations", [])
-            )
-            if not already_observed:
-                for peer in [route, *peers]:
-                    peer["spent_since_obs"] = 0.0
         if val <= 0.0:
             _trip_in_state(state, "route", route_id, "quota_exhausted", source, at=observed_at)
         _save_state(state_dir, state)
@@ -311,6 +293,15 @@ def _matches_scope(route: dict[str, Any], scope_type: str, scope_id: str | None)
     if scope_type == "peer":
         return route.get("peer") == scope_id
     return False
+
+
+def _shared_quota_routes(routes: dict[str, Any], route: dict[str, Any]) -> list[dict[str, Any]]:
+    pools = _route_pools(route)
+    return [route] + [other for other in routes.values() if other is not route and _route_pools(other) & pools]
+
+
+def _in_flight_route(routes: dict[str, Any], route: dict[str, Any]) -> str | None:
+    return next((peer["route_id"] for peer in _shared_quota_routes(routes, route) if peer.get("in_flight_requests")), None)
 
 
 def _correlates_fail_closed(a: dict[str, Any], b: dict[str, Any]) -> bool:
@@ -461,10 +452,7 @@ def _evaluate_in_state(
             "reason": "Native subagent quota pool unverified",
         }
 
-    pools = _route_pools(route)
-    peer_routes = [route] + [
-        r for r in state["routes"].values() if r["route_id"] != route_id and (_route_pools(r) & pools)
-    ]
+    peer_routes = _shared_quota_routes(state["routes"], route)
 
     by_win_latest: dict[str, tuple[datetime, list[dict[str, Any]]]] = {}
     for cand in peer_routes if not passive else ():
@@ -494,8 +482,19 @@ def _evaluate_in_state(
             "passive_recovery_only": passive,
         }
 
+    scoped_routes = {peer["route_id"] for peer in peer_routes}
+    charges = []
+    for entry in state["reservations"].values():
+        debit = entry.get("estimated_cost_pct", 0.0)
+        if not debit or entry.get("route_id") not in scoped_routes:
+            continue
+        at = entry.get("settled_at") or entry.get("reconciled_at")
+        if not at and entry["status"] != "reserved":
+            at = entry["created_at"]
+        charges.append((_parse_iso(at) if at else None, debit))
     remaining = []
-    for win, (_, samples) in by_win_latest.items():
+    expiries = []
+    for win, (observed, samples) in by_win_latest.items():
         vals = {float(obs["remaining_pct"]) for obs in samples}
         if len(vals) > 1:
             return {
@@ -503,17 +502,17 @@ def _evaluate_in_state(
                 "state": "contradictory_telemetry",
                 "reason": f"Contradictory values for window {win} at same timestamp",
             }
-        if not any(obs.get("expires_at") and _parse_iso(obs["expires_at"]) > now_dt for obs in samples):
+        expiry = max((_parse_iso(obs["expires_at"]) for obs in samples if obs.get("expires_at")), default=now_dt)
+        if expiry <= now_dt:
             return {
                 "allowed": action == "checkpoint",
                 "state": "missing_or_stale_telemetry",
                 "reason": f"Latest trusted observation expired for window {win}",
             }
-        remaining.append(vals.pop())
+        expiries.append(expiry)
+        remaining.append(vals.pop() - sum(debit for at, debit in charges if at is None or at >= observed))
 
-    raw_effective = min(remaining)
-    spent = max(float(c.get("spent_since_obs", 0.0)) for c in peer_routes)
-    effective = max(0.0, raw_effective - spent)
+    effective = max(0.0, min(remaining))
     projected = effective - cost
 
     if effective <= 0.0:
@@ -541,6 +540,7 @@ def _evaluate_in_state(
         "allowed": True,
         "state": "available",
         "effective_remaining_pct": effective,
+        "fresh_until": min(expiries).isoformat(),
         "reason": "Eligible within quota thresholds",
     }
 
@@ -558,9 +558,9 @@ def evaluate_route(
 
 
 def reconcile_in_flight(state_dir: Path, now_iso: str | None = None) -> list[str]:
-    now_dt = _parse_iso(now_iso or _now_iso())
     cleared: list[str] = []
     with _state_lock(state_dir):
+        now_dt = _parse_iso(now_iso or _now_iso())
         state = _load_state(state_dir)
         for route in state["routes"].values():
             kept: list[Any] = []
@@ -573,8 +573,16 @@ def reconcile_in_flight(state_dir: Path, now_iso: str | None = None) -> list[str
                 if expired or dead or not isinstance(entry, dict):
                     cleared.append(rid)
                     if rid in state["reservations"] and state["reservations"][rid]["status"] == "reserved":
-                        state["reservations"][rid]["status"] = "uncertain"
-                        state["reservations"][rid]["reconciled_at"] = now_dt.isoformat()
+                        reservation = state["reservations"][rid]
+                        latest = max(
+                            (_parse_iso(sample["observed_at"])
+                             for peer in _shared_quota_routes(state["routes"], route)
+                             for sample in peer.get("observations", [])
+                             if sample.get("reliability") in TRUSTED_RELIABILITIES and sample.get("observed_at")),
+                            default=now_dt,
+                        )
+                        reservation["status"] = "uncertain"
+                        reservation["reconciled_at"] = max(now_dt, latest).isoformat()
                 else:
                     kept.append(entry)
             route["in_flight_requests"] = kept
@@ -606,10 +614,10 @@ def dispatch(
     if not math.isfinite(cost) or cost < 0.0:
         return {"dispatched": False, "reason": f"Invalid estimated_cost_pct: {estimated_cost_pct}"}
 
-    now_dt = _parse_iso(now_iso or _now_iso())
-    exp_iso = (now_dt + timedelta(seconds=lease_seconds)).isoformat()
-
     with _state_lock(state_dir):
+        now_dt = _parse_iso(now_iso or _now_iso())
+        started = monotonic() if cost > 0.0 and now_iso is None else None
+        exp_iso = (now_dt + timedelta(seconds=lease_seconds)).isoformat()
         state = _load_state(state_dir)
         if request_id in state["reservations"]:
             prev = state["reservations"][request_id]
@@ -628,15 +636,12 @@ def dispatch(
                 "reason": f"Session binding mismatch: expected {expected_session}, got {route.get('session')}",
             }
 
-        route_pools = _route_pools(route)
-        if action != "checkpoint":
-            for r in state["routes"].values():
-                rpools = _route_pools(r)
-                if ((route_pools & rpools) or r["route_id"] == route_id) and r.get("in_flight_requests"):
-                    return {
-                        "dispatched": False,
-                        "reason": f"Concurrent dispatch denied: overlapping pool already in flight on {r['route_id']}",
-                    }
+        busy = _in_flight_route(state["routes"], route) if action != "checkpoint" else None
+        if busy:
+            return {
+                "dispatched": False,
+                "reason": f"Concurrent dispatch denied: overlapping pool already in flight on {busy}",
+            }
 
         state["reservations"][request_id] = {
             "request_id": request_id,
@@ -654,10 +659,6 @@ def dispatch(
                 "expires_at": exp_iso,
             }
         )
-        if cost > 0.0:
-            for r in state["routes"].values():
-                if r["route_id"] == route_id or (_route_pools(r) & route_pools):
-                    r["spent_since_obs"] = float(r.get("spent_since_obs", 0.0)) + cost
         _save_state(state_dir, state)
 
         status = "uncertain"
@@ -684,6 +685,12 @@ def dispatch(
         ]
         state["reservations"][request_id]["status"] = status
         state["reservations"][request_id]["outcome"] = resp
+        if cost > 0.0:
+            settled_at = _parse_iso(now_iso or _now_iso())
+            elapsed = monotonic() - started if started is not None else 0.0
+            state["reservations"][request_id]["settled_at"] = max(
+                settled_at, now_dt + timedelta(seconds=elapsed)
+            ).isoformat()
         if trip_reason:
             norm = trip_reason if trip_reason in HARD_BLOCKS else "quota_exhausted"
             _trip_in_state(state, "route", route_id, norm, "transport_feedback", now_dt.isoformat())

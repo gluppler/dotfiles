@@ -47,9 +47,10 @@ reserved. See [model routing](model-routing.md) for reactivation.
 
 ## One-shot Codex wake on macOS
 
-After integration and approval, run these commands from the worktree of
-the explicitly reactivated Codex thread with an active goal. Keep your
-current directory in that worktree.
+For a one-shot wake that the owner has explicitly authorized, run this
+command from the worktree of the reactivated Codex thread with an active
+goal. Use the integrated code. Recurring scheduled activation remains
+disabled on App Server 0.174.0. [Verified quota limits](telemetry.md#codex-automatic-goal-continuation)
 
 ```sh
 primary=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
@@ -73,8 +74,13 @@ breaker, saved goal identity and canonical specification must still
 match. The wake reads ordinary included quota once, requires the same
 account and a rolled window, and applies the 10% drain threshold to every
 reported window. A weekly-only allowance can resume a timer armed for that
-weekly window. A timer whose armed window disappears requires attention. The existing coordination guard can reject a wake when
-a correlated scope is still blocked. No reset credit is consumed.
+weekly window. The guard keeps known windows that the reply omits and
+preserves trusted readings that arrive during the quota request. A known
+window with expired telemetry prevents activation. The guard checks
+shared-pool eligibility before activation and again before it saves the
+unblocked route after the activation response. A blocked correlated scope
+prevents the wake.
+No reset credit is consumed.
 
 The timer is consumed before verification and displays an outcome via a
 local macOS notification. A finished timer unloads its own launchd job,

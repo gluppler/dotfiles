@@ -570,6 +570,111 @@ class CoordQuotaTests(unittest.TestCase):
                 )
             self.assertIn(events, [["accept", "trip"], ["trip"]])
 
+    def test_passive_sample_during_dispatch_wait_or_acceptance_keeps_charge(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            sdir = root / "state"
+            coord.init_state(sdir, _write_seed(root))
+            route = "gemini:antigravity-cli:sess-g1"
+            expiry = "2026-12-04T03:00:00Z"
+            coord.record_observation(sdir, route, "5h", 15, "2026-12-04T02:00:00Z", expiry, "test")
+            at = "2026-12-04T02:00:01Z"
+            original_lock = coord._state_lock
+
+            @contextlib.contextmanager
+            def delayed_lock(state_dir):
+                nonlocal at
+                at = "2026-12-04T02:00:03Z"
+                with original_lock(state_dir):
+                    yield
+
+            def accept(_):
+                nonlocal at
+                at = "2026-12-04T02:00:05Z"
+                return {}
+
+            with patch.object(coord, "_now_iso", side_effect=lambda: at), patch.object(coord, "_state_lock", delayed_lock):
+                self.assertTrue(coord.dispatch(sdir, "debit", route, "small_safe", accept, estimated_cost_pct=6)["dispatched"])
+
+            later = "2026-12-04T02:00:06Z"
+            for observed in ("2026-12-04T02:00:02Z", "2026-12-04T02:00:04Z"):
+                coord.record_observation(sdir, route, "5h", 14, observed, expiry, "test")
+                result = coord.evaluate_route(sdir, route, "work", now_iso=later)
+                self.assertEqual(result["effective_remaining_pct"], 8)
+                self.assertFalse(result["allowed"])
+
+    def test_settlement_after_clock_rollback_keeps_charge_for_delayed_sample(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            sdir = root / "state"
+            coord.init_state(sdir, _write_seed(root))
+            route = "gemini:antigravity-cli:sess-g1"
+            expiry = "2026-12-04T03:00:00Z"
+            coord.record_observation(sdir, route, "5h", 15, "2026-12-04T02:00:00Z", expiry, "test")
+            utc = "2026-12-04T02:00:01Z"
+            elapsed = 100.0
+
+            def accept(_):
+                nonlocal utc, elapsed
+                utc = "2026-12-04T01:59:59Z"
+                elapsed += 4
+                return {}
+
+            with (patch.object(coord, "_now_iso", side_effect=lambda: utc),
+                  patch.object(coord, "monotonic", side_effect=lambda: elapsed, create=True)):
+                self.assertTrue(coord.dispatch(sdir, "debit", route, "small_safe", accept, estimated_cost_pct=6)["dispatched"])
+
+            coord.record_observation(sdir, route, "5h", 14, "2026-12-04T02:00:04Z", expiry, "test")
+            decision = coord.evaluate_route(sdir, route, "work", now_iso="2026-12-04T02:00:07Z")
+            self.assertEqual(decision["effective_remaining_pct"], 8)
+            self.assertFalse(decision["allowed"])
+
+    def test_interrupted_acceptance_keeps_charge_until_sample_after_reconcile(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            sdir = root / "state"
+            coord.init_state(sdir, _write_seed(root))
+            route = "gemini:antigravity-cli:sess-g1"
+            expiry = "2026-12-04T03:00:00Z"
+            coord.record_observation(sdir, route, "5h", 15, "2026-12-04T02:00:00Z", expiry, "test")
+            save = coord._save_state
+
+            def interrupted_save(state_dir, snapshot):
+                if snapshot["reservations"]["debit"]["status"] != "reserved":
+                    raise OSError("settlement was not written")
+                save(state_dir, snapshot)
+
+            with patch.object(coord, "_save_state", interrupted_save):
+                with self.assertRaisesRegex(OSError, "settlement was not written"):
+                    coord.dispatch(sdir, "debit", route, "small_safe", lambda _: {}, lease_seconds=1,
+                                   estimated_cost_pct=6, now_iso="2026-12-04T02:00:01Z")
+
+            observed = "2026-12-04T02:00:02Z"
+            reconcile_at = "2026-12-04T02:00:03Z"
+            coord.record_observation(sdir, route, "5h", 14, observed, expiry, "test")
+            before = coord.evaluate_route(sdir, route, "work", now_iso=reconcile_at)
+            coord.record_observation(sdir, route, "5h", 14, "2026-12-04T02:00:04Z", expiry, "test")
+            at = reconcile_at
+            acquired = "2026-12-04T02:00:02Z"
+            original_lock = coord._state_lock
+
+            @contextlib.contextmanager
+            def delayed_lock(state_dir):
+                nonlocal at
+                at = acquired
+                with original_lock(state_dir):
+                    yield
+
+            with patch.object(coord, "_now_iso", side_effect=lambda: at), patch.object(coord, "_state_lock", delayed_lock):
+                self.assertEqual(coord.reconcile_in_flight(sdir), ["debit"])
+            after = coord.evaluate_route(sdir, route, "work", now_iso="2026-12-04T02:00:05Z")
+            self.assertEqual([before["effective_remaining_pct"], after["effective_remaining_pct"]], [8, 8])
+            self.assertFalse(after["allowed"])
+
+            later = "2026-12-04T02:00:06Z"
+            coord.record_observation(sdir, route, "5h", 13, later, expiry, "test")
+            self.assertTrue(coord.evaluate_route(sdir, route, "work", now_iso=later)["allowed"])
+
     def test_concurrent_dispatch_reconcile_and_unbound_herdr(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

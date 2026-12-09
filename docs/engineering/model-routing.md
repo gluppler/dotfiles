@@ -52,8 +52,10 @@ in place. Clear only the verified scope and keep all other applicable blocks.
 Fresh telemetry from a successful, authorized check can establish eligibility
 for its own route after an older quota block on a possibly related route.
 A passive reading can move a reported reset back by one second while usage
-continues. The guard retains the later reset in that case and rejects any
-increase in allowance before that reset.
+continues. Verified local Codex readings from the same source allow up to two
+seconds. The guard retains the later reset and rejects any increase in reported
+allowance before it. Each quota window keeps every unresolved charge. A settled
+or reconciled charge stays in effect until a newer sample arrives for that window.
 The related route stays blocked. A confirmed shared account, shared quota pool,
 or newer block still blocks dispatch. When the verified recovery sample expires,
 the recovered route can write a checkpoint while it waits for fresh trusted

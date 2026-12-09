@@ -21,17 +21,21 @@ WAKE_GRACE = 900
 
 @contextmanager
 def app_server():
-    from websockets.exceptions import WebSocketException
-    from websockets.sync.client import unix_connect
-
     try:
         info = json.loads(subprocess.check_output(
             ["codex", "app-server", "daemon", "version"], timeout=5
         ))
     except subprocess.SubprocessError as error:
         raise RuntimeError("The existing Codex App Server could not be located") from error
-    if info["status"] != "running":
+    if not isinstance(info, dict) or info.get("status") != "running":
         raise RuntimeError("The existing Codex App Server is offline")
+    socket_path = info.get("socketPath")
+    if not isinstance(socket_path, str) or not socket_path:
+        raise ValueError("The Codex App Server reported an invalid socket path")
+
+    from websockets.exceptions import WebSocketException
+    from websockets.sync.client import unix_connect
+
     def session(socket):
         request_id = 0
 
@@ -42,10 +46,18 @@ def app_server():
             deadline = time.monotonic() + 5
             while time.monotonic() < deadline:
                 message = json.loads(socket.recv(timeout=max(0, deadline - time.monotonic())))
-                if message.get("id") == request_id:
+                if not isinstance(message, dict):
+                    raise ValueError(f"App Server returned an invalid message for {method}")
+                reply_id = message.get("id")
+                if reply_id == request_id:
+                    if type(reply_id) is not int:
+                        raise ValueError(f"App Server returned an invalid reply identifier for {method}")
                     if "error" in message:
                         raise RuntimeError(f"App Server rejected {method}")
-                    return message["result"]
+                    result = message.get("result")
+                    if not isinstance(result, dict):
+                        raise ValueError(f"App Server returned an invalid result for {method}")
+                    return result
             raise TimeoutError(method)
 
         request("initialize", {
@@ -56,7 +68,7 @@ def app_server():
         return request
 
     try:
-        with unix_connect(info["socketPath"], open_timeout=5, close_timeout=2) as socket:
+        with unix_connect(socket_path, open_timeout=5, close_timeout=2) as socket:
             yield session(socket)
     except WebSocketException as error:
         raise RuntimeError("The existing Codex App Server connection failed") from error
@@ -66,9 +78,12 @@ def quota(request, now):
     limits = request("account/rateLimits/read", {
         "excludeResetCreditDetails": True, "supportsLunaReserve": False,
     })
+    if not isinstance(limits, dict):
+        raise ValueError("Codex account quota is unavailable")
     account = limits.get("accountId")
-    bucket = (limits.get("rateLimitsByLimitId") or {}).get("codex") or limits["rateLimits"]
-    if not isinstance(account, str) or not account or bucket.get("limitId") != "codex":
+    buckets = limits.get("rateLimitsByLimitId") or {}
+    bucket = (buckets.get("codex") or limits.get("rateLimits")) if isinstance(buckets, dict) else None
+    if not isinstance(account, str) or not account or not isinstance(bucket, dict) or bucket.get("limitId") != "codex":
         raise ValueError("Codex account or allowance bucket is unavailable")
     remaining = {}
     resets = {}
@@ -97,23 +112,33 @@ def quota(request, now):
 
 def thread_goal(request, timer, required_status, require_idle=False):
     params = {"threadId": timer["thread"]}
-    thread = request("thread/read", {**params, "includeTurns": False})["thread"]
-    goal = request("thread/goal/get", params)["goal"]
+    reply = request("thread/read", {**params, "includeTurns": False})
+    thread = reply.get("thread") if isinstance(reply, dict) else None
+    if not isinstance(thread, dict):
+        raise ValueError("The App Server did not return the designated thread")
+    reply = request("thread/goal/get", params)
+    goal = reply.get("goal") if isinstance(reply, dict) else None
+    status = thread.get("status")
     if (
-        thread["id"] != timer["thread"] or thread["cwd"] != timer["worktree"]
-        or thread["modelProvider"] != "openai" or not goal
-        or goal["threadId"] != timer["thread"] or goal["status"] != required_status
-        or (require_idle and thread["status"]["type"] != "idle")
+        thread.get("id") != timer["thread"] or thread.get("cwd") != timer["worktree"]
+        or thread.get("modelProvider") != "openai" or not isinstance(goal, dict)
+        or goal.get("threadId") != timer["thread"] or goal.get("status") != required_status
+        or not isinstance(goal.get("objective"), str)
+        or (require_idle and (not isinstance(status, dict) or status.get("type") != "idle"))
     ):
         raise ValueError(f"The saved goal must be {required_status} in the designated Codex thread")
     return goal
 
 
 def goal_identity(goal):
+    created = goal.get("createdAt")
+    token_budget = goal.get("tokenBudget")
+    if type(created) is not int or (token_budget is not None and type(token_budget) is not int):
+        raise ValueError("The saved Codex goal identity is malformed")
     return {
-        "created": goal["createdAt"],
+        "created": created,
         "objective_sha256": sha256(goal["objective"].encode()).hexdigest(),
-        "token_budget": goal.get("tokenBudget"),
+        "token_budget": token_budget,
     }
 
 
@@ -132,6 +157,9 @@ def matching_block(state_dir, state, timer):
         for key, peer in state["routes"].items() if key != ROUTE
     ):
         raise ValueError("A correlated quota scope is still blocked")
+    busy = coord._in_flight_route(state["routes"], route)
+    if busy:
+        raise ValueError(f"A dispatch is already in flight on {busy}")
     checkpoint = state["checkpoints"].get("codex")
     if not checkpoint:
         raise ValueError("There is no saved Codex quota checkpoint")
@@ -168,52 +196,111 @@ def wake(path, state_dir, connect=app_server, clock=time.time, verify_spec=None)
             goal = thread_goal(request, timer, "usageLimited", require_idle=True)
             if goal_identity(goal) != timer["goal"]:
                 raise ValueError("The saved goal changed")
-            account, remaining, resets = quota(request, int(clock()))
+            started = time.monotonic()
+            requested_at = clock()
+            account, remaining, resets = quota(request, int(requested_at))
             if account != timer["account"] or resets.get(timer["window"], 0) <= timer["reset"]:
                 raise ValueError("Quota recovery did not match the armed account and window")
-            observed = datetime.fromtimestamp(clock(), timezone.utc)
+            observed = datetime.fromtimestamp(requested_at, timezone.utc)
+            next_reset = min(resets.values())
+            earliest_expiry = min(observed + timedelta(seconds=60),
+                                  datetime.fromtimestamp(next_reset, timezone.utc))
+            elapsed_deadline = started + min(60, next_reset - requested_at)
+
+            def recovery_fresh(at):
+                return at < earliest_expiry and time.monotonic() < elapsed_deadline
+
+            def eligible_at(state, at):
+                nonlocal earliest_expiry, elapsed_deadline
+                floor = datetime.fromtimestamp(requested_at + time.monotonic() - started, timezone.utc)
+                for when in {at, max(at, floor)}:
+                    decision = coord._evaluate_in_state(state, ROUTE, "work", now_iso=when.isoformat())
+                    if not decision["allowed"]:
+                        return False
+                    reviewed_expiry = coord._parse_iso(decision["fresh_until"])
+                    earliest_expiry = min(earliest_expiry, reviewed_expiry)
+                    elapsed_deadline = min(elapsed_deadline, started + reviewed_expiry.timestamp() - requested_at)
+                return True
+
             with coord._state_lock(state_dir):
                 state = coord._load_state(state_dir)
                 route = state["routes"][ROUTE]
                 if route["block_generation"] != generation:
                     raise ValueError("The quota block changed while checking recovery")
                 matching_block(state_dir, state, timer)
+                checked_at = datetime.fromtimestamp(clock(), timezone.utc)
+                if not recovery_fresh(checked_at):
+                    raise ValueError("The account-bound quota sample expired")
+                trusted = [sample for sample in route.get("observations", [])
+                           if sample.get("reliability") in coord.TRUSTED_RELIABILITIES]
+                reset_dates = {window: datetime.fromtimestamp(reset, timezone.utc) for window, reset in resets.items()}
+                shared_samples = (sample for peer in coord._shared_quota_routes(state["routes"], route)
+                                  for sample in peer.get("observations", [])
+                                  if sample.get("reliability") in coord.TRUSTED_RELIABILITIES)
+                for sample in shared_samples:
+                    window = sample["window"]
+                    if (window not in reset_dates or not sample.get("observed_at")
+                            or coord._parse_iso(sample["observed_at"]) >= observed):
+                        continue
+                    previous_reset = coord._parse_iso(sample["reset_at"]) if sample.get("reset_at") else None
+                    if previous_reset is not None and reset_dates[window] < previous_reset:
+                        raise ValueError(f"The recovery reset for {window} is older than the trusted reset")
+                    if remaining[window] > sample["remaining_pct"] and (
+                        previous_reset is None or observed < previous_reset or reset_dates[window] == previous_reset
+                    ):
+                        raise ValueError(f"Remaining rose without a verified new reset for {window}")
                 observations = [
                     {
                         "window": window, "remaining_pct": percent, "reliability": "verified",
                         "observed_at": observed.isoformat(),
-                        "expires_at": (observed + timedelta(seconds=60)).isoformat(),
+                        "expires_at": min(observed + timedelta(seconds=60), reset_dates[window]).isoformat(),
+                        "reset_at": reset_dates[window].isoformat(),
                         "source": "Codex App Server included-usage recovery",
                     }
                     for window, percent in remaining.items()
                 ]
-                route["observations"] = observations
-                route["spent_since_obs"] = 0.0
+                retained = [
+                    sample for sample in trusted
+                    if (sample["window"] not in remaining
+                        or (sample.get("observed_at") and coord._parse_iso(sample["observed_at"]) >= observed))
+                ]
+                route["observations"] = observations + retained
                 coord._unblock_route(route, f"One-shot wake {path.stem}", observed.isoformat())
-                recovered_generation = route["block_generation"]
-                coord._save_state(state_dir, state)
-
-            def activate(_reservation):
-                route = coord._load_state(state_dir)["routes"][ROUTE]
-                if route["block_generation"] != recovered_generation:
-                    raise ValueError("The quota gate changed before activation")
-                if thread_goal(request, timer, "usageLimited", require_idle=True) != goal:
+                if not eligible_at(state, checked_at):
+                    raise ValueError("The recovery sample does not establish eligible quota")
+                latest_goal = thread_goal(request, timer, "usageLimited", require_idle=True)
+                if goal_identity(latest_goal) != timer["goal"] or latest_goal != goal:
                     raise ValueError("The saved goal changed before activation")
                 if verify_spec is not None and verify_spec() != timer["spec_sha256"]:
                     raise ValueError("The canonical constitution changed before activation")
+                activating_at = datetime.fromtimestamp(clock(), timezone.utc)
+                if not recovery_fresh(activating_at):
+                    raise ValueError("The account-bound quota sample expired")
+                if not eligible_at(state, activating_at):
+                    raise ValueError("Quota is no longer available for activation")
+                if not recovery_fresh(datetime.fromtimestamp(clock(), timezone.utc)):
+                    raise ValueError("The account-bound quota sample expired")
                 result = request("thread/goal/set", {
                     "threadId": timer["thread"], "status": "active", "origin": "automatic",
                 })
-                return {"activated": result["goal"]["status"] == "active"}
-
-            decision_time = datetime.fromtimestamp(clock(), timezone.utc).isoformat()
-            result = coord.dispatch(
-                state_dir, f"codex-wake:{path.stem}", ROUTE, "work", activate, now_iso=decision_time
-            )
-            if not result["dispatched"] or not result.get("outcome", {}).get("activated"):
-                raise ValueError("Goal activation was declined or could not be verified")
+                active = result.get("goal") if isinstance(result, dict) else None
+                if (not isinstance(active, dict) or active.get("status") != "active"
+                        or active.get("threadId") != timer["thread"] or not isinstance(active.get("objective"), str)
+                        or goal_identity(active) != timer["goal"]):
+                    raise ValueError("Goal activation was declined or could not be verified")
+                completed_at = datetime.fromtimestamp(clock(), timezone.utc)
+                if not recovery_fresh(completed_at):
+                    raise ValueError("The goal reported active after quota verification expired. The local quota block remains.")
+                expiry = completed_at + timedelta(seconds=elapsed_deadline - time.monotonic())
+                for sample in observations:
+                    sample["expires_at"] = min(expiry, coord._parse_iso(sample["expires_at"])).isoformat()
+                if not eligible_at(state, completed_at):
+                    raise ValueError("The goal reported active after quota eligibility changed. The local quota block remains.")
+                if not recovery_fresh(datetime.fromtimestamp(clock(), timezone.utc)):
+                    raise ValueError("The goal reported active after quota verification expired. The local quota block remains.")
+                coord._save_state(state_dir, state)
         outcome = "The saved Codex goal was reactivated."
-    except (KeyError, OSError, RuntimeError, ValueError) as error:
+    except (AttributeError, ImportError, KeyError, OSError, OverflowError, RuntimeError, TypeError, ValueError) as error:
         outcome = f"Codex wake needs attention. {error}"
     with coord._state_lock(state_dir):
         timer["status"] = "finished"

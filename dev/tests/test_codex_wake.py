@@ -277,7 +277,7 @@ class WakeTests(unittest.TestCase):
             return response
 
         self.request = request
-        self.assertIn("activation was declined", self.run_wake())
+        self.assertIn("must be usageLimited", self.run_wake())
         self.assertNotIn("thread/goal/set", self.requests)
 
     def test_correlated_latch_sends_no_request(self):
@@ -286,6 +286,99 @@ class WakeTests(unittest.TestCase):
         coord._save_state(self.state_dir, state)
         self.assertIn("correlated quota scope", self.run_wake())
         self.assertEqual(self.requests, [])
+
+    def test_in_flight_reservation_prevents_wake_dispatch(self):
+        state = coord._load_state(self.state_dir)
+        route = state["routes"][codex_wake.ROUTE]
+        now = datetime.fromtimestamp(self.now, timezone.utc).isoformat()
+        expires = datetime.fromtimestamp(self.now + 90, timezone.utc).isoformat()
+        route["in_flight_requests"].append({"request_id": "reserved", "pid": os.getpid(), "expires_at": expires})
+        state["reservations"]["reserved"] = {"route_id": codex_wake.ROUTE, "status": "reserved", "created_at": now}
+        coord._save_state(self.state_dir, state)
+
+        self.assertIn("already in flight", self.run_wake())
+        self.assertEqual(self.requests, [])
+        saved = coord._load_state(self.state_dir)
+        self.assertEqual(saved["routes"][codex_wake.ROUTE]["latched_block"], "quota_exhausted")
+        self.assertEqual(saved["reservations"]["reserved"]["status"], "reserved")
+
+    def test_different_goal_in_activation_response_keeps_local_block(self):
+        original_request = self.request
+
+        def request(method, params):
+            response = original_request(method, params)
+            if method == "thread/goal/set":
+                response["goal"]["objective"] = "Replacement goal"
+            return response
+
+        self.request = request
+        self.assertIn("could not be verified", self.run_wake())
+        self.assertEqual(self.requests.count("thread/goal/set"), 1)
+        self.assertEqual(coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]["latched_block"], "quota_exhausted")
+
+    def test_malformed_activation_response_finishes_consumed_timer(self):
+        original_request = self.request
+
+        def request(method, params):
+            response = original_request(method, params)
+            return {"goal": None} if method == "thread/goal/set" else response
+
+        self.request = request
+        self.assertIn("could not be verified", self.run_wake())
+        self.assertEqual(json.loads(self.path.read_text())["status"], "finished")
+        self.assertEqual(coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]["latched_block"], "quota_exhausted")
+
+    def test_malformed_final_goal_check_finishes_consumed_timer(self):
+        original_request = self.request
+
+        def request(method, params):
+            response = original_request(method, params)
+            if method == "thread/goal/get" and self.requests.count(method) == 2:
+                return None
+            return response
+
+        self.request = request
+        self.assertIn("needs attention", self.run_wake())
+        self.assertNotIn("thread/goal/set", self.requests)
+        self.assertEqual(json.loads(self.path.read_text())["status"], "finished")
+        self.assertEqual(coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]["latched_block"], "quota_exhausted")
+
+    def test_invalid_daemon_socket_finishes_timer_without_connecting(self):
+        with (
+            patch.object(subprocess, "check_output", return_value=b'{"status":"running","socketPath":123}'),
+            patch.dict(sys.modules, {"websockets.exceptions": None, "websockets.sync.client": None}),
+        ):
+            outcome = codex_wake.wake(self.path, self.state_dir, clock=lambda: self.now)
+        self.assertIn("invalid socket path", outcome)
+        self.assertEqual(json.loads(self.path.read_text())["status"], "finished")
+
+    def test_fractional_final_goal_read_never_sends_activation(self):
+        original_request = self.request
+
+        def request(method, params):
+            response = original_request(method, params)
+            if method == "thread/goal/get" and self.requests.count(method) == 2:
+                response["goal"].update(createdAt=1.0, tokenBudget=10000.0)
+            return response
+
+        self.request = request
+        self.assertIn("malformed", self.run_wake())
+        self.assertNotIn("thread/goal/set", self.requests)
+        self.assertEqual(json.loads(self.path.read_text())["status"], "finished")
+        self.assertEqual(coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]["latched_block"], "quota_exhausted")
+
+    def test_fractional_representation_does_not_match_saved_goal_identity(self):
+        original_request = self.request
+
+        def request(method, params):
+            response = original_request(method, params)
+            if method == "thread/goal/set":
+                response["goal"].update(createdAt=1.0, tokenBudget=10000.0)
+            return response
+
+        self.request = request
+        self.assertIn("malformed", self.run_wake())
+        self.assertEqual(coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]["latched_block"], "quota_exhausted")
 
     def test_unknown_ordinary_quota_does_not_activate_or_retry(self):
         self.response["ordinaryUsageAllowed"] = None
@@ -299,6 +392,349 @@ class WakeTests(unittest.TestCase):
         self.response["rateLimits"]["secondary"]["usedPercent"] = 90
         self.assertIn("work threshold", self.run_wake())
         self.assertNotIn("thread/goal/set", self.requests)
+
+    def test_wake_quota_expiring_during_final_goal_check_does_not_activate(self):
+        request_before_delay = self.request
+
+        def request(method, params):
+            response = request_before_delay(method, params)
+            if method == "thread/goal/get" and self.requests.count(method) == 2:
+                self.now += 61
+            return response
+
+        self.request = request
+        self.assertIn("sample expired", self.run_wake())
+        self.assertEqual(self.requests.count("account/rateLimits/read"), 1)
+        self.assertNotIn("thread/goal/set", self.requests)
+
+    def test_expired_recovery_sample_is_never_published(self):
+        real_lock = coord._state_lock
+
+        @contextmanager
+        def delayed_lock(state_dir):
+            if "account/rateLimits/read" in self.requests:
+                self.now += 61
+            with real_lock(state_dir):
+                yield
+
+        with patch.object(coord, "_state_lock", delayed_lock):
+            self.assertIn("sample expired", self.run_wake())
+        self.assertEqual(self.requests.count("account/rateLimits/read"), 1)
+        route = coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]
+        self.assertEqual(route["latched_block"], "quota_exhausted")
+        self.assertEqual(route["observations"], [])
+        self.assertNotIn("thread/goal/set", self.requests)
+
+    def test_activation_response_after_expiry_leaves_the_local_block_in_place(self):
+        original_request = self.request
+
+        def request(method, params):
+            response = original_request(method, params)
+            if method == "thread/goal/set":
+                self.now += 61
+            return response
+
+        self.request = request
+        self.assertIn("goal reported active after quota verification expired", self.run_wake())
+        self.assertEqual(self.requests.count("thread/goal/set"), 1)
+        self.assertEqual(coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]["latched_block"], "quota_exhausted")
+
+    def test_activation_response_after_retained_window_expires_keeps_local_block(self):
+        state = coord._load_state(self.state_dir)
+        route = state["routes"][codex_wake.ROUTE]
+        observed, expires = (datetime.fromtimestamp(self.now + offset, timezone.utc).isoformat() for offset in (-2, 2))
+        route["observations"] = [{"window": "secondary", "remaining_pct": 20, "reliability": "verified_local",
+                                  "observed_at": observed, "expires_at": expires}]
+        coord._save_state(self.state_dir, state)
+        self.response["rateLimits"]["secondary"] = None
+        original_request = self.request
+
+        def request(method, params):
+            response = original_request(method, params)
+            if method == "thread/goal/set":
+                self.now += 3
+            return response
+
+        self.request = request
+        self.assertIn("local quota block remains", self.run_wake())
+        self.assertEqual(self.requests.count("thread/goal/set"), 1)
+        self.assertEqual(coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]["latched_block"], "quota_exhausted")
+
+    def test_retained_window_expiry_survives_wall_clock_rollback(self):
+        state = coord._load_state(self.state_dir)
+        route = state["routes"][codex_wake.ROUTE]
+        observed, expires = (datetime.fromtimestamp(self.now + offset, timezone.utc).isoformat() for offset in (-2, 2))
+        route["observations"] = [{"window": "secondary", "remaining_pct": 20, "reliability": "verified_local",
+                                  "observed_at": observed, "expires_at": expires}]
+        coord._save_state(self.state_dir, state)
+        self.response["rateLimits"]["secondary"] = None
+        original_request = self.request
+        elapsed = 100.0
+
+        def request(method, params):
+            nonlocal elapsed
+            response = original_request(method, params)
+            if method == "thread/goal/get" and self.requests.count(method) == 2:
+                self.now += 1
+                elapsed += 3
+            return response
+
+        self.request = request
+        with patch.object(codex_wake.time, "monotonic", side_effect=lambda: elapsed):
+            self.assertIn("quota sample expired", self.run_wake())
+        self.assertNotIn("thread/goal/set", self.requests)
+        self.assertEqual(coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]["latched_block"], "quota_exhausted")
+
+    def test_recovery_does_not_drop_an_omitted_fresh_window(self):
+        state = coord._load_state(self.state_dir)
+        route = state["routes"][codex_wake.ROUTE]
+        route["observations"] = [
+            {"window": "secondary", "remaining_pct": 8, "reliability": "verified_local",
+             "observed_at": datetime.fromtimestamp(self.now - 25, timezone.utc).isoformat(),
+             "expires_at": datetime.fromtimestamp(self.now + 200, timezone.utc).isoformat()}
+        ]
+        coord._save_state(self.state_dir, state)
+        self.response["rateLimits"]["secondary"] = None
+        self.run_wake()
+        self.assertEqual(self.requests.count("account/rateLimits/read"), 1)
+        self.assertNotIn("thread/goal/set", self.requests)
+        saved = coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]
+        self.assertEqual(saved["latched_block"], "quota_exhausted")
+        self.assertEqual(saved["observations"], route["observations"])
+
+    def test_recovery_does_not_replace_a_newer_trusted_window(self):
+        real_lock = coord._state_lock
+        recorded = False
+
+        @contextmanager
+        def delayed_lock(state_dir):
+            nonlocal recorded
+            if "account/rateLimits/read" in self.requests and not recorded:
+                recorded = True
+                self.now += 2
+                now = datetime.fromtimestamp(self.now, timezone.utc).isoformat()
+                expires = datetime.fromtimestamp(self.now + 300, timezone.utc).isoformat()
+                with patch.object(coord, "_state_lock", real_lock):
+                    coord.record_observation(state_dir, codex_wake.ROUTE, "primary", 8, now, expires,
+                                             "local telemetry", reliability="verified_local")
+            with real_lock(state_dir):
+                yield
+
+        with patch.object(coord, "_state_lock", delayed_lock):
+            self.run_wake()
+        self.assertTrue(recorded)
+        self.assertNotIn("thread/goal/set", self.requests)
+        saved = coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]
+        self.assertEqual(saved["latched_block"], "quota_exhausted")
+        self.assertEqual(saved["observations"][0]["remaining_pct"], 8)
+
+    def test_recovery_retains_telemetry_arriving_during_quota_request(self):
+        self.response["rateLimits"]["primary"]["usedPercent"] = 89
+        original_request = self.request
+
+        def request(method, params):
+            response = original_request(method, params)
+            if method == "account/rateLimits/read":
+                self.now += 1
+                observed = datetime.fromtimestamp(self.now, timezone.utc).isoformat()
+                expires = datetime.fromtimestamp(self.now + 200, timezone.utc).isoformat()
+                coord.record_observation(self.state_dir, codex_wake.ROUTE, "primary", 8, observed, expires,
+                                         "local telemetry", reliability="verified_local")
+                self.now += 1
+            return response
+
+        self.request = request
+        self.assertIn("does not establish eligible quota", self.run_wake())
+        self.assertNotIn("thread/goal/set", self.requests)
+        saved = coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]
+        self.assertEqual(saved["latched_block"], "quota_exhausted")
+        self.assertEqual(saved["observations"][0]["remaining_pct"], 8)
+
+    def test_omitted_window_expiring_during_quota_request_blocks_activation(self):
+        observed = datetime.fromtimestamp(self.now - 1, timezone.utc).isoformat()
+        expires = datetime.fromtimestamp(self.now + 1, timezone.utc).isoformat()
+        reset = datetime.fromtimestamp(self.now + 400, timezone.utc).isoformat()
+        coord.record_observation(self.state_dir, codex_wake.ROUTE, "secondary", 8, observed, expires,
+                                 "local telemetry", reset_at=reset, reliability="verified_local")
+        self.response["rateLimits"]["secondary"] = None
+        original_request = self.request
+
+        def request(method, params):
+            result = original_request(method, params)
+            if method == "account/rateLimits/read":
+                self.now += 2
+            return result
+
+        self.request = request
+        self.assertIn("does not establish eligible quota", self.run_wake())
+        self.assertNotIn("thread/goal/set", self.requests)
+
+    def test_known_stale_omitted_window_stays_ineligible(self):
+        observed = datetime.fromtimestamp(self.now - 5, timezone.utc).isoformat()
+        expires = datetime.fromtimestamp(self.now - 1, timezone.utc).isoformat()
+        reset = datetime.fromtimestamp(self.now + 400, timezone.utc).isoformat()
+        coord.record_observation(self.state_dir, codex_wake.ROUTE, "secondary", 8, observed, expires,
+                                 "local telemetry", reset_at=reset, reliability="verified_local")
+        self.response["rateLimits"]["secondary"] = None
+        self.assertIn("does not establish eligible quota", self.run_wake())
+        self.assertNotIn("thread/goal/set", self.requests)
+
+    def test_unrolled_secondary_quota_cannot_rise_during_wake(self):
+        observed = datetime.fromtimestamp(self.now - 1, timezone.utc).isoformat()
+        expires = datetime.fromtimestamp(self.now + 200, timezone.utc).isoformat()
+        reset = datetime.fromtimestamp(self.now + 400, timezone.utc).isoformat()
+        coord.record_observation(self.state_dir, codex_wake.ROUTE, "secondary", 8, observed, expires,
+                                 "local telemetry", reset_at=reset, reliability="verified_local")
+        self.response["rateLimits"]["secondary"]["usedPercent"] = 89
+        self.assertIn("Remaining rose without a verified new reset", self.run_wake())
+        self.assertNotIn("thread/goal/set", self.requests)
+
+    def test_reported_quota_cannot_refund_a_trusted_shared_pool_sample(self):
+        state = coord._load_state(self.state_dir)
+        pool = "codex:included"
+        sibling = "codex:other-session"
+        state["routes"][codex_wake.ROUTE]["quota_pools"] = [pool]
+        state["routes"][sibling] = {
+            "route_id": sibling, "peer": "Codex", "provider": "OpenAI", "availability": "available",
+            "quota_pools": [pool], "in_flight_requests": [], "observations": [],
+        }
+        coord._save_state(self.state_dir, state)
+        observed = datetime.fromtimestamp(self.now - 1, timezone.utc).isoformat()
+        expires = datetime.fromtimestamp(self.now + 200, timezone.utc).isoformat()
+        reset = datetime.fromtimestamp(self.now + 400, timezone.utc).isoformat()
+        for recorded_reset in (reset, None):
+            with self.subTest(recorded_reset=recorded_reset):
+                coord._save_state(self.state_dir, state)
+                coord._atomic_write_json(self.path, self.timer)
+                self.requests.clear()
+                coord.record_observation(self.state_dir, sibling, "secondary", 8, observed, expires,
+                                         "shared local telemetry", reset_at=recorded_reset, reliability="verified_local")
+                self.response["rateLimits"]["secondary"]["usedPercent"] = 89
+                self.assertIn("Remaining rose", self.run_wake())
+                self.assertNotIn("thread/goal/set", self.requests)
+
+    def test_window_expiring_in_the_final_guard_never_sends_activation(self):
+        self.response["rateLimits"]["secondary"]["resetsAt"] = self.now + 2
+        evaluate = coord._evaluate_in_state
+        elapsed = 100.0
+
+        def delayed_evaluation(*args, **kwargs):
+            nonlocal elapsed
+            decision = evaluate(*args, **kwargs)
+            if self.requests.count("thread/goal/get") == 2:
+                self.now += 3
+                elapsed += 3
+            return decision
+
+        with (patch.object(coord, "_evaluate_in_state", delayed_evaluation),
+              patch.object(codex_wake.time, "monotonic", side_effect=lambda: elapsed)):
+            self.assertIn("quota sample expired", self.run_wake())
+        self.assertNotIn("thread/goal/set", self.requests)
+
+    def test_window_expiring_in_the_publication_guard_keeps_the_block(self):
+        self.response["rateLimits"]["secondary"]["resetsAt"] = self.now + 2
+        evaluate = coord._evaluate_in_state
+        elapsed = 100.0
+
+        def delayed_evaluation(*args, **kwargs):
+            nonlocal elapsed
+            decision = evaluate(*args, **kwargs)
+            if "thread/goal/set" in self.requests:
+                self.now += 3
+                elapsed += 3
+            return decision
+
+        with (patch.object(coord, "_evaluate_in_state", delayed_evaluation),
+              patch.object(codex_wake.time, "monotonic", side_effect=lambda: elapsed)):
+            self.assertIn("after quota", self.run_wake())
+        self.assertEqual(self.requests.count("thread/goal/set"), 1)
+        saved = coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]
+        self.assertEqual(saved["latched_block"], "quota_exhausted")
+
+    def test_wake_window_reset_during_final_goal_check_does_not_activate(self):
+        self.response["rateLimits"]["secondary"]["resetsAt"] = self.now + 2
+        request_before_delay = self.request
+
+        def request(method, params):
+            response = request_before_delay(method, params)
+            if method == "thread/goal/get" and self.requests.count(method) == 2:
+                self.now += 3
+            return response
+
+        self.request = request
+        self.run_wake()
+        self.assertEqual(self.requests.count("account/rateLimits/read"), 1)
+        self.assertNotIn("thread/goal/set", self.requests)
+
+    def test_wake_clock_rollback_does_not_extend_verification(self):
+        self.response["rateLimits"]["secondary"]["resetsAt"] = self.now + 2
+        request_before_delay = self.request
+        elapsed = 100.0
+
+        def request(method, params):
+            nonlocal elapsed
+            response = request_before_delay(method, params)
+            if method == "thread/goal/get" and self.requests.count(method) == 2:
+                self.now += 1
+                elapsed += 3
+            return response
+
+        self.request = request
+        with patch.object(codex_wake.time, "monotonic", side_effect=lambda: elapsed):
+            self.run_wake()
+        self.assertEqual(self.requests.count("account/rateLimits/read"), 1)
+        self.assertNotIn("thread/goal/set", self.requests)
+        route = coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]
+        self.assertEqual(route["latched_block"], "quota_exhausted")
+        self.assertFalse(coord.evaluate_route(
+            self.state_dir, codex_wake.ROUTE, "work",
+            now_iso=datetime.fromtimestamp(self.now, timezone.utc).isoformat(),
+        )["allowed"])
+
+    def test_wake_clock_rollback_during_quota_read_does_not_extend_reset(self):
+        self.response["rateLimits"]["secondary"]["resetsAt"] = self.now + 2
+        request_before_delay = self.request
+        elapsed = 100.0
+
+        def request(method, params):
+            nonlocal elapsed
+            response = request_before_delay(method, params)
+            if method == "account/rateLimits/read":
+                self.now -= 30
+                elapsed += 3
+            return response
+
+        self.request = request
+        with patch.object(codex_wake.time, "monotonic", side_effect=lambda: elapsed):
+            self.run_wake()
+        self.assertEqual(self.requests.count("account/rateLimits/read"), 1)
+        self.assertNotIn("thread/goal/set", self.requests)
+        self.assertEqual(coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]["latched_block"], "quota_exhausted")
+
+    def test_expired_wake_cannot_be_replaced_by_newer_passive_telemetry(self):
+        real_lock = coord._state_lock
+        recorded = False
+
+        @contextmanager
+        def delayed_lock(state_dir):
+            nonlocal recorded
+            if "account/rateLimits/read" in self.requests and not recorded:
+                recorded = True
+                self.now += 61
+                now = datetime.fromtimestamp(self.now, timezone.utc).isoformat()
+                expires = datetime.fromtimestamp(self.now + 300, timezone.utc).isoformat()
+                with patch.object(coord, "_state_lock", real_lock):
+                    for window in ("primary", "secondary"):
+                        coord.record_observation(state_dir, codex_wake.ROUTE, window, 20, now, expires,
+                                                 "local telemetry", reliability="verified_local")
+            with real_lock(state_dir):
+                yield
+
+        with patch.object(coord, "_state_lock", delayed_lock):
+            self.run_wake()
+        self.assertTrue(recorded)
+        self.assertNotIn("thread/goal/set", self.requests)
+        self.assertEqual(coord._load_state(self.state_dir)["routes"][codex_wake.ROUTE]["latched_block"], "quota_exhausted")
 
     def test_account_mismatch_does_not_activate(self):
         self.response["accountId"] = "different-account"

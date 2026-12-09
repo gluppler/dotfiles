@@ -86,9 +86,10 @@ cannot veto a request. Both tests used a temporary Codex home, a loopback
 mock provider, and an OS network restriction. Neither test touched the live
 goal or sent an inference request to a provider.
 
-Keep scheduled goal activation disabled on this release. A check before the
-first activation leaves subsequent requests and retries outside the project
-quota gate. Owner-triggered recovery follows the
+Keep recurring scheduled goal activation disabled on this release. A check
+before the first activation leaves subsequent requests and retries outside
+the project quota gate. Decision 0021 permits a specific one-shot wake
+only with explicit owner authorization. Owner-triggered recovery follows the
 [model routing policy](model-routing.md#trip-and-reactivation).
 
 [Codex model request hook](https://learn.chatgpt.com/docs/hooks#premodelrequest-and-postmodelrequest)

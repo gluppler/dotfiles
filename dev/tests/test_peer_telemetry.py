@@ -101,6 +101,68 @@ class PeerTelemetryTests(unittest.TestCase):
             coord.record_observation(state_dir, pt.AGY_ROUTE, "5h", 94, later.isoformat(), expiry,
                                      pt.AGY_SOURCE, older_reset.isoformat(), "verified_local", monotonic_within_reset=True)
 
+    def test_delayed_codex_sample_keeps_newer_shared_pool_charges(self) -> None:
+        state_dir = self.state("available", "quota_exhausted", pool="available")
+        reset = NOW + timedelta(days=6)
+        self.log(event(NOW, 84, reset))
+        pt.refresh(state_dir, self.sessions, NOW)
+
+        peer = "codex:herdr"
+        for request, seconds, cost in (("before-sample", 1, 1), ("after-sample", 3, 6)):
+            result = coord.dispatch(
+                state_dir, request, peer, "small_safe", lambda _: {},
+                estimated_cost_pct=cost, now_iso=(NOW + timedelta(seconds=seconds)).isoformat(),
+            )
+            self.assertTrue(result["dispatched"])
+
+        received = NOW + timedelta(seconds=4)
+        shifted_reset = reset - timedelta(seconds=2)
+        self.log(event(NOW + timedelta(seconds=2), 86, shifted_reset))
+        pt.refresh(state_dir, self.sessions, received)
+        for route in (pt.CODEX_ROUTE, peer):
+            assessment = coord.evaluate_route(state_dir, route, "work", now_iso=received.isoformat())
+            self.assertEqual(assessment["effective_remaining_pct"], 8)
+            self.assertFalse(assessment["allowed"])
+
+        self.log(event(received, 87, shifted_reset))
+        pt.refresh(state_dir, self.sessions, received)
+        assessment = coord.evaluate_route(state_dir, pt.CODEX_ROUTE, "work", now_iso=received.isoformat())
+        self.assertEqual(assessment["effective_remaining_pct"], 13)
+        self.assertTrue(assessment["allowed"])
+
+    def test_partial_codex_sample_keeps_charges_against_older_window(self) -> None:
+        state_dir = self.state("available", "quota_exhausted")
+        reset = NOW + timedelta(days=6)
+        short_reset = NOW + timedelta(hours=4)
+
+        def reading(at, weekly, fast, drift=0):
+            sample = json.loads(event(at, weekly, reset - timedelta(seconds=drift)))
+            sample["payload"]["rate_limits"]["secondary"] = {
+                "used_percent": fast, "window_minutes": 300,
+                "resets_at": (short_reset - timedelta(seconds=min(drift, 2))).timestamp(),
+            }
+            self.log(json.dumps(sample))
+            return pt.refresh(state_dir, self.sessions, at)[pt.CODEX_ROUTE]
+
+        reading(NOW, 86, 30)
+        charged = NOW + timedelta(seconds=1)
+        self.assertTrue(coord.dispatch(
+            state_dir, "after-weekly", pt.CODEX_ROUTE, "small_safe", lambda _: {},
+            estimated_cost_pct=6, now_iso=charged.isoformat(),
+        )["dispatched"])
+
+        observed = NOW + timedelta(seconds=2)
+        self.assertEqual([o["window"] for o in reading(observed, 87, 31, drift=3)], ["secondary"])
+        assessment = coord.evaluate_route(state_dir, pt.CODEX_ROUTE, "work", now_iso=observed.isoformat())
+        self.assertEqual(assessment["effective_remaining_pct"], 8)
+        self.assertFalse(assessment["allowed"])
+
+        observed += timedelta(seconds=1)
+        self.assertEqual([o["window"] for o in reading(observed, 87, 32, drift=2)], ["primary", "secondary"])
+        assessment = coord.evaluate_route(state_dir, pt.CODEX_ROUTE, "work", now_iso=observed.isoformat())
+        self.assertEqual(assessment["effective_remaining_pct"], 13)
+        self.assertTrue(assessment["allowed"])
+
     def test_agy_reads_only_the_gemini_pool_under_both_window_names(self) -> None:
         found = pt.agy_observations(agy(0.97, NOW + timedelta(hours=4)), NOW)
         self.assertEqual(sorted(o["window"] for o in found), ["5h", "gemini-5h"])
