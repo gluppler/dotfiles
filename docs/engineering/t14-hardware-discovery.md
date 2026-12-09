@@ -93,6 +93,40 @@ The earlier [one-minute AC baseline](resources.md#thinkpad-minimal-nixos-baselin
 records memory, CPU, and swap. A 1440p test requires an external display or
 a VM. The internal panel needs a separate 1080p scaling check.
 
+### ACPI thermal-zone error
+
+The follow-up ran on BIOS N34ET71W (1.71) and Linux 7.3.6. The kernel
+reported `AE_NOT_FOUND` while looking up the firmware ACPI symbol `DDNT`
+from `SEN4._TMP`. It retried and disabled `thermal_zone6` about 235 seconds
+into boot. That zone returned an I/O error. The CPU package sensor still
+reported 36 °C, and the other sampled zones returned values. The error was
+present on the minimal NixOS installation before these dotfiles were installed.
+
+To compare the journal and current firmware during the first authorized
+ThinkPad validation, run these read-only commands.
+
+```sh
+sudo journalctl --boot --dmesg --grep='DDNT|SEN4|thermal_zone6' --no-pager
+cat /sys/class/dmi/id/bios_version
+```
+
+The available evidence leaves the firmware repair unverified. This follow-up
+made no firmware or kernel changes.
+
 The full report and raw SSH results remain local in
 `daily-driver-state/validation/thinkpad-system-snapshot-20261208T141813Z/`
 under the shared Git directory.
+
+## 5. Read-only live USB verification
+
+The saved ThinkPad inspection identified an attached Kali Live USB with
+an ISO filesystem and one FAT EFI partition. It found one matching Lenovo
+USB firmware entry and no pending one-time boot. The released USB helper
+identified the same media and partition in the saved block layout. The
+saved live picker output confirms discovery of the firmware entry. The
+physical reboot into the USB bootloader and return to the usual boot order
+remain pending. [UEFI boot manager specification](https://uefi.org/specs/UEFI/2.11/03_Boot_Manager.html)
+
+The original block layout and firmware entries stay local under
+`daily-driver-state/validation/thinkpad-removable-boot/`. See the
+[desktop live USB procedure](../guides/installation-and-provisioning.md#boot-an-attached-live-usb-from-the-desktop).
