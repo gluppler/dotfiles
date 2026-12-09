@@ -13,6 +13,10 @@ Updated by Codex on 2026-12-09.
 - Cross-worktree checkpoint discovery integrated at `c267dd8809ea4d3742dfb5990598389cc70cbadd` after independent review and integration checks.
 - VM capture passed the AArch64 Screenshot and ScreenCast checks. The patched x86-64 LibreWolf replay delivered changing frames and removed each stream node across two sessions. ThinkPad capture remains open.
 
+- Main includes fifteen additional Neovim actions at `d02f1937e`. They passed keyboard dispatch with the installed profile and pinned Neovim 0.12.6 in the x86-64 guest. The same bindings also passed in Neovim 0.12.7 on macOS. [Pinned Neovim search defaults](https://raw.githubusercontent.com/neovim/neovim/v0.12.6/src/nvim/options.lua)
+- The `894dfe4c0d03` x86-64 guest verified the volume-up and mute shortcuts against an emulated audio sink. [Audio replay](engineering/phase-11-session-validation.md#volume-and-mute-on-an-emulated-x86-64-output)
+- The settled 1440p x86-64 nested guest used a median 933,900 KiB of system RAM and zero swap. Quickshell's median PSS was 338,421 KiB. The guest's process and system CPU counters did not reconcile. [x86-64 memory sample](engineering/phase-11-session-validation.md#x86-64-software-rendered-idle-at-1440p)
+
 - The consumer repository layout is on main at `7837b7da5`. The README uses design previews for the curved workspace and the Yazi close-up. Replace those previews with the installed x86-64 captures after visual inspection. Stock Yazi and Foot include the Re:Collection icons, transparency, and grain from `45af212a3`.
 - The memory audit fix at `2d52934e4` reports cache, buffers, and the process sample count separately from system usage. The kernel and process counters remain separate when comparing current resource use. [Resource measurements](engineering/resources.md)
 

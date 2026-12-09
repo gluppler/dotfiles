@@ -36,6 +36,19 @@ clears the parent display when it starts as a session. [Niri 26.04 session entry
 | Suspend | logind listed swayidle's sleep-delay inhibitor. The guest RTC rejected a wake alarm, so the suspend and resume test remains open. |
 | Audio | The configured `wpctl` executable connected to PipeWire. The guest had no audio devices, sinks, or sources. |
 
+### Volume and mute on an emulated x86-64 output
+
+The later installed replay at `894dfe4c0d03` added an emulated HDA device.
+The Niri volume-up and mute shortcuts changed the default sink from 50%
+and unmuted to 55% and muted. The replay checked both values through
+`wpctl get-volume` before its audio stage passed. The separate lock stage
+on that run timed out. Physical output switching, microphone input, and dock
+audio still require the authorized ThinkPad test. [WirePlumber volume and mute controls](https://pipewire.pages.freedesktop.org/wireplumber/man/wpctl.html)
+
+The console evidence is in `post-894dfe4c0d03-replay-070444/curved-release-serial.log`
+under the shared `daily-driver-state/validation/stock-x86-native-release/full-nested-runtime/`
+directory.
+
 ## Resource measurements
 
 Whole-system memory is `MemTotal - MemAvailable`. Each CPU sample covers ten
@@ -63,6 +76,30 @@ accounted for 133.24 MiB PSS at rendered idle. Niri and its helpers used
 already account for system memory, so use PSS to describe process groups
 separately. Direct rendered idle acceptance and the ThinkPad power, GPU, and
 latency measurements remain open.
+
+### x86-64 software-rendered idle at 1440p
+
+Candidate `d00922edb8e6` booted in the disposable x86-64 guest. The
+rendered session used the installed Niri and Quickshell configuration at
+2560 × 1440 inside Weston with software rendering. Five idle samples followed
+a 60-second settle and spanned 24.83 seconds. Figures are in KiB.
+
+| Measurement | Result |
+| --- | ---: |
+| System RAM unavailable to new allocations, median | 933,900 |
+| System RAM unavailable to new allocations, range | 932,684–934,144 |
+| Quickshell PSS, median | 338,421 |
+| Niri PSS, median | 187,053 |
+| Weston PSS, median | 45,444 |
+| Swap used, final sample | 0 |
+
+The process CPU deltas exceeded the busy ticks in their enclosing system
+intervals. This run provides a memory sample for the nested guest. CPU
+attribution, an equivalent active workload, and Intel GPU and power
+measurements are still open. The raw sample is in
+`post-d00922edb8e6/resources.log` under the shared
+`daily-driver-state/validation/stock-x86-native-release/full-nested-runtime/`
+directory.
 
 ## XWayland startup diagnosis
 
