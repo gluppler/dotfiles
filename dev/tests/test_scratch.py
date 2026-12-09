@@ -8,6 +8,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import scratch
@@ -101,6 +102,49 @@ class ScratchTests(unittest.TestCase):
         self.assertFalse(scratch.busy(path, ["/private/tmp/x/repo4-other"]))
         self.assertTrue(scratch.busy(path, ["python3 /tmp/x/repo4/tools/coord.py"]))
         self.assertTrue(scratch.busy(path, ["/private/tmp/x/repo4"]))
+
+    def test_failed_clone_releases_its_lease(self) -> None:
+        with self.assertRaises(subprocess.CalledProcessError):
+            scratch.clone("coord", "candidate-validation", 1, None, repo=self.root / "missing")
+        self.assertEqual(list(self.base.iterdir()), [])
+
+    def test_failed_lease_write_removes_the_empty_checkout_folder(self) -> None:
+        with patch.object(Path, "write_text", side_effect=OSError("disk full")):
+            with self.assertRaisesRegex(OSError, "disk full"):
+                scratch.clone("coord", "candidate-validation", 1, None)
+        self.assertEqual(list(self.base.iterdir()), [])
+
+    def test_cancellation_during_registration_or_cleanup_does_not_strand_the_checkout(self) -> None:
+        source = """
+import os
+import signal
+import subprocess
+import sys
+from unittest.mock import patch
+from tools import scratch
+
+allocate = scratch.tempfile.mkdtemp
+def create_then_cancel(*args, **kwargs):
+    folder = allocate(*args, **kwargs)
+    os.kill(os.getpid(), signal.SIGTERM)
+    return folder
+
+remove = scratch.shutil.rmtree
+def cancel_then_remove(*args, **kwargs):
+    os.kill(os.getpid(), signal.SIGTERM)
+    return remove(*args, **kwargs)
+
+interruption = (patch.object(scratch.tempfile, 'mkdtemp', create_then_cancel) if sys.argv[1] == 'register'
+                else patch.object(scratch.shutil, 'rmtree', cancel_then_remove))
+with interruption, scratch.validation_runner():
+    scratch.clone('coord', 'candidate-validation', 1, None,
+                  run_git=lambda args: subprocess.CompletedProcess(args, 0), use=lambda tree: None)
+"""
+        for phase in ("register", "remove"):
+            with self.subTest(phase=phase):
+                run = subprocess.run([sys.executable, "-B", "-c", source, phase], cwd=scratch.ROOT, capture_output=True)
+                self.assertEqual(run.returncode, 143, run.stderr)
+                self.assertEqual(list(self.base.iterdir()), [])
 
     def test_vanished_folders_renewed_leases_and_peer_bases(self) -> None:
         gone = self.base / "gone"

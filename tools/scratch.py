@@ -2,17 +2,20 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import math
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Iterator, TypeVar
 
 ROOT = Path(__file__).resolve().parents[1]
 LEASE = "lease.json"
@@ -21,6 +24,7 @@ MAX_HOURS = 24.0
 IDLE_MIN = 30
 NEVER = ("/tmp/dotfiles-nixos-vm", "/private/tmp/dotfiles-nixos-vm")
 NAME = re.compile(r"[A-Za-z0-9_-]{1,40}")
+Result = TypeVar("Result")
 
 
 def temp_home() -> Path:
@@ -230,20 +234,94 @@ def hours_ok(hours: float) -> float:
     return hours
 
 
-def clone(owner: str, purpose: str, hours: float, rev: str | None) -> Path:
+@contextlib.contextmanager
+def validation_runner() -> Iterator[Callable[..., subprocess.CompletedProcess[str]]]:
+    cancelled: int | None = None
+    process: subprocess.Popen[str] | None = None
+
+    def stop() -> None:
+        if process is not None and process.returncode is None:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
+
+    def cancel(signum: int, _frame: Any) -> None:
+        nonlocal cancelled
+        if cancelled is None:
+            cancelled = signum
+            stop()
+
+    def check_cancellation() -> None:
+        if cancelled is not None:
+            raise SystemExit(128 + cancelled)
+
+    def run(
+        args: list[str], *, cwd: Path | None = None, capture: bool = False,
+    ) -> subprocess.CompletedProcess[str]:
+        nonlocal process
+        check_cancellation()
+        output = subprocess.PIPE if capture else None
+        with subprocess.Popen(args, cwd=cwd, stdout=output, stderr=output, text=True, start_new_session=True) as child:
+            process = child
+            try:
+                if cancelled is not None:
+                    stop()
+                stdout, stderr = child.communicate()
+            except BaseException:
+                stop()
+                child.wait()
+                raise
+            finally:
+                process = None
+        check_cancellation()
+        return subprocess.CompletedProcess(args, child.returncode, stdout, stderr)
+
+    previous = {}
+    if threading.current_thread() is threading.main_thread():
+        previous = {signum: signal.signal(signum, cancel) for signum in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        yield run
+    finally:
+        for signum, handler in previous.items():
+            signal.signal(signum, handler)
+        check_cancellation()
+
+
+def clone(
+    owner: str, purpose: str, hours: float, rev: str | None, *, repo: Path = ROOT,
+    run_git: Callable[[list[str]], subprocess.CompletedProcess] = subprocess.run,
+    use: Callable[[Path], Result] | None = None,
+) -> Path | Result:
     if not (NAME.fullmatch(owner) and NAME.fullmatch(purpose)):
         raise SystemExit("scratch: --owner and --purpose may use only letters, digits, '-' and '_'")
     hours = hours_ok(hours)
     home = base()
     home.mkdir(parents=True, exist_ok=True)
-    folder = Path(tempfile.mkdtemp(prefix=f"{owner}-{purpose}-", dir=home))
-    now = time.time()
-    (folder / LEASE).write_text(json.dumps({"owner": owner, "purpose": purpose, "created": now,
-                                            "expires": now + hours * 3600}))
-    subprocess.run(["git", "clone", "-q", "--shared", "--branch", "main", str(ROOT), str(folder / "repo")], check=True)
+    git = ["git", "-c", "core.hooksPath=/dev/null"]
+    command = [*git, "clone", "-q", "--shared", "--branch", "main"]
     if rev:
-        subprocess.run(["git", "-C", str(folder / "repo"), "checkout", "-q", rev], check=True)
-    return folder / "repo"
+        command.append("--no-checkout")
+    folder = None
+    keep = False
+    try:
+        previous_mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT, signal.SIGTERM})
+        try:
+            folder = Path(tempfile.mkdtemp(prefix=f"{owner}-{purpose}-", dir=home))
+            now = time.time()
+            (folder / LEASE).write_text(json.dumps({"owner": owner, "purpose": purpose, "created": now,
+                                                    "expires": now + hours * 3600}))
+        finally:
+            signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
+        checkout = folder / "repo"
+        run_git([*command, str(repo), str(checkout)]).check_returncode()
+        if rev:
+            run_git([*git, "-C", str(checkout), "checkout", "-q", rev]).check_returncode()
+        if use is not None:
+            return use(checkout)
+        keep = True
+        return checkout
+    finally:
+        if folder is not None and not keep:
+            shutil.rmtree(folder)
 
 
 def owned_folder(path: str, owner: str) -> Path:
@@ -300,6 +378,12 @@ def delete(folder: Path, expires: float | None = None) -> str | None:
     return ""
 
 
+def release(path: str, owner: str) -> None:
+    problem = delete(owned_folder(path, owner))
+    if problem:
+        raise SystemExit(f"scratch: {problem}")
+
+
 def clean(quiet: bool) -> int:
     seen, complete = users()
     if not complete:
@@ -342,9 +426,7 @@ def main(argv: list[str] | None = None) -> int:
         print(clone(args.owner, args.purpose, args.hours, args.rev))
         return 0
     if args.cmd == "release":
-        problem = delete(owned_folder(args.path, args.owner))
-        if problem:
-            raise SystemExit(f"scratch: {problem}")
+        release(args.path, args.owner)
         return 0
     if args.cmd == "renew":
         hours = hours_ok(args.hours)

@@ -10,11 +10,9 @@ import json
 import math
 import os
 import re
-import signal
 import subprocess
 import sys
 import tempfile
-import threading
 import uuid
 from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
@@ -1026,48 +1024,18 @@ def _clean_main_head(main_wt: Path) -> str:
 
 
 
-@contextlib.contextmanager
-def _candidate_validation_signals() -> Iterator[None]:
-    if threading.current_thread() is not threading.main_thread():
-        yield
-        return
-
-    def cancel(signum: int, _frame: Any) -> None:
-        signal.signal(signum, signal.SIG_IGN)
-        raise SystemExit(128 + signum)
-
-    previous = signal.signal(signal.SIGTERM, cancel)
-    try:
-        yield
-    finally:
-        signal.signal(signal.SIGTERM, previous)
-
-
-def _run_candidate_check(
-    args: list[str], *, cwd: Path | None = None, capture: bool = False,
-) -> subprocess.CompletedProcess[str]:
-    output = subprocess.PIPE if capture else None
-    with subprocess.Popen(args, cwd=cwd, stdout=output, stderr=output, text=True, start_new_session=True) as process:
-        try:
-            stdout, stderr = process.communicate()
-        except BaseException:
-            with contextlib.suppress(ProcessLookupError):
-                os.killpg(process.pid, signal.SIGKILL)
-            process.wait()
-            raise
-        return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
-
-
 def _validate_integration_tree(main_wt: Path, main_head: str, candidate_sha: str) -> list[list[str]]:
-    with _candidate_validation_signals(), tempfile.TemporaryDirectory(prefix="daily-driver-integration-") as temp:
-        tree = Path(temp) / "candidate"
-        _run_candidate_check(
-            ["git", "clone", "--quiet", "--shared", "--no-checkout", str(main_wt), str(tree)],
-        ).check_returncode()
-        git = ["git", "-C", str(tree)]
-        _run_candidate_check(
-            [*git, "-c", "core.hooksPath=/dev/null", "checkout", "--quiet", "--detach", candidate_sha],
-        ).check_returncode()
+    if __package__:
+        from . import scratch
+    else:
+        import scratch
+
+    def validate(tree: Path) -> list[list[str]]:
+        def git_output(*args: str) -> str:
+            result = run(["git", "-C", str(tree), *args], capture=True)
+            result.check_returncode()
+            return result.stdout
+
         test_dirs = [path for path in ("dev/tests", "tests") if (tree / path).is_dir()]
         if len(test_dirs) != 1:
             raise RuntimeError("Candidate must have exactly one test directory: dev/tests or tests")
@@ -1091,20 +1059,26 @@ def _validate_integration_tree(main_wt: Path, main_head: str, candidate_sha: str
         ]
         for gate in (["tools/check_design.py"], ["tools/check_library.py", "--base", main_head]):
             if any(
-                subprocess.check_output([*git, "ls-tree", commit, "--", gate[0]])
+                git_output("ls-tree", commit, "--", gate[0])
                 for commit in (main_head, candidate_sha)
             ):
                 checks.append(gate)
         for args in checks:
-            result = _run_candidate_check([sys.executable, "-B", *args], cwd=tree, capture=True)
+            result = run([sys.executable, "-B", *args], cwd=tree, capture=True)
             if result.returncode:
                 details = (result.stdout + result.stderr).strip()[-4000:]
                 raise RuntimeError(f"Integration check {' '.join(args)} failed (exit {result.returncode}): {details}")
-        head = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
-        status = subprocess.check_output([*git, "status", "--porcelain", "--untracked-files=no"], text=True).strip()
+        head = git_output("rev-parse", "HEAD").strip()
+        status = git_output("status", "--porcelain", "--untracked-files=no").strip()
         if head != candidate_sha or status:
             raise RuntimeError("Integration checks changed the candidate commit or tracked files")
         return checks
+
+    with scratch.validation_runner() as run:
+        return scratch.clone(
+            "coord", "candidate-validation", scratch.HOURS, candidate_sha,
+            repo=main_wt, run_git=run, use=validate,
+        )
 
 
 def _reflog_integration_commit(main_wt: Path, main_head: str, candidate_sha: str) -> str:

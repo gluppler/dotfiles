@@ -7,6 +7,7 @@ import contextlib
 from hashlib import sha256
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -668,19 +669,60 @@ class CoordQuotaTests(unittest.TestCase):
 
             scratch = base / "validation-scratch"
             scratch.mkdir()
+            leases = scratch / "leases"
             validate_cli = [sys.executable, "-B", str(ROOT / "tools/coord.py"), "--state-dir", str(sdir),
                             "validate-candidate", "--repo", str(wt_dir), "--candidate"]
-            env = {**os.environ, "TMPDIR": str(scratch)}
+            env = {**os.environ, "TMPDIR": str(scratch), "DOTFILES_SCRATCH_BASE": str(leases)}
             rejected = subprocess.run([*validate_cli, cand_sha], capture_output=True, text=True, env=env)
             self.assertNotEqual(rejected.returncode, 0)
             self.assertIn("candidate generator mismatch", rejected.stderr)
-            self.assertEqual(list(scratch.iterdir()), [])
+            self.assertEqual(list(leases.glob("*")), [])
 
             accepted = subprocess.run([*validate_cli, base_sha], capture_output=True, text=True, env=env)
             self.assertEqual(accepted.returncode, 0, accepted.stderr)
             self.assertEqual(json.loads(accepted.stdout)["candidate"], base_sha)
-            self.assertEqual(list(scratch.iterdir()), [])
+            self.assertEqual(list(leases.glob("*")), [])
             self.assertEqual(subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip(), base_sha)
+
+            git_marker = base / "git-child"
+            bin_dir = base / "git-shim"
+            bin_dir.mkdir()
+            git = bin_dir / "git"
+            git.write_text(
+                f"#!{sys.executable}\n"
+                "import os, subprocess, sys\n"
+                "from pathlib import Path\n"
+                "if os.environ['DAILY_DRIVER_TEST_GIT_STEP'] in sys.argv[1:] and "
+                "any('candidate-validation' in arg for arg in sys.argv[1:]):\n"
+                "    with subprocess.Popen(['sleep', '30']) as child:\n"
+                f"        Path({str(git_marker)!r}).write_text(str(child.pid))\n"
+                "        child.wait()\n"
+                f"os.execv({shutil.which('git')!r}, sys.argv)\n"
+            )
+            git.chmod(0o755)
+            for step in ("checkout", "status"):
+                with self.subTest(git_step=step), subprocess.Popen(
+                    [*validate_cli, base_sha], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    env={**env, "PATH": str(bin_dir) + os.pathsep + env["PATH"], "DAILY_DRIVER_TEST_GIT_STEP": step},
+                ) as validation:
+                    try:
+                        deadline = time.monotonic() + 8
+                        while time.monotonic() < deadline and not git_marker.exists() and validation.poll() is None:
+                            time.sleep(0.025)
+                        self.assertTrue(git_marker.exists(), f"validation never reached Git {step}")
+                        validation.terminate()
+                        self.assertEqual(validation.wait(timeout=5), 128 + signal.SIGTERM)
+                        self.assertEqual(list(leases.glob("*")), [])
+                        child_pid = git_marker.read_text()
+                        state = subprocess.run(["ps", "-o", "state=", "-p", child_pid], capture_output=True, text=True).stdout.strip()
+                        self.assertTrue(not state or state.startswith("Z"), f"a Git {step} descendant survived cancellation")
+                    finally:
+                        if validation.poll() is None:
+                            validation.kill()
+                        if git_marker.is_file() and git_marker.read_text().isdigit():
+                            with contextlib.suppress(ProcessLookupError):
+                                os.kill(int(git_marker.read_text()), signal.SIGKILL)
+                        git_marker.unlink(missing_ok=True)
 
             marker = base / "active-validator"
             with subprocess.Popen(
@@ -692,10 +734,12 @@ class CoordQuotaTests(unittest.TestCase):
                     while time.monotonic() < deadline and not marker.exists() and validation.poll() is None:
                         time.sleep(0.025)
                     self.assertTrue(marker.exists(), "validation never reached the build gate")
-                    self.assertTrue(list(scratch.iterdir()))
+                    active_leases = list(leases.glob("*/lease.json"))
+                    self.assertEqual(len(active_leases), 1, "every live validation checkout needs a scratch lease")
+                    self.assertEqual(json.loads(active_leases[0].read_text())["owner"], "coord")
                     validation.terminate()
                     self.assertEqual(validation.wait(timeout=5), 128 + signal.SIGTERM)
-                    self.assertEqual(list(scratch.iterdir()), [])
+                    self.assertEqual(list(leases.glob("*")), [])
                     with self.assertRaises(ProcessLookupError):
                         os.kill(int(marker.read_text()), 0)
                     marker.unlink()
@@ -897,7 +941,7 @@ class CoordQuotaTests(unittest.TestCase):
             empty = subprocess.run([*validate_cli, empty_sha], capture_output=True, text=True, env=env)
             self.assertNotEqual(empty.returncode, 0)
             self.assertIn("No unit tests ran", empty.stderr)
-            self.assertEqual(list(scratch.iterdir()), [])
+            self.assertEqual(list(leases.glob("*")), [])
 
     def test_conflicting_merge_aborts_safely(self) -> None:
         with tempfile.TemporaryDirectory() as td:
