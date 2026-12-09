@@ -75,6 +75,7 @@ before switching. For personal theme assets, see
 | --- | --- |
 | Neovim | In normal mode, press `Space` then `w` to save, `q` to close a window, `e` to browse files, or `b` to list buffers. Use `Ctrl+w` then `h/j/k/l` to move between splits. |
 | Yazi | `h/j/k/l` browse, `Space` selects, and `F1` opens the full key map. |
+| Yazi tabs | `Ctrl+t` duplicates the current folder in a new tab. `Ctrl+w` closes the current tab. `Ctrl+PageUp` and `Ctrl+PageDown` switch tabs. |
 | LibreWolf | `Ctrl+l` focuses the address bar, `Ctrl+t` opens a tab, `Ctrl+Tab` changes tabs, and `Ctrl+f` searches the page. Use `Tab` and `Shift+Tab` to move around the page. |
 | tmux | Press `Ctrl+Space` first. Then use `c` for a new window, `\|` or `-` to split, `h/j/k/l` to move between panes, `[` for copy mode, or `d` to detach. |
 
