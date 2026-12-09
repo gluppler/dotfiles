@@ -6,7 +6,6 @@
     };
     settings = {
       "privacy.resistFingerprinting" = true;
-      "privacy.clearOnShutdown.offlineApps" = false;
       "privacy.clearOnShutdown_v2.cookiesAndStorage" = false;
     };
   };
