@@ -104,7 +104,7 @@ def quota(request, now):
         or bucket.get("rateLimitReachedType")
         or bucket.get("spendControlReached") is True
         or not remaining
-        or min(remaining.values()) <= 10
+        or min(remaining.values()) <= coord.work_quota_floor(datetime.fromtimestamp(now, timezone.utc))
     ):
         raise ValueError("Included Codex usage does not pass the project work threshold")
     return sha256(account.encode()).hexdigest(), remaining, resets

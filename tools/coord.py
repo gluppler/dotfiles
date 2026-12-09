@@ -34,6 +34,7 @@ _submitting_local = ContextVar("submitting_local", default=False)
 VALID_ACTIONS = {"work", "small_safe", "checkpoint", "review", "probe", "delegate"}
 TRUSTED_RELIABILITIES = {"verified", "verified_local"}
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
+DRAIN_QUOTA_PCT = 10.0
 
 
 def _now_iso() -> str:
@@ -47,6 +48,12 @@ def _parse_iso(ts: str) -> datetime:
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt
+
+
+def work_quota_floor(now: datetime) -> float:
+    if _parse_iso("2026-12-09") <= now < _parse_iso("2026-12-13T15:18:55Z"):
+        return 0
+    return DRAIN_QUOTA_PCT
 
 
 def _route_pools(route: dict[str, Any]) -> set[str]:
@@ -515,40 +522,19 @@ def _evaluate_in_state(
     effective = max(0.0, min(remaining))
     projected = effective - cost
 
-    if effective <= 0.0:
-        return {
-            "allowed": False,
-            "state": "blocked",
-            "effective_remaining_pct": 0.0,
-            "reason": "Effective quota exhausted (0%)",
-        }
-    reserve = not (
-        route_id == "codex:current-codex-session" and action == "work" and projected >= 0
-        and route.get("availability") == "available"
-        and datetime(2026, 12, 9, tzinfo=timezone.utc) <= now_dt
-        < datetime(2026, 12, 13, 15, 18, 55, tzinfo=timezone.utc)
-    )
-    if reserve and projected <= 5.0:
-        return {
-            "allowed": action == "checkpoint",
-            "state": "checkpointing",
-            "effective_remaining_pct": effective,
-            "reason": "At or below 5% shutdown reserve",
-        }
-    if reserve and projected <= 10.0:
-        return {
-            "allowed": action in {"small_safe", "checkpoint"},
-            "state": "draining",
-            "effective_remaining_pct": effective,
-            "reason": "Drain mode (<=10% and >5%): only small_safe or checkpoint permitted",
-        }
-    return {
-        "allowed": True,
-        "state": "available",
-        "effective_remaining_pct": effective,
-        "fresh_until": min(expiries).isoformat(),
-        "reason": "Eligible within quota thresholds",
-    }
+    quota = {"effective_remaining_pct": effective}
+    if effective == 0:
+        return dict(quota, allowed=False, state="blocked", reason="Effective quota exhausted (0%)")
+    temporary_allowance = work_quota_floor(now_dt) == 0 and route.get("availability") == "available"
+    if temporary_allowance and projected < 0:
+        return dict(quota, allowed=False, state="insufficient_quota", reason="Estimated cost exceeds allowance")
+    if not temporary_allowance and projected <= 5:
+        return dict(quota, allowed=action == "checkpoint", state="checkpointing", reason="At or below 5% shutdown reserve")
+    if not temporary_allowance and projected <= DRAIN_QUOTA_PCT:
+        return dict(quota, allowed=action in {"small_safe", "checkpoint"}, state="draining",
+                    reason="Drain mode (<=10% and >5%): only small_safe or checkpoint permitted")
+    return dict(quota, allowed=True, state="available", fresh_until=min(expiries).isoformat(),
+                reason="Eligible within quota thresholds")
 
 
 def evaluate_route(

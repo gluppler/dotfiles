@@ -393,6 +393,17 @@ class WakeTests(unittest.TestCase):
         self.assertIn("work threshold", self.run_wake())
         self.assertNotIn("thread/goal/set", self.requests)
 
+    def test_owner_week_allows_positive_recovery_below_the_normal_floor(self):
+        end = int(datetime(2026, 12, 13, 15, 18, 55, tzinfo=timezone.utc).timestamp())
+        self.response["rateLimits"]["secondary"]["usedPercent"] = 99
+        _, remaining, _ = codex_wake.quota(self.request, end - 1)
+        self.assertEqual(remaining["secondary"], 1)
+        with self.assertRaisesRegex(ValueError, "work threshold"):
+            codex_wake.quota(self.request, end)
+        self.response["rateLimits"]["secondary"]["usedPercent"] = 100
+        with self.assertRaisesRegex(ValueError, "work threshold"):
+            codex_wake.quota(self.request, end - 1)
+
     def test_wake_quota_expiring_during_final_goal_check_does_not_activate(self):
         request_before_delay = self.request
 

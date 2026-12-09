@@ -33,12 +33,13 @@ override a known restriction. Track context exhaustion separately from quota.
 | Above 5% and at or below 10% | Draining | Stop substantial intake, costly research, long reviews and unnecessary delegation. Finish only small safe edits, quiesce shared-pool work and prepare handoff. Record state locally. |
 | At or below 5%, or earlier if the next request risks crossing the reserve | Checkpointing, then paused due to low quota | Stop intake, implementation, research, reviews and new design. Use only the inference required for safe shutdown, then cease requests. |
 
-On 2026-12-09 the owner authorized the current interactive Codex route to use
-its remaining allowance for direct work through 23:18:55 MYT on 2026-12-13.
-The exception expires at that reset. Work requires fresh trusted telemetry,
-an available route, and an estimated cost within the remaining allowance.
-Keep checkpointing during the week so that a final reply is optional when
-the provider quota ends. The normal rules apply to delegation and other routes.
+On 2026-12-09 the owner authorized work, reviews and delegation on every
+eligible route while its verified included allowance is positive. The exception
+expires at 23:18:55 MYT on 2026-12-13, when the normal thresholds return.
+Dispatch requires fresh trusted telemetry, an available route, verified
+shared-pool eligibility and an estimated cost within the remaining allowance.
+Zero allowance and existing circuit breakers block dispatch. Keep checkpointing
+throughout the week so a final reply is optional when the provider quota ends.
 
 ## Trip and reactivation
 

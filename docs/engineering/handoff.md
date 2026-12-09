@@ -72,8 +72,8 @@ through `tools/coord.py checkpoint` with `quota_scope` set to
 thread and quota block generation. The local circuit
 breaker, saved goal identity and canonical specification must still
 match. The wake reads ordinary included quota once, requires the same
-account and a rolled window, and applies the 10% drain threshold to every
-reported window. A weekly-only allowance can resume a timer armed for that
+account and a rolled window, and applies the coordinator's current work
+threshold to every reported window. A weekly-only allowance can resume a timer armed for that
 weekly window. The guard keeps known windows that the reply omits and
 preserves trusted readings that arrive during the quota request. A known
 window with expired telemetry prevents activation. The guard checks

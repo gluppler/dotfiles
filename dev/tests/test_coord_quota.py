@@ -409,32 +409,36 @@ class CoordQuotaTests(unittest.TestCase):
             coord.record_observation(sdir, rid, "5h", 0.0, "2026-12-04T01:30:00Z", "2026-12-04T06:00:00Z", "mock")
             self.assertFalse(coord.evaluate_route(sdir, rid, "checkpoint", now_iso="2026-12-04T02:00:00Z")["allowed"])
 
-    def test_owner_allows_current_codex_work_until_the_weekly_reset(self) -> None:
-        route_id = "codex:current-codex-session"
+    def test_owner_allows_all_available_models_until_the_weekly_reset(self) -> None:
         reset = "2026-12-13T15:18:55Z"
-        route = dict(route_id=route_id, availability="available", native_pool="mock",
-                     observations=[dict(window="primary", reliability="verified_local",
-                                        observed_at="2026-12-13T15:00:00Z",
-                                        expires_at="2026-12-13T15:30:00Z", remaining_pct=2.0)])
-        state = {"routes": {route_id: route}, "reservations": {}}
         before = "2026-12-13T15:18:54Z"
         evaluate = coord._evaluate_in_state
-
-        self.assertTrue(evaluate(state, route_id, "work", 2.0, before)["allowed"])
-        self.assertFalse(evaluate(state, route_id, "work", 2.1, before)["allowed"])
-        self.assertFalse(evaluate(state, route_id, "delegate", 0.1, before)["allowed"])
-        self.assertFalse(evaluate(state, route_id, "work", 0.1, reset)["allowed"])
-        route["availability"] = "unknown"
-        self.assertFalse(evaluate(state, route_id, "work", 0.1, before)["allowed"])
-        route["availability"] = "available"
-        route["observations"][0]["expires_at"] = before
-        self.assertFalse(evaluate(state, route_id, "work", 0.1, before)["allowed"])
-        route["observations"][0]["expires_at"] = reset
-        route["observations"][0]["remaining_pct"] = 0.0
-        self.assertEqual(evaluate(state, route_id, "work", 0.0, before)["state"], "blocked")
-        route["observations"][0]["remaining_pct"] = 2.0
-        route["latched_block"] = "quota_exhausted"
-        self.assertEqual(evaluate(state, route_id, "work", 0.1, before)["state"], "blocked")
+        for route_id in ("codex:current-codex-session", "claude:claude-code", "gemini:antigravity-cli:sess-g1"):
+            with self.subTest(route=route_id):
+                observation = dict(window="primary", reliability="verified_local",
+                                   observed_at="2026-12-13T15:00:00Z",
+                                   expires_at="2026-12-13T15:30:00Z", remaining_pct=2.0)
+                route = dict(route_id=route_id, availability="available", native_pool="mock",
+                             observations=[observation])
+                state = {"routes": {route_id: route}, "reservations": {}}
+                for action in ("work", "review", "delegate"):
+                    self.assertTrue(evaluate(state, route_id, action, 2.0, before)["allowed"], action)
+                    self.assertFalse(evaluate(state, route_id, action, 2.1, before)["allowed"], action)
+                    self.assertFalse(evaluate(state, route_id, action, 0.1, reset)["allowed"], action)
+                self.assertFalse(evaluate(state, route_id, "probe", 0.0, before)["allowed"])
+                route["native_pool"] = None
+                self.assertEqual(evaluate(state, route_id, "delegate", 0.1, before)["state"], "unverified_pool")
+                route["availability"] = "unknown"
+                self.assertFalse(evaluate(state, route_id, "work", 0.1, before)["allowed"])
+                route["availability"] = "available"
+                observation["expires_at"] = before
+                self.assertFalse(evaluate(state, route_id, "work", 0.1, before)["allowed"])
+                observation["expires_at"] = reset
+                observation["remaining_pct"] = 0.0
+                self.assertEqual(evaluate(state, route_id, "work", 0.0, before)["state"], "blocked")
+                observation["remaining_pct"] = 2.0
+                route["latched_block"] = "quota_exhausted"
+                self.assertEqual(evaluate(state, route_id, "work", 0.1, before)["state"], "blocked")
 
     def test_missing_stale_contradictory_and_context_separation(self) -> None:
         with tempfile.TemporaryDirectory() as td:
