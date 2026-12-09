@@ -11,6 +11,24 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class HomeQuickshellTests(unittest.TestCase):
+    def test_workspace_chrome_waits_for_the_palette(self) -> None:
+        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        model = re.search(r"Variants \{\s+model: ([^\n]+)\s+Scope \{", shell)[1]
+        code = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const root = {paletteReady: false};
+const screens = [{name: "eDP-1"}, {name: "DP-1"}];
+const evaluate = () => vm.runInNewContext(process.argv[1], {root, Quickshell: {screens}});
+assert.equal(evaluate().length, 0, "chrome must not be instantiated with an empty palette");
+root.paletteReady = true;
+assert.equal(evaluate(), screens);
+screens.shift();
+assert.equal(evaluate()[0].name, "DP-1");
+"""
+        result = subprocess.run(["node", "-e", code, model], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_every_change_handler_names_a_real_property(self) -> None:
         builtin = {"running", "visible", "width", "height", "opacity", "text", "x", "y", "enabled", "focus", "status"}
         for qml in sorted((ROOT / "config/quickshell").glob("*.qml")):

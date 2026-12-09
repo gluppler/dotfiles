@@ -303,7 +303,7 @@ ShellRoot {
     }
 
     Variants {
-        model: Quickshell.screens
+        model: root.paletteReady ? Quickshell.screens : []
 
         Scope {
             required property ShellScreen modelData
