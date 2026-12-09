@@ -60,12 +60,15 @@ class SystemKhBootTests(unittest.TestCase):
         selector = re.search(r"ComboBox \{.*?\n                \}", theme, re.DOTALL)
         self.assertIsNotNone(selector)
         self.assertIn('font.family: "${khPalette.fontData}"', selector.group())
+        self.assertIn("visible: sessionModel.count > 1", selector.group())
+        self.assertIn("KeyNavigation.tab: sessionBox.visible ? sessionBox : loadBtn", theme)
+        self.assertIn("KeyNavigation.backtab: sessionBox.visible ? sessionBox : passwordInput", theme)
 
     def test_sddm_login_uses_the_selected_session_index(self) -> None:
         theme = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
         calls = re.findall(r"sddm\.login\([^\n]+\)", theme)
         self.assertEqual(len(calls), 1)
-        self.assertEqual(theme.count("root.submit()"), 6)
+        self.assertEqual(theme.count("root.submit()"), 3)
         self.assertIn("index: Math.max(0, sessionModel.lastIndex)", theme)
         result = subprocess.run(
             ["node", "-e", 'const sddm = {login: (user, password, index) => {if (index !== 2) process.exit(1)}}; '

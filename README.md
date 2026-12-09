@@ -11,6 +11,10 @@ The desktop pairs a light startup theme with a dark, keyboard-driven workspace.
 
 [![Yazi design preview with Televo’s Re:Collection file and folder icons](docs/images/yazi-icons.png)](docs/images/curved-file-manager.png)
 
+### Sign-in
+
+![Japanese Kingdom Hearts sign-in screen from the installed x86-64 build](docs/images/sign-in-x86.png)
+
 [Startup and sign-in design preview](docs/mockups/system-a-title.html) ·
 [Curved desktop and Pause Menu design preview](docs/mockups/system-b-desktop.html)
 

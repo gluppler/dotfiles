@@ -113,9 +113,43 @@ let
         height: 800
         color: "${khPalette.lightCanvas}"
         readonly property real layoutScale: Math.min(width / 1280, height / 800)
-        property string statusMessage: "環境を選択して、Enterで開始"
+        property string statusMessage: sessionBox.visible ? "環境を選択して、Enterで認証" : "Enterで認証"
         function submit() {
             sddm.login(userInput.text, passwordInput.text, sessionBox.index)
+        }
+
+        component TitleAction: Rectangle {
+            id: action
+            required property string label
+            signal activated()
+
+            implicitWidth: Math.ceil(labelText.implicitWidth + 32 * root.layoutScale)
+            implicitHeight: Math.ceil(Math.max(34 * root.layoutScale, labelText.implicitHeight * 1.65))
+            Layout.minimumWidth: implicitWidth
+            radius: height * 0.12
+            color: "${khPalette.lightDescStrip}"
+            border.color: activeFocus ? "${khPalette.lightCursorBevel}" : "transparent"
+            border.width: Math.max(1, Math.round(root.layoutScale * 2))
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: label
+            Accessible.onPressAction: activated()
+            Keys.onReturnPressed: activated()
+            Keys.onEnterPressed: activated()
+            Keys.onSpacePressed: activated()
+
+            Text {
+                id: labelText
+                anchors.centerIn: parent
+                text: action.label
+                color: "${khPalette.lightTextActive}"
+                font.family: "${khPalette.fontData}"
+                font.pixelSize: Math.max(14, Math.round(root.layoutScale * 12))
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: action.activated()
+            }
         }
 
         Connections {
@@ -144,21 +178,21 @@ let
 
             Rectangle {
                 Layout.fillWidth: true
-                height: Math.round(root.layoutScale * 2)
+                implicitHeight: Math.max(1, Math.round(root.layoutScale * 2))
                 color: "${khPalette.lightRule}"
             }
 
             Text {
-                text: "環境"
-                color: "${khPalette.lightTextMuted}"
+                text: "利用者"
+                color: "${khPalette.lightTextActive}"
                 font.family: "${khPalette.fontData}"
-                font.pixelSize: Math.round(root.layoutScale * 11)
-                font.letterSpacing: 1.5
+                font.pixelSize: Math.max(14, Math.round(root.layoutScale * 11))
+                font.letterSpacing: root.layoutScale * 0.8
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                height: Math.round(root.layoutScale * 40)
+                implicitHeight: Math.round(root.layoutScale * 40)
                 radius: 4
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
@@ -183,6 +217,9 @@ let
                         Layout.fillWidth: true
                         text: userModel.lastUser
                         color: "${khPalette.lightTextActive}"
+                        selectionColor: "${khPalette.lightCursorBevel}"
+                        selectedTextColor: "${khPalette.lightCanvas}"
+                        Accessible.name: "利用者"
                         font.family: "${khPalette.fontData}"
                         font.pixelSize: Math.round(root.layoutScale * 15)
                         KeyNavigation.tab: passwordInput
@@ -195,22 +232,27 @@ let
 
             Rectangle {
                 Layout.fillWidth: true
-                height: Math.round(root.layoutScale * 40)
+                implicitHeight: Math.round(root.layoutScale * 40)
                 radius: 4
                 color: "${khPalette.lightDescStrip}"
-                border.color: "${khPalette.lightRule}"
+                border.color: passwordInput.activeFocus ? "${khPalette.lightCursorBevel}" : "${khPalette.lightRule}"
                 border.width: 1
 
                 TextInput {
                     id: passwordInput
                     anchors.fill: parent
-                    anchors.margins: Math.round(root.layoutScale * 10)
+                    anchors.leftMargin: Math.round(root.layoutScale * 10)
+                    anchors.rightMargin: anchors.leftMargin
                     echoMode: TextInput.Password
+                    verticalAlignment: TextInput.AlignVCenter
+                    Accessible.name: "認証情報"
                     color: "${khPalette.lightTextActive}"
+                    selectionColor: "${khPalette.lightCursorBevel}"
+                    selectedTextColor: "${khPalette.lightCanvas}"
                     font.family: "${khPalette.fontData}"
                     font.pixelSize: Math.round(root.layoutScale * 15)
                     focus: true
-                    KeyNavigation.tab: sessionBox
+                    KeyNavigation.tab: sessionBox.visible ? sessionBox : loadBtn
                     KeyNavigation.backtab: userInput
                     Keys.onReturnPressed: root.submit()
                     Keys.onEnterPressed: root.submit()
@@ -222,8 +264,9 @@ let
                 spacing: Math.round(root.layoutScale * 12)
                 ComboBox {
                     id: sessionBox
+                    visible: sessionModel.count > 1
                     Layout.fillWidth: true
-                    height: Math.round(root.layoutScale * 34)
+                    Layout.preferredHeight: loadBtn.implicitHeight
                     font.family: "${khPalette.fontData}"
                     font.pixelSize: Math.round(root.layoutScale * 15)
                     model: sessionModel
@@ -231,83 +274,27 @@ let
                     KeyNavigation.tab: loadBtn
                     KeyNavigation.backtab: passwordInput
                 }
-                Rectangle {
+                TitleAction {
                     id: loadBtn
-                    width: Math.round(root.layoutScale * 86)
-                    height: Math.round(root.layoutScale * 34)
-                    radius: 4
+                    label: "認証"
                     color: "${khPalette.lightSelectBarStart}"
-                    border.color: activeFocus ? "${khPalette.lightCursorGlow}" : "transparent"
-                    border.width: Math.round(root.layoutScale * 2)
-                    activeFocusOnTab: true
                     KeyNavigation.tab: rebootBtn
-                    KeyNavigation.backtab: sessionBox
-                    Keys.onReturnPressed: root.submit()
-                    Keys.onEnterPressed: root.submit()
-                    Keys.onSpacePressed: root.submit()
-                    Text {
-                        anchors.centerIn: parent
-                        text: "認証"
-                        color: "${khPalette.lightTextActive}"
-                        font.family: "${khPalette.fontData}"
-                        font.bold: true
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: root.submit()
-                    }
+                    KeyNavigation.backtab: sessionBox.visible ? sessionBox : passwordInput
+                    onActivated: root.submit()
                 }
-                Rectangle {
+                TitleAction {
                     id: rebootBtn
-                    width: Math.round(root.layoutScale * 86)
-                    height: Math.round(root.layoutScale * 34)
-                    radius: 4
-                    color: "${khPalette.lightDescStrip}"
-                    border.color: activeFocus ? "${khPalette.lightCursorGlow}" : "transparent"
-                    border.width: Math.round(root.layoutScale * 2)
-                    activeFocusOnTab: true
+                    label: "再起動"
                     KeyNavigation.tab: powerOffBtn
                     KeyNavigation.backtab: loadBtn
-                    Keys.onReturnPressed: sddm.reboot()
-                    Keys.onEnterPressed: sddm.reboot()
-                    Keys.onSpacePressed: sddm.reboot()
-                    Text {
-                        anchors.centerIn: parent
-                        text: "再起動"
-                        color: "${khPalette.lightTextActive}"
-                        font.family: "${khPalette.fontData}"
-                        font.pixelSize: Math.round(root.layoutScale * 12)
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: sddm.reboot()
-                    }
+                    onActivated: sddm.reboot()
                 }
-                Rectangle {
+                TitleAction {
                     id: powerOffBtn
-                    width: Math.round(root.layoutScale * 96)
-                    height: Math.round(root.layoutScale * 34)
-                    radius: 4
-                    color: "${khPalette.lightDescStrip}"
-                    border.color: activeFocus ? "${khPalette.lightCursorGlow}" : "transparent"
-                    border.width: Math.round(root.layoutScale * 2)
-                    activeFocusOnTab: true
+                    label: "電源を切る"
                     KeyNavigation.tab: userInput
                     KeyNavigation.backtab: rebootBtn
-                    Keys.onReturnPressed: sddm.powerOff()
-                    Keys.onEnterPressed: sddm.powerOff()
-                    Keys.onSpacePressed: sddm.powerOff()
-                    Text {
-                        anchors.centerIn: parent
-                        text: "電源を切る"
-                        color: "${khPalette.lightTextActive}"
-                        font.family: "${khPalette.fontData}"
-                        font.pixelSize: Math.round(root.layoutScale * 12)
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: sddm.powerOff()
-                    }
+                    onActivated: sddm.powerOff()
                 }
             }
         }
