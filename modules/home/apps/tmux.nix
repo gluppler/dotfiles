@@ -14,6 +14,7 @@
       setw -g pane-base-index 1
       set -g renumber-windows on
       set -g bell-action none
+      set -as terminal-features "foot*:sixel"
       set -g status-style "bg=${khPalette.surface1},fg=${khPalette.textPrimary}"
       set -g pane-active-border-style "fg=${khPalette.accentGold}"
       set -g pane-border-style "fg=${khPalette.border}"
@@ -25,6 +26,12 @@
       bind j select-pane -D
       bind k select-pane -U
       bind l select-pane -R
+      bind -r H resize-pane -L 5
+      bind -r J resize-pane -D 5
+      bind -r K resize-pane -U 5
+      bind -r L resize-pane -R 5
+      bind M-h swap-window -t -1
+      bind M-l swap-window -t +1
       bind -T copy-mode-vi v send -X begin-selection
       bind -T copy-mode-vi y send -X copy-pipe-and-cancel "wl-copy"
     '';

@@ -78,7 +78,8 @@ before switching. For personal theme assets, see
 | Yazi | `h/j/k/l` browse, `Space` selects, and `F1` opens the full key map. |
 | Yazi tabs | `Ctrl+t` duplicates the current folder in a new tab. `Ctrl+w` closes the current tab. `Ctrl+PageUp` and `Ctrl+PageDown` switch tabs. |
 | LibreWolf | `Ctrl+l` focuses the address bar, `Ctrl+t` opens a tab, `Ctrl+Tab` changes tabs, and `Ctrl+f` searches the page. Use `Tab` and `Shift+Tab` to move around the page. |
-| tmux | Press `Ctrl+Space` first. Then use `c` for a new window, `\|` or `-` to split, `h/j/k/l` to move between panes, `[` for copy mode, or `d` to detach. |
+| tmux | Press `Ctrl+Space` first. Use `c` for a new window, `n`/`p` to switch windows, and `w`/`s` to choose a window or session. `Alt+h`/`Alt+l` reorder the current window. |
+| tmux | After `Ctrl+Space`, use `\|`/`-` to split, `h/j/k/l` to move, `H/J/K/L` to resize, and `z` to zoom a pane. `[` enters copy mode, where `v` selects and `y` copies to the Wayland clipboard. Prefix then `]` pastes the tmux buffer, and prefix then `d` detaches. |
 
 In the Bluetooth console, use `help` to list commands. Use `scan on`,
 `pair ADDRESS`, and `connect ADDRESS` to set up a device. In the Wi-Fi
