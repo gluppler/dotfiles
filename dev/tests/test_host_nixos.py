@@ -6,6 +6,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class HostNixosTests(unittest.TestCase):
+    def test_thinkpad_allows_hardware_energy_preferences_on_ac_and_battery(self) -> None:
+        hardware = (ROOT / "hosts/nixos/hardware.nix").read_text("utf-8")
+        for supply in ("AC", "BAT"):
+            with self.subTest(supply=supply):
+                self.assertIn(f'CPU_SCALING_GOVERNOR_ON_{supply} = "powersave";', hardware)
+
     def test_nixos_host_profile_and_flake_outputs(self) -> None:
         host = (ROOT / "hosts/nixos/default.nix").read_text("utf-8")
         hardware = (ROOT / "hosts/nixos/hardware.nix").read_text("utf-8")

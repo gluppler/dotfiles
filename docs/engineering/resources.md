@@ -41,6 +41,21 @@ The captured counters and method are in
 Repeat the workload with the stock desktop on the same hardware to measure
 the workstation profile. Capture battery discharge in a separate battery run.
 
+### ThinkPad power policy
+
+The ThinkPad profile uses the `powersave` governor on AC and battery. In
+[active Intel HWP mode](https://docs.kernel.org/admin-guide/pm/intel_pstate.html#active-mode-with-hwp)
+this lets the processor adjust its clock and accept a performance preference.
+The `performance` governor forces the highest performance preference and
+rejects [TLP's AC setting](https://linrunner.de/tlp/settings/processor.html)
+of `balance_performance`. The [pinned TLP defaults](https://github.com/linrunner/TLP/blob/1.10.2/defaults.conf)
+select `balance_power` on battery.
+
+Check `tlp-stat -p` after startup, after unplugging and again on AC. Record
+the active driver, governor and energy preference each time. Compare idle
+power, wakeups, input latency and sustained build time at matched brightness
+and display settings. The policy check alone establishes no measured savings.
+
 ## Whole-System Computing Resource Efficiency (Non-Negotiable, Decision 0018)
 
 All computing resources share the exact same strict zero-spike, zero-ballooning, justified-use-only rules without sacrificing quality, interactivity, or Kingdom Hearts experience:
