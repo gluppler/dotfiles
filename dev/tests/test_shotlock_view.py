@@ -44,7 +44,7 @@ assert.deepEqual(actions, [["mark", "42"], ["advance"], ["dismiss"]]);
         view = (ROOT / "config/quickshell/Shotlock.qml").read_text("utf-8")
         self.assertIn('Mod+Shift+T repeat=false { spawn "quickshell" "ipc" "call" "shotlock" "toggle"; }', niri)
         self.assertIn('target: "shotlock"', shell)
-        self.assertIn('xdg.configFile."quickshell/Shotlock.qml".source', home)
+        self.assertIn("./Shotlock.qml", home)
         panel = shell.split('id: shotlockWindow', 1)[1]
         self.assertIn("active: shotlockWindow.visible", panel)
         self.assertIn("WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None", panel)

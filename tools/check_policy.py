@@ -14,13 +14,11 @@ import tokenize
 from pathlib import Path
 from typing import Any
 
-IMPL_DIRS = (
-    "dev",
-    "tools",
-    "tests",
+DEPLOYMENT_DIRS = (
     "modules",
     "hosts",
     "config",
+    "templates",
     "profiles",
     "theme",
     "desktop",
@@ -31,22 +29,13 @@ IMPL_DIRS = (
     "home",
     "quickshell",
 )
+IMPL_DIRS = ("dev", "tools", "tests", *DEPLOYMENT_DIRS)
 NIX_ACTIVE_DIRS = (
-    "modules",
-    "hosts",
-    "config",
-    "profiles",
-    "theme",
-    "desktop",
-    "pkgs",
-    "overlays",
-    "lib",
-    "scripts",
-    "home",
-    "quickshell",
+    *DEPLOYMENT_DIRS,
     "tests/fixtures",
     "dev/tests/fixtures",
     "dev/nixos-checks.nix",
+    "dev/shells.nix",
     "tools",
 )
 VALID_ONLY = {"comments", "compositor", "spec", "kingdom-hearts", "worktrees", "local-state"}
@@ -309,15 +298,17 @@ def check_no_comments(root: Path) -> list[str]:
 def check_compositor_compliance(root: Path) -> list[str]:
     violations: list[str] = []
     for p in _iter_impl_files(root, NIX_ACTIVE_DIRS):
-        rel = p.relative_to(root).as_posix()
+        relative = p.relative_to(root)
+        rel = relative.as_posix()
         if rel == "tools/check_policy.py":
             continue
+        deployment = p.suffix == ".nix" and (p.parent == root or relative.parts[0] in DEPLOYMENT_DIRS)
         for idx, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
             if HYPRLAND_RE.search(line):
                 violations.append(f"{rel}:{idx}: obsolete Hyprland reference in active code")
             if RETIRED_MANGO_RE.search(line):
                 violations.append(f"{rel}:{idx}: retired MangoWM reference in active code")
-            if p.suffix == ".nix" and not rel.startswith("pkgs/") and PROTOTYPE_SHELL_RE.search(line):
+            if deployment and PROTOTYPE_SHELL_RE.search(line):
                 violations.append(f"{rel}:{idx}: use Quickshell and the SDDM greeter in desktop deployment")
 
     for rel in ACTIVE_DESKTOP_SPECS:

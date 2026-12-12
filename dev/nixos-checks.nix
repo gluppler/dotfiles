@@ -12,6 +12,7 @@ let
       home = profile.config.home-manager.users.${desktopUser};
       shell = packageNamed profile.pkgs.quickshell.name home.home.packages;
       files = home.xdg.configFile;
+      shotlock = files."quickshell/Shotlock.qml" or null;
       gtk4 = files."gtk-4.0/settings.ini".text;
       sound = home.dconf.settings."org/gnome/desktop/sound" or { };
       directory = lib.findFirst (rule: (rule.url or null) == "*/" && !(rule ? is))
@@ -21,6 +22,10 @@ let
     assert profile.pkgs.stdenv.hostPlatform.system == "x86_64-linux";
     assert lib.assertMsg (builtins.elem ../pkgs/quickshell-virtual-source.patch (shell.patches or [ ]))
       "Use the Quickshell build that recognizes WirePlumber virtual microphones.";
+    assert lib.assertMsg (
+      shotlock != null && shotlock.enable
+      && builtins.hashFile "sha256" shotlock.source == builtins.hashFile "sha256" ../config/quickshell/Shotlock.qml
+    ) "Deploy the stock Quickshell Shotlock picker.";
     assert lib.assertMsg profile.config.boot.loader.limine.enableNg
       "Enable boot.loader.limine.enableNg to use the supported Limine installer.";
     assert lib.assertMsg (

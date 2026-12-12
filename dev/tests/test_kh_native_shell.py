@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+NATIVE_SHELL_DIR = ROOT / "dev/experiments/kh-native-shell"
 sys.path.insert(0, str(ROOT / "tools"))
 import build_kh_mockups
 
@@ -17,7 +18,6 @@ class KhNativeShellTests(unittest.TestCase):
         cc = shutil.which("cc")
         if not cc:
             self.skipTest("C compiler not installed")
-        pkg_dir = ROOT / "pkgs/kh-native-shell"
         palette = build_kh_mockups.parse_palette(ROOT / "theme/kingdom-hearts/palette.nix")
         with tempfile.TemporaryDirectory() as td:
             td_path = Path(td)
@@ -32,10 +32,10 @@ class KhNativeShellTests(unittest.TestCase):
                     "-Wall",
                     "-Wextra",
                     "-Werror",
-                    f"-I{pkg_dir}",
-                    str(pkg_dir / "kh_core.c"),
-                    str(pkg_dir / "kh_render.c"),
-                    str(pkg_dir / "test_kh_native.c"),
+                    f"-I{NATIVE_SHELL_DIR}",
+                    str(NATIVE_SHELL_DIR / "kh_core.c"),
+                    str(NATIVE_SHELL_DIR / "kh_render.c"),
+                    str(NATIVE_SHELL_DIR / "test_kh_native.c"),
                     "-lm",
                     "-o",
                     str(bin_path),
@@ -46,7 +46,7 @@ class KhNativeShellTests(unittest.TestCase):
             self.assertEqual(compile_proc.returncode, 0, compile_proc.stderr)
             ctl_bin = td_path / "kh-shell-ctl"
             ctl_proc = subprocess.run(
-                [cc, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", str(pkg_dir / "kh_ctl.c"), "-o", str(ctl_bin)],
+                [cc, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", str(NATIVE_SHELL_DIR / "kh_ctl.c"), "-o", str(ctl_bin)],
                 capture_output=True,
                 text=True,
             )
@@ -69,8 +69,7 @@ class KhNativeShellTests(unittest.TestCase):
 
     def test_native_shell_has_no_hardcoded_hex_or_comments(self) -> None:
         hex_re = re.compile(r"#[0-9a-fA-F]{6}\b")
-        pkg_dir = ROOT / "pkgs/kh-native-shell"
-        for src in list(pkg_dir.glob("*.c")) + list(pkg_dir.glob("*.h")):
+        for src in list(NATIVE_SHELL_DIR.glob("*.c")) + list(NATIVE_SHELL_DIR.glob("*.h")):
             txt = src.read_text("utf-8")
             self.assertIsNone(hex_re.search(txt), f"hardcoded hex in {src}")
             self.assertNotIn("//", txt, f"line comment in {src}")

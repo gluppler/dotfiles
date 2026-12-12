@@ -15,6 +15,15 @@ python3 -B tools/check_size.py --mode head
 The coordinator applies the same Python and Node deprecation checks to
 every exact-candidate validation.
 
+## Desktop experiments
+
+The workstation uses [Quickshell](../config/quickshell/) and SDDM.
+The [C shell and greeter](experiments/kh-native-shell/) are retained for
+comparison. The size gate still limits their source and reports test bytes
+separately.
+The policy gate rejects references to them in deployment Nix files,
+including the workstation template and package definitions.
+
 ## Local agent instructions
 
 The [three entrypoints](agents/) share the [constitution](../docs/CONSTITUTION.md).

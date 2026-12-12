@@ -189,16 +189,36 @@ class PolicyGateTests(unittest.TestCase):
     def test_native_shell_prototype_stays_outside_desktop_deployment(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            prototype = root / "pkgs/kh-native-shell"
+            prototype = root / "dev/experiments/kh-native-shell"
             prototype.mkdir(parents=True)
             (prototype / "default.nix").write_text('{ pname = "kh-native-shell"; }\n')
+            (root / "dev/shells.nix").write_text("pkgs: pkgs.callPackage ./experiments/kh-native-shell { }\n")
             self.assertEqual(check_policy.check_compositor_compliance(root), [])
 
-            (root / "flake.nix").write_text('{ imports = [ ./config/kh-native-shell/default.nix ]; }\n')
-            self.assertEqual(
+            (root / "flake.nix").write_text('import ./dev/experiments/kh-native-shell\n')
+            (root / "pkgs").mkdir()
+            (root / "pkgs/default.nix").write_text('import ../dev/experiments/kh-native-shell\n')
+            error = "use Quickshell and the SDDM greeter in desktop deployment"
+            self.assertCountEqual(
                 check_policy.check_compositor_compliance(root),
-                ["flake.nix:1: use Quickshell and the SDDM greeter in desktop deployment"],
+                [f"flake.nix:1: {error}", f"pkgs/default.nix:1: {error}"],
             )
+
+    def test_consumer_and_development_flake_inputs_are_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            template = root / "templates/workstation/flake.nix"
+            template.parent.mkdir(parents=True)
+            template.write_text("{ services.hypridle.enable = true; } # activate\n")
+            (root / "dev").mkdir()
+            (root / "dev/shells.nix").write_text("{ pkgs }: [ pkgs.mangowc ]\n")
+            self.assertCountEqual(check_policy.check_compositor_compliance(root), [
+                "templates/workstation/flake.nix:1: obsolete Hyprland reference in active code",
+                "dev/shells.nix:1: retired MangoWM reference in active code",
+            ])
+            self.assertEqual(check_policy.check_no_comments(root), [
+                "templates/workstation/flake.nix:1: prohibited comment: # activate",
+            ])
 
     def test_spec_drift_unknown_only_and_kingdom_hearts_discovery(self) -> None:
         with tempfile.TemporaryDirectory() as td:

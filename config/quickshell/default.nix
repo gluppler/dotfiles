@@ -36,35 +36,38 @@ in
   config = {
     home.packages = [ pkgs.quickshell ];
 
-    xdg.configFile."quickshell/palette.json".text = builtins.toJSON (khPalette // {
-      inherit (cfg) reducedMotion;
-      defaultWallpaper = "file://${defaultWallpaper}";
-      workspaceEmblem = "file://${workspaceEmblem}";
-      workspaceOverviewIcon = "file://${workspaceArt}/overview.png";
-      workspaceCommandIcon = "file://${workspaceArt}/command.png";
-      workspaceGrain = "file://${workspaceArt}/grain.png";
-      menuGlove = "file://${menuGlove}";
-      workspaceGlassTop = "#a8345a88";
-      workspaceGlassMiddle = "#e5152e50";
-      workspaceGlassBottom = "#f00f233c";
-      workspaceGlassBorder = "#7883bcf0";
-      workspaceRailTop = "#263f64";
-      workspaceRailMiddle = "#152e50";
-      workspaceRailBottom = "#0f233c";
-      workspaceCardFill = "#48335579";
-      wallpaperTintTop = "#66081329";
-      wallpaperTintMiddle = "#260d2a52";
-      wallpaperTintBottom = "#8008172d";
-    });
-    xdg.configFile."quickshell/WorkspaceBar.qml".source = ./WorkspaceBar.qml;
-    xdg.configFile."quickshell/shell.qml".source = ./shell.qml;
-    xdg.configFile."quickshell/Shotlock.qml".source = ./Shotlock.qml;
-    xdg.configFile."quickshell/TargetModel.qml".source = ./TargetModel.qml;
-    xdg.configFile."quickshell/CommandMenu.qml".source = ./CommandMenu.qml;
-    xdg.configFile."quickshell/HudGauges.qml".source = ./HudGauges.qml;
-    xdg.configFile."quickshell/PauseMenu.qml".source = ./PauseMenu.qml;
-    xdg.configFile."quickshell/Notifications.qml".source = ./Notifications.qml;
-    xdg.configFile."quickshell/SoundCue.qml".source = ./SoundCue.qml;
-    xdg.configFile."quickshell/SituationCommand.qml".source = ./SituationCommand.qml;
+    xdg.configFile = lib.genAttrs' [
+      ./CommandMenu.qml
+      ./HudGauges.qml
+      ./Notifications.qml
+      ./PauseMenu.qml
+      ./Shotlock.qml
+      ./SituationCommand.qml
+      ./SoundCue.qml
+      ./TargetModel.qml
+      ./WorkspaceBar.qml
+      ./shell.qml
+    ] (source: lib.nameValuePair "quickshell/${builtins.baseNameOf source}" { inherit source; }) // {
+      "quickshell/palette.json".text = builtins.toJSON (khPalette // {
+        inherit (cfg) reducedMotion;
+        defaultWallpaper = "file://${defaultWallpaper}";
+        workspaceEmblem = "file://${workspaceEmblem}";
+        workspaceOverviewIcon = "file://${workspaceArt}/overview.png";
+        workspaceCommandIcon = "file://${workspaceArt}/command.png";
+        workspaceGrain = "file://${workspaceArt}/grain.png";
+        menuGlove = "file://${menuGlove}";
+        workspaceGlassTop = "#a8345a88";
+        workspaceGlassMiddle = "#e5152e50";
+        workspaceGlassBottom = "#f00f233c";
+        workspaceGlassBorder = "#7883bcf0";
+        workspaceRailTop = "#263f64";
+        workspaceRailMiddle = "#152e50";
+        workspaceRailBottom = "#0f233c";
+        workspaceCardFill = "#48335579";
+        wallpaperTintTop = "#66081329";
+        wallpaperTintMiddle = "#260d2a52";
+        wallpaperTintBottom = "#8008172d";
+      });
+    };
   };
 }

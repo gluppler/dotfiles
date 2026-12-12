@@ -60,11 +60,32 @@ from physical performance measurements. [ThinkPad hardware inventory](t14-hardwa
 
 ## Browser-free x86-64 measurement
 
-Both boots at `8ad06a11b` exceeded 524,288 KiB in every sample.
+The stock system at `1fadaaba3` exceeded 524,288 KiB by 194,904 KiB at
+peak idle and 265,816 KiB at peak active core. Every sample failed the
+memory ceiling across all four boots. Idle CPU exceeded 1% on each boot.
 The installed guest used Linux 7.3.7, four virtual CPUs and a 2560 × 1440
-VirGL display at 100%. LibreWolf stayed closed. The second boot set
+VirGL display at 100%. LibreWolf stayed closed. For each revision,
+the second boot set
 [`MALLOC_CONF=dirty_decay_ms:0`](https://jemalloc.net/jemalloc.3.html#opt.dirty_decay_ms)
 on the Quickshell launch. Child processes could inherit that setting.
+
+### Installed revision `1fadaaba3`
+
+| Workload | Median used KiB | Peak used KiB | Median and peak swap KiB | Guest CPU | Median Quickshell PSS KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stock idle | 719,192 | 719,192 | 0 | 1.31% | 126,830 |
+| Stock active core | 789,124 | 790,104 | 0 | 1.67% | 130,419 |
+| Immediate decay idle | 748,824 | 748,824 | 0 | 1.25% | 122,991 |
+| Immediate decay active core | 808,712 | 809,044 | 0 | 1.65% | 127,416 |
+
+The pair check rejected the comparison because the guest reported
+6,055,588 KiB and 6,055,592 KiB for `MemTotal`. Each boot can be scored
+separately. These results cannot establish the effect of the allocator
+setting. Stock still uses the default. After the workload, Niri’s
+configuration watcher made 120 and 119 voluntary context switches,
+respectively, over 60 seconds per boot.
+
+### Earlier revision `8ad06a11b`
 
 | Workload | Median used KiB | Peak used KiB | Median and peak swap KiB | Guest CPU | Median Quickshell PSS KiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -83,11 +104,21 @@ idle activity together before accepting a watcher change.
 
 ## Installed package closure
 
-At `8ad06a11b`, the stock x86-64 system contained 1,475 store paths
-and 7,040,090,232 NAR bytes. The disposable validation system contained
-1,476 paths and 7,040,770,480 NAR bytes. Both used Nixpkgs `c555305170f8`.
-These are [serialized store sizes](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-path-info).
+Both x86-64 revisions used Nixpkgs `c555305170f8`.
+
+| Revision | Stock paths | Stock NAR bytes | Guest paths | Guest NAR bytes |
+| --- | ---: | ---: | ---: | ---: |
+| `8ad06a11b` | 1,475 | 7,040,090,232 | 1,476 | 7,040,770,480 |
+| `1fadaaba3` | 1,477 | 7,040,094,312 | 1,478 | 7,040,774,560 |
+
+The stock closure grew by 4,080 NAR bytes.
+NAR bytes measure [serialized store sizes](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-path-info).
 Measure disk allocation and live memory separately.
+
+At `1fadaaba3`, both systems referenced the same patched Quickshell 0.3.2
+output. The nine Home Manager deployment groups totaled 246,364 bytes.
+The three system groups totaled 34,510 bytes. The largest individual
+group was 63,684 bytes.
 
 To reproduce the stock count on x86-64 with the locked flake, build the
 system without activating it and count each referenced store path once.

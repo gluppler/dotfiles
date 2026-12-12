@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class KhNativeGreeterTests(unittest.TestCase):
     def test_native_greeter_greetd_ipc(self) -> None:
-        gr_src = (ROOT / "pkgs/kh-native-shell/kh_greeter_main.c").read_text("utf-8")
+        gr_src = (ROOT / "dev/experiments/kh-native-shell/kh_greeter_main.c").read_text("utf-8")
         for token in (
             "GREETD_SOCK",
             "create_session",
