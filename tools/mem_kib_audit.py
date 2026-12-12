@@ -166,27 +166,48 @@ def read_memory_samples(path: Path, errors: list[str]) -> list[Any]:
     return []
 
 
+def check_desktop_tasks(tasks: Any, errors: list[str]) -> None:
+    if not isinstance(tasks, list) or not tasks:
+        errors.append("missing or empty tasks inventory")
+        return
+    for task in tasks:
+        name = task.get("comm") if isinstance(task, dict) else None
+        if not isinstance(name, str) or not name.strip():
+            errors.append("tasks must contain a nonempty comm for every process")
+            return
+        if name.casefold() in ("librewolf", "librewolf-bin", ".librewolf-wrap", ".librewolf-wrapped"):
+            errors.append("LibreWolf was running during a browser-free measurement")
+            return
+
+
 def audit_memory_phase(path: Path, ceiling_kib: int | None) -> dict[str, Any]:
     phase_errors: list[str] = []
     samples = []
     previous_timestamp = 0
+    previous_end = 0
     for index, raw in enumerate(read_memory_samples(path, phase_errors), start=1):
         errors: list[str] = []
         sample = raw if isinstance(raw, dict) else {}
-        tasks = sample.get("tasks", [])
-        if ceiling_kib is not None and isinstance(tasks, list) and any(
-            isinstance(task, dict) and task.get("comm") in ("librewolf", "librewolf-bin", ".librewolf-wrap")
-            for task in tasks
-        ):
-            errors.append("LibreWolf was running during a browser-free measurement")
+        if ceiling_kib is not None:
+            check_desktop_tasks(sample.get("tasks"), errors)
         timestamp = sample.get("mono_start_ns")
+        duration = sample.get("sweep_ns")
+        end = None
+        if type(duration) is not int or duration <= 0:
+            errors.append("sweep_ns must be a positive integer")
+            duration = None
         if type(timestamp) is not int or timestamp <= previous_timestamp:
             errors.append("mono_start_ns must be positive and strictly increasing")
             timestamp = None
         else:
             if previous_timestamp and timestamp - previous_timestamp < MEMORY_INTERVAL_NS:
                 errors.append("memory samples must be at least 5 seconds apart")
+            if timestamp < previous_end:
+                errors.append("memory sample sweeps overlap")
             previous_timestamp = timestamp
+            if duration is not None:
+                end = timestamp + duration
+                previous_end = end
 
         used = swap_used = None
         counters = sample.get("system_kib")
@@ -198,6 +219,7 @@ def audit_memory_phase(path: Path, ceiling_kib: int | None) -> dict[str, Any]:
         samples.append({
             "index": index,
             "mono_start_ns": timestamp,
+            "mono_end_ns": end,
             "mem_total_kib": counters["MemTotal"] if used is not None else None,
             "used_kib": used,
             "swap_used_kib": swap_used,
@@ -233,11 +255,12 @@ def memory_run_errors(phases: dict[str, dict[str, Any]]) -> list[str]:
         samples = phase["samples"]
         if phase["mem_total_kib"] is not None:
             totals.add(phase["mem_total_kib"])
-        starts = [row["mono_start_ns"] for row in samples if row["mono_start_ns"] is not None]
-        if starts:
-            if starts[0] <= previous_end:
-                errors.append(f"{name} must start after the previous workload")
-            previous_end = starts[-1]
+        if not samples:
+            continue
+        first_start = samples[0]["mono_start_ns"]
+        if first_start is not None and first_start < previous_end:
+            errors.append(f"{name} must start after the previous workload")
+        previous_end = samples[-1]["mono_end_ns"] or 0
     if len(totals) > 1:
         errors.append("MemTotal must match across all workloads and samples")
     return errors

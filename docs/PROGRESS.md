@@ -4,8 +4,9 @@
 
 The x86-64 workstation now groups each Home Manager program under [config](../config/). The public flake keeps the workstation aliases and machine template. The guest configurations have retired. Development checkouts can [link their own harness instructions](../dev/README.md#local-agent-instructions).
 
-Updated by Codex on 2026-12-12.
+Updated by Codex on 2026-12-13.
 
+- The [browser-free RAM check](engineering/resources.md#whole-system-acceptance) now rejects missing process names and overlapping memory sweeps. Seven regression cases failed against the old checker. All 23 focused tests passed after the fix. Three x86-64 replays still exceeded the ceiling.
 - The [RAM check](engineering/resources.md#whole-system-acceptance) rejected a copied idle trace, reversed workloads, a short sampling interval and a change in total RAM. All four previously passed. These are regression tests. The desktop still needs measured idle and active results.
 - Keep [memory tuning](engineering/resources.md#whole-system-acceptance) open until all five idle and all five active core measurements stay within 524,288 KiB with the browser closed. Report LibreWolf separately. The checker rejects a 524,289 KiB peak in either required workload even with a passing median.
 - The [workstation template](guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos) evaluated with an alternate login, ext4 root and a separate EFI partition. Both missing-input checks fired. Re-evaluating offline preserved the lock and system derivation. Interactive login on that profile remains untested.

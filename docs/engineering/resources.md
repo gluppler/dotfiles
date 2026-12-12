@@ -27,9 +27,14 @@ Run the check on a directory containing both required captures.
 python3 -B tools/mem_kib_audit.py --memory-ceiling "$capture_directory"
 ```
 
-Each capture contains `mode` set to `memory` and a `samples` array. For
-each observation record the monotonic start time in `mono_start_ns` and
-the raw `MemTotal`, `MemAvailable`, `SwapTotal` and `SwapFree` counters from
+Each capture contains `mode` set to `memory` and a `samples` array. Record
+the start of each sweep in `mono_start_ns` and its duration in `sweep_ns`.
+Both are positive integers in nanoseconds on the same monotonic clock.
+The next sweep can start once the previous one ends. Keep starts at least
+five seconds apart within a workload. For idle and active core, include
+a nonempty `tasks` array with the Linux `comm` name of each observed process.
+
+Record the raw `MemTotal`, `MemAvailable`, `SwapTotal` and `SwapFree` counters from
 [`/proc/meminfo`](https://docs.kernel.org/filesystems/proc.html) in
 `system_kib`. The check recomputes `MemTotal − MemAvailable`. Each of the ten
 required observations must be at most **524,288 KiB**. Missing or malformed

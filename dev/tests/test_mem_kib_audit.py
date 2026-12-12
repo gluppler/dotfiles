@@ -119,6 +119,7 @@ class MemoryCeilingTests(unittest.TestCase):
                 "samples": [
                     {
                         "mono_start_ns": 10_000_000_000 + run * 150_000_000_000 + index * 5_000_000_000,
+                        "sweep_ns": 200_000_000,
                         "system_kib": {
                             "MemTotal": 2_000_000,
                             "MemAvailable": 1_475_712,
@@ -129,7 +130,7 @@ class MemoryCeilingTests(unittest.TestCase):
                             "UsedEstimate": 9000,
                             "SwapUsed": 9000,
                         },
-                        "tasks": [{"kib": {"Pss": 700_000}}],
+                        "tasks": [{"comm": "niri", "kib": {"Pss": 700_000}}],
                     }
                     for index in range(5)
                 ],
@@ -208,7 +209,10 @@ class MemoryCeilingTests(unittest.TestCase):
         self.assertIn("MemTotal", " ".join(browser["errors"]))
 
     def test_browser_in_a_required_workload_invalidates_the_measurement(self) -> None:
-        for name, command in (("idle", "librewolf"), ("active-core", ".librewolf-wrap")):
+        for name, command in (
+            ("idle", "librewolf"), ("active-core", ".librewolf-wrap"),
+            ("idle", "LibreWolf"), ("active-core", ".librewolf-wrapped"),
+        ):
             with self.subTest(name=name):
                 sample = self.captures[name]["samples"][2]
                 sample["tasks"].append({"comm": command})
@@ -226,6 +230,61 @@ class MemoryCeilingTests(unittest.TestCase):
         code, report = self.run_ceiling()
         self.assertEqual(code, 1)
         self.assertIn("active-core", " ".join(report["errors"]))
+
+    def test_browser_free_samples_require_process_names(self) -> None:
+        idle = self.captures["idle"]["samples"]
+        del idle[0]["tasks"]
+        for row, tasks in zip(idle[1:], (None, {}, [], [{"comm": "niri"}, {"comm": None}])):
+            row["tasks"] = tasks
+        core = self.captures["active-core"]["samples"]
+        for row, task in zip(core, (None, {}, {"comm": 4}, {"comm": ""}, {"comm": "  "})):
+            row["tasks"] = [task]
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        for phase in ("idle", "active-core"):
+            for sample in report["phases"][phase]["samples"]:
+                self.assertIn("tasks", " ".join(sample["errors"]))
+                self.assertEqual(sample["used_kib"], 524288)
+
+    def test_core_must_wait_for_the_last_idle_sweep_to_finish(self) -> None:
+        last = self.captures["idle"]["samples"][-1]
+        first = self.captures["active-core"]["samples"][0]
+        end = last["mono_start_ns"] + last["sweep_ns"]
+        first["mono_start_ns"] = end - 1
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        self.assertIn("active-core", " ".join(report["errors"]))
+        first["mono_start_ns"] = end
+        self.write_captures()
+        self.assertEqual(self.run_ceiling()[0], 0)
+
+    def test_missing_or_impossible_sweep_durations_fail(self) -> None:
+        rows = self.captures["active-core"]["samples"]
+        del rows[0]["sweep_ns"]
+        for row, duration in zip(rows[1:], (None, True, -1, 0)):
+            row["sweep_ns"] = duration
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        for sample in report["phases"]["active-core"]["samples"]:
+            self.assertIn("sweep_ns", " ".join(sample["errors"]))
+
+    def test_overlapping_sweeps_fail_even_when_starts_are_spaced(self) -> None:
+        self.captures["idle"]["samples"][0]["sweep_ns"] = 5_000_000_001
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        self.assertIn("overlap", " ".join(report["phases"]["idle"]["samples"][1]["errors"]))
+
+    def test_invalid_optional_sweep_cannot_change_the_desktop_verdict(self) -> None:
+        self.captures["active-browser"]["samples"][3]["sweep_ns"] = "unknown"
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 0)
+        self.assertTrue(report["passed"])
+        self.assertFalse(report["phases"]["active-browser"]["valid"])
 
     def test_required_workloads_in_reverse_order_fail(self) -> None:
         captures = self.captures
