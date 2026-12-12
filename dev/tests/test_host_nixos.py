@@ -6,6 +6,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class HostNixosTests(unittest.TestCase):
+    def test_new_workstation_requires_its_own_login_and_system_version(self) -> None:
+        template = (ROOT / "templates/workstation/flake.nix").read_text("utf-8")
+        self.assertIn("workstation.lib.mkWorkstation", template)
+        self.assertIn("hardwareModule = ./hardware-configuration.nix;", template)
+        for name in ("login", "systemStateVersion"):
+            self.assertRegex(template, rf'(?m)^ +{name} = throw "[^"]+";')
+
     def test_thinkpad_allows_hardware_energy_preferences_on_ac_and_battery(self) -> None:
         hardware = (ROOT / "hosts/nixos/hardware.nix").read_text("utf-8")
         for supply in ("AC", "BAT"):
@@ -16,13 +23,13 @@ class HostNixosTests(unittest.TestCase):
         host = (ROOT / "hosts/nixos/default.nix").read_text("utf-8")
         hardware = (ROOT / "hosts/nixos/hardware.nix").read_text("utf-8")
         for token in (
-            "./hardware.nix",
+            "    hardwareModule",
             "boot.loader.systemd-boot.enable = lib.mkDefault false",
             "boot.loader.limine",
             "maxGenerations",
             "boot.loader.efi.canTouchEfiVariables",
             "specialisation.recovery.configuration",
-            'system.stateVersion = "26.05"',
+            'system.stateVersion = systemStateVersion',
         ):
             self.assertIn(token, host)
 
@@ -84,10 +91,11 @@ class HostNixosTests(unittest.TestCase):
         host = (ROOT / "hosts/nixos/default.nix").read_text("utf-8")
         checks = (ROOT / "dev/nixos-checks.nix").read_text("utf-8")
         fixture = (ROOT / "dev/tests/fixtures/nixos/default.nix").read_text("utf-8")
-        self.assertEqual(len(re.findall(r"\bdesktopUser\s*=", flake)), 1)
+        self.assertIn('desktopUser = "gluppler";', flake)
+        self.assertIn("desktopUser = login;", flake)
         self.assertNotRegex(flake, r"\bdesktopUser\s*\?")
-        self.assertIn("home-manager.users.${desktopUser}", flake)
-        self.assertIn("inherit desktopUser mkSystem nixosConfigurations;", flake)
+        self.assertIn("home-manager.users.${login}", flake)
+        self.assertIn("inherit desktopUser mkSystem mkWorkstation nixosConfigurations;", flake)
         self.assertIn("users.users.${desktopUser}", host)
         self.assertIn("home-manager.users.${desktopUser}", checks)
         self.assertIn("users.users.${desktopUser}", fixture)

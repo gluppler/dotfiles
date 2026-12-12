@@ -7,6 +7,7 @@
   ];
 
   nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
+  services.lvm.enable = lib.mkDefault false;
 
   boot.loader.limine.enable = lib.mkDefault true;
   boot.loader.limine.efiSupport = lib.mkDefault true;

@@ -1,4 +1,4 @@
-{ desktopUser, mkSystem, nixosConfigurations, lib }:
+{ desktopUser, mkSystem, mkWorkstation, nixosConfigurations, lib }:
 
 let
   mkGuest = system: mkSystem {
@@ -20,6 +20,40 @@ in {
     vm-niri-x86_64 = mkGuest "x86_64-linux";
     inherit (nixosConfigurations) nixos niri;
   } // {
+    consumer-install =
+      let
+        template = import ../templates/workstation/flake.nix;
+        settings = (template.outputs {
+          workstation.lib.mkWorkstation = args: args;
+        }).nixosConfigurations.workstation;
+        host = mkWorkstation (settings // {
+          login = "alex";
+          systemStateVersion = "24.05";
+          homeStateVersion = "25.05";
+          hardwareModule = {
+            users.users.alex.home = "/srv/home/alex";
+            fileSystems."/" = { device = "/dev/disk/by-label/consumer-root"; fsType = "ext4"; };
+            fileSystems."/boot" = { device = "/dev/disk/by-label/consumer-esp"; fsType = "vfat"; };
+          };
+        });
+        cfg = host.config;
+        home = cfg.home-manager.users.alex;
+      in
+      assert !(builtins.tryEval settings.login).success;
+      assert !(builtins.tryEval settings.systemStateVersion).success;
+      assert cfg.fileSystems."/".fsType == "ext4" && cfg.fileSystems."/".device == "/dev/disk/by-label/consumer-root";
+      assert cfg.fileSystems."/boot".device == "/dev/disk/by-label/consumer-esp";
+      assert !(cfg.fileSystems ? "/home") && !(cfg.fileSystems ? "/nix");
+      assert lib.all (swap: swap.device != "/dev/disk/by-label/swap") cfg.swapDevices;
+      assert cfg.system.stateVersion == "24.05" && home.home.stateVersion == "25.05";
+      assert cfg.users.users.alex.isNormalUser && home.home.homeDirectory == "/srv/home/alex";
+      assert cfg.services.lvm.enable && cfg.boot.initrd.services.lvm.enable;
+      assert !nixosConfigurations.niri.config.services.lvm.enable;
+      assert !(cfg.users.users ? gluppler) && builtins.attrNames cfg.home-manager.users == [ "alex" ];
+      assert cfg.users.mutableUsers && cfg.services.displayManager.sddm.enable;
+      assert cfg.systemd.services ? "home-manager-alex";
+      assert home.xdg.configFile ? "niri/config.kdl";
+      builtins.seq cfg.system.build.toplevel.drvPath (host.pkgs.writeText "consumer-install" "ok");
     desktop-config-size =
       let
         profile = nixosConfigurations.niri;

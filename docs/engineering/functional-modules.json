@@ -84,13 +84,14 @@
     {
       "id": "flake-entrypoint",
       "responsibility": "Wire nixpkgs, Home Manager, and Quickshell into the workstation and the evaluation guests.",
-      "interface": "Workstation targets nixosConfigurations.{niri,nixos}. Guest system derivations at checks.aarch64-linux.vm-niri and checks.x86_64-linux.vm-niri-x86_64. Stock desktop output sizes at checks.x86_64-linux.desktop-config-size. Developer Niri at packages.x86_64-linux.niri-projection.",
+      "interface": "Workstation targets nixosConfigurations.{niri,nixos}. templates.workstation calls lib.mkWorkstation for a separate machine. Guest system derivations at checks.aarch64-linux.vm-niri and checks.x86_64-linux.vm-niri-x86_64. Stock desktop output sizes at checks.x86_64-linux.desktop-config-size. Developer Niri at packages.x86_64-linux.niri-projection.",
       "tests": [
         "dev/tests/test_prototype_modules.py",
         "dev/tests/test_desktop_config_size.py"
       ],
       "source": [
         "flake.nix",
+        "templates/workstation/flake.nix",
         "dev/nixos-checks.nix",
         "dev/shells.nix",
         "dev/desktop-config-size.sh"

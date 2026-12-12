@@ -1,9 +1,9 @@
-{ desktopUser, lib, ... }:
+{ desktopUser, hardwareModule, systemStateVersion, lib, ... }:
 
 {
   imports = [
     ../../modules/system/base.nix
-    ./hardware.nix
+    hardwareModule
   ];
 
   networking.hostName = lib.mkDefault "nixos";
@@ -29,5 +29,5 @@
     extraGroups = [ "wheel" "video" "input" "seat" ];
   };
 
-  system.stateVersion = "26.05";
+  system.stateVersion = systemStateVersion;
 }

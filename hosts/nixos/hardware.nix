@@ -19,6 +19,7 @@
   };
 
   services.thermald.enable = lib.mkDefault true;
+  services.lvm.enable = lib.mkDefault false;
   services.fwupd.enable = lib.mkDefault true;
   services.power-profiles-daemon.enable = lib.mkDefault false;
   services.tlp = {

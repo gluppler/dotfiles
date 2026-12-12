@@ -2,7 +2,10 @@
 
 ## Active work handoff
 
-Updated by Codex on 2026-12-09.
+Updated by Codex on 2026-12-12.
+
+- The [workstation template](guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos) evaluated with an alternate login, ext4 root and a separate EFI partition. Both missing-input checks fired. Re-evaluating offline preserved the lock and system derivation. Interactive login on that profile remains untested.
+- Main includes the [ThinkPad power policy](engineering/resources.md#thinkpad-power-policy) at `3b5dd2fad`. Both x86-64 aliases evaluated to the same system derivation. Eight checks passed before and after integration. Physical power and latency measurements remain pending.
 
 - Follow the owner-approved [1440p layout and scaling requirement](proposal/kingdom-hearts-visual-design.md#1440p-layout-and-scaling) in every harness. Finish the workstation configuration and comparable resource validation before unrelated queue work. Use the [three base design references](proposal/kingdom-hearts-visual-design.md#desktop-look-and-feel-references) and keep Quickshell in the working desktop during resource optimization.
 

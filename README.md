@@ -24,22 +24,22 @@ Yazi, Neovim, and LibreWolf.
 
 ## Install
 
-Use an x86-64 NixOS installation with flakes enabled. The included ThinkPad
-profile expects the disk layout in [hosts/nixos/hardware.nix](hosts/nixos/hardware.nix).
-Set [your login](docs/guides/installation-and-provisioning.md#choose-your-login)
-once if your account differs from the profile default, then run from the checkout.
+Start with an installed x86-64 UEFI NixOS system and a working network
+connection. The [minimal NixOS installation guide](docs/guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos)
+uses the machine's existing hardware configuration. Choose your login and
+keep the system's original state version. One rebuild installs the Niri
+desktop, applications, and Home Manager settings together.
+
+The `niri` and `nixos` outputs are for the [recorded ThinkPad T14 Gen 2 layout](hosts/nixos/hardware.nix).
+See the [ThinkPad instructions](docs/guides/installation-and-provisioning.md#apply-to-an-existing-nixos-installation)
+for that machine, the [live USB procedure](docs/guides/installation-and-provisioning.md#install-from-a-live-usb)
+for a fresh disk, and [local theme customization](docs/guides/installation-and-provisioning.md#stage-local-theme-assets)
+for personal artwork and sounds. After testing the configuration on the matching
+ThinkPad, set it as the boot default from the checkout.
 
 ```sh
 sudo nixos-rebuild switch --flake .#niri
 ```
-
-The pinned flake builds and applies NixOS, the desktop applications, and
-the Home Manager profile together. Sign in to Niri in the greeter.
-
-See the [installation guide](docs/guides/installation-and-provisioning.md)
-for a fresh disk, a different account or machine, or a test activation
-before switching. For personal theme assets, see
-[local theme customization](docs/guides/installation-and-provisioning.md#stage-local-theme-assets).
 
 ## Keyboard shortcuts
 

@@ -22,7 +22,6 @@ in
   config = lib.mkIf cfg.enable (lib.mkMerge [
     {
       services.dbus.implementation = lib.mkDefault "broker";
-      services.lvm.enable = lib.mkDefault false;
       services.udisks2.enable = lib.mkDefault false;
 
       services.journald.settings.Journal = {

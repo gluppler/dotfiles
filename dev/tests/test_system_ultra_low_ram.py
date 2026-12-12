@@ -10,7 +10,6 @@ class SystemUltraLowRamTests(unittest.TestCase):
         for token in (
             "options.system.ultraLowRam",
             'services.dbus.implementation = lib.mkDefault "broker"',
-            "services.lvm.enable = lib.mkDefault false",
             "services.udisks2.enable = lib.mkDefault false",
             '"4M"',
             '"vm.page-cluster" = lib.mkDefault 0',
@@ -20,6 +19,9 @@ class SystemUltraLowRamTests(unittest.TestCase):
 
         base_src = (ROOT / "modules/system/base.nix").read_text("utf-8")
         self.assertIn("./ultra-low-ram.nix", base_src)
+        self.assertNotIn("services.lvm.enable", src)
+        for path in ("hosts/nixos/hardware.nix", "dev/tests/fixtures/nixos/default.nix"):
+            self.assertIn("services.lvm.enable = lib.mkDefault false", (ROOT / path).read_text("utf-8"))
 
         niri_src = (ROOT / "modules/home/compositor/niri/default.nix").read_text("utf-8")
         self.assertIn("hotkey-overlay {", niri_src)
