@@ -118,7 +118,7 @@ class MemoryCeilingTests(unittest.TestCase):
                 "mode": "memory",
                 "samples": [
                     {
-                        "mono_start_ns": 10_000_000_000 + index * 5_000_000_000,
+                        "mono_start_ns": 10_000_000_000 + run * 150_000_000_000 + index * 5_000_000_000,
                         "system_kib": {
                             "MemTotal": 2_000_000,
                             "MemAvailable": 1_475_712,
@@ -135,7 +135,7 @@ class MemoryCeilingTests(unittest.TestCase):
                 ],
                 "system_summary_kib": {"UsedEstimate": {"median": 9000, "max": 9000}},
             }
-            for phase in self.PHASES
+            for run, phase in enumerate(self.PHASES)
         }
 
     def write_captures(self) -> None:
@@ -173,6 +173,35 @@ class MemoryCeilingTests(unittest.TestCase):
             self.assertEqual(phase["used_kib"], {"median": 524288, "worst": 524288})
             self.assertEqual(phase["swap_used_kib"], {"median": 2, "worst": 4})
             self.assertEqual([row["swap_used_kib"] for row in phase["samples"]], [0, 1, 2, 3, 4])
+
+    def test_reusing_idle_capture_for_active_core_fails(self) -> None:
+        self.captures["active-core"] = self.captures["idle"]
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        self.assertIn("active-core", " ".join(report["errors"]))
+
+    def test_active_workloads_in_reverse_order_fail(self) -> None:
+        captures = self.captures
+        captures["active-core"], captures["active-browser"] = captures["active-browser"], captures["active-core"]
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        self.assertIn("active-browser", " ".join(report["errors"]))
+
+    def test_memory_observations_must_span_full_intervals(self) -> None:
+        self.captures["idle"]["samples"][2]["mono_start_ns"] -= 1
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        self.assertIn("5 seconds", " ".join(report["phases"]["idle"]["samples"][2]["errors"]))
+
+    def test_total_ram_must_be_consistent_across_all_samples(self) -> None:
+        self.captures["active-browser"]["samples"][4]["system_kib"]["MemTotal"] -= 1
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        self.assertIn("MemTotal", " ".join(report["errors"]))
 
     def test_spike_fails_each_phase_even_when_median_and_input_summary_pass(self) -> None:
         for phase, capture in self.captures.items():

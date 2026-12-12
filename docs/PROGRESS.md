@@ -6,6 +6,7 @@ The x86-64 workstation now groups each Home Manager program under [config](../co
 
 Updated by Codex on 2026-12-12.
 
+- The [RAM check](engineering/resources.md#whole-system-acceptance) rejected a copied idle trace, reversed workloads, a short sampling interval and a change in total RAM. All four previously passed. These are regression tests. The desktop still needs measured idle and active results.
 - Keep [memory tuning](engineering/resources.md#whole-system-acceptance) open until the whole system stays within 524,288 KiB at idle, with the core tools active and with LibreWolf open. The earlier idle median of 933,900 KiB exceeds this limit. The checker rejected a simulated 524,289 KiB sample even with a passing median.
 - The [workstation template](guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos) evaluated with an alternate login, ext4 root and a separate EFI partition. Both missing-input checks fired. Re-evaluating offline preserved the lock and system derivation. Interactive login on that profile remains untested.
 - Main includes the [ThinkPad power policy](engineering/resources.md#thinkpad-power-policy) at `3b5dd2fad`. Both x86-64 aliases evaluated to the same system derivation. Eight checks passed before and after integration. Physical power and latency measurements remain pending.

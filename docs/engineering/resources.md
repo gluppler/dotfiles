@@ -8,8 +8,9 @@ independently to source, generated files and release executables.
 
 ## Whole-system acceptance
 
-Capture all three workloads from one installed x86-64 revision with the
-same display, renderer and services. Let each workload settle for 60 seconds.
+Capture the workloads in the order shown below during one boot of the
+installed x86-64 revision. Keep the same display, renderer and services.
+Let each workload settle for 60 seconds.
 Collect CPU and wakeups separately from memory. Sample memory five times
 per workload, five seconds apart, keeping the applications open.
 
@@ -30,8 +31,12 @@ each observation record the monotonic start time in `mono_start_ns` and
 the raw `MemTotal`, `MemAvailable`, `SwapTotal` and `SwapFree` counters from
 [`/proc/meminfo`](https://docs.kernel.org/filesystems/proc.html) in
 `system_kib`. The check recomputes `MemTotal − MemAvailable`. Every sample
-must be at most **524,288 KiB**. Missing or malformed captures fail the
-check. Report median and maximum usage for each workload, including swap.
+must be at most **524,288 KiB**. The check rejects missing or malformed
+captures, samples less than five seconds apart within a workload, overlapping
+or reversed observation windows and changes in `MemTotal`. Keep the boot
+log and application evidence alongside the captures. Monotonic times and
+matching totals alone cannot establish which applications were running.
+Report median and maximum usage for each workload, including swap.
 Inspect the workload, swap activity, CPU, wakeups and frame times before
 accepting a change. Keep process PSS and graphics allocations separate
 from the system estimate to avoid counting shared pages twice.

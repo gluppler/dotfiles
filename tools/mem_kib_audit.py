@@ -12,6 +12,7 @@ from typing import Any
 
 MEMORY_CEILING_KIB = 512 * 1024
 MEMORY_SAMPLE_COUNT = 5
+MEMORY_INTERVAL_NS = 5_000_000_000
 MEMORY_PHASE_FILES = {
     "idle": "idle-memory.json",
     "active-core": "active-core-memory.json",
@@ -176,7 +177,10 @@ def audit_memory_phase(path: Path) -> dict[str, Any]:
         timestamp = sample.get("mono_start_ns")
         if type(timestamp) is not int or timestamp <= previous_timestamp:
             errors.append("mono_start_ns must be positive and strictly increasing")
+            timestamp = None
         else:
+            if previous_timestamp and timestamp - previous_timestamp < MEMORY_INTERVAL_NS:
+                errors.append("memory samples must be at least 5 seconds apart")
             previous_timestamp = timestamp
 
         used = swap_used = None
@@ -186,7 +190,14 @@ def audit_memory_phase(path: Path) -> dict[str, Any]:
             swap_used = counter_difference(counters, "SwapTotal", "SwapFree", errors)
         else:
             errors.append("missing or invalid system_kib")
-        samples.append({"index": index, "used_kib": used, "swap_used_kib": swap_used, "errors": errors})
+        samples.append({
+            "index": index,
+            "mono_start_ns": timestamp,
+            "mem_total_kib": counters["MemTotal"] if used is not None else None,
+            "used_kib": used,
+            "swap_used_kib": swap_used,
+            "errors": errors,
+        })
 
     report = {"file": str(path), "errors": phase_errors, "samples": samples}
     for key in ("used_kib", "swap_used_kib"):
@@ -204,6 +215,23 @@ def audit_memory_phase(path: Path) -> dict[str, Any]:
         and worst <= MEMORY_CEILING_KIB
     )
     return report
+
+
+def memory_run_errors(phases: dict[str, dict[str, Any]]) -> list[str]:
+    errors = []
+    totals = set()
+    previous_end = 0
+    for name, phase in phases.items():
+        samples = phase["samples"]
+        totals.update(row["mem_total_kib"] for row in samples if row["mem_total_kib"] is not None)
+        starts = [row["mono_start_ns"] for row in samples if row["mono_start_ns"] is not None]
+        if starts:
+            if starts[0] <= previous_end:
+                errors.append(f"{name} must start after the previous workload")
+            previous_end = starts[-1]
+    if len(totals) > 1:
+        errors.append("MemTotal must match across all workloads and samples")
+    return errors
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -226,11 +254,13 @@ def main(argv: list[str] | None = None) -> int:
             phase: audit_memory_phase(args.memory_ceiling / filename)
             for phase, filename in MEMORY_PHASE_FILES.items()
         }
-        passed = all(phase["passed"] for phase in phases.values())
+        errors = memory_run_errors(phases)
+        passed = not errors and all(phase["passed"] for phase in phases.values())
         report = {
             "ceiling_kib": MEMORY_CEILING_KIB,
             "required_samples_per_phase": MEMORY_SAMPLE_COUNT,
             "phases": phases,
+            "errors": errors,
             "passed": passed,
         }
         print(json.dumps(report, indent=2))
