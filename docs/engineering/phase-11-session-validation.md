@@ -49,6 +49,32 @@ The console evidence is in `post-894dfe4c0d03-replay-070444/curved-release-seria
 under the shared `daily-driver-state/validation/stock-x86-native-release/full-nested-runtime/`
 directory.
 
+### Stock keyboard tiling and the right dashboard
+
+The installed `7f3c63245` x86-64 guest tiled three windows into adjacent
+columns. Keyboard actions moved the editor column, maximized it, cycled
+the preset width in both directions, joined and split a stack, and moved
+the editor within that stack. The column measured 1,033 logical pixels
+before maximizing, 2,075 when maximized, and 1,380 at the next preset.
+The 1440p fixture showed no red test pixels in the right dashboard.
+
+The modified mouse-wheel action timed out before the expected focus
+change. The input trace and the captures are in `post-7f3c63245830/`
+under the shared x86-64 validation directory.
+
+### Pause Menu at 125% display scale
+
+The installed `21afb8ef33f8` x86-64 replay applied 125% scale to a
+2560 × 1440 output. Niri reported 2048 × 1152 logical pixels. The capture
+shows all seven Pause Menu tabs and the current selection. Escape closed
+the menu, and the replay continued after restoring 100% scale.
+
+The nested capture shows two cursor images. It establishes menu layout
+and dismissal at 125%. The newer replay checks terminal focus restoration
+and 150% scale. Mixed-scale outputs and the physical lid cycle are still open.
+The screenshot and output report are in `post-21afb8ef33f8-replay-102517/`
+under the shared x86-64 validation directory. [Niri output scaling](https://niri-wm.github.io/niri/Configuration:-Outputs.html#scale)
+
 ## Resource measurements
 
 Whole-system memory is `MemTotal - MemAvailable`. Each CPU sample covers ten
@@ -89,6 +115,9 @@ a 60-second settle and spanned 24.83 seconds. Figures are in KiB.
 | System RAM unavailable to new allocations, median | 933,900 |
 | System RAM unavailable to new allocations, range | 932,684–934,144 |
 | Quickshell PSS, median | 338,421 |
+| Quickshell anonymous PSS, median | 233,880 |
+| Quickshell file-backed PSS, median | 85,693 |
+| Quickshell shared-memory PSS, median | 18,848 |
 | Niri PSS, median | 187,053 |
 | Weston PSS, median | 45,444 |
 | Swap used, final sample | 0 |
@@ -100,6 +129,11 @@ measurements are still open. The raw sample is in
 `post-d00922edb8e6/resources.log` under the shared
 `daily-driver-state/validation/stock-x86-native-release/full-nested-runtime/`
 directory.
+
+Anonymous pages account for most of Quickshell's PSS in this software-rendered
+run. The component totals come from the same five `smaps_rollup` snapshots.
+The samples do not identify the allocating code or the footprint on Intel
+graphics.
 
 ## XWayland startup diagnosis
 
@@ -260,3 +294,117 @@ verifies the screenshots, keyboard actions, and session cleanup without
 launching a VM. Asymmetric frame markers showed vertical inversion in the AArch64 software
 preview. The x86-64 replay sampled center pixels and did not measure
 orientation. ThinkPad capture remains unverified.
+
+### Stock x86-64 frame orientation
+
+The installed stock candidate `8058513f5cc1c17042aeae5e640a602c88dd7b05`
+used a 2560 × 1440 software-rendered Niri output with the `Flipped180`
+transform. The desktop showed red and green above blue and yellow.
+LibreWolf's preview showed blue and yellow above red and green. A change
+from red to magenta appeared in the preview's lower-left quadrant.
+Stopping the browser track removed its PipeWire node, kept LibreWolf
+open, and left the same portal backend process running.
+
+The native receiver independently received the same vertically flipped
+quadrants and reported PipeWire transform 6, `Flipped180`. It received
+changing frames, closed the session, and verified node removal and
+backend continuity. This shows that the producer flagged the flip and
+the browser preview retained it.
+[PipeWire video transform metadata](https://docs.pipewire.org/group__spa__buffer.html)
+
+The corresponding samples, screenshots, and service results are in
+`daily-driver-state/validation/stock-x86-native-release/full-nested-runtime/`
+in the shared Git directory.
+
+A separate nested software control reported `Normal`, but its raw scanout
+showed the entire test page vertically inverted before the browser requested
+capture. The test stopped without sending input. Reflecting the saved frame
+for recognition recovered the expected button at the same logical coordinates
+as the stock control. This verifies the screenshot recognition step. The
+normal-transform browser capture and the Intel display path remain open.
+
+The installed `12c7011ed25e` replay reached the normal-transform output
+picker through LibreWolf's keyboard-activated test page and consent dialog.
+The test pointer then timed out waiting for a Wayland synchronization reply.
+The click did not complete. The portal backend retained the same process ID
+through guest teardown. Frame delivery and stream removal remain unverified
+for this output transform. The input trace and service logs are in
+`post-12c7011ed25e-replay-124044/` under the shared validation directory above.
+
+A second run with the same source used the emulated tablet after the picker
+appeared. LibreWolf remained in the requesting state until the replay timed
+out. The picker process closed during teardown and the same backend process
+was still active. The run did not record a browser stream or verify frame
+orientation or stream-node removal. See `post-12c7011ed25e-replay-131422/`
+under the shared validation directory.
+
+### Output capture on the Niri workstation
+
+The workstation candidate applies the upstream [shared memory layout fix](https://github.com/niri-wm/niri/commit/de3b9b4663d8ffb9331ff4d14547ddc2aded5076)
+and [output capture implementation](https://github.com/niri-wm/niri/commit/849c576ffc902c9a6f249d9371a1e95fb63cf553)
+to Niri 26.04. The replacement uses the same client filter as Niri's other
+capture interfaces. The workstation stops advertising [deprecated wlr
+screencopy](https://gitlab.freedesktop.org/wlroots/wlr-protocols/-/commit/a741f0ac5d655338a5100fc34bc8cec87d237346).
+Applications that only understand the older protocol will need an update.
+
+[Niri's nested Winit backend](https://github.com/niri-wm/niri/blob/8ed0da44d974c32c6877d2f4630c314da0717ecb/src/niri.rs#L1737-L1744)
+uses `Flipped180` to present its window. The candidate keeps that transform
+for presentation. It treats the scene as upright for the workspace effect,
+captured pixels, damage rectangles and frame metadata. Physical outputs
+retain their configured transform. Verify the display and the received
+frame independently, without flipping either image in the test.
+
+Verify both the [grim 1.5.0 region capture](https://gitlab.freedesktop.org/emersion/grim/-/blob/v1.5.0/main.c)
+and [portal capture](https://github.com/emersion/xdg-desktop-portal-wlr/blob/v0.9.0/src/screencast/wlr_screencast.c).
+Record the protocol selected on the wire. Use an asymmetric test image so
+that a vertical flip is visible. Check the crop against the approved region
+and compare the curved edges against the display. Start a browser share
+through the normal chooser, change the image and stop sharing. Require the
+stream node to disappear while the same backend stays alive. Keep the
+software and Intel results separate.
+
+### Installed x86-64 portal replay on December 12
+
+The installed build at `eb18b2e61239` ran Niri 26.04 in a software-rendered
+Winit session at 2560 × 1440, 60 Hz and scale 1. Winit reported
+`Flipped180`. The test read both frames directly from the visible LibreWolf
+161.0-1 preview without flipping them.
+
+| Action | Observed result |
+| --- | --- |
+| Select a region with the Screenshot picker | Status 0, 258 × 146 image, test pixel RGB (255, 0, 0). |
+| Press Escape in the monitor chooser | The browser received `NotAllowedError`. No video node appeared. |
+| Request sharing again and confirm the displayed monitor | The top-left sample changed from (254, 1, 0) to (254, 2, 253). Green, blue and yellow stayed in their expected corners. Both previews were upright. |
+| Stop sharing | The track ended, node 53 disappeared, and the browser stayed open. The backend retained PID 1518. The final systemd state was active with result `success`. |
+
+The backend logged `no output found` during the cancelled request. [The
+0.9.0 chooser path](https://github.com/emersion/xdg-desktop-portal-wlr/blob/v0.9.0/src/screencast/screencast.c#L153-L175)
+logs that message when it has no selected target. The nested shell also
+reported BlueZ discovery and duplicate portal application-ID warnings.
+After the sign-in check, the harness terminated QEMU when shutdown timed
+out. This run provides no shutdown or Bluetooth assurance.
+
+The private replay directory `post-eb18b2e61239-replay-143032` contains
+the picker input log, the two full-resolution previews, terminal receipts
+and final service states. The portal client protocol still needs a separate
+trace. The following test records the protocol used by grim.
+
+### Direct x86-64 region capture on December 12
+
+The same installed build ran Niri directly on a 2560 × 1440 VirGL display
+at scale 1 with a normal transform. After inspecting a four-color test
+pattern, the operator pressed Enter to capture `3,5 1885x1067` with
+grim 1.5.0. The trace recorded the output source manager, the
+[`ext-image-copy-capture-v1` manager and frame-ready event](https://wayland.app/protocols/ext-image-copy-capture-v1).
+
+All 2,011,295 RGB pixels matched the same rectangle in the independent
+display frames taken immediately before and after capture. Neither image
+needed a flip. The original fixture placed the prompt on the last line,
+so Enter scrolled the pattern by one terminal row. Moving the prompt up
+one line kept the region stable. The guest shut down cleanly.
+
+The private evidence is in
+`parent-region-20261212/post-eb18b2e61239-replay-151706`. The region PNG
+has SHA-256 `824c0cfda8e2d50a279d5753947cdec9eb02d8cfb4b75c149b896ab6758df830`.
+Repeat both tests on the final package. The physical Intel display is
+still untested.

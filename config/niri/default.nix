@@ -3,13 +3,49 @@
 let
   wpctl = "${pkgs.wireplumber}/bin/wpctl";
   backlight = lib.getExe pkgs.brightnessctl;
+  outputLayout = config.xdg.configHome + "/niri/outputs.kdl";
+  picker = config.xdg.configFile."xdg-desktop-portal-wlr/picker.ini".source;
   wallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
   lockHex = lib.removePrefix "#";
+  journal = config.programs.librewolf.profiles.default.settings."browser.startup.homepage";
   lockSession = "${pkgs.systemd}/bin/systemctl --user start swaylock.service";
 in
 
 {
   home.packages = with pkgs; [ brightnessctl wl-clipboard grim slurp ];
+
+  xdg.configFile."xdg-desktop-portal-wlr/config".text = ''
+    [screencast]
+    chooser_type=dmenu
+    chooser_cmd=${lib.getExe pkgs.fuzzel} --dmenu --config=${picker}
+  '';
+
+  xdg.configFile."xdg-desktop-portal-wlr/picker.ini".text = ''
+    [main]
+    namespace=workstation-share
+    layer=overlay
+    keyboard-focus=exclusive
+    auto-select=no
+    icons-enabled=no
+    minimal-lines=yes
+    lines=8
+    width=64
+    dpi-aware=no
+    font=${khPalette.fontUi}:size=13
+    prompt="画面共有  "
+    placeholder=Enter 決定    Esc 取消
+    [colors]
+    background=${lockHex khPalette.surface1}ff
+    text=${lockHex khPalette.textPrimary}ff
+    prompt=${lockHex khPalette.accentGold}ff
+    input=${lockHex khPalette.textPrimary}ff
+    placeholder=${lockHex khPalette.accentInfo}ff
+    match=${lockHex khPalette.accentGold}ff
+    selection=${lockHex khPalette.accentGold}ff
+    selection-text=${lockHex khPalette.surface0}ff
+    selection-match=${lockHex khPalette.surface0}ff
+    border=${lockHex khPalette.accentGold}ff
+  '';
 
   systemd.user.services.polkit-agent = {
     Unit = {
@@ -35,7 +71,7 @@ in
       image = toString wallpaper;
       scaling = "fill";
       color = lockHex khPalette.surface0;
-      font = khPalette.fontMenu;
+      font = khPalette.fontData;
       "inside-color" = lockHex khPalette.surface1;
       "ring-color" = lockHex khPalette.accentGold;
       "ring-ver-color" = lockHex khPalette.accentInfo;
@@ -43,6 +79,7 @@ in
       "key-hl-color" = lockHex khPalette.gaugeHpEmerald;
       "text-color" = lockHex khPalette.textPrimary;
       "indicator-caps-lock" = true;
+      "indicator-idle-visible" = true;
     };
   };
 
@@ -72,17 +109,28 @@ in
       Type = "forking";
       ExitType = "cgroup";
       GuessMainPID = false;
+      ExecStartPre = "-${lib.getExe' pkgs.coreutils "install"} -m 0600 -T -- /dev/null %t/workstation-screen-locked";
       ExecStart = "${lib.getExe pkgs.swaylock} --daemonize";
+      ExecStopPost = "-${lib.getExe' pkgs.coreutils "rm"} -f -- %t/workstation-screen-locked";
       TimeoutStartSec = 4;
     };
   };
 
   xdg.configFile."quickshell/Adapter.qml".source = ./Adapter.qml;
 
+  home.activation.niriLayout = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${pkgs.coreutils}/bin/cp --update=none --no-target-directory /dev/null ${lib.escapeShellArg outputLayout}
+  '';
+
   xdg.configFile."niri/config.kdl".text = ''
-    include optional=true ${builtins.toJSON (config.xdg.configHome + "/niri/outputs.kdl")}
+    include optional=true ${builtins.toJSON outputLayout}
 
     prefer-no-csd
+
+    workspace "engineering"
+    workspace "research"
+    workspace "focus"
+    workspace "presentation"
 
     hotkey-overlay {
       skip-at-startup
@@ -98,6 +146,8 @@ in
     }
 
     input {
+      mod-key-nested "Super"
+      touchpad { tap; }
       keyboard {
         xkb {
           layout "us"
@@ -108,6 +158,10 @@ in
     layout {
       background-color "transparent"
       gaps ${toString khPalette.spacing}
+      center-focused-column "never"
+      always-center-single-column
+      ${lib.optionalString (pkgs.niri.expandSingleColumn or false) "expand-single-column"}
+      default-column-width { proportion 0.5; }
       focus-ring {
         width ${toString khPalette.borderWidth}
         active-gradient from="${khPalette.accentGold}" to="${khPalette.accentInfo}" angle=45
@@ -155,21 +209,25 @@ in
     binds {
       XF86AudioRaiseVolume allow-when-locked=true { spawn "${wpctl}" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"; }
       XF86AudioLowerVolume allow-when-locked=true { spawn "${wpctl}" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
-      XF86AudioMute allow-when-locked=true { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
-      XF86AudioMicMute allow-when-locked=true { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+      XF86AudioMute allow-when-locked=true repeat=false { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+      XF86AudioMicMute allow-when-locked=true repeat=false { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+      XF86AudioPlay repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "toggle"; }
+      XF86AudioPrev repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "previous"; }
+      XF86AudioNext repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "next"; }
       XF86MonBrightnessUp allow-when-locked=true { spawn "${backlight}" "--class=backlight" "set" "+5%"; }
       XF86MonBrightnessDown allow-when-locked=true { spawn "${backlight}" "--class=backlight" "set" "5%-"; }
 
-      Print { screenshot; }
-      Ctrl+Print { screenshot-screen; }
-      Alt+Print { screenshot-window; }
-      Mod+Print { spawn-sh "region=$(${lib.getExe pkgs.slurp}) && ${lib.getExe pkgs.grim} -g \"$region\""; }
+      Print repeat=false { screenshot; }
+      Ctrl+Print repeat=false { screenshot-screen; }
+      Alt+Print repeat=false { screenshot-window; }
+      Mod+Print repeat=false { spawn-sh "region=$(${lib.getExe pkgs.slurp}) && ${lib.getExe pkgs.grim} -g \"$region\""; }
 
-      Mod+Return { spawn "foot"; }
+      Mod+Return repeat=false { spawn "foot"; }
       Mod+Alt+Space repeat=false { spawn "quickshell" "ipc" "call" "shortcutMenu" "toggle"; }
       Mod+Alt+1 repeat=false { spawn "foot"; }
       Mod+Alt+2 repeat=false { spawn "foot" "-e" "yazi"; }
       Mod+Alt+3 repeat=false { spawn "librewolf"; }
+      Mod+J repeat=false { spawn "librewolf" ${builtins.toJSON journal}; }
       Mod+Alt+4 repeat=false { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
       Mod+Alt+E repeat=false { spawn "foot" "-e" "nvim"; }
       Mod+Alt+T repeat=false { spawn "foot" "-e" "tmux" "new-session" "-A" "-s" "workstation"; }
@@ -177,35 +235,70 @@ in
       Mod+Alt+Minus { spawn "${wpctl}" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
       Mod+Alt+Equal { spawn "${wpctl}" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"; }
       Mod+Alt+M repeat=false { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+      Mod+Alt+P repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "toggle"; }
+      Mod+Alt+bracketleft repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "previous"; }
+      Mod+Alt+bracketright repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "next"; }
       Mod+Alt+B repeat=false { spawn "foot" "--hold" "-e" "${lib.getExe' pkgs.bluez "bluetoothctl"}"; }
       Mod+Alt+W repeat=false { spawn "foot" "--hold" "-e" "${lib.getExe' pkgs.iwd "iwctl"}"; }
       Mod+Alt+V repeat=false { spawn "foot" "--hold" "-e" "vpn-switch" "menu"; }
-      Mod+Alt+L repeat=false { spawn-sh "${lockSession}"; }
+      Mod+Alt+L allow-inhibiting=false repeat=false { spawn-sh "${lockSession}"; }
       Mod+Alt+U repeat=false { spawn "foot" "--hold" "-e" "kh-boot-usb"; }
       Mod+Alt+Left { focus-monitor-left; }
       Mod+Alt+Right { focus-monitor-right; }
-      Mod+Space { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
+      Mod+Alt+Up { focus-monitor-up; }
+      Mod+Alt+Down { focus-monitor-down; }
+      Mod+Alt+Shift+Left { move-window-to-monitor-left; }
+      Mod+Alt+Shift+Right { move-window-to-monitor-right; }
+      Mod+Alt+Shift+Up { move-window-to-monitor-up; }
+      Mod+Alt+Shift+Down { move-window-to-monitor-down; }
+      Mod+Space repeat=false { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+Alt+I repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "refresh"; }
-      Mod+D { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
-      Mod+Escape { spawn "quickshell" "ipc" "call" "pauseMenu" "toggle"; }
+      Mod+D repeat=false { spawn "quickshell" "ipc" "call" "driveForm" "open"; }
+      Mod+Shift+D repeat=false { spawn "quickshell" "ipc" "call" "driveForm" "reset"; }
+      Mod+Escape repeat=false { spawn "quickshell" "ipc" "call" "pauseMenu" "toggle"; }
+      Mod+Shift+Escape repeat=false { toggle-keyboard-shortcuts-inhibit; }
+      Mod+F1 repeat=false { spawn "quickshell" "ipc" "call" "pauseMenu" "keyMap"; }
       Mod+S repeat=false { spawn "quickshell" "ipc" "call" "pauseMenu" "savePoint"; }
-      Mod+N { spawn "quickshell" "ipc" "call" "notifications" "toggle"; }
-      Mod+R { spawn "quickshell" "ipc" "call" "situation" "trigger"; }
-      Mod+Shift+R { spawn "quickshell" "ipc" "call" "situation" "dismiss"; }
-      Mod+Shift+N { spawn "quickshell" "ipc" "call" "dnd" "toggle"; }
-      Mod+Shift+F { spawn "quickshell" "ipc" "call" "driveForm" "cycle"; }
+      Mod+N repeat=false { spawn "quickshell" "ipc" "call" "notifications" "toggle"; }
+      Mod+R repeat=false { spawn "quickshell" "ipc" "call" "situation" "trigger"; }
+      Mod+Shift+R repeat=false { spawn "quickshell" "ipc" "call" "situation" "dismiss"; }
+      Mod+Shift+N repeat=false { spawn "quickshell" "ipc" "call" "dnd" "toggle"; }
+      Mod+Shift+F repeat=false { spawn "quickshell" "ipc" "call" "driveForm" "cycle"; }
+      Mod+Shift+T repeat=false { spawn "quickshell" "ipc" "call" "shotlock" "toggle"; }
       Mod+T repeat=false { spawn "quickshell" "ipc" "call" "lockOn" "toggle"; }
       Mod+bracketright repeat=false { spawn "quickshell" "ipc" "call" "lockOn" "cycle"; }
       Mod+bracketleft repeat=false { spawn "quickshell" "ipc" "call" "lockOn" "previous"; }
-      Mod+W { toggle-overview; }
+      Mod+W repeat=false { toggle-overview; }
       Mod+Left { focus-column-left; }
       Mod+Right { focus-column-right; }
       Mod+Up { focus-window-or-workspace-up; }
       Mod+Down { focus-window-or-workspace-down; }
       Mod+Ctrl+Up { focus-workspace-up; }
       Mod+Ctrl+Down { focus-workspace-down; }
+      Mod+Ctrl+Shift+Up { move-window-to-workspace-up; }
+      Mod+Ctrl+Shift+Down { move-window-to-workspace-down; }
       Mod+H { focus-column-left; }
       Mod+L { focus-column-right; }
+      Mod+Shift+Left { move-column-left; }
+      Mod+Shift+Right { move-column-right; }
+      Mod+Shift+Up { move-window-up; }
+      Mod+Shift+Down { move-window-down; }
+      Mod+Shift+bracketleft repeat=false { consume-or-expel-window-left; }
+      Mod+Shift+bracketright repeat=false { consume-or-expel-window-right; }
+      Mod+equal repeat=false { switch-preset-column-width; }
+      Mod+Shift+equal repeat=false { switch-preset-column-width-back; }
+      Mod+Ctrl+Minus repeat=false { set-column-width "-10%"; }
+      Mod+Ctrl+Equal repeat=false { set-column-width "+10%"; }
+      Mod+Ctrl+Shift+Minus repeat=false { set-window-height "-10%"; }
+      Mod+Ctrl+Shift+Equal repeat=false { set-window-height "+10%"; }
+      Mod+F repeat=false { maximize-column; }
+      Mod+Ctrl+F repeat=false { fullscreen-window; }
+      Mod+WheelScrollLeft { focus-column-left; }
+      Mod+WheelScrollRight { focus-column-right; }
+      Mod+Shift+WheelScrollUp { focus-column-left; }
+      Mod+Shift+WheelScrollDown { focus-column-right; }
+      Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+      Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
       Mod+1 { focus-workspace 1; }
       Mod+2 { focus-workspace 2; }
       Mod+3 { focus-workspace 3; }
@@ -215,7 +308,7 @@ in
       Mod+7 { focus-workspace 7; }
       Mod+8 { focus-workspace 8; }
       Mod+9 { focus-workspace 9; }
-      Mod+Q { close-window; }
+      Mod+Q repeat=false { close-window; }
     }
   '';
 }

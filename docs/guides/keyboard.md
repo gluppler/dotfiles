@@ -1,0 +1,148 @@
+# Keyboard shortcuts
+
+`Super` is the Windows or Command key. The in-session Key Map calls it
+`Mod`. Press `Super+F1` to open it. Use `Tab` and `Shift+Tab` to switch
+topics and `Esc` to return to your previous view.
+
+[Launchers](#launchers) · [Windows](#windows-and-workspaces) ·
+[Menus](#command-states-and-notifications) · [Capture](#capture-and-sharing) ·
+[Applications](#inside-applications) · [System controls](#system-controls)
+
+## Launchers
+
+| Keys | Action |
+| --- | --- |
+| `Super+Space` | Open the Command Menu. Select with `↑`/`↓` or `j`/`k`, confirm with `Enter`, `→`, or `l`, and go back with `Escape`, `←`, or `h`. Use `1`–`4` for direct selection. |
+| `Super+Enter` or `Super+Alt+1` | Open Foot. |
+| `Super+Alt+2` / `Super+Alt+3` | Open Yazi / LibreWolf. |
+| `Super+J` | Open the offline Journal in LibreWolf. |
+| `Super+Alt+4` | Mute or unmute audio. |
+| `Super+Alt+Space` | Show or hide the shortcut strip on the focused display. |
+| Hold `Tab` in the Command Menu | See the shortcut strip above the menu. Release `Tab` or press `Esc`, `h` or `←` to hide it without leaving the menu. |
+| `Super+Alt+E` / `Super+Alt+T` | Open Neovim or attach to the workstation tmux session. |
+| `Super+Alt+A` | List audio devices and streams. |
+| `Super+Alt+-` / `Super+Alt+=` | Lower or raise output volume by 5%. The media keys also work. |
+| `Super+Alt+M` | Mute or unmute the microphone. |
+| `Super+Alt+P` / `Super+Alt+[` / `Super+Alt+]` | Play or pause, go back, or skip ahead. The media keys and dashboard use the same player. |
+| `Super+Alt+B` / `Super+Alt+W` | Open the Bluetooth or Wi-Fi console. |
+| `Super+Alt+V` | Open the VPN menu. |
+| `Super+Alt+L` | Lock this computer, even if an application has requested the keyboard. |
+| `Super+Alt+U` | Open the one-time USB boot prompt. Read the [device and restart checks](installation-and-provisioning.md#boot-an-attached-live-usb-from-the-desktop) before confirming. |
+
+## Windows and workspaces
+
+The first tiled window fills the space beside the dashboard. Opening a
+second restores the two default half-width columns. Move left and right to
+scroll through more columns.
+
+| Keys | Action |
+| --- | --- |
+| `Super+←` / `Super+→` or `Super+h` / `Super+l` | Focus the column to the left or right. |
+| `Super+Shift+←` / `Super+Shift+→` | Move the current column left or right. |
+| `Super+Shift+↑` / `Super+Shift+↓` | Move the window up or down within its column. |
+| `Super+Shift+[` / `Super+Shift+]` | Move the window into or out of the column on that side. |
+| `Super+=` / `Super+Shift+=` | Cycle preset column widths forward or backward. |
+| `Super+Ctrl+-` / `Super+Ctrl+=` | Narrow or widen the column. Hold `Shift` as well to shorten or lengthen a window. |
+| `Super+F` | Toggle the current column between its width and the available workspace width. |
+| `Super+Ctrl+F` | Enter or leave fullscreen on the current monitor, including the space reserved for the bar and dashboard. |
+| `Super+Q` | Close the focused window. |
+| `Super` + horizontal wheel or `Super+Shift` + vertical wheel | Scroll through columns. |
+| `Super` + vertical wheel | Switch workspaces. |
+| `Super+↑` / `Super+↓` | Focus a stacked window, or travel to the next workspace at the edge. |
+| `Super+Ctrl+↑` / `Super+Ctrl+↓` | Focus the workspace above or below. |
+| `Super+Ctrl+Shift+↑` / `Super+Ctrl+Shift+↓` | Move the focused window to the workspace above or below. |
+| `Super+1` through `Super+9` | Focus a numbered workspace. |
+
+## Command states and notifications
+
+| Keys | Action |
+| --- | --- |
+| `Super+Escape` | Open the Pause Menu. Press `1` then `Enter` to browse shortcuts. Press `Esc` or `h` to return to Pause. Reopening the guide starts on its first page. |
+| `Super+F1` | Open the Key Map directly. Change topics with `←` / `→` or `Shift+Tab` / `Tab`. Scroll with `↑` / `↓` or `PageUp` / `PageDown`. Press `Esc` to return. |
+| `Super+S` | Open Save Point to see the running NixOS revision and the latest configured backup. |
+| `Super+D` | Choose a Drive Form. Use `1` for Engineering, `2` for Research, `3` for Focus or `4` for Presentation. |
+| `Super+Shift+D` / `Super+Shift+F` | Restore Base / cycle Drive Forms. |
+| `Super+N` | Open notifications. Use `↑`/`↓` to select, `Delete` to dismiss the selected notice, and `Escape` to close. |
+| `Super+Shift+N` | Toggle Do Not Disturb. |
+| `Super+R` / `Super+Shift+R` | Run or dismiss the Situation Command. A notification with a default action offers it while the banner is visible. |
+| `Super+T` | Lock onto the focused window or release the current target. |
+| `Super+Shift+T` | Gather windows into the current workspace. Navigate with `↑` and `↓`, mark at least two with `Space`, and press `Enter` twice to confirm. Press `Escape` before confirming to cancel. |
+| `Super+]` / `Super+[` | Lock onto and focus the next or previous window. |
+| `Super+Shift+Esc` | Switch shortcut handling between the local desktop and an app that requested the keys. |
+| `Super+Alt+I` | Refresh the workspace status rail. |
+| `Super+Alt` + arrows | Focus the monitor in that direction. |
+| `Super+Alt+Shift` + arrows | Move the focused window to the monitor in that direction. |
+| `Super+W` | Open the overview. Use the arrow keys to move between columns, windows and workspaces. Press `Enter` or `Esc` to leave with the current selection. |
+| Brightness keys | Adjust the built-in display brightness by 5%. |
+
+Drive Forms take you to their named workspace. Focus and Presentation
+silence interface sounds and notification banners. Focus also reduces
+motion. Return to Base to restore your own preferences.
+
+A remote desktop app can request shortcut control. Keep `Super+Alt+L`
+for the local screen and use `Super+Shift+Esc` to change which desktop
+handles the other shortcuts. [Niri keyboard control](https://niri-wm.github.io/niri/Configuration:-Key-Bindings.html#toggle-keyboard-shortcuts-inhibit)
+
+## Capture and sharing
+
+| Keys | Action |
+| --- | --- |
+| `Print` | Move the selection with `Super+Shift` and the arrow keys. Resize with `Super+Ctrl+-` and `Super+Ctrl+=`, adding `Shift` for height. Move it to another display with `Super+Alt+Shift` and an arrow. Press `p` to include the pointer, `Enter` to save, `Ctrl+c` to copy only, or `Esc` to cancel. |
+| `Ctrl+Print` / `Alt+Print` | Capture the current output or focused window. |
+| `Super+Print` | Select a region with the pointer and save it. |
+| Screen sharing | In the source picker, filter by typing or move with `↑` and `↓`. Press `Enter` to share the selected source or `Esc` to cancel. |
+
+Niri saves screenshots under `~/Pictures/Screenshots/` and copies the
+image to the clipboard. The pointer shortcut uses [grim](https://gitlab.freedesktop.org/emersion/grim/-/blob/v1.5.0/main.c#L509-523),
+which saves to the first available directory among `GRIM_DEFAULT_DIR`,
+the XDG Pictures folder and its working directory.
+
+## Inside applications
+
+| App | Workflow and keys |
+| --- | --- |
+| Foot | `Ctrl+Shift+c` and `Ctrl+Shift+v` copy and paste. `Shift+PageUp`/`Shift+PageDown` scroll the terminal history. |
+| Zsh | `Ctrl+a` and `Ctrl+e` move to the start and end of the line. `Tab` completes commands and paths. `Ctrl+r` searches history, `Ctrl+t` inserts a path, and `Alt+c` jumps to a directory through fzf. Use `z` followed by part of a known directory name to jump with zoxide. |
+| Neovim | In Normal mode, press `Space` then `w` to save, `q` to close the current window or quit from the last window, `e` to browse files, or `f` to open a path with `Tab` completion. Use `b` for the buffer list, `n`/`p` to switch buffers, and `x` to close the buffer. |
+| Neovim | After `Space`, use `s`/`v` to split, `h/j/k/l` to focus a split, `g` to enter a grep pattern, `c` for the quickfix list, `[`/`]` for the previous or next result, and `d` for diagnostic details. |
+| Neovim | In a [project shell](development.md), use `gd` for a definition, `grr` for references, `grn` to rename, `gra` for code actions and `K` for documentation when the language server supports it. |
+| Yazi | `h/j/k/l` browse, `Space` selects, `y` copies, `x` cuts, `p` pastes, and `r` renames. `s` searches recursively by name, `f` filters the current listing, and `F1` opens the key map. |
+| Yazi | `Ctrl+t` duplicates the current folder in a new tab, `Ctrl+w` closes the tab or exits when it is the last tab, and `Ctrl+PageUp`/`Ctrl+PageDown` switch tabs. |
+| Yazi | `g` then `Space` jumps to a path, `w` shows copy tasks, and `g` then `h` returns home. See [opening and disconnecting a data drive](installation-and-provisioning.md#open-a-data-drive-in-yazi). |
+| Zsh and Yazi | Start with `y` in Zsh. Press `q` to return to the shell in the selected directory or `Q` to keep the original directory. The standalone Yazi shortcut has its own terminal. |
+| LibreWolf | `Ctrl+l` focuses the address bar, `Alt+←`/`Alt+→` browse history, `Ctrl+t`/`Ctrl+w` open or close a tab, and `Ctrl+Shift+t` reopens it. `Ctrl+Tab`/`Ctrl+Shift+Tab` switch tabs in order. `Alt+1` through `Alt+8` select a tab and `Alt+9` selects the last one. |
+| LibreWolf | `Ctrl+f` finds text. Outside an input field, press `'` to find links by name, then `Enter` to follow the highlighted link. Use `Tab`/`Shift+Tab` for controls, `Shift+F10` for the focused item's menu, `F6` to cycle browser regions, and `F7` to toggle caret browsing. |
+| tmux | Press `Ctrl+Space` first. Open the bindings list with `?` and close it with `q`. Use `c` for a new window, `n`/`p` to switch windows, and `w`/`s` to choose a window or session. `Alt+h`/`Alt+l` reorder the current window. |
+| tmux | After `Ctrl+Space`, use `\|`/`-` to split, `h/j/k/l` to move, `H/J/K/L` to resize, and `z` to zoom a pane. `[` enters copy mode, where `v` selects and `y` copies to the Wayland clipboard. Prefix then `]` pastes the tmux buffer, and prefix then `d` detaches. |
+| [Zathura](https://pwmt.org/projects/zathura/documentation/) | Open a PDF with `zathura FILE.pdf`. Scroll with `PageUp` and `PageDown`, search with `/`, jump between matches with `n` and `N`, and quit with `q`. |
+| [mpv](https://github.com/mpv-player/mpv/blob/v0.42.0/etc/input.conf#L42-L105) | In `mpv FILE`, press `Space` to pause, `←` or `→` to seek five seconds, `?` to list bindings and `q` to quit. |
+
+For a web search, press [`Ctrl+L`](https://support.mozilla.org/en-US/kb/keyboard-shortcuts-perform-firefox-tasks-quickly)
+in LibreWolf, type your query and press `Enter`. The [browser configuration](../../config/librewolf/default.nix)
+sets DuckDuckGo as the default search engine.
+
+The Journal opens with its local search field focused. Type to filter the guides,
+then use the arrow keys and `Enter`. From a result, press `/` or `Esc` to return to search. To add the
+full offline library to your browser, open `library/index.html` from your
+local checkout with `Ctrl+O` and bookmark it with `Ctrl+D`.
+
+## System controls
+
+Open Pause with `Super+Esc`. `Tab`/`Shift+Tab` cycle tabs, and `1`–`7` jump
+to them. Select a row with `↑`/`↓` or `k`/`j`, use `←`/`→` or `h`/`l`
+on adjustable rows, confirm with `Enter`, and return with `Esc`.
+
+| Control | Keyboard path |
+| --- | --- |
+| Audio | Pause → `2`. On **出力先**, choose the output and press `Enter`. On **音量**, adjust with left/right. On **消音**, press `Enter` to toggle mute. Use `Super+Alt+M` for microphone mute. |
+| Wi-Fi and Ethernet | Pause → `3`. **接続状態** lists interfaces. On **保存済み Wi-Fi**, press `Enter` to load saved networks, choose with left/right and press `Enter` to connect. The list refreshes once and keeps the selection if still visible. **接続完了。無線一覧の読込失敗** means the connection succeeded but the refresh failed. Press `r` to reload the list. Use `Super+Alt+W` to open `iwctl`. Run `device list`, then `station DEVICE scan`, `station DEVICE get-networks`, `station DEVICE connect NETWORK`, or `station DEVICE disconnect`. |
+| Bluetooth | Pause → `4`. **Bluetooth 電源** toggles adapter power after two `Enter` presses. On **登録機器**, left/right chooses a paired device and `Enter` connects or disconnects it. For new devices, `Super+Alt+B` opens `bluetoothctl`. Use `scan on`, `pair ADDRESS`, then `connect ADDRESS`. |
+| VPN | `Super+Alt+V` opens the on-demand Tailscale menu. Press `1` then `Enter` to connect and follow the first-use sign-in prompt, or `2` then `Enter` to disconnect. In Pause → `3`, **VPN 状態** reports service status. Run [`tailscale status`](https://tailscale.com/docs/reference/tailscale-cli#status) to check the connection. |
+| Display | Pause → `5` opens display information and reduced-motion control. The monitor shortcuts above work from the desktop. |
+| Save Point | Pause → `6` shows the current system and backup status. |
+| Session | In Pause → `7`, one `Enter` locks or suspends. To log out, reboot or power off, press `Enter` twice within three seconds. `Esc` cancels a pending confirmation. |
+| Live USB | Pause → `7` → USB or `Super+Alt+U` opens a terminal confirmation. Check the device. Press `Enter` to cancel. To restart immediately into that device, save your work, then type `y` and press `Enter`. |
+
+See the [Niri bindings](../../config/niri/default.nix),
+[application settings](../../config/) and
+[display and dock guide](installation-and-provisioning.md#check-displays-clamshell-mode-and-peripherals).

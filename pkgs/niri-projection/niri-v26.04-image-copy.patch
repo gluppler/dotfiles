@@ -1,0 +1,57 @@
+--- a/docs/wiki/Screencasting.md
++++ b/docs/wiki/Screencasting.md
+@@ -9,3 +9,3 @@
+
+-Alternatively, you can use tools that rely on the `wlr-screencopy` protocol, which niri also supports.
++Alternatively, you can use tools that rely on the `ext-image-copy-capture-v1` protocol, which niri also supports.
+
+--- a/src/niri.rs
++++ b/src/niri.rs
+@@ -2461,5 +2461,5 @@
+         output_management_state.on_config_changed(config_.outputs.clone());
+         let screencopy_state =
+-            ScreencopyManagerState::new::<State, _>(&display_handle, client_is_unrestricted);
++            ScreencopyManagerState::new::<State, _>(&display_handle, |_| false);
+         let image_capture_source_state = ImageCaptureSourceState::new();
+         let output_capture_source_state = OutputCaptureSourceState::new_with_filter::<State, _>(
+@@ -4387,4 +4387,17 @@
+     }
+
++    fn scene_transform(output: &Output) -> Transform {
++        let transform = output.current_transform();
++        if transform == Transform::Flipped180
++            && output
++                .user_data()
++                .get::<OutputName>()
++                .is_some_and(|name| name.connector == "winit")
++        {
++            return Transform::Normal;
++        }
++        transform
++    }
++
+     fn workspace_projection_enabled(
+         &self,
+@@ -4395,5 +4408,5 @@
+         *PROJECTION_ENABLED.get_or_init(|| {
+             std::env::var_os("NIRI_WORKSPACE_PROJECTION").is_some_and(|value| value == "1")
+-        }) && output.current_transform() == Transform::Normal
++        }) && Self::scene_transform(output) == Transform::Normal
+             && self.output_state[output].screen_transition.is_none()
+             && !self.screenshot_ui.is_open()
+@@ -5619,5 +5632,5 @@
+         let size = mode.size;
+         let scale: Scale<f64> = output.current_scale().fractional_scale().into();
+-        let transform = output.current_transform();
++        let transform = Self::scene_transform(output);
+
+         // Sessions with a single output only differ by whether they capture the
+--- a/src/handlers/image_copy_capture.rs
++++ b/src/handlers/image_copy_capture.rs
+@@ -438,2 +438,6 @@
+     }
+ }
++
++smithay::delegate_image_capture_source!(State);
++smithay::delegate_output_capture_source!(State);
++smithay::delegate_image_copy_capture!(State);

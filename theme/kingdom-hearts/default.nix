@@ -2,8 +2,16 @@
 
 let
   cursorPackage = pkgs.callPackage ./menu-glove-cursor.nix { };
+  sound = {
+    event-sounds = false;
+    theme-name = "kingdom-hearts";
+  };
+  gtkSound = {
+    gtk-enable-event-sounds = sound.event-sounds;
+    gtk-sound-theme-name = sound.theme-name;
+  };
 
-  gtkCss = ''
+  gtk3Colors = ''
     @define-color window_bg_color ${khPalette.surface0};
     @define-color window_fg_color ${khPalette.textPrimary};
     @define-color view_bg_color ${khPalette.surface1};
@@ -13,6 +21,22 @@ let
     @define-color accent_bg_color ${khPalette.accentGold};
     @define-color accent_fg_color ${khPalette.surface0};
     @define-color borders ${khPalette.border};
+  '';
+  gtk4Colors = ''
+    :root {
+      --window-bg-color: ${khPalette.surface0};
+      --window-fg-color: ${khPalette.textPrimary};
+      --view-bg-color: ${khPalette.surface1};
+      --view-fg-color: ${khPalette.textPrimary};
+      --headerbar-bg-color: ${khPalette.surface1};
+      --headerbar-backdrop-color: ${khPalette.surface1};
+      --headerbar-fg-color: ${khPalette.textHighlight};
+      --accent-bg-color: ${khPalette.accentGold};
+      --accent-fg-color: ${khPalette.surface0};
+      --border-color: ${khPalette.border};
+    }
+  '';
+  gtkCss = ''
     window, dialog, messagedialog {
       background-color: ${khPalette.surface0};
       color: ${khPalette.textPrimary};
@@ -54,10 +78,11 @@ let
     :root {
       --lwt-accent-color: ${khPalette.surface0} !important;
       --lwt-text-color: ${khPalette.textPrimary} !important;
-      --toolbar-bgcolor: ${khPalette.surface1} !important;
-      --toolbar-color: ${khPalette.textPrimary} !important;
-      --tab-selected-bgcolor: ${khPalette.surface2} !important;
-      --tab-selected-textcolor: ${khPalette.textHighlight} !important;
+      --toolbar-background-color: ${khPalette.surface1} !important;
+      --toolbar-text-color: ${khPalette.textPrimary} !important;
+      --tab-background-color-selected: ${khPalette.surface2} !important;
+      --tab-border-color-selected: ${khPalette.accentGold} !important;
+      --tab-text-color-selected: ${khPalette.textHighlight} !important;
     }
     #navigator-toolbox, #urlbar-input, .tab-content {
       font-family: "${khPalette.fontData}", "M PLUS 1 Code", sans-serif !important;
@@ -65,10 +90,6 @@ let
     #navigator-toolbox {
       background-color: ${khPalette.surface0} !important;
       border-bottom: 1px solid ${khPalette.border} !important;
-    }
-    .tabbrowser-tab[selected="true"] .tab-background {
-      background-color: ${khPalette.surface2} !important;
-      border: 1px solid ${khPalette.accentGold} !important;
     }
   '';
   lwUserContent = ''
@@ -85,6 +106,8 @@ let
   '';
 in
 {
+  dconf.settings."org/gnome/desktop/sound" = sound;
+
   gtk = {
     enable = true;
     font = {
@@ -92,20 +115,15 @@ in
       size = 10;
     };
     gtk3 = {
-      extraConfig = {
-        gtk-application-prefer-dark-theme = 1;
-        gtk-enable-event-sounds = 0;
-        gtk-sound-theme-name = "kingdom-hearts";
-      };
-      extraCss = gtkCss;
+      colorScheme = "dark";
+      extraConfig = gtkSound;
+      extraCss = gtk3Colors + gtkCss;
     };
     gtk4 = {
-      extraConfig = {
-        gtk-application-prefer-dark-theme = 1;
-        gtk-enable-event-sounds = 0;
-        gtk-sound-theme-name = "kingdom-hearts";
+      extraConfig = gtkSound // {
+        gtk-interface-color-scheme = "dark";
       };
-      extraCss = gtkCss;
+      extraCss = gtk4Colors + gtkCss;
     };
   };
 

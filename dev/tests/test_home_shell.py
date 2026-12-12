@@ -1,3 +1,7 @@
+import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -5,6 +9,91 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class HomeShellTests(unittest.TestCase):
+    def test_font_budgets_reject_partial_directory_sizes(self) -> None:
+        for folder, limit in (("config/foot", 13 * 1024 * 1024), ("pkgs/recollection-stock-typography", 524288)):
+            recipe = (ROOT / folder / "default.nix").read_text()
+            check = "\n".join(line for line in recipe.splitlines() if "du -sb" in line or "$fontBytes" in line)
+            script = 'out=fonts; bytes=$1; status=$2; du() { printf "%s\\tfonts\\n" "$bytes"; return "$status"; }\n'
+            for size, status, success in ((limit, 0, True), (limit + 1, 0, False), (15, 1, False)):
+                with self.subTest(folder=folder, size=size, status=status):
+                    result = subprocess.run(["bash", "-eu", "-c", script + check, "test", str(size), str(status)])
+                    self.assertEqual(result.returncode == 0, success)
+
+    def test_stock_mpv_exposes_the_desktop_media_controls(self) -> None:
+        media = (ROOT / "config/media/default.nix").read_text()
+        self.assertIn("scripts = [ pkgs.mpvScripts.mpris ];", media)
+        self.assertIn('vo = "gpu-next";', media)
+        self.assertIn('hwdec = "auto-safe";', media)
+
+    def test_zsh_keeps_emacs_bindings_and_one_completion_initializer(self) -> None:
+        shell = (ROOT / "config/zsh/default.nix").read_text("utf-8")
+        self.assertIn('defaultKeymap = "emacs";', shell)
+        self.assertIn('completionInit = lib.mkIf osConfig.programs.zsh.enableGlobalCompInit "";', shell)
+        self.assertIn("programs.direnv", shell)
+        self.assertIn("nix-direnv.enable = true;", shell)
+
+    @unittest.skipUnless(shutil.which("tmux"), "requires tmux")
+    def test_tmux_window_reorder_keeps_the_current_window_focused(self) -> None:
+        source = (ROOT / "config/tmux/default.nix").read_text("utf-8")
+        config = source.split("extraConfig = ''\n", 1)[1].split("\n    '';", 1)[0]
+        config = re.sub(r"\$\{khPalette\.\w+\}", "#092134", config)
+        prefix = re.search(r'prefix = "([^"]+)";', source)[1]
+        with tempfile.TemporaryDirectory(prefix="tmux-keys-") as directory:
+            profile = Path(directory) / "tmux.conf"
+            profile.write_text(f"set -g prefix {prefix}\n{config}", encoding="utf-8")
+            tmux = ["tmux", "-S", str(Path(directory) / "socket"), "-f", str(profile)]
+
+            def command(*args):
+                return subprocess.check_output(tmux + list(args), text=True, timeout=5)
+
+            try:
+                command("new-session", "-d", "-s", "keys", "-n", "first", "/bin/sh")
+                command("new-window", "-t", "keys", "-n", "second", "/bin/sh")
+                command("new-window", "-t", "keys", "-n", "third", "/bin/sh")
+                command("select-window", "-t", "keys:2")
+                def reorder(key):
+                    result = subprocess.run(tmux + ["-C", "attach-session", "-t", "keys"],
+                        input=(f"send-keys -K {prefix} {key}\n"
+                               "display-message -p 'active=#{window_name}:#{window_index}'\n"
+                               "detach-client\n"),
+                        text=True, capture_output=True, check=True, timeout=5)
+                    return [line for line in result.stdout.splitlines() if line.startswith("active=")]
+
+                self.assertEqual(reorder("M-h"), ["active=second:1"])
+                command("select-pane", "-m", "-t", "keys:3.1")
+                self.assertEqual(reorder("M-l"), ["active=second:2"])
+                self.assertEqual(command("list-windows", "-t", "keys", "-F", "#{window_name}").splitlines(),
+                                 ["first", "second", "third"])
+            finally:
+                subprocess.run(tmux + ["kill-server"], capture_output=True, timeout=5)
+
+    def test_editor_loads_the_offline_palette_and_project_servers(self) -> None:
+        editor = (ROOT / "config/neovim/default.nix").read_text("utf-8")
+        shells = (ROOT / "dev/shells.nix").read_text("utf-8")
+        self.assertIn('require("mini.base16").setup', editor)
+        self.assertIn("nvim-treesitter.withPlugins", editor)
+        self.assertIn("vim.treesitter.start", editor)
+        self.assertIn("vim.lsp.config(", editor)
+        self.assertIn("vim.lsp.enable(", editor)
+        self.assertIn("workspace_required = true", editor)
+        for server, package in (
+            ("clangd", "clang-tools"),
+            ("gopls", "gopls"),
+            ("nixd", "nixd"),
+            ("pyright-langserver", "pyright"),
+            ("rust-analyzer", "rust-analyzer"),
+        ):
+            with self.subTest(server=server):
+                self.assertIn(f'"{server}"', editor)
+                self.assertIn(package, shells)
+
+    def test_terminal_bell_only_flashes_the_window(self) -> None:
+        src = (ROOT / "config/foot/default.nix").read_text("utf-8")
+        bell = src.split("bell = {", 1)[1].split("};", 1)[0]
+        for channel in ("system", "urgent", "notify"):
+            self.assertIn(f'{channel} = "no";', bell)
+        self.assertIn('visual = "yes";', bell)
+
     def test_home_shell_configures_expected_tools_and_librewolf_policy(self) -> None:
         def imports(source):
             return source.split("imports = [", 1)[1].split("];", 1)[0].split()
@@ -28,7 +117,6 @@ class HomeShellTests(unittest.TestCase):
             "fontMonoFallback",
             "nerd-fonts.symbols-only",
             "ansiBlack",
-            "urgent = \"no\"",
             "yazi",
             'shellWrapperName = "y"',
             "neovim",

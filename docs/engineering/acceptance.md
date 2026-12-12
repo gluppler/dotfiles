@@ -81,3 +81,111 @@ The workstation and its evaluation profiles select `limine-install-ng` through
 the old default emits no evaluation warning. Retest normal boot and the
 recovery entry after changing the installer. [Pinned NixOS Limine module](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/system/boot/loader/limine/limine.nix),
 [current NixOS Limine module](https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/system/boot/loader/limine/limine.nix).
+
+### Desktop interface checks
+
+These versions come from the x86-64 VM closure for `5c1c433a4`. Repeat the
+checks on dependency changes. A matching option name alone does not verify
+the running application.
+
+| Component | What to verify |
+| --- | --- |
+| GTK 4.24.1 and GTK 3.24.52 | Inspect the installed files. Only GTK 3 should use the old dark preference and named colors. GTK 4 uses [the interface color scheme](https://docs.gtk.org/gtk4/property.Settings.gtk-interface-color-scheme.html) and [CSS custom properties](https://docs.gtk.org/gtk4/css-properties.html). The [pinned Home Manager generator](https://github.com/nix-community/home-manager/blob/782454e2b534532bf0dfbd23227cd9c98a7a7f28/modules/misc/gtk/lib.nix) and [upstream generator](https://github.com/nix-community/home-manager/blob/master/modules/misc/gtk/lib.nix) also write the obsolete key when the dark preference is global. |
+| GTK on Wayland | Compare the [settings portal](https://docs.gtk.org/gtk4/class.Settings.html) and both running GTK versions. Require KHData, the glove cursor at the configured size, and the [sound keys](https://github.com/GNOME/gsettings-desktop-schemas/blob/master/schemas/org.gnome.desktop.sound.gschema.xml.in) set to disabled event sounds and the `kingdom-hearts` theme. |
+| Foot 1.28.0 | Run `foot --check-config` and send BEL to a focused terminal. Check for a visible flash without a system bell, notification or urgency request. [Versioned manual](https://codeberg.org/dnkl/foot/src/tag/1.28.0/doc/foot.ini.5.scd) · [Current manual](https://codeberg.org/dnkl/foot/src/branch/master/doc/foot.ini.5.scd) |
+| Qt 6.12.0 and Quickshell 0.3.2 | Start with no personal wallpaper. [StandardPaths.locate](https://doc.qt.io/qt-6/qml-qtcore-standardpaths.html#locate-method) returns an empty URL on a miss. The packaged wallpaper should appear on the first load. Check a valid custom file and recovery from a corrupt file separately. |
+| SDDM 0.21.0 | Use Tab and Shift+Tab with one session and with two. Select the second entry and check the index sent to login. Hide unavailable power actions. The [session model](https://github.com/sddm/sddm/blob/v0.21.0/src/greeter/SessionModel.cpp) exposes the name role. [Qt ComboBox](https://doc.qt.io/qt-6/qml-qtquick-controls-combobox.html) handles keyboard selection without the [implicit event parameter](https://doc.qt.io/qt-6/qtqml-syntax-signals.html#signal-parameters) in the [old selector](https://github.com/sddm/sddm/blob/v0.21.0/components/2.0/ComboBox.qml). |
+| systemd 262.2 | List running user services and active VPN units. Neither query should include a heading or footer. Check that each VPN row begins with the service name. [Option handling](https://github.com/systemd/systemd/blob/v262.2/src/systemctl/systemctl.c) · [Current systemctl manual](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html#--legend=BOOL) |
+| LibreWolf 161.0-1 | Compare the toolbar and adjacent tabs in the installed browser. The selected tab should show pale text and a gold outline. Recheck these internal CSS variables on every update against the [161 toolbar](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/toolkit/themes/shared/design-system/src/toolbar.css), [161 tabs](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/browser/themes/shared/tabbrowser/tab.tokens.css), [current toolbar](https://github.com/mozilla-firefox/firefox/blob/main/toolkit/themes/shared/design-system/src/toolbar.css) and [current tabs](https://github.com/mozilla-firefox/firefox/blob/main/browser/themes/shared/tabbrowser/tab.tokens.css). |
+
+### Dashboard and multi-display checks
+
+Start the installed session with the Pause Menu closed. Compare the two
+outputs with [the reference dashboard](../images/curved-desktop.jpg) at
+100%, 125% and 150%. Check that a scrolling window stays behind the opaque
+rail, the workspace numbers follow their own output, and the three top
+actions open Overview, Commands and Pause. Verify the same actions by key.
+Open Commands from the second display, focus the first and select **次の世界**.
+Only the display with the menu should advance. Removing that display must
+leave the menu usable on the remaining screen.
+Compare the CPU dial with successive `/proc/stat` samples, the free-memory
+bar with `MemAvailable` and the storage bar with `df -PT /`. Verify mute,
+volume and default-sink changes with both bars visible and no menu open.
+The storage reading refreshes on unlock and at most once a minute during
+normal sampling. Keep the session active while verifying an updated value.
+[Quickshell requires a tracker for live PipeWire nodes](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Pipewire/PwObjectTracker/).
+
+The Intel clock reading uses the [i915 actual and RP0 frequency attributes](https://github.com/gregkh/linux/blob/v7.3.6/drivers/gpu/drm/i915/gt/intel_gt_sysfs_pm.c#L390-L412).
+Compare MHz with `cardN/gt/gt0/rps_act_freq_mhz` under `/sys/class/drm`.
+The bar scales the frequency against RP0. It does not measure utilization.
+[An idle clock can read zero](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/i915/gt/intel_rps.c#L1994-L2032).
+An absent counter must display a dash. Pause and resume playback, change
+tracks, then close the last player. Only enable actions supported by the
+[active MPRIS player](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Mpris/MprisPlayer/).
+With two players, pause and resume the second. Its title should remain
+visible during the pause. Close that player and check that the controls
+follow the remaining one.
+The `media-playback` check runs the Home Manager build of mpv on a private
+D-Bus session. It uses the [mpv MPRIS plugin](https://github.com/hoyon/mpv-mpris)
+and two silent local tracks. [Playerctl](https://github.com/altdesktop/playerctl)
+checks playback status and track identity after each command. Playerctl
+is a test dependency. Verify the actual shortcuts with Quickshell running.
+Check that sampling stops once the ten-second idle timeout expires and
+during screen lock.
+
+Send a notification with two actions, placing the [default action](https://specifications.freedesktop.org/notification/latest/basic-design.html)
+second. Check that the Situation Command appears within 100 ms and that
+`Super+R` [invokes](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Notifications/NotificationAction/)
+only the default action, once. Repeat with a resident notification.
+`Super+Shift+R` should clear the prompt and leave the message in the inbox.
+Replace the banner with a message without a default action. Expiry, screen
+lock, Do Not Disturb and opening a menu must also leave no action behind.
+Check an explicit command takes priority over a notification.
+
+Start a share in LibreWolf. Leave the browser permission step in place.
+In the [portal's source picker](https://github.com/emersion/xdg-desktop-portal-wlr/blob/v0.9.0/xdg-desktop-portal-wlr.5.scd),
+check that a single available display still requires confirmation. Press
+Esc and verify that no stream starts. Request again, use the
+[keyboard picker](https://man.archlinux.org/man/fuzzel.ini.5.en) to choose
+the source and press Enter. Check motion and orientation against two
+different source frames. Stop sharing, verify node removal, and repeat
+with the same portal backend process. Test a region screenshot separately.
+
+Check the route listener in the disposable Linux guest. This command
+creates an isolated network namespace with dummy interfaces. The listener
+runs as the invoking user. The check refuses to change the initial
+namespace or one that already has other interfaces.
+
+```sh
+sudo unshare --net -- "$(command -v python3)" -B dev/check-workspace-network.py "$(command -v workstation-network-status)"
+```
+
+A route means an interface has an eligible default in the main routing
+table. It does not prove Internet access. Check a lower-metric reject
+route, IPv6-only connectivity, interface replacement and removal. The
+listener prefers IPv4 and ignores source-specific, multipath and
+policy-table routes. Compare transfer rates with successive byte counters
+on the selected interface in `/proc/net/dev`. A counter reset or gap over
+five seconds requires a new sample pair.
+The `quickshell-qml` flake check executes the rate calculation through
+[Qt's QML runtime](https://doc.qt.io/qt-6/qtqml-tooling-qml.html).
+This catches calls outside the [QML JavaScript API](https://doc.qt.io/qt-6/qtqml-javascript-functionlist.html).
+
+### One-time USB boot checks
+
+The flake check verifies the discovery columns against the packaged
+[`lsblk`](https://github.com/util-linux/util-linux/blob/v2.42.4/misc-utils/lsblk.c#L181).
+Run the second command as a regular user in the disposable Linux guest,
+where `lsblk` can read the block subsystem. It reads a synthetic device
+tree in a temporary directory and never requests a reboot.
+
+```sh
+nix build --no-link .#checks.x86_64-linux.removable-boot-lsblk
+python3 -IB dev/check-removable-boot.py "$(command -v lsblk)" modules/system/removable-boot.py
+```
+
+Both attachments must show the same drive and partition. Their fingerprints
+must differ when only the kernel disk sequence changes. Run
+`python3 -B -m unittest dev.tests.test_removable_boot` to exercise
+replacement, cancellation and rollback with temporary files. These tests
+do not establish firmware compatibility or successful live boot.

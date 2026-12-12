@@ -1,4 +1,5 @@
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -6,6 +7,124 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class WorkspaceChromeTests(unittest.TestCase):
+    def test_live_status_uses_shared_services_and_routes(self):
+        path = ROOT / "config/quickshell"
+        shell = (path / "shell.qml").read_text()
+        metrics = (path / "WorkspaceMetrics.qml").read_text()
+        pause = (path / "PauseMenu.qml").read_text()
+        for binding in ("onOverviewRequested: compositorAdapter.openOverview()",
+                        "onCommandRequested: root.toggleCommandMenu(modelData)", "mediaPlayer: workspaceMetrics.mediaPlayer"):
+            self.assertIn(binding, shell)
+        self.assertEqual(shell.count("metrics: workspaceMetrics"), 3)
+        self.assertEqual(metrics.count("PwObjectTracker {"), 1)
+        self.assertNotIn("PwObjectTracker {", pause)
+        self.assertIn("Mpris.players.values", metrics)
+        self.assertIn("Bluetooth.defaultAdapter", metrics)
+        self.assertIn("UPower.onBattery", metrics)
+        self.assertIn('command: ["workstation-network-status"]', metrics)
+        self.assertIn("routes.running = unlocked", metrics)
+        self.assertIn('path: root.sampling && root.interfaceName ? "/proc/net/dev" : ""', metrics)
+        self.assertIn('path: root.sampling ? root.gpuPath : ""', metrics)
+
+    def test_route_listener_retries_once_until_unlocked_or_refreshed(self):
+        metrics = (ROOT / "config/quickshell/WorkspaceMetrics.qml").read_text()
+        self.assertIn("onExited: root.routeExited()", metrics)
+        handlers = re.findall(r"    function (?:refresh|routeExited)\(\) \{.*?\n    \}", metrics, re.S)
+        self.assertEqual(len(handlers), 2)
+        script = r"""
+const assert = require("node:assert/strict")
+const pending = []
+const Qt = {callLater: f => pending.push(f)}
+const routes = {running: false}, disk = {}
+const root = globalThis
+root.unlocked = true
+root.network = {type: "connected"}
+root.retryUsed = false
+routeExited()
+assert.equal(network, null)
+pending.shift()()
+assert.equal(routes.running, true)
+routes.running = false
+routeExited()
+assert.equal(pending.length, 0)
+refresh()
+assert.equal(routes.running, true)
+routes.running = false
+routeExited()
+root.unlocked = false
+pending.shift()()
+assert.equal(routes.running, false)
+routeExited()
+assert.equal(pending.length, 0)
+"""
+        subprocess.run(["node", "-e", "\n".join(handlers) + script], check=True)
+
+    def test_live_readings_do_not_invent_or_carry_stale_values(self):
+        source = ROOT / "config/quickshell/WorkspaceReadings.js"
+        assertions = r"""
+const assert = require("node:assert/strict")
+const outside = " wlan2: 240 0 0 0 0 0 0 0 100 0 0 0 0 0 0 0\n"
+function sample(rx, tx, t, previous, device = "enp0s2") {
+    const input = outside + " " + device + ": " + rx + " 0 0 0 0 0 0 0 " + tx + " 0 0 0 0 0 0 0"
+    return traffic(input, device, t, previous)
+}
+const first = sample(1024, 0, 1000, null)
+const second = sample(4096, 1024, 3000, first)
+assert.deepEqual([first.rxKiBps, first.txKiBps], [-1, -1])
+assert.deepEqual([second.rxKiBps, second.txKiBps], [1.5, 0.5])
+assert.equal(sample(4096, 1024, 5000, second).rxKiBps, 0)
+for (const changed of [sample(1, 1, 5000, second), sample(8192, 2048, 5000, second, "eth0"),
+        sample(8192, 2048, 3000, second), sample(8192, 2048, 30000, second)]) {
+    assert.deepEqual([changed.rxKiBps, changed.txKiBps], [-1, -1])
+}
+assert.equal(traffic(outside, "wlan", 2000, first), null)
+assert.equal(traffic("wlan: broken", "wlan", 2000, first), null)
+assert.equal(primaryCard("card2-eDP-1\nrenderD128\ncard2\nversion\n"), "/sys/class/drm/card2")
+assert.equal(primaryCard("card0-DP-2\nrenderD145\n"), "")
+assert.equal(primaryCard("card0\ncard1-DP-1\ncard2/gt/gt0/rps_act_freq_mhz\ncard2\n"), "/sys/class/drm/card2")
+assert.equal(primaryCard("card[0-9]*/gt/gt0/rps_act_freq_mhz\ncard2\n"), "/sys/class/drm/card2")
+assert.equal(primaryCard("card3-HDMI-1/gt/gt0/rps_act_freq_mhz\ncard5\n"), "/sys/class/drm/card5")
+assert.equal(gpuName("DRIVER=i915\nPCI_ID=8086:9A49\n"), "Iris Xe")
+assert.equal(gpuName("DRIVER=i915\nPCI_ID=8086:1234\n"), "Intel")
+assert.equal(gpuName("DRIVER=virtio_gpu\n"), "Virtio")
+assert.equal(gpuName(""), "")
+for (const value of ["", "  ", "no", "-1", "17 MHz"]) assert.equal(readClock(value), -1)
+assert.equal(readClock("0\n"), 0)
+assert.equal(readClock("450\n"), 450)
+assert.equal(cpuName("model name : 11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz\n"), "Intel Core i5-1135G7")
+assert.equal(cpuName("processor : 0\n"), "")
+"""
+        subprocess.run(["node", "-e", source.read_text() + assertions], check=True)
+
+    def test_scrolling_windows_are_covered_by_the_status_rail(self):
+        panel = (ROOT / "config/quickshell/WorkspaceStatus.qml").read_text(encoding="utf-8")
+        palette = (ROOT / "config/quickshell/default.nix").read_text(encoding="utf-8")
+        stops = re.findall(r"GradientStop \{ position: [\d.]+; color: root\.theme\.(workspaceRail\w+) \}", panel)
+        self.assertEqual(stops, ["workspaceRailTop", "workspaceRailMiddle", "workspaceRailBottom"])
+        for stop in stops:
+            self.assertRegex(palette, rf'{stop} = "#[0-9a-fA-F]{{6}}";')
+
+    def test_column_scrolling_and_tiling_have_native_bindings(self):
+        niri = (ROOT / "config/niri/default.nix").read_text(encoding="utf-8")
+        self.assertIn('center-focused-column "never"', niri)
+        self.assertIn('default-column-width { proportion 0.5; }', niri)
+        self.assertIn('expand-single-column', niri)
+        for key, action in (
+            ("Mod+Shift+Left", "move-column-left"),
+            ("Mod+Shift+Right", "move-column-right"),
+            ("Mod+Shift+bracketleft repeat=false", "consume-or-expel-window-left"),
+            ("Mod+Shift+bracketright repeat=false", "consume-or-expel-window-right"),
+            ("Mod+equal repeat=false", "switch-preset-column-width"),
+            ("Mod+F repeat=false", "maximize-column"),
+            ("Mod+Ctrl+F repeat=false", "fullscreen-window"),
+            ("Mod+WheelScrollLeft", "focus-column-left"),
+            ("Mod+WheelScrollRight", "focus-column-right"),
+            ("Mod+Shift+WheelScrollUp", "focus-column-left"),
+            ("Mod+Shift+WheelScrollDown", "focus-column-right"),
+        ):
+            with self.subTest(key=key):
+                self.assertIn(f"{key} {{ {action}; }}", niri)
+
     def test_native_status_rail_uses_the_reference_viewport_width(self):
         preview = (ROOT / "docs/mockups/system-b-desktop.html").read_text(encoding="utf-8")
         shell = (ROOT / "config/quickshell/shell.qml").read_text(encoding="utf-8")
@@ -27,9 +146,6 @@ class WorkspaceChromeTests(unittest.TestCase):
         self.assertNotIn("FileView {", panel)
         self.assertNotIn("onNowChanged:", metrics)
         self.assertEqual(metrics.count("Timer {"), 1)
-        self.assertIn("repeat: false", metrics)
-        self.assertIn("cpuFollowUp.restart()", metrics)
-        self.assertIn("cpuFollowUp.stop()", metrics)
         self.assertIn('target: "workspaceStatus"', shell)
 
     def test_visible_panels_use_output_geometry_and_reserve_edges_separately(self):
@@ -42,7 +158,9 @@ class WorkspaceChromeTests(unittest.TestCase):
             self.assertIsNotNone(visible, panel)
             self.assertIn("exclusionMode: ExclusionMode.Ignore", visible[0])
         self.assertIn("exclusiveZone: topBar.implicitHeight + topBar.margins.top", shell)
-        self.assertIn("exclusiveZone: statusRail.implicitWidth + statusRail.margins.right", shell)
+        self.assertIn("exclusiveZone: statusRail.implicitWidth", shell)
+        self.assertIn("color: root.palette.surface0", visible[0])
+        self.assertIn("anchors.rightMargin: statusRail.insetRight", shell)
         self.assertIn("mask: Region {}", shell)
 
     def test_workspace_bar_follows_the_output_owning_it(self):
@@ -58,3 +176,73 @@ class WorkspaceChromeTests(unittest.TestCase):
         self.assertIn("workspaceIndex: compositorAdapter.activeWorkspaceOn(modelData.name)", shell)
         self.assertIn("root.workspaceIndex", hud)
         self.assertNotIn("adapter.activeWorkspace", hud)
+
+    def test_rail_exposes_the_desktop_reference_readings(self):
+        panel = (ROOT / "config/quickshell/WorkspaceStatus.qml").read_text(encoding="utf-8")
+        preview = (ROOT / "docs/mockups/system-b-desktop.html").read_text(encoding="utf-8")
+        for label in ("全核負荷", "空き容量", "使用", "受信", "送信", "接続済"):
+            self.assertIn(label, preview)
+            self.assertIn(label, panel)
+        for field in ("cpuModel", "memoryRatio", "diskUsed", "gpuReading", "rxKiBps", "txKiBps", "powerSource"):
+            self.assertIn("metrics." + field, panel)
+
+    def test_hud_has_live_controls_and_no_idle_animation(self):
+        hud = (ROOT / "config/quickshell/HudGauges.qml").read_text(encoding="utf-8")
+        for label in ("試聴", "集中", "形態", "前の音源", "次の音源", "音源なし"):
+            self.assertIn(label, hud)
+        for action in ("previous", "next", "toggle"):
+            self.assertIn(f'root.metrics.media("{action}")', hud)
+        for capability in ("canGoNext", "canGoPrevious", "canTogglePlaying"):
+            self.assertIn("mediaPlayer?." + capability, hud)
+        self.assertNotIn("Animation.Infinite", hud)
+        self.assertNotIn("Timer {", hud)
+
+    def test_empty_gauges_and_memory_warning_have_distinct_paint_triggers(self):
+        hud = (ROOT / "config/quickshell/HudGauges.qml").read_text()
+        bindings = dict(re.findall(r"property (?:bool|real) (\w+): ([^\n]+)", hud))
+        script = f"""
+const assert = require("node:assert/strict")
+const memory = mpRatio => ({bindings["animatedMp"]})
+const focus = focusRatio => ({bindings["animatedFocus"]})
+const warning = mpRatio => ({bindings["lowMp"]})
+assert.equal(memory(-1), 0)
+assert.equal(focus(-1), 0)
+assert.equal(focus(0.68), 0.68)
+assert.equal(memory(0.151), memory(0.149))
+assert.equal(warning(0.15), false)
+assert.equal(warning(0.149), true)
+assert.equal(warning(-1), false)
+"""
+        subprocess.run(["node", "-e", script], check=True)
+        self.assertIn("onLowMpChanged: if (animatedMp > 0) hudCanvas.requestPaint()", hud)
+        self.assertIn("onLockedChanged: if (animatedFocus > 0) hudCanvas.requestPaint()", hud)
+
+    def test_media_actions_ignore_missing_and_disabled_players(self):
+        shell = (ROOT / "config/quickshell/shell.qml").read_text()
+        self.assertIn("function media(action: string): void { workspaceMetrics.media(action) }", shell)
+        source = (ROOT / "config/quickshell/WorkspaceMetrics.qml").read_text()
+        program = r"""
+const assert = require("node:assert/strict")
+const vm = require("node:vm")
+const text = require("node:fs").readFileSync(0, "utf8")
+const player = { previous(){calls.push(-1)}, next(){calls.push(1)}, togglePlaying(){calls.push(0)} }
+const context = vm.createContext({mediaPlayer:null})
+const media = vm.runInContext("(" + text.match(/function media\(action\) \{[\s\S]*?\n    \}/)[0] + ")", context)
+const calls=[]
+media("next")
+context.mediaPlayer=player
+for (const verb of ["next","previous","toggle"]) media(verb)
+assert.deepEqual(calls,[])
+Object.assign(player,{canGoNext:true,canGoPrevious:true,canTogglePlaying:true})
+for (const verb of ["previous","toggle","unknown","next"]) media(verb)
+assert.deepEqual(calls,[-1,0,1])
+"""
+        subprocess.run(["node", "-e", program], input=source, text=True, check=True)
+
+    def test_pause_footer_centers_confirmation_even_with_unequal_hint_lengths(self):
+        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text(encoding="utf-8")
+        footer = pause.rsplit("RowLayout {", 1)[1].split("readonly property string keyMapText:", 1)[0]
+        self.assertIn("uniformCellSizes: true", footer)
+        self.assertEqual(footer.count("FooterLabel {"), 3)
+        self.assertRegex(pause, r"component FooterLabel: MenuLabel \{\s*Layout.fillWidth: true")
+        self.assertIn("horizontalAlignment: Text.AlignHCenter", footer)

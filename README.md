@@ -1,112 +1,95 @@
-# dotfiles
+# Kingdom Hearts · NixOS dotfiles
 
-x86-64 NixOS dotfiles for a Kingdom Hearts desktop with Niri, Quickshell, and Home Manager.
-The desktop pairs a light startup theme with a dark, keyboard-driven workspace.
+A keyboard-driven x86-64 desktop with [Niri](config/niri/),
+[Quickshell](config/quickshell/) and Home Manager. The Command Menu launches
+apps, the Pause Menu controls the system and the Journal opens in LibreWolf.
 
-## Desktop previews
+[Install](#install) · [Keyboard shortcuts](docs/guides/keyboard.md) ·
+[Configuration](#configuration) · [Recovery](docs/guides/maintenance-and-recovery.md)
 
-![Curved desktop with the terminal and Neovim](docs/images/curved-desktop.jpg)
+[![Yazi and Neovim side by side on the curved desktop](docs/images/workspace-x86.png)](docs/images/workspace-x86.png)
 
-### Yazi file manager
+These 2560 × 1440 PNGs show earlier installed x86-64 builds.
+[Capture notes](dev/README.md#niri-workspace-projection-comparison)
 
-[![Yazi design preview with Televo’s Re:Collection file and folder icons](docs/images/yazi-icons.png)](docs/images/curved-file-manager.png)
+<details>
+<summary>Sign-in, Yazi and the Pause Menu</summary>
 
-### Sign-in
+[![Sign-in screen](docs/images/sign-in-x86.png)](docs/images/sign-in-x86.png)
 
-![Japanese Kingdom Hearts sign-in screen from the installed x86-64 build](docs/images/sign-in-x86.png)
+[![Yazi with Re:Collection file and folder icons](docs/images/yazi-x86.png)](docs/images/yazi-x86.png)
 
-[Startup and sign-in design preview](docs/mockups/system-a-title.html) ·
-[Curved desktop and Pause Menu design preview](docs/mockups/system-b-desktop.html)
+[![Audio controls in the Pause Menu](docs/images/pause-x86.png)](docs/images/pause-x86.png)
 
-Open applications from the Command Menu, switch windows with Niri, and use
-the Pause Menu for session controls. The workspace includes foot, Zsh, tmux,
-Yazi, Neovim, and LibreWolf.
+</details>
 
 ## Install
 
-Start with an installed x86-64 UEFI NixOS system and a working network
-connection. The [minimal NixOS installation guide](docs/guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos)
-uses the machine's existing hardware configuration. Choose your login and
-keep the system's original state version. One rebuild installs the Niri
-desktop, applications, and Home Manager settings together.
-
-The `niri` and `nixos` outputs are for the [recorded ThinkPad T14 Gen 2 layout](hosts/nixos/hardware.nix).
-See the [ThinkPad instructions](docs/guides/installation-and-provisioning.md#apply-to-an-existing-nixos-installation)
-for that machine, the [live USB procedure](docs/guides/installation-and-provisioning.md#install-from-a-live-usb)
-for a fresh disk, and [local theme customization](docs/guides/installation-and-provisioning.md#stage-local-theme-assets)
-for personal artwork and sounds. After testing the configuration on the matching
-ThinkPad, set it as the boot default from the checkout.
+Start with an installed x86-64 UEFI NixOS system. The
+[installation guide](docs/guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos)
+covers a minimal system, including how to get Git and enable flakes.
+With those tools available, create a separate configuration from the
+[workstation template](templates/workstation/).
 
 ```sh
-sudo nixos-rebuild switch --flake .#niri
+nix flake new ./workstation --template github:gluppler/dotfiles#workstation
+cd workstation
+cp /etc/nixos/hardware-configuration.nix .
 ```
+
+In `flake.nix`, set `login` to your username and `systemStateVersion` to
+your installed `system.stateVersion`. If you already use Home Manager,
+keep your existing `home.stateVersion` as `homeStateVersion`. Preserve
+any extra boot, storage and account settings your machine needs.
+
+```sh
+nix flake lock
+nix build --no-link --no-update-lock-file .#nixosConfigurations.workstation.config.system.build.toplevel
+```
+
+This builds the desktop without activating it. Keep the machine flake
+and its lock file. Review the [EFI, backup and test activation steps](docs/guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos)
+before switching. One rebuild applies the system and user configuration
+together.
+
+The repository’s `niri` and `nixos` aliases use the
+[recorded ThinkPad disk layout](hosts/nixos/hardware.nix).
+Use the [matching host instructions](docs/guides/installation-and-provisioning.md#apply-to-an-existing-nixos-installation)
+only on that machine. For a new disk, start with the
+[live USB guide](docs/guides/installation-and-provisioning.md#install-from-a-live-usb).
 
 ## Keyboard shortcuts
 
 | Keys | Action |
 | --- | --- |
-| `Super+Space` | Open the Command Menu. In Quickshell, select with `↑`/`↓` or `j`/`k`, confirm with `Enter` or `l`, and cancel with `Escape` or `h`. |
-| `Super+Enter` or `Super+Alt+1` | Open Foot. |
+| `Super+Space` | Open the Command Menu. Use arrows, `Enter` and `Esc`. |
+| `Super+Esc` / `Super+F1` | Open Pause / show the Key Map. |
+| `Super+Enter` | Start foot with Zsh. |
 | `Super+Alt+2` / `Super+Alt+3` | Open Yazi / LibreWolf. |
-| `Super+Alt+4` | Mute or unmute audio. |
-| `Super+Alt+Space` | Show or hide the shortcut strip on the focused display. |
-| `Super+Alt+E` / `Super+Alt+T` | Open Neovim or attach to the workstation tmux session. |
-| `Super+Alt+A` | List audio devices and streams. |
-| `Super+Alt+-` / `Super+Alt+=` | Lower or raise output volume by 5%. The media keys also work. |
-| `Super+Alt+M` | Mute or unmute the microphone. |
-| `Super+Alt+B` / `Super+Alt+W` | Open the Bluetooth or Wi-Fi console. |
-| `Super+Alt+V` | Open the VPN menu. |
-| `Super+Alt+L` | Lock the session. |
-| `Super+Alt+U` | Show an attached live USB and confirm an immediate one-time boot. |
-| `Super+←` / `Super+→` | Focus the column to the left or right. |
-| `Super+↑` / `Super+↓` | Focus a stacked window, or travel to the next workspace at the edge. |
-| `Super+Ctrl+↑` / `Super+Ctrl+↓` | Focus the workspace above or below. |
-| `Super+1` through `Super+9` | Focus a numbered workspace. |
-| `Super+Escape` | Open the Pause Menu and its key map. |
-| `Super+S` | Open Save Point to see the running NixOS revision and the latest configured backup. |
-| `Super+N` | Open notifications. |
-| `Super+T` | Lock onto the focused window or release the current target. |
-| `Super+]` / `Super+[` | Lock onto and focus the next or previous window. |
-| `Super+Alt+I` | Refresh the workspace status rail. |
-| `Super+Alt+←` / `Super+Alt+→` | Focus the adjacent monitor. |
-| `Super+W` | Open the Niri overview. |
-| `Print` | Select a region to capture. |
-| `Super+Print` | Select and save a region. |
+| `Super+Alt+E` / `Super+Alt+T` | Open Neovim / attach to tmux. |
+| `Super+J` | Search the offline Journal. |
+| `Super+←` / `Super+→` | Move through tiled columns. |
+| `Super+F` / `Super+Ctrl+F` | Fill the work area / enter fullscreen. |
+| `Super+Alt+L` | Lock the local screen. |
 
-### Inside applications
+The [keyboard guide](docs/guides/keyboard.md) covers window targeting,
+Drive Forms, notifications, application shortcuts, sound, networking,
+Bluetooth, Tailscale, screen sharing and session controls.
 
-| App | Keys |
+## Configuration
+
+| Area | Files |
 | --- | --- |
-| Neovim | In Normal mode, press `Space` then `w` to save, `q` to close the split, `e` to browse files, or `f` to open a path with `Tab` completion. Use `b` for the buffer list, `n`/`p` to switch buffers, and `x` to close the buffer. |
-| Neovim | After `Space`, use `s`/`v` to split, `h/j/k/l` to focus a split, `g` to enter a grep pattern, `c` for the quickfix list, `[`/`]` for the previous or next result, and `d` for diagnostic details. |
-| Yazi | `h/j/k/l` browse, `Space` selects, and `F1` opens the full key map. |
-| Yazi tabs | `Ctrl+t` duplicates the current folder in a new tab. `Ctrl+w` closes the current tab. `Ctrl+PageUp` and `Ctrl+PageDown` switch tabs. |
-| LibreWolf | `Ctrl+l` focuses the address bar, `Ctrl+t` opens a tab, `Ctrl+Tab` changes tabs, and `Ctrl+f` searches the page. Use `Tab` and `Shift+Tab` to move around the page. |
-| tmux | Press `Ctrl+Space` first. Use `c` for a new window, `n`/`p` to switch windows, and `w`/`s` to choose a window or session. `Alt+h`/`Alt+l` reorder the current window. |
-| tmux | After `Ctrl+Space`, use `\|`/`-` to split, `h/j/k/l` to move, `H/J/K/L` to resize, and `z` to zoom a pane. `[` enters copy mode, where `v` selects and `y` copies to the Wayland clipboard. Prefix then `]` pastes the tmux buffer, and prefix then `d` detaches. |
+| Machine and system | [Host](hosts/nixos/) · [System modules](modules/system/) · [Flake](flake.nix) |
+| Windows and displays | [Niri](config/niri/) · [Display scaling and docks](docs/guides/installation-and-provisioning.md#check-displays-clamshell-mode-and-peripherals) |
+| Menus and dashboard | [Quickshell](config/quickshell/) · [Theme](theme/kingdom-hearts/) |
+| Shell and terminal | [Zsh](config/zsh/) · [foot](config/foot/) · [tmux](config/tmux/) · [Fastfetch](config/fastfetch/) |
+| Files and development | [Yazi](config/yazi/) · [Neovim](config/neovim/) · [Git](config/git/) · [SSH](config/ssh/) |
+| Web and media | [LibreWolf](config/librewolf/) · [Journal](config/librewolf/journal/) · [mpv, imv and Zathura](config/media/) |
 
-In the Bluetooth console, use `help` to list commands. Use `scan on`,
-`pair ADDRESS`, and `connect ADDRESS` to set up a device. In the Wi-Fi
-console, use `device list`, `station DEVICE scan`, and
-`station DEVICE get-networks`. Use `station DEVICE connect NETWORK`
-and enter the passphrase when prompted.
+The default build fetches pinned [Re:Collection](https://github.com/Televo/kingdom-hearts-recollection)
+artwork, fonts and icons. [Local customization](docs/guides/installation-and-provisioning.md#stage-local-theme-assets)
+adds personal artwork and menu sounds.
 
-Tailscale is the default in the VPN menu. Choose **接続** to connect and
-follow the Tailscale sign-in prompt on first use. The VPN starts on demand.
-Choose **切断** to disconnect.
-
-## Where to change your setup
-
-| Change | File or directory |
-| --- | --- |
-| ThinkPad hardware, boot, and system settings | [hosts/nixos/](hosts/nixos/) and [modules/system/](modules/system/) |
-| Niri bindings and window rules | [config/niri/default.nix](config/niri/default.nix) |
-| Command Menu, Pause Menu, and HUD | [config/quickshell/](config/quickshell/) |
-| Terminal, shell, editor, and applications | [config/default.nix](config/default.nix) |
-| Colors and application theming | [theme/kingdom-hearts/palette.nix](theme/kingdom-hearts/palette.nix) and [theme/kingdom-hearts/default.nix](theme/kingdom-hearts/default.nix) |
-
-The packages in [pkgs/](pkgs/) build the project’s fonts, icons and
-other desktop components. [flake.lock](flake.lock) pins the system and
-Home Manager dependencies.
-
-[Development environments](docs/guides/development.md) · [Contributor checks](dev/) · [Offline reference library](library/index.html)
+[Development environments](docs/guides/development.md) · [Packages](pkgs/) ·
+[Contributor checks](dev/) · [Offline library](library/index.html)

@@ -257,10 +257,11 @@ Run `niri msg outputs` in the graphical session to see modes, scales,
 and logical positions. Use logical widths when arranging displays. For
 example, a 2560 × 1440 display at 125% has a logical width of 2048.
 
-For a saved per-user display layout, create `~/.config/niri/outputs.kdl`.
-Use the connector names from `niri msg outputs`. The stock Niri file includes
-this path and reloads a valid edit. Without it, Niri chooses the output modes,
-scales, and positions automatically. For example, with the internal panel at
+Home Manager creates `~/.config/niri/outputs.kdl` if it is missing and
+preserves your edits on subsequent activations. Leave it empty for automatic
+display modes, scales and positions. For a fixed layout, edit the file using
+the connector names from `niri msg outputs`. Run `niri validate` to check
+your settings. Niri reloads valid edits. With the internal panel at
 1920 × 1080 and scale 1, this places a 125% external monitor to its right.
 
 ```kdl
@@ -275,14 +276,35 @@ output "DP-1" {
 }
 ```
 
-Niri handles the internal panel's lid events. The ThinkPad profile keeps
-the system awake while docked and suspends while undocked. Check close and reopen
-while docked, display removal while closed, and lock and resume
-undocked. Verify the keyboard menus on both outputs and test fractional
-scaling with the internal 1920 × 1080 panel and an external display.
+Leave the internal panel enabled in `outputs.kdl`. Niri temporarily turns it
+off when you close the lid with an external display attached. A saved
+`off` setting can keep it dark even after you unplug the display.
+If a dock changes connector names, use the monitor's unique make, model,
+and serial string from `niri msg outputs` as its output name.
+
+1. Focus each monitor with `Super+Alt` and an arrow key. Check the keyboard
+   menus and the scales on the internal 1080p panel and the external display.
+2. Close the lid. Confirm the external keyboard and pointer still work.
+   Reopen the lid and check the panel's scale and position.
+3. Save your work and unmount any dock storage before unplugging the dock.
+   Close the lid again and disconnect the dock and all external displays.
+   Expect suspend and a locked session on resume. Removing only the monitor
+   can leave the laptop awake if the hardware still reports a dock.
+4. Open the lid. Confirm the panel, keyboard, touchpad, and TrackPoint work.
+   Reconnect the dock and check the saved layout and audio output again.
+
+If a Thunderbolt dock provides a display but a PCIe device is missing,
+read `/sys/bus/thunderbolt/devices/domain*/security`. For `user` or `secure`,
+the device needs authorization. The optional
+[NixOS Bolt module](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/services/hardware/bolt.nix)
+provides `boltctl` when you set `services.hardware.bolt.enable = true;` in
+your host configuration. With Bolt enabled, inspect `boltctl list` and
+authorize only a device you recognize.
+[Linux Thunderbolt security levels](https://docs.kernel.org/admin-guide/thunderbolt.html#security-levels-and-how-to-use-them) ·
+[boltctl commands](https://gitlab.freedesktop.org/bolt/bolt/-/blob/0.9.8/docs/boltctl.1.txt) ·
 [Niri outputs](https://niri-wm.github.io/niri/Configuration:-Outputs.html) ·
 [Niri optional includes](https://niri-wm.github.io/niri/Configuration:-Include.html#optional-includes) ·
-[Niri lid events](https://github.com/niri-wm/niri/wiki/Configuration:-Switch-Events) ·
+[Niri lid events](https://niri-wm.github.io/niri/Configuration:-Switch-Events.html) ·
 [logind lid policy](https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html)
 
 Test a dock's keyboard, pointer, storage, Ethernet, audio, and camera
@@ -292,16 +314,57 @@ with the built-in keyboard.
 [Lenovo boot menu](https://download.lenovo.com/pccbbs/pubs/t14_p14s_t15_p15s_gen2/ug/html_en/en/Change_the_startup_sequence.html) ·
 [Lenovo dock guidance](https://pcsupport.lenovo.com/au/en/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t14-gen-2-type-20w0-20w1/solutions/ht505794-thinkpad-usb-c-dock-troubleshooting-guide)
 
+## Open a data drive in Yazi
+
+For an ordinary USB data drive, run
+`lsblk -o NAME,PATH,TRAN,SIZE,FSTYPE,LABEL,MOUNTPOINTS` before and after
+plugging it in. Match the new disk and its filesystem by size, type and
+label. If it already has a mount point, open that directory in Yazi.
+Leave system, swap, encrypted and RAID volumes alone.
+
+For a trusted, unmounted data filesystem, replace `VOLUME` with its exact
+device path. This requests a temporary mount and prints the directory.
+`--fsck=no` keeps the mount command from starting a filesystem check.
+
+```sh
+sudo systemd-mount --automount=no --fsck=no --options=nosuid,nodev,noexec VOLUME
+```
+
+On FAT, add `--owner="$USER"` before `VOLUME` to write files as your login.
+Linux filesystems retain their own permissions. Stop if the mount fails.
+
+1. Open Yazi with `Super+Alt+2`. Press `g`, then `Space`, enter the
+   directory and press `Enter`.
+2. Press `w` to check pending copies. Once they finish, close documents
+   on the drive and use `g`, then `h`, to leave the drive in every Yazi tab.
+   Also leave it in any terminals.
+3. Run `sudo systemd-mount --umount "MOUNTPOINT"` with the directory you
+   opened. If it is busy, close any applications or shells still using
+   the drive and retry. Run `lsblk` again. Confirm that every volume on
+   the disk has an empty `MOUNTPOINTS` column before disconnecting it.
+
+[Yazi keys](https://github.com/sxyazi/yazi/blob/v26.9.1/yazi-config/preset/keymap-default.toml) ·
+[Block device columns](https://man7.org/linux/man-pages/man8/lsblk.8.html) ·
+[Transient mounts](https://www.freedesktop.org/software/systemd/man/latest/systemd-mount.html)
+
 ## Boot an attached live USB from the desktop
 
-Open **電源** in the Pause Menu and highlight **USB 起動** to identify the
-detected live media. Press Enter to open its boot confirmation. You can
-also open the picker with `Super+Alt+U`. On the ThinkPad, the picker displays the attached live image when exactly one
-USB storage device with a FAT boot partition is recognized. Confirm to
-restart immediately into the USB's bootloader. The action uses normal
-administrator authentication to check the USB's EFI startup file and
-reboot through firmware. It keeps the usual NixOS boot order for
-later starts. A pre-existing one-time boot is preserved.
+Save your work and plug in one USB storage device. Open **電源** in Pause
+and highlight **USB 起動**. If discovery fails, press Enter to scan again.
+Check the live image label and drive model.
+Press Enter to open the confirmation, or use `Super+Alt+U` to open the
+picker directly. At the terminal prompt, Enter cancels. Type `y` and
+authenticate to request an immediate firmware reboot. The USB image
+supplies its own bootloader and menu.
+
+The picker expects a hybrid ISO or UDF image with one FAT boot partition
+and the recorded ThinkPad USB HDD entry. It checks the x86-64 EFI loader
+header. Verify the image with its publisher before use. A changed attachment
+or firmware record cancels the request. The picker creates a single
+[`BootNext` selection](https://uefi.org/specs/UEFI/2.11/03_Boot_Manager.html#globally-defined-variables)
+through [efivarfs](https://docs.kernel.org/filesystems/efivarfs.html).
+It leaves an existing selection and the ordinary boot order alone.
+Leave the drive connected until firmware takes over.
 
 If the firmware entry or the media layout is ambiguous, use the
 ThinkPad's temporary **F12** boot menu. Retry with the USB connected

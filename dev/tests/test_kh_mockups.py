@@ -55,8 +55,9 @@ class KhMockupsTests(unittest.TestCase):
     def test_japanese_display_font_stays_offline_and_within_its_asset_budget(self) -> None:
         font = ROOT / "theme/kingdom-hearts/fonts/datascape-jp.woff2"
         self.assertEqual(font.read_bytes()[:4], b"wOF2")
-        self.assertLessEqual(font.stat().st_size, 96 * 1024)
-        self.assertTrue(font.with_name("OFL-datascape-jp.txt").is_file())
+        license_file = font.with_name("OFL-datascape-jp.txt")
+        self.assertTrue(license_file.is_file())
+        self.assertLessEqual(font.stat().st_size + license_file.stat().st_size, 48 * 1024)
         for html in PAGES.values():
             self.assertIn('url("../../theme/kingdom-hearts/fonts/datascape-jp.woff2")', html)
 

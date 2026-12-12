@@ -35,7 +35,6 @@ ADAPTER_PROPERTIES = (
     "workspaces",
     "focusedWindowTitle",
     "windows",
-    "driveGauge",
     "commandMenuOpen",
     "lockOnTargetId",
 )

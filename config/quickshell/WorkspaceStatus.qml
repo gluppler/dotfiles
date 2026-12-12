@@ -1,72 +1,100 @@
-import Quickshell
 import QtQuick
 
 Item {
     id: root
-    required property var palette
+    required property var theme
     required property Component gauges
     required property var metrics
     required property bool reducedMotion
-    readonly property real unit: width
-    readonly property real gap: unit * 0.025
+    readonly property real unit: Math.min(width / 447, height / 1398)
+    readonly property real inset: 20 * unit
+    readonly property color track: Qt.alpha(theme.lightSelectBarMid, 0.19)
 
-    component DataText: Text {
-        font.family: root.palette.fontData
-        font.pixelSize: Math.round(root.unit * 0.046)
-        color: root.palette.textPrimary
+    function percent(value) {
+        return value < 0 ? "—" : Math.round(value * 100) + "%"
+    }
+
+    function speed(rate) {
+        if (rate < 0) return "—"
+        return rate < 1024 ? Math.round(rate) + " KiB/s" : (rate / 1024).toFixed(1) + " MiB/s"
+    }
+
+    component Label: Text {
+        font.family: root.theme.fontData
+        font.pixelSize: Math.round(25.5 * root.unit)
+        color: root.theme.lightDescStrip
         verticalAlignment: Text.AlignVCenter
         textFormat: Text.PlainText
+        elide: Text.ElideRight
+        height: root.unit * 36
     }
 
     component Card: Rectangle {
-        required property string heading
+        width: root.width - 2 * root.inset
+        radius: 23 * root.unit
+        color: root.theme.workspaceCardFill
+        border.color: Qt.alpha(root.theme.accentInfo, 0.28)
+    }
+
+    component Heading: Label {
+        x: root.inset
+        y: root.unit * 17
+        font.pixelSize: Math.round(24 * root.unit)
+        color: root.theme.lightWatermark
+        font.bold: true
+    }
+
+    component Reading: Item {
+        required property string label
         required property string value
-        property real fraction: -1
-        width: parent.width
-        radius: root.unit * 0.05
-        color: root.palette.workspaceCardFill
-        border.width: Math.max(1, root.unit * 0.0024)
-        border.color: root.palette.workspaceGlassBorder
+        x: root.inset
+        width: parent.width - 2 * root.inset
+        height: 36 * root.unit
 
-        DataText {
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.margins: root.gap
-            text: parent.heading
+        Label {
+            width: parent.width - number.width - root.unit * 10
+            text: parent.label
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: Math.round(18 * root.unit)
         }
 
-        DataText {
-            anchors.left: parent.left
+        Label {
+            id: number
             anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.margins: root.gap
+            width: Math.min(implicitWidth, parent.width * 0.49)
             horizontalAlignment: Text.AlignRight
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: Math.round(16 * root.unit)
+            color: root.theme.lightCanvas
+            font.bold: true
             text: parent.value
-            elide: Text.ElideRight
         }
+    }
+
+    component MeterReading: Reading {
+        required property real fraction
+        property alias meterVisible: meterTrack.visible
 
         Rectangle {
-            visible: parent.fraction >= 0
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.margins: root.gap
-            height: root.unit * 0.021
+            id: meterTrack
+            y: 41 * root.unit
+            width: parent.width
+            height: 9 * root.unit
             radius: height / 2
-            color: root.palette.surface3
-
+            color: root.track
             Rectangle {
                 height: parent.height
-                width: parent.width * Math.min(1, Math.max(0, parent.parent.fraction))
                 radius: height / 2
-                Behavior on width {
-                    NumberAnimation { duration: root.reducedMotion ? 0 : 180; easing.type: Easing.OutCubic }
-                }
-
+                width: meterTrack.visible
+                    ? Math.round(parent.width * Math.max(0, Math.min(1, meterTrack.parent.fraction))) : 0
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0; color: root.palette.gaugeMpCobalt }
-                    GradientStop { position: 1; color: root.palette.accentInfo }
+                    GradientStop { position: 0; color: root.theme.gaugeMpCobalt }
+                    GradientStop { position: 1; color: Qt.lighter(root.theme.accentInfo, 1.13) }
+                }
+                Behavior on width {
+                    enabled: meterTrack.visible && !root.reducedMotion
+                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                 }
             }
         }
@@ -74,61 +102,155 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: root.unit * 0.08
-        border.width: Math.max(1, root.unit * 0.0024)
-        border.color: root.palette.workspaceGlassBorder
+        radius: root.unit * 37
+        border.color: root.theme.workspaceGlassBorder
         gradient: Gradient {
-            GradientStop { position: 0; color: root.palette.workspaceGlassTop }
-            GradientStop { position: 0.52; color: root.palette.workspaceGlassMiddle }
-            GradientStop { position: 1; color: root.palette.workspaceGlassBottom }
+            GradientStop { position: 0; color: root.theme.workspaceRailTop }
+            GradientStop { position: 0.52; color: root.theme.workspaceRailMiddle }
+            GradientStop { position: 1; color: root.theme.workspaceRailBottom }
         }
+    }
+
+    Image {
+        anchors.fill: parent
+        anchors.margins: root.unit * 11
+        source: root.theme.workspaceGrain
+        fillMode: Image.Tile
+        opacity: 0.065
     }
 
     Column {
-        id: cards
-        anchors.fill: parent
-        anchors.margins: root.gap
-        spacing: root.gap
+        x: root.inset
+        y: root.unit * 22
+        spacing: 11 * root.unit
 
-        DataText { text: "稼働状況"; height: cards.height * 0.032 }
-
-        Card {
-            heading: "処理装置"
-            value: root.metrics.cpu < 0 ? "測定中" : Math.round(root.metrics.cpu * 100) + "%"
-            fraction: root.metrics.cpu
-            height: cards.height * 0.154
+        Label {
+            x: 8 * root.unit
+            text: "稼働状況"
+            height: 32 * root.unit
+            font.pixelSize: Math.round(18 * root.unit)
+            color: root.theme.lightCanvas
         }
 
         Card {
-            heading: "記憶・保存"
-            value: (root.metrics.availableGiB < 0 ? "測定中" : root.metrics.availableGiB.toFixed(1) + " GiB 空き") +
-                (root.metrics.fileSystem ? "\n" + root.metrics.fileSystem + " " + Math.round(root.metrics.diskUsed * 100) + "%" : "")
-            fraction: root.metrics.diskUsed
-            height: cards.height * 0.144
+            height: 210 * root.unit
+            Heading { text: "処理装置" }
+
+            Canvas {
+                id: dial
+                x: root.inset
+                y: 63 * root.unit
+                width: 99 * root.unit
+                height: width
+                readonly property int load: Math.round(root.metrics.cpu * 100)
+                onLoadChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d")
+                    ctx.reset()
+                    const mid = width / 2
+                    ctx.lineWidth = width * 0.11
+                    ctx.strokeStyle = root.track
+                    ctx.beginPath()
+                    ctx.arc(mid, mid, mid * 0.88, 0, 2 * Math.PI)
+                    ctx.stroke()
+                    if (load <= 0) return
+                    ctx.strokeStyle = Qt.lighter(root.theme.accentInfo, 1.13)
+                    ctx.beginPath()
+                    ctx.arc(mid, mid, mid * 0.88, -Math.PI / 2, Math.PI * (load / 50 - 0.5))
+                    ctx.stroke()
+                }
+                Label {
+                    anchors.centerIn: parent
+                    font.pixelSize: Math.round(18 * root.unit)
+                    color: root.theme.lightCanvas
+                    text: root.percent(root.metrics.cpu)
+                }
+            }
+            Column {
+                x: dial.x + dial.width + root.unit * 16
+                anchors.verticalCenter: dial.verticalCenter
+                width: parent.width - x - root.inset
+                spacing: 9 * root.unit
+                Label {
+                    width: parent.width
+                    text: root.metrics.cpuModel || "CPU"
+                    height: Math.min(implicitHeight, 78 * root.unit)
+                    wrapMode: Text.Wrap
+                    fontSizeMode: Text.Fit
+                    minimumPixelSize: Math.round(18 * root.unit)
+                }
+                Label { text: "全核負荷" }
+            }
         }
 
         Card {
-            heading: "描画"
-            value: root.metrics.gpu || "描画装置"
-            height: cards.height * 0.123
+            height: 189 * root.unit
+            Heading { text: "記憶・保存" }
+            MeterReading {
+                y: 63 * root.unit
+                label: "空き容量"
+                value: root.metrics.availableGiB < 0 ? "—" : root.metrics.availableGiB.toFixed(1) + " GiB"
+                fraction: root.metrics.memoryRatio
+            }
+            MeterReading {
+                y: 124 * root.unit
+                label: root.metrics.fileSystem === "btrfs" ? "Btrfs" : root.metrics.fileSystem || "保存領域"
+                value: root.metrics.diskUsed < 0 ? "—" : "使用" + root.percent(root.metrics.diskUsed)
+                fraction: root.metrics.diskUsed
+            }
         }
 
-        Card { heading: "通信"; value: root.metrics.networkType; height: cards.height * 0.106 }
+        Card {
+            height: 173 * root.unit
+            Heading { text: root.metrics.gpuPath ? "描画 · 実測値" : "描画" }
+            MeterReading {
+                y: 63 * root.unit
+                label: root.metrics.gpu || "描画装置"
+                value: root.metrics.gpuReading
+                meterVisible: root.metrics.gpuRatio >= 0
+                fraction: root.metrics.gpuRatio
+            }
+        }
 
         Card {
-            heading: "電源"
-            value: root.metrics.battery < 0 ? "電源接続" : Math.round(root.metrics.battery * 100) + "%"
-            fraction: root.metrics.battery
-            height: cards.height * 0.091
+            height: 162 * root.unit
+            Heading { text: "通信" }
+            Reading {
+                y: 63 * root.unit
+                label: root.metrics.networkType === "無線" ? "無線" : root.metrics.interfaceName || "回線"
+                value: root.metrics.interfaceName ? "接続済" : root.metrics.networkType || "—"
+            }
+            Reading {
+                y: 108 * root.unit
+                label: "受信 " + root.speed(root.metrics.rxKiBps)
+                value: "送信 " + root.speed(root.metrics.txKiBps)
+            }
+        }
+
+        Card {
+            height: 128 * root.unit
+            Heading { text: "電源" }
+            MeterReading {
+                y: 63 * root.unit
+                label: root.metrics.powerSource || "電源状態"
+                value: root.percent(root.metrics.battery)
+                fraction: root.metrics.battery
+            }
         }
     }
 
-    Loader {
-        anchors.left: parent.left
-        anchors.right: parent.right
+    Card {
+        anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.margins: root.gap
-        height: width * 4 / 9
-        sourceComponent: root.gauges
+        anchors.bottomMargin: root.inset
+        height: 357 * root.unit
+        Loader {
+            anchors.fill: parent
+            anchors.leftMargin: root.inset
+            anchors.rightMargin: root.inset
+            anchors.topMargin: root.unit * 14
+            anchors.bottomMargin: root.unit * 14
+            sourceComponent: root.gauges
+        }
     }
 }

@@ -10,15 +10,19 @@ Scope {
     required property ShellScreen screen
     required property real viewportScale
     required property var adapter
+    required property Notifications banners
     property var soundCue: null
     property bool reducedMotion: false
     property real ttlLeft: 0
     property real beckon: 0
-    property real shown: ready && active ? 1 : 0
+    property real shown: active ? 1 : 0
     property string title: ""
     property string detail: ""
     property var actionCommand: []
-    property bool active: false
+    readonly property var bannerAction: !ttlCountdown.running && banners.wanted
+        && !banners.open && banners.latest?.tracked
+        ? Array.from(banners.latest.actions).find(action => action.identifier === "default") : null
+    readonly property bool active: ready && screen !== null && (ttlCountdown.running || !!bannerAction)
 
     Behavior on shown {
         NumberAnimation {
@@ -33,7 +37,7 @@ Scope {
         property: "ttlLeft"
         from: 1
         to: 0
-        duration: expireTimer.interval
+        duration: 12000
     }
 
     SequentialAnimation {
@@ -44,41 +48,27 @@ Scope {
         NumberAnimation { target: root; property: "beckon"; to: 0; duration: 1400; easing.type: Easing.InOutSine }
     }
 
-    Timer {
-        id: expireTimer
-        interval: 12000
-        running: false
-        onTriggered: root.dismiss()
-    }
-
-    function push(label, detailText, commandArgv, ttlMs) {
-        title = label ? String(label) : "Situation Command"
-        detail = detailText ? String(detailText) : ""
-        actionCommand = Array.isArray(commandArgv) ? commandArgv : []
-        active = true
-        expireTimer.interval = ttlMs > 0 ? ttlMs : 12000
-        expireTimer.restart()
+    function push(label, detailText, commandArgv) {
+        banners.clearBanner()
+        title = label || "状況指令"
+        detail = detailText
+        actionCommand = commandArgv
         ttlCountdown.restart()
-        if (soundCue) {
-            soundCue.play("dialog-information")
-        }
+        soundCue?.play("dialog-information")
     }
 
     function trigger() {
         if (!active) return
-        if (adapter && actionCommand.length > 0) {
-            adapter.spawnCommand(actionCommand)
-        }
-        if (soundCue) {
-            soundCue.play("button-pressed")
-        }
-        active = false
-        expireTimer.stop()
+        const action = bannerAction
+        dismiss()
+        if (action) action.invoke()
+        else if (actionCommand.length) adapter.spawnCommand(actionCommand)
+        soundCue?.play("button-pressed")
     }
 
     function dismiss() {
-        active = false
-        expireTimer.stop()
+        if (bannerAction) banners.clearBanner()
+        ttlCountdown.stop()
     }
 
     PanelWindow {
@@ -119,7 +109,7 @@ Scope {
                     anchors.bottom: parent.bottom
                     anchors.margins: 2 * root.viewportScale
                     height: 2 * root.viewportScale
-                    width: (parent.width - 4) * root.ttlLeft
+                    width: (parent.width - 4) * (root.bannerAction ? root.banners.ttlLeft : root.ttlLeft)
                     color: root.palette.accentGold
                 }
 
@@ -150,7 +140,7 @@ Scope {
                         spacing: 2 * root.viewportScale
                         Text {
                             width: parent.width
-                            text: root.title
+                            text: root.bannerAction ? root.banners.latest?.summary.slice(0, 128) || "通知" : root.title
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: root.palette.textHighlight
@@ -160,7 +150,7 @@ Scope {
                         }
                         Text {
                             width: parent.width
-                            text: root.detail || "Mod+R 決定 · Shift+Mod+R 閉じる"
+                            text: (!root.bannerAction && root.detail) || "Super+R 決定 · Shift+Super+R 閉じる"
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: root.palette.accentInfo

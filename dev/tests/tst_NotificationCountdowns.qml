@@ -1,0 +1,161 @@
+import QtQuick
+import QtTest
+
+Item {
+    id: fixture
+    width: 2560
+    height: 1440
+    property bool unlocked: true
+    property var invoked: []
+    property var spawned: []
+    readonly property var colors: ({
+        surface0: "black", surface1: "black", accentGold: "white",
+        gaugeHpEmerald: "white", textHighlight: "white", accentInfo: "white",
+        textPrimary: "white", textMuted: "white", fontUi: Qt.fontFamilies()[0],
+        radius: 0, borderWidth: 0
+    })
+    readonly property var server: Array.from(banners.objects).find(object => object.publish)
+
+    ShellScreen { id: output }
+
+    QtObject {
+        id: adapter
+        function spawnCommand(argv) {
+            fixture.spawned.push(argv.join(" "))
+        }
+    }
+
+    Notifications {
+        id: banners
+        palette: fixture.colors
+        ready: fixture.unlocked
+        screen: output
+        viewportScale: 1
+        reducedMotion: true
+        menuOpen: false
+    }
+
+    SituationCommand {
+        id: prompt
+        palette: fixture.colors
+        ready: banners.ready && !banners.menuOpen && !banners.open && !banners.dnd
+        screen: output
+        viewportScale: 1
+        reducedMotion: true
+        adapter: adapter
+        banners: banners
+    }
+
+    Notification { id: earlier; summary: "Earlier" }
+    Notification { id: latest; summary: "Latest" }
+
+    TestCase {
+        name: "NotificationCountdowns"
+        when: windowShown
+
+        function action(message, identifier) {
+            return {
+                identifier: identifier,
+                invoke: () => fixture.invoked.push(message.summary + " " + identifier)
+            }
+        }
+
+        function verifyCountdown(scope, durationMs) {
+            const countdown = Array.from(scope.objects).find(object =>
+                object.target === scope && object.property === "ttlLeft" && object.running)
+            verify(countdown, "An active animation should drive ttlLeft")
+            compare(countdown.duration, durationMs)
+        }
+
+        function init() {
+            failOnWarning(/\.qml:\d+:/)
+            fixture.invoked = []
+            fixture.spawned = []
+            for (const notification of [earlier, latest]) {
+                notification.tracked = false
+                notification.actions = [action(notification, "other"), action(notification, "default")]
+            }
+        }
+
+        function cleanup() {
+            prompt.dismiss()
+            banners.clearBanner()
+            banners.open = false
+            banners.dnd = false
+            banners.menuOpen = false
+            fixture.unlocked = true
+            fixture.server.trackedNotifications.clear()
+        }
+
+        function test_banner_restarts_and_expires_without_discarding_history() {
+            fixture.server.publish(earlier)
+            verify(prompt.active, "The first default action should be available")
+            verifyCountdown(banners, 5000)
+            tryVerify(() => banners.ttlLeft > 0 && banners.ttlLeft < 0.6)
+            const previous = banners.ttlLeft
+
+            fixture.server.publish(latest)
+            tryVerify(() => banners.ttlLeft > previous, 1000, "The replacement must start a fresh countdown")
+            compare(banners.current, latest)
+            verify(prompt.active, "The replacement's default action should be available")
+            tryVerify(() => banners.ttlLeft > 0 && banners.ttlLeft < 0.15, 7000)
+            verify(prompt.active, "The replacement must stay actionable through its own countdown")
+            tryCompare(banners, "ttlLeft", 0)
+
+            prompt.trigger()
+            compare(fixture.invoked, [], "An expired banner must not invoke its action")
+            verify(!banners.wanted && !prompt.active, "The banner and action should both disappear at expiry")
+
+            banners.open = true
+            verify(banners.wanted, "Expiry should not disable opening the inbox")
+            compare(banners.inbox, [latest, earlier], "The inbox should retain both messages, newest first")
+            banners.move(1)
+            compare(banners.current, earlier)
+            prompt.trigger()
+            compare(fixture.invoked, [], "Viewing the inbox must not invoke an expired banner")
+        }
+
+        function test_explicit_command_expires_without_spawning() {
+            prompt.push("Expiring", "", ["fixture", "expired"])
+            verify(prompt.active, "The explicit command should be available before expiry")
+            verifyCountdown(prompt, 12000)
+            tryVerify(() => prompt.ttlLeft > 0 && prompt.ttlLeft < 1)
+            tryCompare(prompt, "ttlLeft", 0, 15000)
+
+            prompt.trigger()
+            compare(fixture.spawned, [], "An expired explicit command must not spawn")
+            verify(!prompt.active, "The explicit prompt should disappear at expiry")
+        }
+
+        function test_explicit_command_takes_priority() {
+            prompt.push("Priority", "", ["fixture", "priority"])
+            fixture.server.publish(latest)
+            prompt.trigger()
+            compare(fixture.spawned, ["fixture priority"])
+            compare(fixture.invoked, [])
+
+            prompt.trigger()
+            prompt.trigger()
+            compare(fixture.spawned, ["fixture priority"])
+            compare(fixture.invoked, ["Latest default"], "Only the default action should run, once")
+        }
+
+        function test_lock_menu_and_dnd_cancel_banner_actions() {
+            for (const suppress of [
+                value => { fixture.unlocked = !value },
+                value => { banners.menuOpen = value },
+                value => { banners.dnd = value }
+            ]) {
+                fixture.server.publish(latest)
+                verify(prompt.active)
+                suppress(true)
+                prompt.trigger()
+                suppress(false)
+                prompt.trigger()
+                compare(fixture.invoked, [], "Suppression must clear the old action even after it ends")
+                verify(!banners.wanted && !prompt.active)
+                fixture.server.trackedNotifications.clear()
+            }
+        }
+    }
+}

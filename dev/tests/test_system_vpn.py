@@ -31,7 +31,10 @@ tailscale() {{
 systemctl() {{
   case "$1" in
     show) printf '%s\n' {load}; return 0 ;;
-    list-units) printf '%s\n' {listed_units}; return {listing} ;;
+    list-units)
+      [[ " $* " == *" --legend=no "* && " $* " == *" --plain "* ]] || return 64
+      printf '%s\n' {listed_units}
+      return {listing} ;;
   esac
   printf '%s\n' "$*"
   case "$*" in

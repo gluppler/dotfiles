@@ -1,5 +1,9 @@
+import json
 import re
+import shlex
 import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -13,7 +17,6 @@ ADAPTER_PROPERTIES = (
     "workspaces",
     "focusedWindowTitle",
     "windows",
-    "driveGauge",
     "commandMenuOpen",
     "lockOnTargetId",
 )
@@ -30,17 +33,117 @@ ADAPTER_METHODS = (
 
 
 class CompositorNiriTests(unittest.TestCase):
+    def test_sharing_requires_an_explicit_choice_in_the_keyboard_picker(self):
+        config = (ROOT / "config/niri/default.nix").read_text()
+        portal = config.split('"xdg-desktop-portal-wlr/config".text = ', 1)
+        self.assertEqual(len(portal), 2, "the default monitor picker only accepts pointer input")
+        section = portal[1].split("'';")[0]
+        self.assertIn("[screencast]", section)
+        self.assertIn("chooser_type=dmenu", section)
+        self.assertIn("chooser_cmd=${lib.getExe pkgs.fuzzel} --dmenu --config=", section)
+        self.assertNotIn("output_name=", section)
+        picker = config.split('"xdg-desktop-portal-wlr/picker.ini".text = ', 1)[1].split("'';")[0]
+        for setting in ("auto-select=no", "keyboard-focus=exclusive", "layer=overlay",
+                        "namespace=workstation-share", "icons-enabled=no"):
+            self.assertIn(setting, picker.split())
+        self.assertNotIn("auto-select=yes", picker)
+
+    def test_activation_seeds_the_optional_layout_without_overwriting_it(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        self.assertIn('home.activation.niriLayout = lib.hm.dag.entryAfter [ "linkGeneration" ]', config)
+        self.assertIn('outputLayout = config.xdg.configHome + "/niri/outputs.kdl";', config)
+        line = next(line.strip() for line in config.splitlines() if "run ${pkgs.coreutils}/bin/cp" in line)
+        self.assertTrue(line.endswith(" /dev/null ${lib.escapeShellArg outputLayout}"))
+        if sys.platform != "linux":
+            self.skipTest("needs the GNU cp from the installed desktop")
+        options = shlex.split(line.split(" /dev/null ", 1)[0])[2:]
+        with tempfile.TemporaryDirectory() as folder:
+            layout = Path(folder) / "external monitor.kdl"
+            command = ["cp", *options, "/dev/null", str(layout)]
+            subprocess.run(command, check=True)
+            self.assertEqual(layout.read_bytes(), b"")
+            custom = 'output "DP-1" { scale 1.25; }\n'
+            layout.write_text(custom)
+            subprocess.run(command, check=True)
+            self.assertEqual(layout.read_text(), custom)
+            link = Path(folder) / "outputs.kdl"
+            link.symlink_to(layout)
+            subprocess.run([*command[:-1], str(link)], check=True)
+            self.assertTrue(link.is_symlink())
+            self.assertEqual(layout.read_text(), custom)
+
+    def test_touchpad_allows_taps_with_and_without_an_external_mouse(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        devices = config.split("    input {", 1)[1].split("\n    }", 1)[0]
+        touchpad = re.search(r"\btouchpad\s*\{([^}]*)\}", devices)
+        options = re.findall(r"[a-z-]+", touchpad[1]) if touchpad else []
+        self.assertIn("tap", options)
+        self.assertNotIn("off", options)
+        self.assertNotIn("disabled-on-external-mouse", options)
+
+    def test_keyboard_crop_resize_and_media_keys(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text()
+        for modifier, action in [("", "set-column-width"), ("Shift+", "set-window-height")]:
+            for key, step in (("Minus", "-10%"), ("Equal", "+10%")):
+                self.assertIn(f'Mod+Ctrl+{modifier}{key} repeat=false {{ {action} "{step}"; }}', config)
+        for function, keys in [
+            ("toggle", ("XF86AudioPlay", "Mod+Alt+P")),
+            ("previous", ("XF86AudioPrev", "Mod+Alt+bracketleft")),
+            ("next", ("XF86AudioNext", "Mod+Alt+bracketright")),
+        ]:
+            for key in keys:
+                self.assertIn(f'{key} repeat=false {{ spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "{function}"; }}', config)
+
+    def test_local_lock_and_keyboard_control_remain_reachable(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        bindings = config.split("    binds {\n", 1)[1].split("\n    }", 1)[0]
+        lock = [line.strip() for line in bindings.splitlines() if "allow-inhibiting=false" in line]
+        self.assertEqual(lock, ['Mod+Alt+L allow-inhibiting=false repeat=false { spawn-sh "${lockSession}"; }'])
+        self.assertIn("Mod+Shift+Escape repeat=false { toggle-keyboard-shortcuts-inhibit; }", bindings)
+        menu = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        self.assertIn('["Mod+Shift+Esc", "キー入力先を切替"]', menu)
+
+    def test_one_press_actions_do_not_repeat(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        block = config.split("    binds {\n", 1)[1].split("\n    }", 1)[0]
+        for line in filter(str.strip, block.splitlines()):
+            binding, action = line.split(" { ", 1)
+            name = action.split(";", 1)[0].split()[0]
+            if name in {"spawn", "spawn-sh"}:
+                repeat = '"set-volume"' in action or '"--class=backlight"' in action
+            else:
+                repeat = name.startswith(("focus-", "move-"))
+            with self.subTest(chord=binding.split()[0]):
+                self.assertEqual("repeat=false" in binding.split(), not repeat)
+
+    def test_configured_key_chords_are_unique_regardless_of_modifier_order(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        self.assertIn('mod-key-nested "Super"', config)
+        block = config.split("    binds {\n", 1)[1].split("\n    }", 1)[0]
+        chords = []
+        for line in block.splitlines():
+            if not line.strip():
+                continue
+            chord = line.split()[0]
+            pieces = chord.casefold().split("+")
+            chords.append((tuple(sorted(pieces[:-1])), pieces[-1]))
+        self.assertEqual(len(chords), len(set(chords)), "Niri key chords must be unique")
+
     def test_window_identity_and_queued_action_follow_live_snapshots(self) -> None:
         source = ROOT / "config/niri/Adapter.qml"
         result = subprocess.run(
             ["node", "-e", r"""
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
-const source = require("node:fs").readFileSync(0, "utf8");
+const [source, model] = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
 const state = {
     windows: [], workspaces: [], lockOnTargetId: "", _focusedWindowId: "",
+    commandMenuOpen: false, _commandMenuWindowId: "",
     _actionQueue: [], _actionPending: false, _stream: {connected: true},
-    _commands: {connected: true, write(request) { this.request = request; }, flush() {}},
+    _commands: {connected: true, requests: [], write(request) {
+        this.request = request;
+        this.requests.push(request);
+    }, flush() {}},
     _reconnectTimer: {restart() {}}, _windowsReady: false, _workspacesReady: false,
 };
 state.root = state;
@@ -48,18 +151,25 @@ Object.defineProperty(state, "lockOnTarget", {
     get: () => state.windows.find(window => window.id === state.lockOnTargetId),
 });
 const context = vm.createContext(state);
-for (const name of ["_parseEvent", "_hasWindow", "_activateWorkspace", "activeWorkspaceOn",
-                    "workspaceOn", "_dropCommands", "_disconnect", "_drainQueue", "_exec",
-                    "focusWindow", "focusWorkspace", "focusWorkspaceOn", "spawnCommand",
-                    "toggleTarget", "cycleTarget", "focusTarget"]) {
-    const start = source.indexOf("    function " + name + "(");
-    const end = source.indexOf("\n    }", start) + 6;
-    assert.ok(start >= 0 && end > start, name);
-    vm.runInContext(source.slice(start, end), context);
+function loadFunctions(qml, target, names) {
+    for (const name of names) {
+        const start = qml.indexOf("    function " + name + "(");
+        const end = qml.indexOf("\n    }", start) + 6;
+        assert.ok(start >= 0 && end > start, name);
+        vm.runInContext(qml.slice(start, end), target);
+    }
 }
-const start = source.indexOf("function(line) {");
-const end = source.indexOf("\n        }\n    }", start);
-const onRead = vm.runInContext("(" + source.slice(start, end).trimEnd() + ")", context);
+loadFunctions(source, context, ["_parseEvent", "_hasWindow", "_activateWorkspace", "activeWorkspaceOn",
+    "workspaceOn", "_settleAction", "_dropCommands", "_disconnect", "_drainQueue", "_exec",
+    "focusWindow", "focusWorkspace", "_focusWorkspaceId", "focusWorkspaceOn", "focusWorkspaceNamed", "spawnCommand", "gatherTargets",
+    "toggleCommandMenu", "toggleTarget", "cycleTarget", "focusTarget"]);
+function parser(anchor) {
+    const start = source.indexOf("function(line) {", source.indexOf(anchor));
+    const end = source.indexOf("\n        }\n    }", start);
+    return vm.runInContext("(" + source.slice(start, end).trimEnd() + ")", context);
+}
+const onRead = parser("property var _stream:");
+const commandReply = parser("property var _commands:");
 const ids = ["9007199254740992", "9007199254740993", "18446744073709551615"];
 const title = 'metadata "id":123, and a backslash \\';
 const windows = ids.map((id, index) =>
@@ -96,6 +206,16 @@ assert.equal(state.cycleTarget(1), false);
 assert.equal(state.focusTarget(), false);
 assert.equal(state.lockOnTargetId, "", "no focused window means no lock or cycle");
 state._dropCommands();
+onRead('{"WindowFocusChanged":{"id":' + ids[1] + '}}');
+state.toggleCommandMenu();
+onRead('{"WindowFocusChanged":{"id":null}}');
+assert.equal(state.cycleTarget(1), true, "the active menu can advance from the window that opened it");
+assert.equal(state.lockOnTargetId, ids[2]);
+assert.equal(state._commands.request, '{"Action":{"FocusWindow":{"id":' + ids[2] + '}}}\n');
+state.toggleCommandMenu();
+state.toggleTarget();
+assert.equal(state.cycleTarget(1), false, "the menu origin is discarded after closing");
+state._dropCommands();
 assert.equal(state.activeWorkspaceOn("DP-1"), 2);
 assert.equal(state.activeWorkspaceOn("eDP-1"), 0);
 onRead('{"WorkspaceActivated":{"id":35,"focused":false}}');
@@ -107,6 +227,19 @@ assert.equal(state.activeWorkspaceOn("eDP-1"), 7);
 state.focusWorkspaceOn("eDP-1", 7);
 assert.deepEqual(JSON.parse(state._commands.request), {Action: {FocusWorkspace: {reference: {Id: 35}}}});
 assert.equal(state.focusWorkspaceOn("DP-1", 7), false);
+assert.equal(state._actionQueue.length, 0);
+state.workspaces = [{id: "18446744073709551614", name: "focus", idx: 1, output: "eDP-1"}];
+assert.equal(state.focusWorkspaceNamed("focus"), true);
+state.workspaces = [{id: "18446744073709551614", name: "focus", idx: 2, output: "DP-1"}];
+state._actionPending = null;
+state._drainQueue();
+assert.equal(state._commands.request, '{"Action":{"FocusWorkspace":{"reference":{"Id":18446744073709551614}}}}\n');
+assert.equal(state.focusWorkspaceNamed("focus"), true);
+state.workspaces = [{id: "35", name: "focus", idx: 2, output: "DP-1"}];
+const priorRequest = state._commands.request;
+state._actionPending = null;
+state._drainQueue();
+assert.equal(state._commands.request, priorRequest, "a new workspace with the same name is not the selected workspace");
 assert.equal(state._actionQueue.length, 0);
 onRead('{"WindowFocusChanged":{"id":' + ids[1] + '}}');
 state.toggleTarget();
@@ -140,7 +273,7 @@ assert.equal(state.windows.length, 0);
 assert.equal(state.activeWorkspaceOn("eDP-1"), 0);
 assert.equal(state._actionQueue.length, 0);
 assert.equal(state._commands.connected, false);
-assert.equal(state._actionPending, false);
+assert.equal(state._actionPending, null);
 state._stream.connected = true;
 onRead('{"WindowsChanged":{"windows":[' + windows[1] + ']}}');
 onRead('{"WorkspacesChanged":{"workspaces":[]}}');
@@ -151,8 +284,142 @@ state._stream.connected = false;
 state._disconnect();
 assert.equal(state.spawnCommand(["foot"]), false);
 assert.equal(state._actionQueue.length, 0);
+
+Object.defineProperties(state, {
+    focusedWorkspace: {get: () => state.workspaces.find(workspace => workspace.is_focused)},
+    gatherReady: {get: () => state._stream.connected && state._windowsReady && state._workspacesReady
+        && /^\d+$/.test(state.focusedWorkspace?.id ?? "")},
+});
+const picker = {
+    adapter: state, open: true, selectedIds: [], phase: "selecting",
+    destination: null, feedback: "", _attempt: 0,
+};
+picker.root = picker;
+Object.defineProperties(picker, {
+    ready: {get: () => state.gatherReady},
+    windows: {get: () => state.windows},
+});
+loadFunctions(model, vm.createContext(picker), ["availabilityChanged", "reset", "dismiss", "reconcile", "mark", "advance"]);
+function event(line) {
+    const {ready, windows} = picker;
+    onRead(line);
+    if (picker.ready !== ready) picker.availabilityChanged();
+    if (picker.windows !== windows) picker.reconcile();
+}
+const destination = "18446744073709551614";
+const remote = "9223372036854775810";
+const snapshot = '{"WorkspacesChanged":{"workspaces":[{"id":' + destination
+    + ',"idx":1,"name":"Code","output":"eDP-1","is_active":true,"is_focused":true},{"id":' + remote
+    + ',"idx":2,"name":"Web","output":"eDP-1","is_active":false,"is_focused":false}]}}';
+function windowsSnapshot() {
+    const rows = ids.map((id, index) => '{"id":' + id + ',"title":"Window ' + index
+        + '","app_id":"foot","workspace_id":' + remote + ',"is_focused":false,"is_floating":false}');
+    event('{"WindowsChanged":{"windows":[' + rows.join(",") + ']}}');
+}
+const requests = state._commands.requests;
+const action = id => '{"Action":{"MoveWindowToWorkspace":{"window_id":' + id
+    + ',"reference":{"Id":' + destination + '},"focus":false}}}\n';
+requests.length = 0;
+picker.availabilityChanged();
+assert.equal(picker.feedback, "unavailable");
+state._stream.connected = true;
+state._commands.connected = true;
+windowsSnapshot();
+picker.mark(ids[0]);
+assert.equal(picker.selectedIds.length, 0, "wait for both initial snapshots");
+event(snapshot);
+assert.equal(picker.feedback, "");
+picker.mark(ids[0]);
+picker.mark(ids[0]);
+assert.equal(picker.selectedIds.length, 0, "Space toggles a mark");
+picker.mark(ids[0]);
+picker.advance();
+assert.equal(picker.feedback, "minimum");
+assert.equal(requests.length, 0);
+picker.mark(ids[1]);
+picker.advance();
+assert.equal(picker.phase, "confirming");
+assert.equal(picker.destination.id, destination);
+assert.equal(requests.length, 0, "first Enter never dispatches");
+picker.dismiss();
+assert.equal(picker.open, false);
+assert.equal(picker.selectedIds.length, 0, "Esc forgets the confirmed choices");
+assert.equal(requests.length, 0);
+picker.open = true;
+picker.mark(ids[0]);
+picker.mark(ids[1]);
+picker.advance();
+event('{"WindowClosed":{"id":' + ids[1] + '}}');
+assert.equal(picker.feedback, "lost");
+assert.equal(picker.phase, "selecting");
+assert.deepEqual(Array.from(picker.selectedIds), [ids[0]]);
+picker.mark(ids[1]);
+assert.deepEqual(Array.from(picker.selectedIds), [ids[0]], "cannot mark a disappeared window");
+picker.advance();
+assert.equal(requests.length, 0);
+windowsSnapshot();
+picker.mark(ids[1]);
+picker.advance();
+event('{"WorkspaceActivated":{"id":' + remote + ',"focused":true}}');
+picker.advance();
+assert.equal(picker.feedback, "workspace");
+assert.equal(requests.length, 0, "destination must be reconfirmed after switching workspaces");
+event(snapshot);
+picker.advance();
+picker.advance();
+assert.deepEqual(requests, [action(ids[0])], "send one move and wait for its acknowledgement");
+commandReply('{"Ok":"Handled"}');
+assert.deepEqual(requests, [action(ids[0]), action(ids[1])], "keep exact high IDs and avoid taking focus");
+commandReply('{"Ok":"Handled"}');
+assert.equal(picker.open, false);
+assert.equal(picker.selectedIds.length, 0);
+
+requests.length = 0;
+picker.open = true;
+picker.mark(ids[0]);
+picker.mark(ids[1]);
+picker.advance();
+picker.advance();
+event('{"WindowClosed":{"id":' + ids[1] + '}}');
+commandReply('{"Ok":"Handled"}');
+assert.deepEqual(requests, [action(ids[0])], "a close during execution removes the queued target");
+assert.equal(picker.feedback, "lost");
+assert.equal(picker.phase, "selecting");
+windowsSnapshot();
+picker.mark(ids[1]);
+picker.advance();
+picker.advance();
+commandReply('{"Err":"test compositor rejection"}');
+assert.equal(picker.feedback, "failed");
+assert.equal(picker.phase, "selecting");
+assert.deepEqual(requests, [action(ids[0]), action(ids[0])], "an IPC error stops the remaining actions");
+
+requests.length = 0;
+state.spawnCommand(["foot"]);
+picker.advance();
+picker.advance();
+picker.dismiss();
+picker.open = true;
+commandReply('{"Ok":"Handled"}');
+assert.equal(requests.length, 1, "cancel while waiting for a previous command, even after reopening");
+picker.mark(ids[0]);
+picker.mark(ids[1]);
+picker.advance();
+picker.advance();
+state._stream.connected = false;
+picker.availabilityChanged();
+state._disconnect();
+assert.equal(picker.feedback, "unavailable");
+assert.equal(picker.selectedIds.length, 0);
+state._commands.connected = true;
+state._stream.connected = true;
+event(snapshot);
+windowsSnapshot();
+assert.equal(picker.phase, "selecting");
+assert.equal(picker.selectedIds.length, 0, "new snapshots cannot revive stale selections");
+assert.deepEqual(requests.slice(1), [action(ids[0])], "disconnect stops the rest of the batch");
 """],
-            input=source.read_text("utf-8"),
+            input=json.dumps([source.read_text("utf-8"), (ROOT / "config/quickshell/TargetModel.qml").read_text("utf-8")]),
             text=True,
             capture_output=True,
         )
@@ -189,7 +456,7 @@ assert.equal(state._actionQueue.length, 0);
         niri_src = (ROOT / "config/niri/default.nix").read_text("utf-8")
         for token in (
             "lxqt-policykit",
-            'include optional=true ${builtins.toJSON (config.xdg.configHome + "/niri/outputs.kdl")}',
+            "include optional=true ${builtins.toJSON outputLayout}",
             "QT_QPA_PLATFORMTHEME=generic",
             'spawn-at-startup "env" "QT_QPA_PLATFORMTHEME=generic" "quickshell"',
             "Mod+R",

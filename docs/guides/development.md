@@ -7,13 +7,38 @@ services stay independent of these shells.
 
 | Shell | Tools and use |
 | --- | --- |
-| `native` | Clang, LLVM, LLD, CMake, Make, Ninja, and GDB for C, C++, and x86, ARM, or MIPS assembly. Select a target with the toolchain's target flags. Bring the target's runtime or sysroot when linking against it. |
+| `native` | Clang, clangd, LLVM, LLD, CMake, Make, Ninja, and GDB for C, C++, and x86, ARM, or MIPS assembly. Select a target with the toolchain's target flags. Bring the target's runtime or sysroot when linking against it. |
+| `nix` | nixd for work on flakes and Nix modules. |
 | `kernel` | GCC, binutils, and the build dependencies for a separately supplied Linux source tree. |
 | `wasm` | Clang, LLD, and WABT for WebAssembly object files, disassembly, and interpreter tests. |
-| `rust`, `go`, `python` | Language-specific environments. Use the one your project needs. |
+| `rust`, `go`, `python` | Rust with rust-analyzer, Go with gopls, or Python with Pyright. |
 | `electronics` | OpenOCD and Sigrok's CLI for attached debug adapters and instruments. |
 | `virtualization` | QEMU tools for development on x86-64 Linux. |
 | `network` | iproute2, ethtool, and tcpdump for diagnostics and authorized traffic inspection. |
 
 Exit the shell to return to the ordinary desktop environment. Nix can reuse
 cached toolchain packages the next time you open that shell.
+
+## Neovim in a project
+
+Open the project directory and start Neovim inside its development shell.
+For a Go project with a `go.mod`, run the following command with the path
+to your dotfiles checkout.
+
+```sh
+nix develop /path/to/dotfiles#go --command nvim main.go
+```
+
+The [Neovim configuration](../../config/neovim/default.nix) looks for
+the server on the shell's path and a matching project file. Use
+`:checkhealth vim.lsp` to inspect the attached client. Press `gd` to follow
+a definition, `Ctrl+o` to return, or `Space d` to read a diagnostic.
+[Neovim's LSP manual](https://neovim.io/doc/user/lsp.html) covers the
+other mappings.
+
+For automatic shell entry, use [nix-direnv](https://github.com/nix-community/nix-direnv)
+with `use flake` in the project's `.envrc`. Review that file and the
+project flake before running `direnv allow` in the project. The first
+activation may download tools. The desktop already includes the
+[mini.base16 palette](https://nvim-mini.org/mini.nvim/doc/mini-base16.html)
+and parsers for shell, C, C++, Go, Nix, Python and Rust.

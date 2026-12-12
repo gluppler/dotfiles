@@ -9,7 +9,7 @@ let
     ovpn_unit="openvpn-${cfg.openvpn.profileName}.service"
 
     list_active_vpns() {
-      systemctl list-units --type=service --state=active,activating --no-legend --plain 'wg-quick-*.service' 'openvpn-*.service' 'tailscaled.service' | awk '{print $1}'
+      systemctl list-units --type=service --state=active,activating --legend=no --plain 'wg-quick-*.service' 'openvpn-*.service' 'tailscaled.service' | awk '{print $1}'
     }
 
     switch_vpn() (

@@ -84,24 +84,26 @@
     {
       "id": "flake-entrypoint",
       "responsibility": "Wire nixpkgs, Home Manager, and Quickshell into the x86-64 workstation.",
-      "interface": "Workstation targets nixosConfigurations.{niri,nixos}. templates.workstation calls lib.mkWorkstation for a separate machine. Stock desktop output sizes at checks.x86_64-linux.desktop-config-size. Developer Niri at packages.x86_64-linux.niri-projection.",
+      "interface": "Workstation targets nixosConfigurations.{niri,nixos}. templates.workstation calls lib.mkWorkstation for a separate machine. Stock generated output sizes at checks.x86_64-linux.desktop-config-size and system-artifact-size. Workspace projection comparison package at packages.x86_64-linux.niri-projection.",
       "tests": [
         "dev/tests/test_prototype_modules.py",
-        "dev/tests/test_desktop_config_size.py"
+        "dev/tests/test_desktop_config_size.py",
+        "dev/tests/test_system_artifact_size.py"
       ],
       "source": [
         "flake.nix",
         "templates/workstation/flake.nix",
         "dev/nixos-checks.nix",
         "dev/shells.nix",
-        "dev/desktop-config-size.sh"
+        "dev/desktop-config-size.sh",
+        "dev/system-artifact-size.py"
       ],
       "dependencies": {
         "first_party": [
           "theme-kingdom-hearts",
           "host-nixos",
           "home-shell",
-          "niri-projection-developer-package"
+          "niri-workspace-projection"
         ],
         "upstream": [
           "nixpkgs",
@@ -185,6 +187,8 @@
       "responsibility": "Shared Home Manager keyboard-first environment: zsh, tmux, foot, yazi, neovim, and LibreWolf.",
       "interface": "Home Manager module consuming khPalette.",
       "tests": [
+        "dev/tests/editor.lua",
+        "dev/tests/mpv.py",
         "dev/tests/test_home_shell.py"
       ],
       "source": [
@@ -198,17 +202,45 @@
         "config/fastfetch/default.nix",
         "config/ssh/default.nix",
         "config/media/default.nix",
-        "config/btop/default.nix",
-        "config/librewolf/default.nix"
+        "config/btop/default.nix"
       ],
       "dependencies": {
         "first_party": [
           "theme-kingdom-hearts",
           "recollection-yazi-icons",
+          "librewolf-journal",
           "home-kh-assets",
           "home-kh-theme",
           "home-quickshell",
           "compositor-niri"
+        ],
+        "upstream": [
+          "home-manager",
+          "mpv",
+          "mpv-mpris",
+          "nixpkgs"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "librewolf-journal",
+      "responsibility": "Configure LibreWolf and package its offline Journal home page.",
+      "interface": "Home Manager browser settings and a local HTML home URL for Niri. The Nix derivation checks aggregate deployed pages and a separate asset budget.",
+      "tests": [
+        "dev/tests/test_librewolf_journal.py"
+      ],
+      "source": [
+        "config/librewolf/default.nix",
+        "config/librewolf/journal/index.html",
+        "config/librewolf/journal/reference.html",
+        "config/librewolf/journal/journal.css",
+        "config/librewolf/journal/journal.js"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts",
+          "recollection-stock-typography"
         ],
         "upstream": [
           "home-manager",
@@ -245,7 +277,10 @@
       "responsibility": "Shared Kingdom Hearts Quickshell shell, menus, target model, gauges, notifications, and palette-based wallpaper.",
       "interface": "Home Manager module consuming khPalette and compositor Adapter.qml.",
       "tests": [
-        "dev/tests/test_home_quickshell.py"
+        "dev/tests/WorkspaceChecks.qml",
+        "dev/tests/notification-countdowns.py",
+        "dev/tests/test_home_quickshell.py",
+        "dev/tests/tst_NotificationCountdowns.qml"
       ],
       "source": [
         "config/quickshell/default.nix",
@@ -261,11 +296,32 @@
         "first_party": [
           "theme-kingdom-hearts",
           "quickshell-workspace-chrome",
-          "quickshell-pause"
+          "quickshell-pause",
+          "quickshell-shotlock"
         ],
         "upstream": [
           "home-manager",
           "quickshell"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "quickshell-shotlock",
+      "responsibility": "Keyboard picker and confirmation view for gathering marked windows into the current workspace.",
+      "interface": "Lazy Shotlock QML item that renders the shared TargetModel.",
+      "tests": [
+        "dev/tests/test_shotlock_view.py"
+      ],
+      "source": [
+        "config/quickshell/Shotlock.qml"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts"
+        ],
+        "upstream": [
+          "qt"
         ]
       },
       "outputs": []
@@ -298,7 +354,7 @@
     },
     {
       "id": "compositor-niri",
-      "responsibility": "Niri compositor configuration, keyboard controls, session locking and idle services, on-demand XWayland, and Quickshell CompositorAdapter IPC.",
+      "responsibility": "Niri configuration, keyboard controls, screen sharing chooser, session locking and idle services, on-demand XWayland, and Quickshell CompositorAdapter IPC.",
       "interface": "Home Manager module and quickshell/Adapter.qml implementing CompositorAdapter.",
       "tests": [
         "dev/tests/test_compositor_niri.py"
@@ -310,11 +366,14 @@
       "dependencies": {
         "first_party": [
           "theme-kingdom-hearts",
-          "home-quickshell"
+          "home-quickshell",
+          "librewolf-journal"
         ],
         "upstream": [
+          "fuzzel",
           "home-manager",
-          "nixpkgs"
+          "nixpkgs",
+          "xdg-desktop-portal-wlr"
         ]
       },
       "outputs": []
@@ -470,7 +529,8 @@
       ],
       "dependencies": {
         "first_party": [
-          "system-base"
+          "system-base",
+          "niri-workspace-projection"
         ],
         "upstream": [
           "nixpkgs"
@@ -500,12 +560,17 @@
     {
       "id": "system-kh-boot",
       "responsibility": "Declarative Kingdom Hearts Limine theme, Plymouth boot splash, and Wayland SDDM Light KH Title-Screen greeter.",
-      "interface": "NixOS module imported by modules/system/base.nix exposing workstation.khBoot.enableGreeter.",
+      "interface": "NixOS workstation.khBoot options enableGreeter, enableIllustrationReveal and usePrivateOpeningArt.",
       "tests": [
-        "dev/tests/test_system_kh_boot.py"
+        "dev/tests/test_system_kh_boot.py",
+        "dev/tests/test_plymouth_gallery.py"
       ],
       "source": [
-        "modules/system/kh-boot.nix"
+        "modules/system/kh-boot.nix",
+        "theme/kingdom-hearts/build-plymouth-art.sh",
+        "theme/kingdom-hearts/plymouth-ensemble-mask.svg",
+        "theme/kingdom-hearts/build-greeter-cover.sh",
+        "theme/kingdom-hearts/greeter-title-mask.svg"
       ],
       "dependencies": {
         "first_party": [
@@ -876,7 +941,8 @@
       "responsibility": "Enforce Decision 0022 on visual surfaces: motion with a reduced-motion path, offline assets, listed 3D figures with reasons, animated library figures, Quickshell animation and visibility-bound loops, and a shrinking list of tracked violations.",
       "interface": "CLI tools/check_design.py (--root, --manifest, --json) and Python check_design(), reading docs/engineering/design-quality.json. Source-only Python tool; no Nix deployment output.",
       "tests": [
-        "dev/tests/test_design_gate.py"
+        "dev/tests/test_design_gate.py",
+        "dev/tests/test_dotfiles_readme.py"
       ],
       "source": [
         "tools/check_design.py"
@@ -1298,7 +1364,8 @@
         "dev/tests/test_recollection_stock_typography.py"
       ],
       "source": [
-        "pkgs/recollection-stock-typography/default.nix"
+        "pkgs/recollection-stock-typography/default.nix",
+        "pkgs/recollection-stock-typography/extend.py"
       ],
       "dependencies": {
         "first_party": [],
@@ -1316,13 +1383,17 @@
       "responsibility": "Show live workspace navigation, time and operating system status in the x86-64 desktop frame.",
       "interface": "WorkspaceBar and WorkspaceStatus QML items parameterized by the session palette, clock, existing gauges and Niri adapter.",
       "tests": [
-        "dev/tests/test_workspace_chrome.py"
+        "dev/tests/WorkspaceStatusChecks.qml",
+        "dev/tests/test_workspace_chrome.py",
+        "dev/check-workspace-network.py"
       ],
       "source": [
         "config/quickshell/workspace-status.nix",
         "config/quickshell/WorkspaceBar.qml",
         "config/quickshell/WorkspaceStatus.qml",
-        "config/quickshell/WorkspaceMetrics.qml"
+        "config/quickshell/WorkspaceMetrics.qml",
+        "config/quickshell/WorkspaceReadings.js",
+        "config/quickshell/network-status.c"
       ],
       "dependencies": {
         "first_party": [
@@ -1334,7 +1405,9 @@
           "pipewire",
           "coreutils",
           "linux-procfs",
-          "linux-sysfs"
+          "linux-sysfs",
+          "linux-rtnetlink",
+          "glibc"
         ]
       },
       "outputs": []
@@ -1344,7 +1417,8 @@
       "responsibility": "Verify attached live USB media and select the verified ThinkPad firmware entry for one immediate reboot.",
       "interface": "kh-boot-usb launches a read-only picker until an authenticated confirmation.",
       "tests": [
-        "dev/tests/test_removable_boot.py"
+        "dev/tests/test_removable_boot.py",
+        "dev/check-removable-boot.py"
       ],
       "source": [
         "modules/system/removable-boot.nix",
@@ -1355,7 +1429,6 @@
         "upstream": [
           "nixpkgs",
           "python3-stdlib",
-          "efibootmgr",
           "mtools",
           "systemd",
           "util-linux"
@@ -1364,15 +1437,17 @@
       "outputs": []
     },
     {
-      "id": "niri-projection-developer-package",
-      "responsibility": "Build the pinned Niri workspace projection prototype for x86-64 comparison.",
-      "interface": "Flake package packages.x86_64-linux.niri-projection.",
+      "id": "niri-workspace-projection",
+      "responsibility": "Build the pinned x86-64 Niri workspace projection for the workstation and controlled comparisons.",
+      "interface": "Workstation Niri overlay and flake package packages.x86_64-linux.niri-projection.",
       "tests": [
         "dev/tests/test_niri_projection_package.py"
       ],
       "source": [
         "pkgs/niri-projection/inputs.json",
+        "pkgs/niri-projection/niri-v26.04-expand-single.patch",
         "pkgs/niri-projection/niri-v26.04-grab-and-warp-input.patch",
+        "pkgs/niri-projection/niri-v26.04-image-copy.patch",
         "pkgs/niri-projection/niri-v26.04-render-remedies.patch",
         "pkgs/niri-projection/niri-v26.04-scene-input.patch",
         "pkgs/niri-projection/niri-v26.04-workspace-projection.patch",

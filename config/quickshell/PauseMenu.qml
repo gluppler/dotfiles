@@ -17,19 +17,24 @@ Rectangle {
     property int selectedIndex: 0
     property int pendingConfirmIndex: -1
     property bool keyMapOpen: false
+    property int keyPage: 0
     property string queryKey: ""
     property string result: ""
     property string shownDescription: ""
     property string selectedDeviceKey: ""
     property var wifiNetworks: []
-    property string usbName: ""
+    property var usbMedia: null
     property string requestedSection: ""
+    property var driveForms: []
+    property int currentDriveForm: -1
+    property bool preferredReducedMotion: false
+    readonly property bool driveSelecting: requestedSection === "Drive Forms" && driveForms.length > 0
     readonly property bool usbSelected: open && !keyMapOpen && action?.action === "usb-boot"
 
     onUsbSelectedChanged: {
         if (usbSelected) refreshUsbName()
         else {
-            usbName = ""
+            usbMedia = null
             usbProbe.pending = false
             usbProbe.running = false
         }
@@ -37,21 +42,32 @@ Rectangle {
 
     function refreshUsbName() {
         if (!usbSelected) return
+        usbMedia = null
         if (usbProbe.running) usbProbe.pending = true
         else usbProbe.running = true
+    }
+
+    function readUsbMedia(payload) {
+        try {
+            const media = JSON.parse(payload)
+            if (typeof media?.name === "string" && media.name && typeof media.fingerprint === "string"
+                && /^[0-9a-f]{64}$/.test(media.fingerprint)) return media
+        } catch (error) {}
+        return null
     }
 
     Process {
         id: usbProbe
         property bool pending: false
-        command: ["timeout", "4s", "kh-boot-usb", "--device-name"]
+        command: ["timeout", "4s", "kh-boot-usb", "--device-info"]
         stdout: StdioCollector { id: usbNameOutput }
         onExited: function(code) {
             if (!root.usbSelected) return
-            root.usbName = code === 0 ? usbNameOutput.text.trim() : ""
             if (pending) {
                 pending = false
                 Qt.callLater(root.refreshUsbName)
+            } else if (code === 0) {
+                root.usbMedia = root.readUsbMedia(usbNameOutput.text)
             }
         }
     }
@@ -75,75 +91,77 @@ Rectangle {
     readonly property var audioSink: Pipewire.defaultAudioSink
     readonly property var audio: audioSink?.audio ?? null
     readonly property var audioOutputs: open && action?.action === "output" && Pipewire.ready
-        ? Pipewire.nodes.values.filter(node => node.audio && node.isSink && !node.isStream) : []
+        ? Array.from(Pipewire.nodes.values).filter(node => node.audio && node.isSink && !node.isStream) : []
     readonly property var selectedOutput: selectedDeviceKey
         ? audioOutputs.find(node => node.name === selectedDeviceKey)
         : audioOutputs.find(node => node === audioSink) ?? audioOutputs[0]
     readonly property var bluetoothAdapter: open && section?.label === "Bluetooth" ? Bluetooth.defaultAdapter : null
-    readonly property var pairedDevices: bluetoothAdapter?.devices.values.filter(device => device.paired && !device.blocked) ?? []
+    readonly property var pairedDevices: bluetoothAdapter
+        ? Array.from(bluetoothAdapter.devices.values).filter(device => device.paired && !device.blocked) : []
     readonly property var selectedBluetoothDevice: selectedDeviceKey
         ? pairedDevices.find(device => device.dbusPath === selectedDeviceKey) : pairedDevices[0]
     readonly property string selectionKey: sectionIndex + ":" + selectedIndex
     readonly property var sections: [
         { label: "Status", title: "状態", slots: [
-            { label: "Key Map", title: "キー配置", desc: "Show workstation keyboard shortcuts", action: "keymap" },
-            { label: "User services", title: "稼働状態", desc: "List active user services", action: "inspect",
-              command: ["systemctl", "--user", "list-units", "--type=service", "--state=running", "--no-pager", "--no-legend"] }
+            { label: "Key Map", title: "キー配置", desc: "キー操作を表示", action: "keymap" },
+            { label: "User services", title: "稼働状態", desc: "稼働中の機能を表示", action: "inspect",
+              command: ["systemctl", "--user", "list-units", "--type=service", "--state=running", "--no-pager", "--legend=no"] }
         ] },
         { label: "Audio", title: "音声", slots: [
-            { label: "Output device", title: "出力先", desc: "Choose with ← / →, then press Enter to use the selected output", action: "output" },
-            { label: "Output volume", title: "音量", desc: "Change the default output volume with ← / → or H / L", action: "volume" },
-            { label: "Mute output", title: "消音", desc: "Toggle mute on the default output", action: "mute" }
+            { label: "Output device", title: "出力先", desc: "左・右で出力先を選択、Enterで決定", action: "output" },
+            { label: "Output volume", title: "音量", desc: "左・右またはH・Lで音量を変更", action: "volume" },
+            { label: "Mute output", title: "消音", desc: "出力の消音を切替", action: "mute" }
         ] },
         { label: "Network", title: "通信", slots: [
-            { label: "Network links", title: "接続状態", desc: "Read link state from systemd-networkd", action: "inspect",
+            { label: "Network links", title: "接続状態", desc: "接続状態を表示", action: "inspect",
               command: ["networkctl", "list", "--no-pager"] },
-            { label: "Saved Wi-Fi", title: "保存済み Wi-Fi", desc: "Enter lists visible saved networks. Choose with ← / →, press Enter to connect, or R to reload.", action: "wifi" },
-            { label: "Wireless setup", title: "無線設定", desc: "Open iwd in a terminal to scan or join a new Wi-Fi network",
+            { label: "Saved Wi-Fi", title: "保存済み Wi-Fi", desc: "Enterで保存済み無線を表示。左・右で選択、Enterで接続、Rで再読込", action: "wifi" },
+            { label: "Wireless setup", title: "無線設定", desc: "端末で無線を検索・接続",
               command: ["foot", "--hold", "-e", "iwctl"] },
-            { label: "VPN status", title: "VPN 状態", desc: "Show the active VPN provider", action: "inspect",
+            { label: "VPN status", title: "VPN 状態", desc: "VPNサービスの稼働状態を表示", action: "inspect",
               command: ["vpn-switch", "status"] },
-            { label: "VPN menu", title: "VPN 接続・切断", desc: "Open the keyboard menu for Tailscale and VPN disconnect",
+            { label: "VPN menu", title: "VPN 接続・切断", desc: "Tailscaleの接続・切断を選択",
               command: ["foot", "--hold", "-e", "vpn-switch", "menu"] }
         ] },
         { label: "Bluetooth", title: "機器", slots: [
-            { label: "Adapter power", title: "Bluetooth 電源", desc: "Turn Bluetooth on or off. Turning it off disconnects devices.", action: "bluetooth-power", confirm: true },
-            { label: "Paired devices", title: "登録機器", desc: "Choose with ← / →. Press Enter to connect or disconnect.", action: "bluetooth-device" },
-            { label: "Pair a device", title: "機器登録", desc: "Open bluetoothctl in a terminal to pair a new device",
+            { label: "Adapter power", title: "Bluetooth 電源", desc: "Bluetoothの電源を切替。停止すると機器が切断", action: "bluetooth-power", confirm: true },
+            { label: "Paired devices", title: "登録機器", desc: "左・右で機器を選択、Enterで接続・切断", action: "bluetooth-device" },
+            { label: "Pair a device", title: "機器登録", desc: "端末で機器を登録",
               command: ["foot", "--hold", "-e", "bluetoothctl"] }
         ] },
         { label: "Display", title: "表示", slots: [
-            { label: "Reduced Motion", title: "動作軽減", desc: "Stop travel and keep colour and state changes", action: "motion" },
-            { label: "Outputs", title: "画面情報", desc: "Show connected displays and their modes. Mod+Alt+← / → focuses a monitor.", action: "inspect",
+            { label: "Reduced Motion", title: "動作軽減", desc: "画面移動を軽減し、色と状態の変化を表示", action: "motion" },
+            { label: "Outputs", title: "画面情報", desc: "接続画面と設定を確認。Mod+Alt+左・右で画面を選択", action: "outputs",
               command: ["niri", "msg", "outputs"] }
         ] },
         { label: "Save Point", title: "保存", slots: [
-            { label: "Booted system", title: "起動状態", desc: "Read the active NixOS version and revision", action: "inspect",
+            { label: "Booted system", title: "起動状態", desc: "起動中のNixOSと変更番号を表示", action: "inspect",
               command: ["nixos-version", "--json"] },
-            { label: "Last backup", title: "保存日", desc: "Read the latest backup time from the configured Restic repository",
+            { label: "Last backup", title: "保存日", desc: "最後の保存日時を表示",
               action: "inspect", timeout: "15s",
               command: ["bash", "-o", "pipefail", "-c", "restic snapshots --no-lock --json latest | jq -er '.[0].time'"] }
         ] },
         { label: "Power", title: "電源", slots: [
-            { label: "Lock", title: "施錠", desc: "Lock the session", command: ["systemctl", "--user", "start", "swaylock.service"] },
-            { label: "Log Out", title: "作業終了", desc: "Exit Niri and return to the greeter", confirm: true,
+            { label: "Lock", title: "施錠", desc: "作業環境を施錠", command: ["systemctl", "--user", "start", "swaylock.service"] },
+            { label: "Log Out", title: "作業終了", desc: "作業を終了して認証画面に戻る", confirm: true,
               command: ["niri", "msg", "action", "quit", "--skip-confirmation"] },
-            { label: "Suspend", title: "待機", desc: "Lock the session and suspend to RAM",
+            { label: "Suspend", title: "待機", desc: "施錠して待機",
               command: ["sh", "-c", "systemctl --user start swaylock.service && systemctl suspend"] },
-            { label: "Reboot", title: "再起動", desc: "Restart the system", confirm: true, command: ["systemctl", "reboot"] },
-            { label: "Power Off", title: "終了", desc: "Shut down the system", confirm: true, command: ["systemctl", "poweroff"] },
-            { label: "USB Boot", title: "USB 起動", desc: "Open the keyboard chooser for an attached live USB", action: "usb-boot",
+            { label: "Reboot", title: "再起動", desc: "機器を再起動", confirm: true, command: ["systemctl", "reboot"] },
+            { label: "Power Off", title: "終了", desc: "機器の電源を切る", confirm: true, command: ["systemctl", "poweroff"] },
+            { label: "USB Boot", title: "USB 起動", desc: "USBの起動先を選択", action: "usb-boot",
               command: ["foot", "--hold", "-e", "kh-boot-usb"] }
         ] }
     ]
-    readonly property var section: sections[sectionIndex]
+    readonly property var section: driveSelecting ? ({ title: "形態選択", slots: driveForms }) : sections[sectionIndex]
     readonly property var slots: section.slots
-    readonly property var action: slots[selectedIndex]
+    readonly property var action: slots[selectedIndex] ?? slots[0]
     signal closeRequested()
+    signal driveFormSelected(int index)
     signal motionToggled()
     signal hidden()
 
-    focus: true
+    enabled: open
     color: Qt.alpha(theme.surface0, 0.69)
     opacity: shown
 
@@ -159,7 +177,6 @@ Rectangle {
         pendingConfirmIndex = -1
         if (open) {
             openRequestedSection()
-            forceActiveFocus()
         } else {
             clearSelectionFeedback()
             inspect.running = false
@@ -171,7 +188,6 @@ Rectangle {
         openRequestedSection()
         shownDescription = action.desc
         if (!open) hidden()
-        forceActiveFocus()
     }
 
     onActionChanged: if (open && action) descriptionSwap.restart()
@@ -207,10 +223,6 @@ Rectangle {
         onFinished: root.pendingConfirmIndex = -1
     }
 
-    PwObjectTracker {
-        objects: root.open && root.section.label === "Audio" && root.audioSink ? [root.audioSink] : []
-    }
-
     Process {
         id: inspect
         property string operation: ""
@@ -218,23 +230,30 @@ Rectangle {
         stdout: StdioCollector { id: stdout }
         stderr: StdioCollector { id: stderr }
         onExited: function(code) {
-            if (root.open && root.queryKey === root.selectionKey) {
-                const message = (code === 0 ? stdout.text : stderr.text || stdout.text).trim().slice(0, 4096)
-                if (code === 0 && operation === "wifi-list") {
-                    root.readWifiNetworks(stdout.text)
-                } else if (code === 0 && operation === "wifi-connect") {
-                    root.result = "Connected. Press R to refresh."
-                } else {
-                    root.result = message || (code === 0 ? "No entries returned" : "The selected service is unavailable")
-                }
-            }
+            const current = root.open && root.queryKey === root.selectionKey
             root.queryKey = ""
+            if (!current) return
+            if (code === 0 && operation === "wifi-connect") {
+                root.listWifiNetworks(true)
+                return
+            }
+            if (operation === "wifi-refresh" || (code === 0 && operation === "wifi-list")) {
+                if (code !== 0 || !root.readWifiNetworks(stdout.text))
+                    root.result = (operation === "wifi-refresh" ? "接続完了。" : "") + "無線一覧の読込失敗。Rで再読込"
+                if (!root.selectedWifi) root.selectedDeviceKey = ""
+            } else {
+                let message = (code === 0 ? stdout.text : stderr.text || stdout.text).trim()
+                if (code === 0 && operation === "outputs" && message.length > 4096)
+                    message = message.replace(/^  Available modes:(?:\n    .*)*/gm, "  Available modes: niri msg outputs")
+                root.result = message.slice(0, 4096) || (code === 0 ? "項目なし" : "対象の機能を利用できません")
+            }
         }
     }
 
     function clearSelectionFeedback() {
         pendingConfirmIndex = -1
         keyMapOpen = false
+        keyPage = 0
         selectedDeviceKey = ""
         queryKey = ""
         result = ""
@@ -243,6 +262,16 @@ Rectangle {
     }
 
     function openRequestedSection() {
+        if (driveSelecting) {
+            selectSection(0)
+            selectedIndex = Math.max(0, currentDriveForm)
+            return
+        }
+        if (requestedSection === "Key Map") {
+            selectSection(0)
+            keyMapOpen = true
+            return
+        }
         const index = sections.findIndex(entry => entry.label === requestedSection)
         if (index >= 0 && index !== sectionIndex) selectSection(index)
     }
@@ -254,7 +283,10 @@ Rectangle {
     }
 
     function moveSelection(step) {
-        if (keyMapOpen) return
+        if (keyMapOpen) {
+            work.contentY = Math.max(0, Math.min(work.contentHeight - work.height, work.contentY + step * work.height / 5))
+            return
+        }
         clearSelectionFeedback()
         selectedIndex = (selectedIndex + step + slots.length) % slots.length
     }
@@ -264,7 +296,16 @@ Rectangle {
         return items[index < 0 ? 0 : (index + step + items.length) % items.length]
     }
 
+    function changeKeyPage(step) {
+        keyPage = (keyPage + step + keyPages.length) % keyPages.length
+        work.contentY = 0
+    }
+
     function adjustSelection(step) {
+        if (keyMapOpen) {
+            changeKeyPage(step)
+            return
+        }
         if (action.action === "output") {
             selectedDeviceKey = nextDevice(audioOutputs, selectedOutput, step)?.name ?? ""
             return
@@ -283,14 +324,14 @@ Rectangle {
     }
 
     function outputSummary() {
-        if (!Pipewire.ready) return "Connecting to PipeWire…"
-        if (!audioOutputs.length) return "No audio output available"
+        if (!Pipewire.ready) return "PipeWireに接続中"
+        if (!audioOutputs.length) return "音声出力なし"
         const rows = audioOutputs.map(node => {
-            const status = node === audioSink ? " · Active" : node === Pipewire.preferredDefaultAudioSink ? " · Preferred" : ""
+            const status = node === audioSink ? " · 使用中" : node === Pipewire.preferredDefaultAudioSink ? " · 選択済み" : ""
             const label = node.description || node.nickname || node.name
             return (node === selectedOutput ? "> " : "  ") + label + status
         })
-        if (!selectedOutput) rows.unshift("Selected output disconnected. Choose again.")
+        if (!selectedOutput) rows.unshift("出力先が切断。再選択")
         return rows.join("\n")
     }
 
@@ -298,8 +339,9 @@ Rectangle {
         wifiNetworks = []
         try {
             const reply = JSON.parse(payload)
-            if (reply.type !== "a{oa{sa{sv}}}" || !reply.data?.[0]) throw new Error("Unexpected iwd data")
-            const objects = reply.data[0]
+            const objects = reply.data?.[0]
+            if (reply.type !== "a{oa{sa{sv}}}" || !objects || typeof objects !== "object" || Array.isArray(objects))
+                return false
             const networks = []
             const iwdPath = /^\/net\/connman\/iwd\/(?:[A-Za-z0-9_]+\/)*[A-Za-z0-9_]+$/
             for (const path of Object.keys(objects)) {
@@ -310,9 +352,10 @@ Rectangle {
                 networks.push({ path, name: properties.Name.data, connected: properties.Connected?.data === true })
             }
             wifiNetworks = networks
-            result = wifiNetworks.length ? "Choose a visible saved network" : "No saved networks are visible"
+            result = wifiNetworks.length ? "表示中の保存済み無線を選択" : "表示中の保存済み無線なし"
+            return true
         } catch (error) {
-            result = "iwd returned an unreadable network list"
+            return false
         }
     }
 
@@ -325,29 +368,38 @@ Rectangle {
         inspect.running = true
     }
 
-    function listWifiNetworks() {
+    function listWifiNetworks(afterConnect = false) {
         if (inspect.running) return
-        selectedDeviceKey = ""
+        if (!afterConnect) selectedDeviceKey = ""
         wifiNetworks = []
         runInspection(["busctl", "--system", "--json=short", "call", "net.connman.iwd", "/",
-            "org.freedesktop.DBus.ObjectManager", "GetManagedObjects"], "wifi-list", "Reading saved networks…", "4s")
+            "org.freedesktop.DBus.ObjectManager", "GetManagedObjects"],
+            afterConnect ? "wifi-refresh" : "wifi-list", "保存済み無線を読込中", "4s")
     }
 
     function bluetoothSummary() {
-        if (!bluetoothAdapter) return "No Bluetooth adapter available"
+        if (!bluetoothAdapter) return "Bluetooth機器なし"
         if (action.action === "bluetooth-power")
             return bluetoothAdapter.name + " · " + BluetoothAdapterState.toString(bluetoothAdapter.state)
-        if (!bluetoothAdapter.enabled) return "Bluetooth is off"
-        if (!pairedDevices.length) return "No paired Bluetooth devices"
+        if (!bluetoothAdapter.enabled) return "Bluetoothは無効"
+        if (!pairedDevices.length) return "登録機器なし"
         const rows = pairedDevices.map(device => (device === selectedBluetoothDevice ? "> " : "  ")
             + device.name + " · " + BluetoothDeviceState.toString(device.state))
-        if (!selectedBluetoothDevice) rows.unshift("Selected device disappeared. Choose again.")
+        if (!selectedBluetoothDevice) rows.unshift("機器が切断。再選択")
         return rows.join("\n")
     }
 
     function triggerSlot() {
         if (keyMapOpen) return
+        if (driveSelecting) {
+            driveFormSelected(selectedIndex)
+            return
+        }
         const item = action
+        if (item.action === "usb-boot" && !usbMedia) {
+            if (!usbProbe.running) refreshUsbName()
+            return
+        }
         if (item.action === "bluetooth-power") {
             const state = bluetoothAdapter?.state
             if (state !== BluetoothAdapterState.Enabled && state !== BluetoothAdapterState.Disabled) return
@@ -375,13 +427,18 @@ Rectangle {
         case "wifi":
             if (selectedWifi) {
                 runInspection(["busctl", "--system", "call", "net.connman.iwd", selectedWifi.path,
-                    "net.connman.iwd.Network", "Connect"], "wifi-connect", "Connecting to " + selectedWifi.name + "…", "25s")
+                    "net.connman.iwd.Network", "Connect"], "wifi-connect", selectedWifi.name + "に接続中", "25s")
             } else listWifiNetworks()
             break
         case "mute": if (audio) audio.muted = !audio.muted; break
         case "volume": break
+        case "usb-boot":
+            if (adapter) adapter.spawnCommand(item.command.concat(["--select", usbMedia.fingerprint]))
+            closeRequested()
+            break
+        case "outputs":
         case "inspect":
-            runInspection(item.command, "inspect", "Reading…", item.timeout || "4s")
+            runInspection(item.command, item.action, "読込中", item.timeout || "4s")
             break
         default:
             if (adapter) adapter.spawnCommand(item.command)
@@ -390,25 +447,32 @@ Rectangle {
         }
     }
 
-    Keys.onUpPressed: moveSelection(-1)
-    Keys.onDownPressed: moveSelection(1)
-    Keys.onLeftPressed: adjustSelection(-1)
-    Keys.onRightPressed: adjustSelection(1)
     function dismiss() {
-        if (keyMapOpen) {
-            keyMapOpen = false
-            work.contentY = 0
+        if (keyMapOpen && requestedSection === "Key Map") {
+            closeRequested()
+        } else if (keyMapOpen) {
+            clearSelectionFeedback()
         } else if (pendingConfirmIndex >= 0) {
             pendingConfirmIndex = -1
         } else {
             closeRequested()
         }
     }
-    Keys.onEscapePressed: function(event) { if (!event.isAutoRepeat) dismiss() }
     Keys.onPressed: function(event) {
         const modifiers = event.modifiers & ~Qt.KeypadModifier
         const tab = event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab
         if (modifiers !== Qt.NoModifier && !(tab && modifiers === Qt.ShiftModifier)) return
+        if (driveSelecting && event.key >= Qt.Key_1 && event.key <= Qt.Key_4) {
+            if (!event.isAutoRepeat) driveFormSelected(event.key - Qt.Key_1)
+            event.accepted = true
+            return
+        }
+        const sectionShortcut = event.key - Qt.Key_1
+        if (!keyMapOpen && !driveSelecting && sectionShortcut >= 0 && sectionShortcut < sections.length) {
+            if (!event.isAutoRepeat) selectSection(sectionShortcut)
+            event.accepted = true
+            return
+        }
         switch (event.key) {
         case Qt.Key_Return:
         case Qt.Key_Enter:
@@ -417,9 +481,15 @@ Rectangle {
         case Qt.Key_Tab:
         case Qt.Key_Backtab:
             const step = event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1
-            if (!keyMapOpen) selectSection((sectionIndex + step + sections.length) % sections.length)
+            if (keyMapOpen) changeKeyPage(step)
+            else if (!driveSelecting) selectSection((sectionIndex + step + sections.length) % sections.length)
             break
+        case Qt.Key_Escape: if (!event.isAutoRepeat) dismiss(); break
+        case Qt.Key_Left: adjustSelection(-1); break
+        case Qt.Key_Right: adjustSelection(1); break
+        case Qt.Key_Down:
         case Qt.Key_J: moveSelection(1); break
+        case Qt.Key_Up:
         case Qt.Key_K: moveSelection(-1); break
         case Qt.Key_H:
         case Qt.Key_L:
@@ -439,6 +509,17 @@ Rectangle {
         default: return
         }
         event.accepted = true
+    }
+
+    component MenuLabel: Text {
+        font.family: root.menuFont
+        font.pixelSize: Math.max(12, root.unit * 0.95)
+        color: root.theme.lightTextActive
+    }
+
+    component FooterLabel: MenuLabel {
+        Layout.fillWidth: true
+        font.pixelSize: Math.max(12, root.unit * 0.8)
     }
 
     Rectangle {
@@ -484,20 +565,18 @@ Rectangle {
                     GradientStop { position: 1; color: root.theme.surface2 }
                 }
 
-                Text {
+                MenuLabel {
                     anchors.left: parent.left
                     anchors.leftMargin: root.unit * 1.3
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "一時停止"
+                    text: root.driveSelecting ? "作業形態" : "一時停止"
                     color: root.theme.textHighlight
-                    font.family: root.menuFont
                     font.pixelSize: Math.max(16, root.unit * 1.26)
                 }
-                Text {
+                MenuLabel {
                     anchors.centerIn: parent
                     text: Qt.formatTime(root.now, "HH:mm")
                     color: root.theme.textPrimary
-                    font.family: root.menuFont
                     font.pixelSize: Math.max(12, root.unit * 0.88)
                 }
                 Rectangle {
@@ -511,6 +590,7 @@ Rectangle {
             Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: tabs.height + root.unit * 1.35
+                visible: !root.driveSelecting
                 Rectangle {
                     anchors.bottom: parent.bottom
                     width: parent.width
@@ -539,17 +619,21 @@ Rectangle {
                             color: selected ? root.theme.surface2 : Qt.alpha(root.theme.border, 0.14)
                             Behavior on color { ColorAnimation { duration: root.reducedMotion ? 0 : 120 } }
 
-                            Text {
+                            MenuLabel {
                                 anchors.centerIn: parent
                                 text: parent.modelData.title
+                                Accessible.role: Accessible.PageTab
+                                Accessible.name: text
+                                Accessible.focusable: false
+                                Accessible.selectable: true
+                                Accessible.selected: parent.selected
+                                Accessible.onPressAction: root.selectSection(index)
                                 color: parent.selected ? root.theme.textHighlight : root.theme.lightTextActive
-                                font.family: root.menuFont
-                                font.pixelSize: Math.max(12, root.unit * 0.95)
                             }
                             TapHandler {
                                 onTapped: {
                                     root.selectSection(index)
-                                    root.forceActiveFocus()
+                                    list.forceActiveFocus()
                                 }
                             }
                         }
@@ -568,22 +652,21 @@ Rectangle {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.margins: root.unit * 1.8
+                Layout.leftMargin: root.unit * 1.3
+                Layout.rightMargin: root.unit * 1.3
+                Layout.topMargin: root.unit * 1.8
+                Layout.bottomMargin: root.unit * 1.8
                 spacing: root.unit * 0.7
 
-                Text {
+                MenuLabel {
                     Layout.fillWidth: true
                     text: root.section.title
-                    color: root.theme.lightTextActive
-                    font.family: root.menuFont
                     font.pixelSize: Math.max(22, root.unit * 2.05)
                 }
-                Text {
+                MenuLabel {
                     Layout.fillWidth: true
                     Layout.bottomMargin: root.unit * 0.7
-                    text: "↑ / ↓ · 項目選択"
-                    color: root.theme.lightTextActive
-                    font.family: root.menuFont
+                    text: root.keyMapOpen ? "左・右 / Tab · 項目切替    上・下 · 表示を移動" : "上・下 · 項目選択"
                     font.pixelSize: Math.max(12, root.unit)
                 }
 
@@ -593,8 +676,9 @@ Rectangle {
                     Layout.fillHeight: true
                     readonly property real gap: root.unit * 1.4
 
-                    Item {
+                    FocusScope {
                         id: list
+                        focus: root.open && !root.keyMapOpen
                         width: body.width * 0.18
                         height: root.slots.length * root.rowPitch
                         Rectangle {
@@ -630,36 +714,40 @@ Rectangle {
                                         height: parent.height
                                         color: parent.selected ? root.theme.accentMutedGold : root.theme.border
                                     }
-                                    Text {
+                                    MenuLabel {
                                         anchors.fill: parent
-                                        leftPadding: root.rowHeight * 0.95
+                                        leftPadding: root.rowHeight * 1.1
                                         rightPadding: root.unit * 0.3
                                         verticalAlignment: Text.AlignVCenter
-                                        text: parent.modelData.title
+                                        text: root.driveSelecting ? (index + 1) + " · " + modelData.title : modelData.title
+                                        enabled: !root.keyMapOpen
+                                        focus: parent.selected
+                                        onFocusChanged: if (focus && !parent.selected) choose()
+                                        Accessible.role: Accessible.MenuItem
+                                        Accessible.name: text
+                                        Accessible.selectable: true
+                                        Accessible.selected: parent.selected
+                                        Accessible.onPressAction: choose()
                                         elide: Text.ElideRight
-                                        color: root.theme.lightTextActive
-                                        font.family: root.menuFont
-                                        font.pixelSize: Math.max(12, root.unit * 0.95)
                                     }
-                                    TapHandler {
-                                        onTapped: {
-                                            if (root.keyMapOpen) return
-                                            if (index === root.selectedIndex) {
-                                                root.triggerSlot()
-                                            } else {
-                                                root.clearSelectionFeedback()
-                                                root.selectedIndex = index
-                                            }
-                                            root.forceActiveFocus()
+                                    function choose() {
+                                        if (!root.open || root.keyMapOpen) return
+                                        if (selected) {
+                                            root.triggerSlot()
+                                        } else {
+                                            root.clearSelectionFeedback()
+                                            root.selectedIndex = index
                                         }
+                                        if (!root.keyMapOpen) list.forceActiveFocus()
                                     }
+                                    TapHandler { onTapped: choose() }
                                 }
                             }
                         }
 
                     Image {
                         id: pauseGloveCursor
-                        x: root.unit * 0.18
+                        x: root.unit * 0.34
                         y: slab.y + (slab.height - height) / 2
                         width: root.rowHeight * 0.75
                         height: width * 0.75
@@ -670,36 +758,24 @@ Rectangle {
                     }
                     }
 
-                    ColumnLayout {
-                        id: summary
+                    Text {
+                        id: actionDescription
                         anchors.left: list.right
                         anchors.leftMargin: body.gap
                         width: body.width * 0.21
-                        spacing: root.unit * 0.55
-                        Text {
-                            Layout.fillWidth: true
-                            text: root.action.title + " · " + root.action.label
-                            wrapMode: Text.Wrap
-                            color: root.theme.lightTextActive
-                            font.family: root.menuFont
-                            font.pixelSize: Math.max(12, root.unit * 0.95)
-                        }
-                        Text {
-                            id: actionDescription
-                            Layout.fillWidth: true
-                            text: root.shownDescription
-                            wrapMode: Text.Wrap
-                            color: root.theme.lightTextActive
-                            font.family: root.theme.fontUi
-                            font.pixelSize: Math.max(12, root.unit)
-                        }
+                        topPadding: Math.max(0, (root.rowHeight - contentHeight) / 2)
+                        text: root.shownDescription
+                        wrapMode: Text.Wrap
+                        color: root.theme.lightTextActive
+                        font.family: root.theme.fontUi
+                        font.pixelSize: Math.max(12, root.unit)
                     }
 
                     Rectangle {
-                        anchors.left: summary.right
+                        anchors.left: actionDescription.right
                         anchors.leftMargin: body.gap
                         anchors.right: parent.right
-                        height: Math.min(body.height, workHeader.height + details.implicitHeight + root.unit * 1.7)
+                        height: Math.min(body.height, workHeader.height + work.detailHeight + root.unit * 1.7)
                         color: root.theme.lightCanvas
                         border.color: root.theme.lightRule
                         radius: root.theme.radius
@@ -719,14 +795,12 @@ Rectangle {
                                     GradientStop { position: 1; color: root.theme.surface3 }
                                 }
 
-                                Text {
+                                MenuLabel {
                                     anchors.left: parent.left
                                     anchors.leftMargin: root.unit
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: root.action.title
+                                    text: root.keyMapOpen ? (root.currentKeyPage[0] ?? "") : root.action.title
                                     color: root.theme.textPrimary
-                                    font.family: root.menuFont
-                                    font.pixelSize: Math.max(12, root.unit * 0.95)
                                 }
                             }
 
@@ -735,38 +809,71 @@ Rectangle {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 clip: true
-                                contentHeight: details.implicitHeight + root.unit * 1.3
+                                readonly property real detailHeight: root.keyMapOpen ? shortcuts.implicitHeight : details.implicitHeight
+                                contentHeight: detailHeight + root.unit * 1.3
                                 boundsBehavior: Flickable.StopAtBounds
 
-                                Text {
+                                GridLayout {
+                                    id: shortcuts
+                                    visible: root.keyMapOpen
+                                    focus: root.open && root.keyMapOpen
+                                    Accessible.role: Accessible.StaticText
+                                    Accessible.name: root.keyMapText
+                                    x: details.x
+                                    y: details.y
+                                    width: details.width
+                                    columns: 2
+                                    columnSpacing: details.font.pixelSize
+                                    rowSpacing: Math.round(details.font.pixelSize * 0.15)
+
+                                    Repeater {
+                                        model: Math.max(0, root.currentKeyPage.length - 1) * 2
+                                        delegate: Text {
+                                            required property int index
+                                            readonly property bool shortcut: index % 2 === 0
+                                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                                            Layout.fillWidth: !shortcut
+                                            Layout.maximumWidth: shortcut ? shortcuts.width * 0.48 : Infinity
+                                            text: root.currentKeyPage[1 + Math.floor(index / 2)]?.[index % 2] ?? ""
+                                            textFormat: Text.PlainText
+                                            wrapMode: Text.Wrap
+                                            font: details.font
+                                            color: shortcut ? root.theme.surface3 : details.color
+                                            Accessible.ignored: true
+                                        }
+                                    }
+                                }
+
+                                MenuLabel {
                                     id: details
+                                    visible: !root.keyMapOpen
+                                    Accessible.name: text
                                     x: root.unit
                                     y: root.unit * 0.65
                                     width: Math.max(0, work.width - 2 * x)
                                     text: {
-                                        if (root.pendingConfirmIndex >= 0) return "Press Enter or L again within 3 s, or Esc to cancel"
-                                        if (root.keyMapOpen) return root.keyMapText
-                                        if (root.action.action === "usb-boot") return root.usbName || "USB 起動先なし"
+                                        if (root.driveSelecting) return root.currentDriveForm === root.selectedIndex ? "使用中" : "Enter · 決定"
+                                        if (root.pendingConfirmIndex >= 0) return "3秒以内にEnterまたはLで決定、Escで取消"
+                                        if (root.action.action === "usb-boot")
+                                            return root.usbMedia?.name || (usbProbe.running ? "読込中" : "USB 起動先なし\nEnterで再読込")
                                         if (root.action.action === "output") return root.outputSummary()
                                         if (root.action.action === "bluetooth-device" || root.action.action === "bluetooth-power")
                                             return root.bluetoothSummary()
                                         if (root.action.action === "wifi" && root.wifiNetworks.length) {
                                             return root.result + "\n\n" + root.wifiNetworks.map(network =>
-                                                (network === root.selectedWifi ? "> " : "  ") + network.name + (network.connected ? " · Connected" : "")).join("\n")
+                                                (network === root.selectedWifi ? "> " : "  ") + network.name + (network.connected ? " · 接続済み" : "")).join("\n")
                                         }
                                         if (root.section.label === "Audio") {
-                                            if (!root.audio) return "No audio output available"
-                                            return (root.audioSink.description || "Default output") + "\n"
+                                            if (!root.audio) return "音声出力なし"
+                                            return (root.audioSink.description || "出力先") + "\n"
                                                 + Math.round(root.audio.volume * 100) + "% · "
-                                                + (root.audio.muted ? "Muted" : "Unmuted")
+                                                + (root.audio.muted ? "消音中" : "消音なし")
                                         }
-                                        if (root.action.action === "motion") return root.reducedMotion ? "Reduced motion on" : "Reduced motion off"
+                                        if (root.action.action === "motion") return root.preferredReducedMotion ? "動作軽減設定 · 有効" : "動作軽減設定 · 無効"
                                         return root.result || "Enter · 決定"
                                     }
                                     wrapMode: Text.Wrap
                                     textFormat: Text.PlainText
-                                    color: root.theme.lightTextActive
-                                    font.family: root.theme.fontMono
                                     font.pixelSize: Math.max(12, root.unit * 0.86)
                                 }
                             }
@@ -797,29 +904,18 @@ Rectangle {
                     anchors.leftMargin: root.unit * 1.3
                     anchors.rightMargin: root.unit * 1.3
                     spacing: root.unit
+                    uniformCellSizes: true
 
-                    Text {
-                        Layout.fillWidth: true
-                        text: root.keyMapOpen ? "PgUp / PgDn · 移動" : "Tab · 項目切替"
-                        color: root.theme.lightTextActive
-                        font.family: root.menuFont
-                        font.pixelSize: Math.max(12, root.unit * 0.8)
+                    FooterLabel {
+                        text: root.driveSelecting ? "1–4 · 直接選択" : root.keyMapOpen ? "PgUp / PgDn · 移動" : "Tab / 1–7 · 項目切替"
                     }
-                    Text {
-                        Layout.fillWidth: true
+                    FooterLabel {
                         horizontalAlignment: Text.AlignHCenter
-                        text: root.keyMapOpen ? "" : "Enter · 決定"
-                        color: root.theme.lightTextActive
-                        font.family: root.menuFont
-                        font.pixelSize: Math.max(12, root.unit * 0.8)
+                        text: root.keyMapOpen ? "左 · " + (root.keyPage + 1) + " / " + root.keyPages.length + " · 右" : "Enter · 決定"
                     }
-                    Text {
-                        Layout.fillWidth: true
+                    FooterLabel {
                         horizontalAlignment: Text.AlignRight
-                        text: root.keyMapOpen ? "戻る · Esc" : "復帰 · Esc"
-                        color: root.theme.lightTextActive
-                        font.family: root.menuFont
-                        font.pixelSize: Math.max(12, root.unit * 0.8)
+                        text: root.driveSelecting ? "取消 · Esc" : root.keyMapOpen ? "戻る · Esc" : "復帰 · Esc"
                         TapHandler { onTapped: root.dismiss() }
                     }
                 }
@@ -827,32 +923,145 @@ Rectangle {
         }
     }
 
-    readonly property string keyMapText: [
-        "Mod+Space  Command Menu",
-        "Mod+Enter  Terminal",
-        "Mod+Alt+1..3 Terminal / Files / Web",
-        "Mod+Alt+4   Toggle Audio Mute",
-        "Mod+Alt+Space  ショートカット",
-        "Mod+Alt+B Bluetooth setup",
-        "Mod+Alt+W Wi-Fi setup",
-        "Mod+Alt+V VPN menu",
-        "Mod+Alt+U USB boot",
-        "Mod+Alt+Left/Right Focus monitors",
-        "Mod+Alt+E   Neovim",
-        "Mod+Alt+L   Lock Screen",
-        "Mod+Esc    Pause Menu",
-        "Mod+S      Save Point",
-        "Mod+N      Notifications",
-        "Mod+R      Situation Run",
-        "Mod+Shift+R Situation Dismiss",
-        "Mod+T      Lock or release window target",
-        "Mod+]/[    Next or previous window target",
-        "Mod+W      Overview",
-        "Mod+Shift+N Do Not Disturb",
-        "Mod+Shift+F Drive Form Cycle",
-        "Mod+Left/Right Focus Columns",
-        "Mod+Up/Down Focus Window or World",
-        "Mod+Ctrl+Up/Down Focus Workspace",
-        "Mod+1..9   Workspaces"
-    ].join("\n")
+    readonly property var currentKeyPage: keyPages[keyPage] ?? []
+    readonly property string keyMapText: currentKeyPage.slice(1).map(row => row.join("   ")).join("\n")
+    readonly property var keyPages: !keyMapOpen ? [] : [
+        [
+            "世界・指令   ·   Mod = Super",
+            ["Mod+F1", "キー配置"],
+            ["Mod+Space", "指令"],
+            ["Mod+Esc", "一時停止"],
+            ["Mod+Shift+Esc", "キー入力先を切替"],
+            ["Mod+Enter", "端末"],
+            ["Mod+Alt+Space", "ショートカット"],
+            ["Mod+Alt+1..3", "端末・書類・閲覧"],
+            ["Mod+Alt+E", "Neovim"],
+            ["Mod+Alt+T", "tmux"],
+            ["Mod+J", "資料目録"],
+            ["Mod+S", "保存"],
+            ["Mod+Q", "窓を閉じる"]
+        ],
+        [
+            "窓・世界の移動",
+            ["Mod+W", "世界地図"],
+            ["Mod+左・右", "列を選択"],
+            ["Mod+Shift+左・右", "列を移動"],
+            ["Mod+Shift+上・下", "列内で窓を移動"],
+            ["Mod+Shift+[/]", "窓を列に入れる・出す"],
+            ["Mod+=", "列の広さを切替"],
+            ["Mod+F", "列を広げる・戻す"],
+            ["Mod+Ctrl+F", "全画面切替"],
+            ["Mod+上・下", "窓または世界を選択"],
+            ["Mod+Ctrl+上・下", "世界を選択"],
+            ["Mod+Ctrl+Shift+上・下", "窓を世界へ移動"],
+            ["Mod+1..9", "世界"]
+        ],
+        [
+            "対象・形態・通知",
+            ["Mod+T", "対象を固定・解除"],
+            ["Mod+]/[", "次・前の対象"],
+            ["Mod+Shift+T", "選択した窓を現在の世界へ移動"],
+            ["Space", "対象を追加・解除"],
+            ["Enter × 2", "実行"],
+            ["Mod+R", "状況指令"],
+            ["Mod+Shift+R", "状況指令を取消"],
+            ["Mod+D", "形態選択"],
+            ["Mod+Shift+D", "基本形態"],
+            ["Mod+Shift+F", "形態切替"],
+            ["Mod+N", "通知   ·   Delete   削除"],
+            ["Mod+Shift+N", "通知を一時停止"]
+        ],
+        [
+            "画面・画像保存",
+            ["Mod+Alt+矢印", "画面選択"],
+            ["Mod+Alt+Shift+矢印", "窓を画面へ移動"],
+            ["Print", "領域を選択"],
+            ["Mod+Shift+矢印", "領域を移動"],
+            ["Mod+Ctrl+- / =", "広さを変更"],
+            ["Mod+Ctrl+Shift+- / =", "高さを変更"],
+            ["p", "矢印の表示・非表示"],
+            ["Enter", "保存   ·   Ctrl+c   コピー"],
+            ["Esc", "取消"],
+            ["Ctrl+Print", "全画面"],
+            ["Alt+Print", "選択中の窓"]
+        ],
+        [
+            "音声・接続・電源",
+            ["Mod+Alt+A", "音声の状態"],
+            ["Mod+Alt+- / =", "音量変更"],
+            ["Mod+Alt+4", "消音切替"],
+            ["Mod+Alt+M", "マイク消音"],
+            ["Mod+Alt+P", "再生・一時停止"],
+            ["Mod+Alt+[/]", "前・次の音源"],
+            ["Mod+Alt+B", "Bluetooth 設定"],
+            ["Mod+Alt+W", "Wi-Fi 設定"],
+            ["Mod+Alt+V", "VPN 設定"],
+            ["Mod+Alt+U", "USB 起動"],
+            ["Mod+Alt+L", "施錠"],
+            ["Mod+Alt+I", "稼働状況を再取得"]
+        ],
+        [
+            "端末   ·   Foot / Zsh",
+            ["Ctrl+Shift+c / v", "コピー・貼り付け"],
+            ["Shift+PgUp / PgDn", "履歴を移動"],
+            ["Ctrl+a / e", "行頭・行末"],
+            ["Tab", "入力補完"],
+            ["Ctrl+r", "履歴を検索"],
+            ["Ctrl+t", "パス入力"],
+            ["Alt+c", "移動先を選択"],
+            ["z", "移動履歴から選択"],
+            ["y", "Yazi を開く"]
+        ],
+        [
+            "書類   ·   Yazi",
+            ["h / j / k / l", "移動"],
+            ["Space", "選択"],
+            ["y / x / p", "コピー・切り取り・貼り付け"],
+            ["r", "名前変更"],
+            ["s", "名前検索   ·   f   一覧内を検索"],
+            ["Ctrl+t", "現在の位置を別タブで開く"],
+            ["Ctrl+w", "タブを閉じる"],
+            ["Ctrl+PgUp / PgDn", "前・次のタブ"],
+            ["F1", "キー配置"]
+        ],
+        [
+            "書類と検索   ·   Neovim",
+            ["Space", "の後に入力"],
+            ["w / q", "保存・閉じる"],
+            ["e / f", "書類一覧・パス指定"],
+            ["b / n / p / x", "一覧・次・前・閉じる"],
+            ["s / v", "上下・左右に分ける"],
+            ["h / j / k / l", "窓を選択"],
+            ["g / c", "検索・結果一覧"],
+            ["[ / ]", "前・次の結果"],
+            ["d", "診断情報"],
+            ["LSP · gd", "定義   ·   grr   参照"],
+            ["grn", "名前変更   ·   gra   操作一覧"]
+        ],
+        [
+            "閲覧   ·   LibreWolf",
+            ["Ctrl+l", "アドレス入力"],
+            ["Alt+左 / 右", "戻る・進む"],
+            ["Ctrl+t / w", "タブを開く・閉じる"],
+            ["Ctrl+Shift+t", "閉じたタブを復元"],
+            ["Ctrl+Tab", "次   ·   Shift で前へ"],
+            ["Alt+1..8", "タブを選択   ·   Alt+9   最後"],
+            ["Ctrl+f", "検索   ·   '   リンク検索"],
+            ["Tab / Shift+Tab", "次・前の項目"],
+            ["F6", "領域を切替   ·   Shift+F10   操作"]
+        ],
+        [
+            "窓と領域   ·   tmux",
+            ["Ctrl+Space", "の後に入力"],
+            ["c / n / p", "窓を開く・次・前"],
+            ["w / s", "窓・接続先を選択"],
+            ["Alt+h / l", "窓を左右に移動"],
+            ["| / -", "左右・上下に分ける"],
+            ["h / j / k / l", "領域を選択"],
+            ["H / J / K / L", "広さを変更"],
+            ["z", "全面表示・復帰"],
+            ["[", "履歴   ·   v   選択   ·   y   コピー"],
+            ["]", "貼り付け   ·   d   接続を切る"]
+        ]
+    ]
 }

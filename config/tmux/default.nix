@@ -30,8 +30,8 @@
       bind -r J resize-pane -D 5
       bind -r K resize-pane -U 5
       bind -r L resize-pane -R 5
-      bind M-h swap-window -t -1
-      bind M-l swap-window -t +1
+      bind M-h run-shell -C "swap-window -d -s '#{session_id}:#{window_index}' -t '#{session_id}:-1'"
+      bind M-l run-shell -C "swap-window -d -s '#{session_id}:#{window_index}' -t '#{session_id}:+1'"
       bind -T copy-mode-vi v send -X begin-selection
       bind -T copy-mode-vi y send -X copy-pipe-and-cancel "wl-copy"
     '';

@@ -1,0 +1,170 @@
+import QtQuick
+import QtQuick.Layouts
+
+Rectangle {
+    id: root
+    required property var targets
+    required property var driveForms
+    required property var theme
+    required property real unit
+    required property bool reducedMotion
+    property string cursorId: ""
+    readonly property int cursor: targets.windows.findIndex(window => window.id === cursorId)
+    onCursorChanged: if (cursor >= 0) list.positionViewAtIndex(cursor, ListView.Contain)
+    readonly property bool choosing: targets.ready && targets.phase === "selecting"
+    readonly property real rowHeight: Math.round(42 * unit)
+    readonly property var messages: ({
+        minimum: "対象を2つ以上選択",
+        lost: "対象が閉じました。選択を確認",
+        workspace: "移動先変更。再確認",
+        unavailable: "接続なし。再接続後に選択",
+        failed: "移動失敗。対象の位置を確認"
+    })
+
+    implicitHeight: body.implicitHeight + 24 * unit
+    color: theme.surface1
+    radius: theme.radius * unit
+    border.color: theme.accentGold
+    border.width: theme.borderWidth * unit
+    focus: true
+    Component.onCompleted: {
+        cursorId = targets.windows[0]?.id ?? ""
+        forceActiveFocus()
+    }
+
+    NumberAnimation on opacity {
+        from: root.reducedMotion ? 1 : 0.65
+        to: 1
+        duration: root.reducedMotion ? 0 : 150
+    }
+
+    function step(delta) {
+        const windows = targets.windows
+        if (!choosing || windows.length === 0) return
+        const start = cursor < 0 ? (delta > 0 ? -1 : 0) : cursor
+        cursorId = windows[(start + delta + windows.length) % windows.length].id
+    }
+
+    function workspaceLabel(workspace) {
+        const form = driveForms.find(profile => profile.name.toLowerCase() === workspace.name)
+        return form?.title ?? (workspace.name || "世界 " + workspace.idx)
+    }
+
+    Keys.onPressed: event => {
+        if (event.modifiers & ~Qt.KeypadModifier) return
+        switch (event.key) {
+        case Qt.Key_Up: case Qt.Key_K: step(-1); break
+        case Qt.Key_Down: case Qt.Key_J: step(1); break
+        case Qt.Key_Space: if (!event.isAutoRepeat) targets.mark(cursorId); break
+        case Qt.Key_Return: case Qt.Key_Enter: if (!event.isAutoRepeat) targets.advance(); break
+        case Qt.Key_Escape: targets.dismiss(); break
+        default: return
+        }
+        event.accepted = true
+    }
+
+    component Label: Text {
+        color: root.theme.textPrimary
+        font.family: root.theme.fontData
+        font.pixelSize: Math.max(12, 16 * root.unit)
+        textFormat: Text.PlainText
+    }
+
+    ColumnLayout {
+        id: body
+        anchors.fill: parent
+        anchors.margins: 12 * root.unit
+        spacing: 7 * root.unit
+
+        Label {
+            text: "対象選択"
+            color: root.theme.accentGold
+            font.pixelSize: Math.max(15, 20 * root.unit)
+        }
+
+        ListView {
+            id: list
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(count, 6) * root.rowHeight
+            visible: count > 0
+            model: root.targets.ready ? root.targets.windows : []
+            currentIndex: root.cursor
+            keyNavigationEnabled: false
+            clip: true
+            delegate: Rectangle {
+                id: row
+                required property var modelData
+                required property int index
+                readonly property int mark: root.targets.selectedIds.indexOf(modelData.id)
+                readonly property string title: modelData.title || modelData.app_id || "無題"
+                width: list.width
+                height: root.rowHeight
+                color: index === root.cursor ? root.theme.surface3 : root.theme.surface1
+                border.color: index === root.cursor ? root.theme.accentInfo : "transparent"
+                Accessible.role: Accessible.CheckBox
+                Accessible.name: title
+                Accessible.checkable: true
+                Accessible.checked: mark >= 0
+                Accessible.focused: root.activeFocus && index === root.cursor
+                Accessible.onPressAction: root.targets.mark(modelData.id)
+                Accessible.onToggleAction: root.targets.mark(modelData.id)
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: 6 * root.unit
+                    Image {
+                        Layout.preferredWidth: 23 * root.unit
+                        Layout.preferredHeight: 18 * root.unit
+                        source: root.theme.menuGlove
+                        opacity: row.index === root.cursor ? 1 : 0
+                        fillMode: Image.PreserveAspectFit
+                    }
+                    Label {
+                        text: row.mark < 0 ? "[ ]" : "[" + (row.mark + 1) + "]"
+                        color: row.mark < 0 ? root.theme.textMuted : root.theme.accentGold
+                        Accessible.ignored: true
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: row.title
+                        elide: Text.ElideRight
+                        Accessible.ignored: true
+                    }
+                    Label {
+                        text: {
+                            const place = root.targets.workspaces.find(workspace => workspace.id === row.modelData.workspace_id)
+                            return place ? root.workspaceLabel(place) : ""
+                        }
+                        Layout.maximumWidth: 80 * root.unit
+                        color: root.theme.textMuted
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+        }
+
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            text: {
+                if (!root.targets.ready) return root.messages.unavailable
+                if (root.targets.feedback) return root.messages[root.targets.feedback]
+                if (root.targets.phase === "executing") return "移動中"
+                if (root.targets.destination) {
+                    const place = root.targets.destination
+                    return "移動先 " + root.workspaceLabel(place) + "  ·  " + root.targets.selectedIds.length + " 選択"
+                }
+                return root.targets.windows.length ? root.targets.selectedIds.length + " 選択" : "対象なし"
+            }
+        }
+
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            color: root.theme.textMuted
+            text: root.targets.phase === "executing" ? "Esc 残りの移動を停止"
+                : root.choosing ? "上・下 移動   Space 選択   Enter 確認   Esc 取消"
+                : root.targets.phase === "confirming" ? "Enter 決定   Esc 取消" : "Esc 取消"
+        }
+    }
+}

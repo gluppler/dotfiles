@@ -18,7 +18,8 @@ let
       install -Dm644 -t "$out/share/fonts/truetype" ttf/*.ttf
       install -Dm644 -t "$out/share/doc/${pname}" OFL.txt NERD-FONTS.md
       cp -r licenses "$out/share/doc/${pname}/"
-      test "$(du -sb "$out" | cut -f1)" -le "$((13 * 1024 * 1024))"
+      fontBytes=$(set -o pipefail; du -sb "$out" | cut -f1)
+      test "$fontBytes" -le "$((13 * 1024 * 1024))"
       runHook postInstall
     '';
   };
@@ -34,6 +35,8 @@ in
         font = "monospace:size=11, ${khPalette.fontMonoFallback}:size=11";
       };
       bell = {
+        system = "no";
+        visual = "yes";
         urgent = "no";
         notify = "no";
       };

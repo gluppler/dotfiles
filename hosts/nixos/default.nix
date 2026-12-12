@@ -6,11 +6,17 @@
     hardwareModule
   ];
 
+  nixpkgs.overlays = [
+    (_: previous: {
+      niri = previous.callPackage ../../pkgs/niri-projection/override.nix { inherit (previous) niri; };
+    })
+  ];
+  systemd.user.services.niri.environment.NIRI_WORKSPACE_PROJECTION = "1";
+
   networking.hostName = lib.mkDefault "nixos";
 
   boot.loader.systemd-boot.enable = lib.mkDefault false;
   boot.loader.limine = {
-    enable = lib.mkDefault true;
     efiSupport = lib.mkDefault true;
     maxGenerations = lib.mkDefault 10;
   };

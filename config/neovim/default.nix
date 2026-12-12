@@ -1,4 +1,4 @@
-{ khPalette, ... }:
+{ khPalette, pkgs, ... }:
 
 {
   programs.neovim = {
@@ -8,6 +8,10 @@
     vimAlias = true;
     withRuby = false;
     withPython3 = false;
+    plugins = with pkgs.vimPlugins; [
+      mini-base16
+      (nvim-treesitter.withPlugins (p: [ p.bash p.cpp p.go p.nix p.python p.rust ]))
+    ];
     initLua = ''
       vim.g.mapleader = " "
       vim.keymap.set("n", "<leader>w", "<cmd>update<CR>", { desc = "Write buffer" })
@@ -49,6 +53,20 @@
       vim.opt.scrolloff = 6
       vim.opt.visualbell = false
       vim.opt.errorbells = false
+
+      require("mini.base16").setup({
+        palette = {
+          base00 = "${khPalette.surface0}", base01 = "${khPalette.surface1}",
+          base02 = "${khPalette.surface3}", base03 = "${khPalette.textMuted}",
+          base04 = "${khPalette.lightRule}", base05 = "${khPalette.textPrimary}",
+          base06 = "${khPalette.textHighlight}", base07 = "${khPalette.lightCanvas}",
+          base08 = "${khPalette.stateDanger}", base09 = "${khPalette.accentMutedGold}",
+          base0A = "${khPalette.textHighlight}", base0B = "${khPalette.gaugeHpEmerald}",
+          base0C = "${khPalette.gaugeDriveCyan}", base0D = "${khPalette.accentGold}",
+          base0E = "${khPalette.accentInfo}", base0F = "${khPalette.gaugeMpCobalt}",
+        },
+        plugins = { default = false },
+      })
       local hi = vim.api.nvim_set_hl
       hi(0, "Normal", { fg = "${khPalette.textPrimary}", bg = "NONE" })
       hi(0, "NormalFloat", { fg = "${khPalette.textPrimary}", bg = "${khPalette.surface1}" })
@@ -67,6 +85,33 @@
       hi(0, "DiagnosticError", { fg = "${khPalette.stateDanger}" })
       hi(0, "DiagnosticWarn", { fg = "${khPalette.accentGold}" })
       hi(0, "DiagnosticInfo", { fg = "${khPalette.accentInfo}" })
+
+      local group = vim.api.nvim_create_augroup("Workstation", { clear = true })
+      vim.api.nvim_create_autocmd("FileType", {
+        group = group,
+        pattern = { "bash", "sh", "c", "cpp", "go", "nix", "python", "rust" },
+        callback = function(event)
+          vim.treesitter.start(event.buf, event.match == "sh" and "bash" or event.match)
+        end,
+      })
+      vim.api.nvim_create_autocmd("LspAttach", {
+        group = group,
+        callback = function(event)
+          vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = event.buf, desc = "Go to definition" })
+        end,
+      })
+      local function server(name, command, types, markers)
+        if vim.fn.executable(command[1]) == 0 then return end
+        vim.lsp.config(name, {
+          cmd = command, filetypes = types, root_markers = markers, workspace_required = true,
+        })
+        vim.lsp.enable(name)
+      end
+      server("clangd", { "clangd" }, { "c", "cpp" }, { "compile_commands.json", ".clangd", "CMakeLists.txt", "Makefile" })
+      server("gopls", { "gopls" }, { "go", "gomod", "gowork" }, { "go.work", "go.mod" })
+      server("nixd", { "nixd" }, { "nix" }, { "flake.nix", "default.nix" })
+      server("pyright", { "pyright-langserver", "--stdio" }, { "python" }, { "pyrightconfig.json", "pyproject.toml", "setup.py" })
+      server("rust_analyzer", { "rust-analyzer" }, { "rust" }, { "Cargo.toml", "rust-project.json" })
     '';
   };
 }

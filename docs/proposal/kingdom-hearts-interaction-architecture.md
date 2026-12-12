@@ -20,7 +20,7 @@
 | Mechanic | Primary Binding | Secondary / Cancel |
 | --- | --- | --- |
 | 1. Command Menu | `Super+Space` | `j`/`k`/`Up`/`Down`, `l`/`Enter`, `h`/`Esc`, `1`–`4` (inside menu) |
-| 2. Shortcut Menu / Command Deck | `Super+Alt+1..4` and `Super+Alt+Space` toggle | — |
+| 2. Shortcut Menu / Command Deck | `Super+Alt+1..4`, `Super+Alt+Space` toggle, hold `Tab` in Command Menu | — |
 | 3. Lock-On & Target Switching | `Super+T` | `Super+]` / `Super+[` cycle targets |
 | 4. Shotlock Multi-Target Batch | `Super+Shift+T` | `Space` mark, `Enter` confirm, `Esc` cancel |
 | 5. Reaction & Situation Command | `Super+R` | `Super+Shift+R` dismiss/cycle |
@@ -53,16 +53,16 @@
 ### 2. Shortcut Menu / Command Deck (KH2 / KH3 / BBS)
 - **Original game & behavior:** Hold `L1` (KH2/KH3) to reveal 4 instant-cast shortcuts mapped to face buttons, or cycle a linear Command Deck (BBS) with cooldowns.
 - **Verified reference material:** `Kingdom Hearts ReCollection/Detailed/` & `Minimal/` ability/magic icons.
-- **Desktop equivalent:** Four direct shortcuts launch foot, Yazi, and LibreWolf or toggle audio mute. A bottom-left overlay shows the four chords on the focused output.
+- **Desktop equivalent:** Four direct shortcuts launch foot, Yazi, and LibreWolf or toggle audio mute. A bottom-left overlay shows the four chords on the focused output. In the Command Menu it sits above the selected row group on the same display.
 - **Practical productivity value:** The same four chords work from any application. The overlay helps you recall them.
-- **Input requirements:** `Super+Alt+1..4` runs the Niri bindings directly. `Super+Alt+Space` toggles the overlay. Bare `Super` hold-reveal is disabled because unfocused Wayland layer surfaces cannot receive global modifier events.
-- **State transitions:** The overlay starts hidden. Press `Super+Alt+Space` again to dismiss it. Opening the Command Menu, Pause Menu, or notification inbox also dismisses it. The four direct bindings leave overlay visibility alone.
+- **Input requirements:** `Super+Alt+1..4` runs the Niri bindings directly. `Super+Alt+Space` toggles the overlay. Hold `Tab` while the Command Menu owns keyboard focus for a momentary view. Bare `Super` hold-reveal is disabled because unfocused Wayland layer surfaces cannot receive global modifier events.
+- **State transitions:** The overlay starts hidden. Press `Super+Alt+Space` again to dismiss it. Opening the Command Menu, Pause Menu, or notification inbox also dismisses it. The four direct bindings leave the toggle alone. Releasing `Tab`, pressing a back key or losing focus, output or workspace state cancels the held view. Recovery requires a fresh press.
 - **Required compositor functionality:** Niri dispatches each numbered chord to its command and sends the toggle chord to Quickshell IPC.
 - **Required Quickshell functionality:** The bottom-left layer surface uses `WlrKeyboardFocus.None` and an empty pointer region.
 - **Runtime resource costs:** Quickshell loads the overlay while it is visible. The numbered chords work independently of Quickshell.
 - **Accessibility & reduced-motion:** Keycaps show the full chord. Reduced motion keeps the reveal fade and removes movement.
 - **Failure & recovery behavior:** The overlay closes when the compositor connection drops or the focused output disappears. The toggle requires a current workspace snapshot and a matching output.
-- **Acceptance criteria:** The four direct chords run while the overlay is hidden or visible. Toggling the overlay leaves keyboard focus on the current application.
+- **Acceptance criteria:** The four direct chords run while the overlay is hidden or visible. Toggling the overlay leaves keyboard focus on the current application. The held view preserves the current command row and category and ignores key repeats.
 
 ### 3. Lock-On & Target Switching (KH1 / KH2)
 - **Original game & behavior:** `R1` locks the camera/reticle onto a specific enemy; `R2`/`L2` cycles targets; lock persists while moving until enemy is defeated or unlocked.
@@ -119,6 +119,7 @@
 - **Accessibility & reduced-motion:** `Focus/Minimal` forces reduced motion and disables non-essential audio/blur.
 - **Failure & recovery behavior:** Invalid form state falls back to `BASE` (`Balanced`) without killing active windows.
 - **Acceptance criteria:** Switching Forms updates visual profile and Command Deck slots without restarting Quickshell or losing windows.
+- **Stock implementation:** The Pause layout offers four forms. Enter applies the highlighted form and Escape keeps the current form. A form focuses its named workspace when Niri reports it, including when the workspace is on a different output. Focus and Presentation suppress notification popups and optional sound cues. Focus also reduces shell motion. Base leaves the current workspace and restores independent DND and motion preferences. Compositor profiles, optional Command Deck pins, and on-device motion and wakeup measurements remain open.
 
 ### 7. World Map / World Traversal / Gummi Ship Transitions (KH1 / KH2 / KH3)
 - **Original game & behavior:** Worlds represent distinct zones connected via the World Map; Gummi Ship transitions bridge worlds.
@@ -178,6 +179,7 @@
 - **Accessibility & reduced-motion:** Full keyboard filtering and clear monospace/serif readability.
 - **Failure & recovery behavior:** Missing `library/` path shows clear path error without crashing Quickshell.
 - **Acceptance criteria:** Opens offline library index/guides in `< 200 ms` with zero network access.
+- **Stock implementation:** `Super+J` opens the local LibreWolf start page, which filters its bundled references with the keyboard. The full library remains in the local repository checkout and can be bookmarked from the browser. Notification history remains available from `Super+N`. Startup timing and packaged file loading still need the stock x86-64 run.
 
 ### 11. Pause Menu (KH1 / KH2 / KH3)
 - **Original game & behavior:** Full-screen/modal pause overlay exposing Status, Items, Equipment, Config, and Save/Quit.

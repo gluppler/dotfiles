@@ -20,14 +20,166 @@ class HomePauseMenuTests(unittest.TestCase):
             self.assertIn(feature, pause)
         self.assertNotIn("Timer {", pause)
         self.assertNotIn("--list-generations", pause)
+        self.assertIn('"--no-pager", "--legend=no"', pause)
         for command in ('["foot", "--hold", "-e", "vpn-switch", "menu"]',
                         '["foot", "--hold", "-e", "kh-boot-usb"]',
                         '["niri", "msg", "outputs"]'):
             self.assertIn(command, pause)
         shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
-        loader = shell.rsplit("Loader {", 1)[1]
+        panel = shell.split('WlrLayershell.namespace: "workstation-pause"', 1)[1].split("    PanelWindow {", 1)[0]
+        loader = panel.split("Loader {", 1)[1]
         self.assertIn("anchors.fill: parent", loader)
         self.assertIn("sourceComponent: pauseMenuComp", loader)
+
+    def test_pause_key_map_shows_the_configured_fullscreen_shortcut(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        fullscreen = re.search(r"^[ \t]*(\S+) [^\n]*\{\s*fullscreen-window;", config, re.MULTILINE)
+        self.assertIsNotNone(fullscreen, "Niri fullscreen needs a keyboard binding")
+        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        key_map = pause.split("readonly property var keyPages: ", 1)[1]
+        self.assertRegex(key_map, rf'\["{re.escape(fullscreen[1])}", "[^"]+"\]')
+
+    def test_direct_key_map_cycles_topics_without_moving_the_pause_selection(self) -> None:
+        niri = (ROOT / "config/niri/default.nix").read_text()
+        shell = (ROOT / "config/quickshell/shell.qml").read_text()
+        self.assertIn('Mod+F1 repeat=false { spawn "quickshell" "ipc" "call" "pauseMenu" "keyMap"; }', niri)
+        self.assertIn('function keyMap(): void', shell)
+        code = r"""
+const assert = require("node:assert/strict")
+const vm = require("node:vm")
+const src = require("node:fs").readFileSync(0, "utf8")
+const pageBinding = src.match(/property var keyPages: ([\s\S]+?\n    \])/)[1]
+assert.equal(vm.runInNewContext(pageBinding, {keyMapOpen:false}).length, 0)
+const pages = vm.runInNewContext(pageBinding, {keyMapOpen:true})
+for (const term of ["Print", "Ctrl+c", "Mod+Ctrl+F", "Mod+Alt+I", "Bluetooth",
+    "VPN", "Wi-Fi", "Neovim", "Yazi", "LibreWolf", "tmux", "Zsh", "Foot"]) {
+    assert.ok(pages.some(page => page.flat().some(value => value.includes(term))), term)
+}
+const state = vm.createContext({
+    Qt: {NoModifier:0, ShiftModifier:1, KeypadModifier:4, Key_Tab:9, Key_Backtab:10, Key_1:49,
+        Key_Left:11, Key_Right:12, Key_Up:13, Key_Down:14, Key_Escape:15, Key_Return:16, Key_H:17},
+    driveSelecting:false, requestedSection:"Key Map", keyPages:pages, soundCue:null,
+    keyMapOpen:false, keyPage:0, selectedIndex:2, sectionIndex:5, pendingConfirmIndex:2,
+    work:{contentY:18, height:100, contentHeight:302}, action:{action:"keymap"},
+    closed:false, closeRequested() { state.closed = true }
+})
+for (const name of ["openRequestedSection","dismiss","triggerSlot","selectSection","clearSelectionFeedback",
+                    "changeKeyPage","adjustSelection","moveSelection"]) {
+    const start = src.indexOf("    function " + name + "(")
+    assert.ok(start >= 0, name)
+    state[name] = vm.runInContext("(" + src.slice(start, src.indexOf("\n    }", start) + 6) + ")", state)
+}
+const press = vm.runInContext("(" + src.match(/Keys\.onPressed: ([\s\S]+?\n    })/)[1] + ")", state)
+state.openRequestedSection()
+assert.ok(state.keyMapOpen)
+assert.equal(state.pendingConfirmIndex,-1)
+assert.deepEqual([state.sectionIndex,state.selectedIndex,state.keyPage,state.work.contentY], [0,0,0,0])
+state.work.contentY=35
+for (const modifiers of [1,2]) {
+    for (const key of [11,12,13,14,15]) {
+        press({key,modifiers})
+        assert.deepEqual([state.keyPage,state.work.contentY,state.closed], [0,35,false])
+    }
+}
+press({key:state.Qt.Key_Left,modifiers:0})
+assert.equal(state.keyPage,pages.length-1)
+assert.equal(state.work.contentY,0)
+press({key:9,modifiers:0})
+assert.equal(state.keyPage,0)
+press({key:10,modifiers:1})
+assert.equal(state.keyPage,pages.length-1)
+press({key:state.Qt.Key_Down,modifiers:0})
+assert.equal(state.work.contentY,20)
+press({key:state.Qt.Key_Up,modifiers:0})
+assert.equal(state.work.contentY,0)
+press({key:state.Qt.Key_Right,modifiers:state.Qt.KeypadModifier})
+assert.equal(state.keyPage,0)
+assert.deepEqual([state.sectionIndex,state.selectedIndex], [0,0])
+press({key:state.Qt.Key_Escape,modifiers:0,isAutoRepeat:true})
+assert.equal(state.closed,false)
+press({key:state.Qt.Key_Escape,modifiers:0})
+assert.equal(state.closed,true)
+state.closed=false
+state.requestedSection="Status"
+state.selectSection(0)
+press({key:state.Qt.Key_Return,modifiers:0})
+for (const back of [state.Qt.Key_Escape, state.Qt.Key_H]) {
+    press({key:state.Qt.Key_Tab,modifiers:0})
+    assert.equal(state.keyPage,1)
+    press({key:state.Qt.Key_Down,modifiers:0})
+    press({key:back,modifiers:0})
+    assert.deepEqual([state.keyMapOpen,state.closed,state.work.contentY], [false,false,0])
+    press({key:state.Qt.Key_Return,modifiers:0})
+    assert.deepEqual([state.keyMapOpen,state.keyPage], [true,0])
+}
+"""
+        subprocess.run(["node", "-e", code], input=(ROOT / "config/quickshell/PauseMenu.qml").read_text(),
+                       text=True, check=True)
+
+    def test_long_mode_lists_preserve_all_display_scales(self) -> None:
+        code = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const source = require("node:fs").readFileSync(0, "utf8");
+const state = {
+    open: true, selectionKey: "4:1", soundCue: null, keyMapOpen: false,
+    driveSelecting: false, inspect: {}, stdout: {}, stderr: {},
+};
+state.root = state;
+const context = vm.createContext(state);
+state.action = vm.runInContext("(" + source.match(/\{ label: "Outputs",[^}]+\}/)[0] + ")", context);
+for (const name of ["triggerSlot", "runInspection"]) {
+    const start = source.indexOf("    function " + name + "(");
+    vm.runInContext(source.slice(start, source.indexOf("\n    }", start) + 6), context);
+}
+const handler = source.split("id: inspect\n")[1].match(/onExited: (function\(code\) \{[^]*?\n        \})/)[1];
+const exit = vm.runInContext("(" + handler + ")", context);
+function query(text, code = 0) {
+    state.triggerSlot();
+    assert.equal(state.inspect.running, true);
+    state.stdout.text = text;
+    state.stderr.text = "Output unavailable";
+    state.operation = state.inspect.operation;
+    state.inspect.running = false;
+    exit(code);
+    return state.result;
+}
+const modes = Array.from({length: 100}, (_, i) => "    2560x1440@" + (50 + i) + ".000\n").join("");
+const external = name => 'Output "External" (' + name + ')\n  Scale: 1.25\n  Available modes:\n' + modes;
+const panel = 'Output "Internal" (eDP-1)\n  Scale: 1\n  Available modes:\n    1920x1080@60.000 (current)';
+const result = query(external("DP-1") + external("DP-2") + panel);
+for (const key of ["DP-1", "DP-2", "eDP-1"]) assert.ok(result.includes("(" + key + ")"), "missing " + key);
+assert.equal(result.match(/Scale: 1\.25/g).length, 2);
+assert.ok(result.includes("Scale: 1\n"));
+assert.ok(result.length <= 4096);
+assert.equal(query(panel), panel);
+assert.equal(query(panel, 1), "Output unavailable");
+"""
+        result = subprocess.run(
+            ["node", "-e", code], text=True, capture_output=True,
+            input=(ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8"),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_pause_details_use_the_same_display_font_as_the_clock(self) -> None:
+        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        details = pause.split("id: details", 1)[1].split("font.pixelSize:", 1)[0]
+        shortcuts = pause.split("id: shortcuts", 1)[1].split("id: details", 1)[0]
+        self.assertIn("font: details.font", shortcuts)
+        self.assertIn("Accessible.name: root.keyMapText", shortcuts)
+        pages = json.loads(re.search(r"property var keyPages: [^\n]*(\[\n[\s\S]+?\n    \])", pause)[1])
+        self.assertGreaterEqual(len(pages), 10)
+        for page in pages:
+            self.assertGreater(len(page), 1)
+            self.assertTrue(isinstance(page[0], str) and page[0].strip(), page)
+            for row in page[1:]:
+                self.assertIsInstance(row, list)
+                self.assertEqual(len(row), 2, row)
+                self.assertTrue(all(isinstance(value, str) and value.strip() for value in row), row)
+        self.assertRegex(pause, r"component MenuLabel: Text \{\s*font.family: root.menuFont")
+        self.assertRegex(pause, r"MenuLabel \{\s*id: details")
+        self.assertRegex(pause, r"MenuLabel \{\s*anchors.centerIn: parent\s*text: Qt.formatTime")
+        self.assertNotIn("font.family:", details)
 
     def test_save_point_reuses_bounded_read_only_inspection(self) -> None:
         pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
@@ -35,7 +187,7 @@ class HomePauseMenuTests(unittest.TestCase):
         self.assertIn('["nixos-version", "--json"]', save)
         self.assertIn('restic snapshots --no-lock --json latest', save)
         self.assertIn('timeout: "15s"', save)
-        self.assertIn('Mod+Alt+Space  ショートカット', pause)
+        self.assertIn('["Mod+Alt+Space", "ショートカット"]', pause)
         self.assertNotIn("--list-generations", save)
         self.assertNotIn("nixos-rebuild", save)
         self.assertRegex(pause, r"onOpenChanged: \{\s+pendingConfirmIndex = -1\s+if \(open\) \{\s+openRequestedSection\(\)")
@@ -76,24 +228,72 @@ const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const source = require("node:fs").readFileSync(0, "utf8");
 const probe = { running: false, pending: false };
-const state = { usbSelected: true, usbProbe: probe };
+const fingerprint = "a".repeat(64);
+const replacement = "b".repeat(64);
+const media = (name, identity) => ({ name, fingerprint: identity });
+const launches = [];
+let closed = false;
+const later = [];
+const state = { usbSelected: true, usbProbe: probe, usbMedia: null, usbNameOutput: { text: "" },
+    keyMapOpen: false, driveSelecting: false, soundCue: null, pendingConfirmIndex: -1,
+    Qt: { callLater: callback => later.push(callback) },
+    action: { action: "usb-boot", command: ["foot", "--hold", "-e", "kh-boot-usb"] },
+    adapter: { spawnCommand: command => launches.push(Array.from(command)) },
+    closeRequested: () => { closed = true; }
+};
 state.root = state;
+Object.defineProperty(state, "pending", { get: () => probe.pending, set: value => { probe.pending = value; } });
 const context = vm.createContext(state);
-const refresh = source.match(/function refreshUsbName\(\) \{[\s\S]+?\n    \}/)[0];
-vm.runInContext(refresh, context);
+for (const name of ["refreshUsbName", "triggerSlot"]) {
+    const start = source.indexOf("    function " + name + "(");
+    const end = source.indexOf("\n    }", start) + 6;
+    vm.runInContext(source.slice(start, end), context);
+}
+state.triggerSlot();
+assert.deepEqual(launches, [], "no confirmation before a USB device is detected");
+assert.equal(closed, false);
+assert.equal(probe.running, true, "Enter retries a failed probe");
+state.triggerSlot();
+assert.equal(probe.pending, false, "Enter cannot queue a retry while a probe is running");
+const decode = source.match(/function readUsbMedia\(payload\) \{[\s\S]+?\n    \}/)[0];
+vm.runInContext(decode, context);
 const handler = source.match(/onRead: (line => \{[\s\S]+?\n            \})/)[1];
 const readMonitor = vm.runInContext(handler, context);
-state.refreshUsbName();
+const finish = source.match(/id: usbProbe[\s\S]+?onExited: (function\(code\) \{[\s\S]+?\n        \})/)[1];
+const finishProbe = vm.runInContext("(" + finish + ")", context);
+probe.running = false;
+finishProbe(124);
+state.triggerSlot();
+assert.deepEqual(launches, [], "timeout never launches the picker");
 assert.equal(probe.running, true);
 probe.running = false;
 readMonitor("monitor will print the received events for:");
 assert.equal(probe.running, false);
 readMonitor("UDEV - the event which udev sends out after rule processing");
 assert.equal(probe.running, true, "rescan after subscribing to block events");
-readMonitor("UDEV  [100.000000] remove /devices/virtual/block/sda (block)");
-assert.equal(probe.pending, true);
 probe.running = false;
-probe.pending = false;
+state.usbNameOutput.text = JSON.stringify(media("Kali Live", fingerprint));
+finishProbe(0);
+assert.equal(state.usbMedia.name, "Kali Live");
+state.refreshUsbName();
+readMonitor("UDEV  [100.000000] remove /devices/virtual/block/sda (block)");
+assert.equal(state.usbMedia, null, "a hotplug must invalidate the previous preview immediately");
+assert.equal(probe.pending, true);
+state.triggerSlot();
+assert.deepEqual(launches, []);
+probe.running = false;
+finishProbe(0);
+assert.equal(state.usbMedia, null, "ignore a probe superseded by a hotplug");
+later.shift()();
+assert.equal(probe.running, true);
+probe.running = false;
+state.usbNameOutput.text = JSON.stringify(media("New Live Device", replacement));
+finishProbe(0);
+state.triggerSlot();
+assert.deepEqual(launches, [["foot", "--hold", "-e", "kh-boot-usb", "--select", replacement]]);
+assert.equal(closed, true);
+assert.equal(state.readUsbMedia('{"name":"Kali","fingerprint":"garbage"}'), null);
+assert.equal(state.readUsbMedia("invalid JSON"), null);
 state.usbSelected = false;
 readMonitor("UDEV  [101.000000] add /devices/virtual/block/sdb (block)");
 assert.equal(probe.running, false);
@@ -117,7 +317,7 @@ const state = { action: { action: "output" }, audioOutputs: [speakers, headphone
     Pipewire: { preferredDefaultAudioSink: speakers },
     BluetoothDeviceState: { Connected: 1, Disconnected: 0 },
     BluetoothAdapterState: { Enabled: 1, Disabled: 0 },
-    keyMapOpen: false, wifiNetworks: [], inspect: { running: false }, selectionKey: "network:2",
+    keyMapOpen: false, driveSelecting: false, wifiNetworks: [], inspect: { running: false }, selectionKey: "network:2",
 };
 const context = vm.createContext(state);
 for (const name of ["selectedOutput", "selectedBluetoothDevice", "selectedWifi"]) {
@@ -167,29 +367,77 @@ assert.equal(state.bluetoothAdapter.enabled, false);
 assert.equal(state.pendingConfirmIndex, -1);
 
 const networkObject = "/net/connman/iwd/0/57_psk";
+const previousObject = "/net/connman/iwd/0/59_psk";
 const network = {
     KnownNetwork: { type: "o", data: "/net/connman/iwd/57_psk" },
     Name: { type: "s", data: "Saved AP" },
     Connected: { type: "b", data: false },
 };
-const reply = JSON.stringify({ type: "a{oa{sa{sv}}}", data: [{
-    [networkObject]: { "net.connman.iwd.Network": network },
+const networkList = (connected, includeTarget = true) => JSON.stringify({ type: "a{oa{sa{sv}}}", data: [{
+    [previousObject]: { "net.connman.iwd.Network": { ...network, Name: { type: "s", data: "Previous" },
+        Connected: { type: "b", data: connected === previousObject } } },
+    [networkObject]: includeTarget ? { "net.connman.iwd.Network": { ...network,
+        Connected: { type: "b", data: connected === networkObject } } } : {},
     "/net/connman/iwd/0/unknown_open": { "net.connman.iwd.Network": { ...network, KnownNetwork: { type: "o", data: "/" } } },
     "/other/service/1": { "net.connman.iwd.Network": network },
 }] });
+const handler = source.split("id: inspect\n")[1].match(/onExited: (function\(code\) \{[^]*?\n        \})/)[1];
+const exit = vm.runInContext("(" + handler + ")", context);
+state.root = state;
+state.open = true;
+function finishWifi(text, code = 0) {
+    assert.equal(state.inspect.running, true);
+    state.operation = state.inspect.operation;
+    state.inspect.running = false;
+    state.stdout = { text };
+    state.stderr = { text: "failed" };
+    exit(code);
+}
 state.action = { action: "wifi" };
 state.selectedDeviceKey = "";
-state.readWifiNetworks(reply);
-assert.equal(state.wifiNetworks.length, 1);
-assert.equal(state.selectedWifi, undefined);
 state.triggerSlot();
 assert.equal(state.inspect.command.at(-1), "GetManagedObjects");
-state.inspect.running = false;
-state.readWifiNetworks(reply);
+finishWifi(networkList(previousObject));
+assert.equal(state.wifiNetworks.length, 2);
+assert.equal(state.selectedWifi, undefined);
+assert.deepEqual(Array.from(state.wifiNetworks, row => row.connected), [true, false]);
+state.adjustSelection(1);
 state.adjustSelection(1);
 state.triggerSlot();
 assert.deepEqual(Array.from(state.inspect.command), ["timeout", "25s", "busctl", "--system", "call",
     "net.connman.iwd", networkObject, "net.connman.iwd.Network", "Connect"]);
+finishWifi("");
+assert.equal(state.inspect.command.at(-1), "GetManagedObjects");
+assert.equal(state.queryKey, state.selectionKey);
+finishWifi(networkList(networkObject));
+assert.deepEqual(Array.from(state.wifiNetworks, row => row.connected), [false, true]);
+assert.equal(state.selectedWifi.path, networkObject);
+assert.equal(state.inspect.running, false);
+state.triggerSlot();
+finishWifi("", 1);
+assert.equal(state.inspect.running, false);
+assert.equal(state.result, "failed");
+state.triggerSlot();
+finishWifi("");
+finishWifi(networkList(previousObject, false));
+assert.equal(state.selectedWifi, undefined);
+assert.equal(state.selectedDeviceKey, "");
+state.adjustSelection(1);
+state.triggerSlot();
+finishWifi("");
+state.selectionKey = "network:3";
+state.result = "new selection";
+finishWifi(networkList(networkObject));
+assert.equal(state.result, "new selection");
+assert.equal(state.wifiNetworks.length, 0);
+state.readWifiNetworks(networkList(previousObject));
+state.adjustSelection(1);
+state.triggerSlot();
+state.open = false;
+finishWifi("");
+assert.equal(state.inspect.running, false);
+assert.equal(state.queryKey, "");
+state.open = true;
 state.readWifiNetworks("not JSON");
 assert.equal(state.selectedWifi, undefined);
 
@@ -202,6 +450,27 @@ const spawn = [];
 state.adapter = { spawnCommand(command) { spawn.push(command); } };
 state.closeRequested = () => {};
 state.work = { contentY: 80 };
+const reloadWifi = () => pressKey({ key: state.Qt.Key_R, modifiers: 0, isAutoRepeat: false });
+for (const [response, code] of [["", 124], ["not JSON", 0], ['{"type":"a{oa{sa{sv}}}","data":[[]]}', 0]]) {
+    state.readWifiNetworks(networkList(previousObject));
+    state.adjustSelection(1);
+    state.adjustSelection(1);
+    state.triggerSlot();
+    finishWifi("");
+    assert.equal(state.inspect.command.at(-1), "GetManagedObjects");
+    finishWifi(response, code);
+    assert.match(state.result, /接続完了.*一覧.*失敗.*R/);
+    assert.equal(state.wifiNetworks.length, 0);
+    assert.equal(state.selectedDeviceKey, "");
+    reloadWifi();
+    assert.equal(state.inspect.command.at(-1), "GetManagedObjects");
+    finishWifi(networkList(networkObject));
+    assert.deepEqual(Array.from(state.wifiNetworks, row => row.connected), [false, true]);
+    assert.doesNotMatch(state.result, /失敗/);
+}
+reloadWifi();
+finishWifi("", 1);
+assert.equal(state.result, "failed");
 for (const command of [["systemctl", "reboot"], ["systemctl", "poweroff"]]) {
     state.action = { confirm: true, command };
     const press = (key, isAutoRepeat = false) => pressKey({ key, isAutoRepeat, modifiers: 0 });
@@ -216,10 +485,6 @@ for (const command of [["systemctl", "reboot"], ["systemctl", "poweroff"]]) {
     press(state.Qt.Key_Return);
     assert.equal(spawn.at(-1), command);
 }
-state.keyMapOpen = true;
-pressKey({ key: state.Qt.Key_H, modifiers: 0, isAutoRepeat: false });
-assert.equal(state.keyMapOpen, false);
-assert.equal(state.work.contentY, 0);
 """],
             input=(ROOT / "config/quickshell/PauseMenu.qml").read_text(),
             text=True,

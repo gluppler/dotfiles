@@ -31,6 +31,7 @@ in
         padding.right = 2;
       };
       display.color.keys = khPalette.accentGold;
+      display.color.title = khPalette.accentInfo;
       modules = [
         "title"
         "separator"

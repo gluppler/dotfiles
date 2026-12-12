@@ -1,45 +1,106 @@
 set -euo pipefail
 cd "$1"
+home_files=$2
+journal=$3
+settings=$4
+cursor_index="$home_files/.local/share/icons/default/index.theme"
 export LC_ALL=C
 
-modules=(home-quickshell quickshell-pause quickshell-workspace-chrome compositor-niri)
+modules=(home-quickshell quickshell-shotlock quickshell-pause quickshell-workspace-chrome compositor-niri
+  home-shell home-kh-theme home-kh-assets librewolf-journal)
 niri_units=(systemd/user/{polkit-agent,swayidle,swaylock}.service)
+rendering=fontconfig/conf.d/10-hm-rendering.conf
+optional=()
+if [[ -e "$rendering" || -L "$rendering" ]]; then optional+=("home-shell:$rendering"); fi
 declare -A owners totals
 for entry in \
   home-quickshell:quickshell/{CommandMenu,HudGauges,Notifications,SituationCommand,SoundCue,TargetModel,shell}.qml \
   home-quickshell:quickshell/palette.json \
+  quickshell-shotlock:quickshell/Shotlock.qml \
   quickshell-pause:quickshell/PauseMenu.qml \
   quickshell-workspace-chrome:quickshell/Workspace{Bar,Metrics,Status}.qml \
+  quickshell-workspace-chrome:quickshell/WorkspaceReadings.js \
+  quickshell-workspace-chrome:"$settings/bin/workstation-network-status" \
+  home-kh-assets:"$settings/bin/kh-stage-assets" \
   compositor-niri:quickshell/Adapter.qml \
   compositor-niri:niri/config.kdl \
   compositor-niri:swaylock/config \
-  "${niri_units[@]/#/compositor-niri:}"
+  compositor-niri:xdg-desktop-portal-wlr/{config,picker.ini} \
+  "${niri_units[@]/#/compositor-niri:}" \
+  home-shell:"$home_files"/{.zshenv,.ssh/config} \
+  home-shell:zsh/{.zshenv,.zprofile,.zshrc} \
+  home-shell:btop/btop.conf \
+  home-shell:fastfetch/config.jsonc \
+  home-shell:environment.d/10-home-manager.conf \
+  home-shell:fontconfig/conf.d/{10-hm-fonts,52-hm-default-fonts}.conf \
+  "${optional[@]}" \
+  home-shell:direnv/lib/hm-nix-direnv.sh \
+  compositor-niri:systemd/user/tray.target \
+  home-shell:foot/foot.ini \
+  home-shell:git/config \
+  home-shell:imv/config \
+  home-shell:lazygit/config.yml \
+  home-shell:mpv/mpv.conf \
+  home-shell:nvim/init.lua \
+  home-shell:tmux/tmux.conf \
+  home-shell:yazi/{keymap,theme}.toml \
+  home-shell:zathura/zathurarc \
+  home-kh-theme:"$home_files"/{.gtkrc-2.0,.Xresources} \
+  home-kh-theme:"$cursor_index" \
+  home-kh-theme:"$settings/hm-dconf.ini" \
+  home-kh-theme:gtk-{3,4}.0/{gtk.css,settings.ini} \
+  home-kh-theme:kingdom-hearts/qt.qss \
+  home-kh-theme:"$home_files"/.librewolf/default/chrome/user{Chrome,Content}.css \
+  librewolf-journal:"$settings/policies.json" \
+  librewolf-journal:"$home_files"/.librewolf/{librewolf.overrides.cfg,profiles.ini,default/user.js} \
+  librewolf-journal:"$journal"/{index.html,reference.html,journal.css,journal.js,palette.css}
 do
   file=${entry#*:}
   owners[$file]=${entry%%:*}
   if [[ ! -f "$file" || ! -s "$file" ]]; then
-    printf 'Missing or empty desktop configuration file: %s\n' "$file" >&2
+    printf 'Missing or empty desktop configuration file: %s\n' "${file#"$home_files/"}" >&2
     exit 1
   fi
 done
+
+if [[ ! "$home_files/.icons/default/index.theme" -ef "$cursor_index" ]]; then
+  printf 'Cursor alias .icons/default/index.theme must reference the measured theme\n' >&2
+  exit 1
+fi
 
 for module in "${modules[@]}"; do
   totals[$module]=0
 done
 
-{
-  find -L quickshell niri swaylock ! -type d -print0
-  printf '%s\0' "${niri_units[@]}"
-} | sort -z | (
+find -L "$home_files" "$settings" "$journal" \
+  \( -type d \( -path "$home_files/.local/share/nvim/site/pack/hm" \
+    -o -path "$home_files/.icons/Kingdom-Hearts-Glove" \
+    -o -path "$home_files/.local/share/icons/Kingdom-Hearts-Glove" \) -prune \) \
+  -o ! -type d -print0 | sort -z | (
   while IFS= read -r -d '' file; do
+    file=${file#"$PWD/"}
+    case "$file" in
+      "$home_files/.icons/default/index.theme") continue ;;
+      "$home_files/.cache/.keep"|"$home_files/.local/state/.keep"|"$home_files/.librewolf/default/.keep"|dconf/.keep)
+        if [[ -f "$file" && ! -s "$file" ]]; then continue; fi ;;
+      systemd/user/graphical-session.target.wants/polkit-agent.service|systemd/user/graphical-session.target.wants/swayidle.service)
+        if [[ "$file" -ef "systemd/user/${file##*/}" ]]; then continue; fi ;;
+      "$journal"/KHData.otf|"$journal"/DatascapeJP.woff2|"$journal"/JournalJP.woff2|"$journal"/emblem.png) continue ;;
+      "$journal"/share/doc/librewolf-journal/attribution.txt|"$journal"/share/doc/librewolf-journal/OFL.txt|"$journal"/share/doc/librewolf-journal/OFL-MPLUS1Code.txt) continue ;;
+    esac
     module=${owners[$file]:-}
+    path=${file#"$home_files/"}
+    path=${path#"$settings/"}
+    if [[ $file == "$journal/"* ]]; then
+      path="librewolf-journal/${file#"$journal/"}"
+    fi
     if [[ -z "$module" ]]; then
-      printf 'Unclassified desktop configuration file: %s\n' "$file" >&2
+      printf 'Unclassified desktop configuration file: %s\n' "$path" >&2
       exit 1
     fi
     bytes=$(wc -c < "$file")
     totals[$module]=$((totals[$module] + bytes))
-    printf '%s\t%d\t%s\n' "$module" "$bytes" "$file"
+    printf '%s\t%d\t%s\n' "$module" "$bytes" "$path"
   done
 
   status=0

@@ -1,10 +1,12 @@
-{ config, ... }:
+{ config, lib, osConfig, ... }:
 
 {
   programs.zsh = {
     enable = true;
     dotDir = "${config.xdg.configHome}/zsh";
+    defaultKeymap = "emacs";
     enableCompletion = true;
+    completionInit = lib.mkIf osConfig.programs.zsh.enableGlobalCompInit "";
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
     history = {
@@ -25,6 +27,11 @@
       setopt NO_BEEP
       PROMPT='%F{yellow}%~%f %(?.%F{cyan}.%F{red})❯%f '
     '';
+  };
+
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
   };
 
   programs.fzf = {

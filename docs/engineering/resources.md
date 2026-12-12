@@ -58,7 +58,59 @@ current reference unit reports 16,092,328 KiB of usable memory and uses
 the Intel Iris Xe iGPU with `i915`. Keep VM functional results separate
 from physical performance measurements. [ThinkPad hardware inventory](t14-hardware-discovery.md)
 
+## Installed package closure
 
+At `c30ce25c9`, the stock x86-64 system contained 1,475 store paths
+and 7,040,090,008 NAR bytes. The disposable validation system contained
+1,476 paths and 7,040,770,256 NAR bytes. Both used Nixpkgs `c555305170f8`.
+These are [serialized store sizes](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-path-info).
+Measure disk allocation and live memory separately.
+
+To reproduce the stock count on x86-64 with the locked flake, build the
+system without activating it and count each referenced store path once.
+
+```sh
+system=$(nix build --no-link --print-out-paths .#checks.x86_64-linux.niri)
+nix path-info --recursive --json --json-format 1 "$system" |
+  jq '{paths: length, narBytes: (map(.narSize) | add)}'
+```
+
+The two FFmpeg builds have different consumers. Yazi and yt-dlp both
+retain the headless executables. PipeWire and Chromaprint use the headless
+libraries. Changing Yazi alone would leave the headless build in place.
+The Neovim wrappers share the editor and parsers but differ in their
+startup commands and aliases.
+
+## Two matching displays
+
+Six independent x86-64 boots on December 12–13 compared the installed
+`eb18b2e61` shell with the one-line change in `a36449149`. The change
+allows [Qt to share the packaged wallpaper](https://doc.qt.io/qt-6/qml-qtquick-image.html#cache-prop).
+Personal wallpapers still bypass the cache.
+
+Each boot started a fresh Quickshell for each variant in the same Niri
+session. The order alternated between boots. With two 2560 × 1440 VirGL
+outputs at 100%, the test disconnected and reconnected the second output.
+Each phase used five readings at least 2.5 seconds apart. The table gives
+the change in Quickshell PSS for each pair of medians, in KiB.
+
+| Displays | Median change | Range across boots |
+| --- | ---: | ---: |
+| Two connected | −16,338.5 | −18,132 to −15,100 |
+| One after disconnect | −653 | −3,285 to +2,618 |
+| Two after reconnect | −15,928 | −16,584 to −14,519 |
+
+The comparison checked a 690 × 1050 region of the wallpaper. In the first
+boot one of 13 crops differed by up to two levels per RGB channel. All
+65 crops in the next five boots matched the reference exactly. The last
+four boots waited for exact pixels before sampling. The cause of the
+first difference is unconfirmed.
+
+Whole-system changes varied in both directions. Swap use was zero.
+This test did not measure CPU or input latency. Use the longer idle and
+active tests above for the memory verdict. The private evidence is in
+`daily-driver-state/validation/stock-x86-native-release/sol-cache-paired-report-20261213.json`
+under the shared Git directory.
 
 ## Historical budgets
 
@@ -121,7 +173,7 @@ All computing resources share the exact same strict zero-spike, zero-ballooning,
 | **CPU & Per-Core Utilization** | `<= 1%` total across all cores; deep C-states preserved | Lowest possible sustained CPU; zero runaway single-core pinning | Event-driven IPC (`$NIRI_SOCKET` / D-Bus); `kernel.nmi_watchdog = 0`; no background indexers/polls |
 | **Timer & IRQ Wakeups** | `0` first-party polling timers; minimal OS wakeups | Coalesced vsync/event-driven wakeups only | Zero QML `Timer` polling; `Loader { active: false }` when overlays closed |
 | **GPU / iGPU / VRAM** | Zero off-screen or hidden-surface rendering | Frame-paced tear-free atomic DRM/KMS presentation | Pre-scaled panel textures; no continuous fullscreen shaders/blur on idle |
-| **Disk I/O & Swap** | Minimal journal writes; zero zram thrash | `zstd` zram + `compress=zstd,noatime` Btrfs | `journald` capped (`32M` runtime / `128M` system); no periodic background scans |
+| **Disk I/O & Swap** | Minimal journal writes and zero zram thrash | `zstd` zram + `compress=zstd,noatime` Btrfs | [Stock journal storage limits](../../modules/system/ultra-low-ram.nix) of `4M` runtime and `64M` persistent. No periodic background scans. |
 | **Network & VPN** | `0` active VPN tunnels or telemetry sockets | Explicit user/workspace traffic only | `vpnAlternatives` (`wireguard`, `tailscale`, `openvpn`) stay stopped at idle (`vpn-switch`) |
 | **Battery & Thermals** | Minimal idle discharge & cool chassis | `thermald` + TLP governor scaling without lag | No unjustified wakeups or GPU spin keeping dGPU/iGPU awake |
 
@@ -136,6 +188,14 @@ VMs and development workloads from idle and core-active runs, and track
 `LibreWolf`, VMs, and `KiCad` as a separate opt-in workload tier. Record the measurement
 method, duration, sample counts and ranges. Record unavailable counters with
 their reason.
+
+In the x86-64 replay, read the aggregate guest CPU counters before and after
+walking the process counters. Use PID and process start time together when
+matching endpoints. Report a range for each persistent process group using
+the outer and inner aggregate intervals. Withhold group attribution when
+either bracket is missing or when the group ticks exceed the outer interval's
+busy ticks. The earlier `10bad0b74a4f` replay lacked these brackets. Its
+memory samples remain usable. [Linux per-process CPU counters](https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html)
 
 For the initial Linux measurement, use `MemTotal - MemAvailable` (in **KiB** and MiB) for the
 system idle figure and report `MemAvailable`, `Slab` (`SReclaimable`/`SUnreclaim`), `Shmem`,

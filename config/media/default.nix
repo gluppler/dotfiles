@@ -1,4 +1,4 @@
-{ lib, khPalette, ... }:
+{ lib, pkgs, khPalette, ... }:
 
 {
   programs.zathura = {
@@ -19,6 +19,7 @@
 
   programs.mpv = {
     enable = true;
+    scripts = [ pkgs.mpvScripts.mpris ];
     config = {
       vo = "gpu-next";
       hwdec = "auto-safe";

@@ -4,20 +4,42 @@ let
   hex = c: lib.removePrefix "#" c;
   cursorPackage = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove-cursor.nix { };
   stockFonts = pkgs.callPackage ../../pkgs/recollection-stock-typography { };
-  emblem = pkgs.callPackage ../../theme/kingdom-hearts/workspace-emblem.nix { };
+  titleWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
+  artworkSource = "https://raw.githubusercontent.com/Televo/kingdom-hearts-recollection/3a712e83ecbb95e871109a52396d3fda8e7cc67a";
+  plymouthEnsemble = pkgs.fetchurl {
+    url = "${artworkSource}/Wallpapers/KH2FM%20Boxart%20Wallpaper.jpg";
+    hash = "sha256-90ceXesy1/mEOJft6CQ8/iiHNtusR5h7dO/1v2oaKkA=";
+  };
+  titleHeart = pkgs.fetchurl {
+    url = "${artworkSource}/Detailed/Logos/Kingdom%20Hearts%20I%20Logo.png";
+    hash = "sha256-xJWOuQfJgjgs1tWPPRQfisghe/Q2aTraGB9B5NEAPAw=";
+  };
+  privateOpening = name: hash: pkgs.requireFile {
+    inherit name hash;
+    message = "Add the owner-supplied ${name} locally with nix-store --add-fixed sha256 /path/to/${name}.";
+  };
+  privatePlates = lib.optionals config.workstation.khBoot.usePrivateOpeningArt [
+    (privateOpening "Opening_Menu_KH.png" "sha256-5pOLOfaabCjhrsJCoQcFA2RW9H8/Kdghtti5F6+2LZo=")
+    (privateOpening "Opening_Menu_KHFM.png" "sha256-uC+sZiIkjT5BGqx52Ke4UOf9cAYD7xNccEf+cCDGv3Q=")
+  ];
   khPlymouthTheme = pkgs.runCommand "kh-plymouth-theme" {
     nativeBuildInputs = [ pkgs.imagemagick ];
+    preferLocalBuild = true;
+    allowSubstitutes = privatePlates == [ ];
   } ''
     dir="$out/share/plymouth/themes/kingdom-hearts"
     mkdir -p "$dir"
-    magick "${emblem}" -trim +repage -resize 256x256 -strip PNG32:"$dir/emblem.png"
-    test "$(wc -c < "$dir/emblem.png")" -le 65536
+    sh ${../../theme/kingdom-hearts/build-plymouth-art.sh} "$dir" "${khPalette.lightCanvas}" \
+      "${titleHeart}" "${stockFonts}/share/fonts/opentype/KHTitle.otf" \
+      "${titleWallpaper}" "${plymouthEnsemble}" \
+      ${../../theme/kingdom-hearts/greeter-title-mask.svg} ${../../theme/kingdom-hearts/plymouth-ensemble-mask.svg} \
+      ${if config.workstation.khBoot.enableIllustrationReveal then "1" else "0"} ${lib.escapeShellArgs (map toString privatePlates)}
     magick -size 1x1 xc:"${khPalette.lightRule}" PNG32:"$dir/rail.png"
     magick -size 1x1 xc:"${khPalette.accentInfo}" PNG32:"$dir/fill.png"
     cat > "$dir/kingdom-hearts.plymouth" <<EOF
     [Plymouth Theme]
     Name=Kingdom Hearts
-    Description=Minimal Light Title-Screen Boot Splash
+    Description=Illustrated Kingdom Hearts title screen
     ModuleName=script
 
     [script]
@@ -30,24 +52,49 @@ let
 
     sw = Window.GetWidth();
     sh = Window.GetHeight();
-    size = Math.Int(sh * 0.016);
-    title_font = "${khPalette.fontData} " + Math.Int(sh * 0.028);
-    body_font = "${khPalette.fontData} " + size;
+    unit = Math.Min(sw / 1280, sh / 720);
+    body_font = "${khPalette.fontData} " + Math.Max(10, Math.Int(unit * 14));
+
+    fun fit(image, max_w, max_h) {
+      local.scale = Math.Min(max_w / image.GetWidth(), max_h / image.GetHeight());
+      return image.Scale(Math.Max(1, Math.Int(image.GetWidth() * local.scale)),
+                         Math.Max(1, Math.Int(image.GetHeight() * local.scale)));
+    }
+
+    count = ${toString (2 + builtins.length privatePlates)};
+    first = Math.Clamp(Math.Int(Math.Random() * count), 0, count - 1);
+    state.index = -1;
+    reveal = ${if config.workstation.khBoot.enableIllustrationReveal then "1" else "0"};
+    state.interval = 0;
+    state.asking = 0;
+    picture = Sprite();
+
+    fun show_plate(index, detail) {
+      if (index == state.index && detail == state.detail) return;
+      local.prefix = "plate-";
+      if (detail) local.prefix = "detail-";
+      local.art = Image(local.prefix + index + ".png");
+      if (!local.art) return;
+      if (state.index >= 0) picture.SetImage(fill);
+      local.art = fit(local.art, Math.Min(sw * 0.59, 1536), Math.Min(sh, 1440));
+      local.y = (sh - local.art.GetHeight()) / 2;
+      picture.SetImage(local.art);
+      picture.SetPosition(sw - local.art.GetWidth(), local.y, 0);
+      state.index = index;
+      state.detail = detail;
+    }
+    show_plate(first, reveal);
 
     logo = Image("emblem.png");
-    logo_h = Math.Int(sh * 0.10);
-    logo = logo.Scale(logo.GetWidth() * logo_h / logo.GetHeight(), logo_h);
+    logo = fit(logo, Math.Min(sw * 0.43, 960), Math.Min(sh * 0.43, 540));
     logo_sprite = Sprite(logo);
-    logo_sprite.SetPosition((sw - logo.GetWidth()) / 2, sh * 0.27, 10);
+    center = Math.Int(sw * 0.27);
+    logo_sprite.SetPosition(center - logo.GetWidth() / 2, sh * 0.19, 10);
 
-    title = Image.Text("KINGDOM HEARTS", 0.094, 0.098, 0.137, 1, title_font);
-    title_sprite = Sprite(title);
-    title_sprite.SetPosition((sw - title.GetWidth()) / 2, sh * 0.42, 10);
-
-    bar_w = Math.Int(sw * 0.14);
-    bar_h = Math.Int(sh * 0.003);
-    bar_x = (sw - bar_w) / 2;
-    bar_y = sh * 0.50;
+    bar_w = Math.Max(1, Math.Int(sw * 0.31));
+    bar_h = Math.Max(1, Math.Int(sh * 0.003));
+    bar_x = Math.Int(center - bar_w / 2);
+    bar_y = Math.Int(sh * 0.64);
     rail = Image("rail.png").Scale(bar_w, bar_h);
     fill = Image("fill.png");
     rail_sprite = Sprite(rail);
@@ -56,35 +103,63 @@ let
     fill_sprite.SetPosition(bar_x, bar_y, 11);
     state.width = 0;
 
-    message = Image.Text("ESC  DIAGNOSTICS", 0.36, 0.40, 0.49, 1, body_font);
+    message = Image.Text("ESC  DIAGNOSTICS", 0.26, 0.29, 0.34, 1, body_font);
     message_sprite = Sprite(message);
-    message_sprite.SetPosition((sw - message.GetWidth()) / 2, bar_y + sh * 0.02, 10);
+    message_sprite.SetPosition(bar_x, bar_y + sh * 0.025, 10);
     prompt_sprite = Sprite();
+    prompt_sprite.SetOpacity(0);
+    answer_sprite = Sprite();
+    answer_sprite.SetOpacity(0);
 
     Plymouth.SetBootProgressFunction(fun(duration, progress) {
-      width = Math.Int(bar_w * progress);
-      if (width > bar_w) width = bar_w;
+      interval = Math.Int(duration / 12);
+      if (reveal && !state.asking && (interval != state.interval ||
+          (state.detail && (duration >= 1.5 || progress >= 0.99)))) {
+        show_plate((first + interval) % count, 0);
+        state.interval = interval;
+      }
+      width = Math.Int(bar_w * Math.Clamp(progress, 0, 1));
       if (width > 0 && width != state.width) {
         fill_sprite.SetImage(fill.Scale(width, bar_h));
         state.width = width;
       }
     });
 
-    Plymouth.SetDisplayPasswordFunction(fun(prompt, bullets) {
-      text = prompt + "  ";
-      for (i = 0; i < bullets; i++) text = text + "*";
-      image = Image.Text(text, 0.094, 0.098, 0.137, 1, body_font);
-      prompt_sprite.SetImage(image);
-      prompt_sprite.SetPosition((sw - image.GetWidth()) / 2, bar_y + sh * 0.07, 20);
-      prompt_sprite.SetOpacity(1);
-    });
+    fun prompt_line(sprite, text, y) {
+      local.line = Image.Text(text, 0.094, 0.098, 0.137, 1, body_font);
+      if (local.line.GetWidth() > sw * 0.84)
+        local.line = fit(local.line, sw * 0.84, sh * 0.12);
+      sprite.SetImage(local.line);
+      sprite.SetPosition(sw * 0.08, y, 21);
+      sprite.SetOpacity(1);
+    }
 
+    fun ask(prompt, value) {
+      state.asking = 1;
+      picture.SetOpacity(0);
+      message_sprite.SetOpacity(0);
+      prompt_line(prompt_sprite, prompt, sh * 0.70);
+      prompt_line(answer_sprite, value, sh * 0.82);
+    }
+    Plymouth.SetDisplayPasswordFunction(fun(prompt, bullets) {
+      stars = "";
+      for (i = 0; i < Math.Min(bullets, 32); i++) stars += "*";
+      ask(prompt, stars + "_");
+    });
+    Plymouth.SetDisplayQuestionFunction(fun(prompt, entry) {
+      ask(prompt, entry + "_");
+    });
     Plymouth.SetDisplayNormalFunction(fun() {
+      if (state.asking && state.detail) show_plate(first, 0);
+      state.asking = 0;
       prompt_sprite.SetOpacity(0);
+      answer_sprite.SetOpacity(0);
+      picture.SetOpacity(1);
+      message_sprite.SetOpacity(1);
     });
     EOF
   '';
-  khSddmTheme = pkgs.runCommand "kh-sddm-theme" { } ''
+  khSddmTheme = pkgs.runCommand "kh-sddm-theme" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
     dir="$out/share/sddm/themes/kingdom-hearts"
     mkdir -p "$dir"
     cat > "$dir/metadata.desktop" <<'EOF'
@@ -102,34 +177,134 @@ let
     [General]
     background=
     EOF
+    sh ${../../theme/kingdom-hearts/build-greeter-cover.sh} \
+      "${titleWallpaper}" "${titleHeart}" "$dir" \
+      "${../../theme/kingdom-hearts/greeter-title-mask.svg}" \
+      "${khPalette.lightCanvas}" "${khPalette.lightSelectBarStart}"
     cat > "$dir/Main.qml" <<'EOF'
     import QtQuick
     import QtQuick.Layouts
-    import SddmComponents 2.0
+    import QtQuick.Controls.Basic as Controls
 
     Rectangle {
         id: root
         width: 1280
         height: 800
         color: "${khPalette.lightCanvas}"
-        readonly property real layoutScale: Math.min(width / 1280, height / 800)
-        property string statusMessage: sessionBox.visible ? "環境を選択して、Enterで認証" : "Enterで認証"
+        readonly property real u: Math.min(width / 1280, height / 800)
+        readonly property real edge: Math.round(Math.max(1, u))
+        readonly property int bodySize: Math.max(13, Math.round(17 * u))
+        readonly property real menuWidth: Math.min(width * 0.60, 489 * u)
+        readonly property color ink: "${khPalette.lightTextActive}"
+        readonly property color rule: "${khPalette.lightRule}"
+        readonly property color blue: "${khPalette.lightSelectBarStart}"
+        readonly property color sky: "${khPalette.lightSelectBarMid}"
+        property bool failed: false
+        readonly property string statusMessage: failed ? "認証に失敗しました。認証情報を再入力してください" :
+            userInput.activeFocus ? "Enter で認証情報へ" :
+            sessionBox.activeFocus ? "上・下で環境を選択" :
+            rebootBtn.activeFocus ? "Enter で再起動" :
+            powerOffBtn.activeFocus ? "Enter で電源を切る" : "Enter で認証"
+
         function submit() {
-            sddm.login(userInput.text, passwordInput.text, sessionBox.index)
+            failed = false
+            sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
         }
 
-        component TitleAction: Rectangle {
+        Component.onCompleted: {
+            if (!userInput.text.length)
+                userInput.forceActiveFocus()
+        }
+
+        Connections {
+            target: sddm
+            function onLoginFailed() {
+                passwordInput.clear()
+                root.failed = true
+                passwordInput.forceActiveFocus()
+            }
+        }
+
+        component InkText: Text {
+            color: root.ink
+            font.family: "${khPalette.fontData}"
+            font.pixelSize: root.bodySize
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        component LightRow: Rectangle {
+            id: row
+            required property bool selected
+            readonly property real inset: Math.round(31 * root.u)
+            implicitHeight: Math.max(root.bodySize * 1.85, 41 * root.u)
+            color: "transparent"
+            Rectangle {
+                anchors.fill: parent
+                visible: row.selected
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: root.blue }
+                    GradientStop { position: 0.55; color: root.sky }
+                    GradientStop { position: 1; color: "transparent" }
+                }
+            }
+            Rectangle {
+                anchors.left: parent.left
+                anchors.leftMargin: 10 * root.u
+                anchors.verticalCenter: parent.verticalCenter
+                width: 12 * root.u
+                height: width
+                visible: row.selected
+                color: "${khPalette.lightCursorGlow}"
+                border.color: "${khPalette.lightCursorBevel}"
+                border.width: Math.max(1, 2 * root.u)
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width * 0.32
+                    height: width
+                    color: "${khPalette.lightCanvas}"
+                }
+            }
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: root.edge
+                color: root.rule
+            }
+        }
+
+        component FormRow: LightRow {
+            required property string label
+            Layout.fillWidth: true
+            InkText {
+                anchors.left: parent.left
+                anchors.leftMargin: parent.inset
+                anchors.verticalCenter: parent.verticalCenter
+                text: parent.label
+            }
+        }
+
+        component LoginInput: TextInput {
+            anchors.fill: parent
+            anchors.leftMargin: 158 * root.u
+            anchors.rightMargin: 10 * root.u
+            clip: true
+            verticalAlignment: TextInput.AlignVCenter
+            Accessible.name: parent.label
+            color: root.ink
+            selectionColor: "${khPalette.lightCursorBevel}"
+            selectedTextColor: "${khPalette.lightCanvas}"
+            font.family: "${khPalette.fontData}"
+            font.pixelSize: root.bodySize
+        }
+
+        component TitleAction: LightRow {
             id: action
             required property string label
             signal activated()
-
-            implicitWidth: Math.ceil(labelText.implicitWidth + 32 * root.layoutScale)
-            implicitHeight: Math.ceil(Math.max(34 * root.layoutScale, labelText.implicitHeight * 1.65))
-            Layout.minimumWidth: implicitWidth
-            radius: height * 0.12
-            color: "${khPalette.lightDescStrip}"
-            border.color: activeFocus ? "${khPalette.lightCursorBevel}" : "transparent"
-            border.width: Math.max(1, Math.round(root.layoutScale * 2))
+            selected: activeFocus
+            implicitWidth: Math.ceil(labelText.implicitWidth + 44 * root.u)
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: label
@@ -137,164 +312,174 @@ let
             Keys.onReturnPressed: activated()
             Keys.onEnterPressed: activated()
             Keys.onSpacePressed: activated()
-
-            Text {
+            InkText {
                 id: labelText
-                anchors.centerIn: parent
+                anchors.left: parent.left
+                anchors.leftMargin: action.inset
+                anchors.verticalCenter: parent.verticalCenter
                 text: action.label
-                color: "${khPalette.lightTextActive}"
-                font.family: "${khPalette.fontData}"
-                font.pixelSize: Math.max(14, Math.round(root.layoutScale * 12))
+                font.pixelSize: Math.max(12, Math.round(15 * root.u))
             }
             MouseArea {
                 anchors.fill: parent
-                onClicked: action.activated()
+                onClicked: { action.forceActiveFocus(); action.activated() }
             }
         }
 
-        Connections {
-            target: sddm
-            function onLoginFailed() {
-                root.statusMessage = "認証に失敗しました"
-                passwordInput.text = ""
-                passwordInput.forceActiveFocus()
-            }
-        }
-
-        ColumnLayout {
+        Image {
             anchors.left: parent.left
-            anchors.leftMargin: Math.round(root.layoutScale * 96)
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.round(root.layoutScale * 460)
-            spacing: Math.round(root.layoutScale * 14)
+            anchors.leftMargin: parent.width * 0.012
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: parent.height * 0.09
+            width: Math.min(90 * root.u, parent.width * 0.056)
+            height: width
+            source: "title-heart.png"
+            fillMode: Image.PreserveAspectFit
+            opacity: 0.055
+            rotation: -16
+        }
 
-            Text {
-                text: "KINGDOM HEARTS"
-                color: "${khPalette.lightTextActive}"
-                font.family: "${khPalette.fontTitle}"
-                font.pixelSize: Math.round(root.layoutScale * 34)
-                font.bold: true
-            }
+        Item {
+            id: cover
+            anchors.centerIn: parent
+            width: Math.min(parent.width * 0.84, 1130 * root.u)
+            height: Math.min(parent.height * 0.86, 680 * root.u)
 
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: Math.max(1, Math.round(root.layoutScale * 2))
-                color: "${khPalette.lightRule}"
-            }
-
-            Text {
-                text: "利用者"
-                color: "${khPalette.lightTextActive}"
-                font.family: "${khPalette.fontData}"
-                font.pixelSize: Math.max(14, Math.round(root.layoutScale * 11))
-                font.letterSpacing: root.layoutScale * 0.8
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: Math.round(root.layoutScale * 40)
-                radius: 4
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: "${khPalette.lightSelectBarStart}" }
-                    GradientStop { position: 0.55; color: "${khPalette.lightSelectBarMid}" }
-                    GradientStop { position: 1.0; color: "transparent" }
+            Item {
+                id: title
+                x: 0
+                y: cover.height * 0.045
+                width: root.menuWidth
+                height: cover.height * 0.34
+                Image {
+                    anchors.centerIn: parent
+                    width: parent.height * 1.12
+                    height: parent.height
+                    source: "title-heart.png"
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
                 }
+                Text {
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 4 * root.u
+                    text: "KINGDOM HEARTS"
+                    font.family: "${khPalette.fontTitle}"
+                    font.pixelSize: Math.round(49 * root.u)
+                    color: root.ink
+                    style: Text.Outline
+                    styleColor: "${khPalette.lightCanvas}"
+                }
+            }
 
+            Image {
+                id: figure
+                anchors.right: parent.right
+                anchors.rightMargin: -parent.width * 0.02
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: parent.height * 0.055
+                width: parent.width * 0.51
+                height: parent.height * 0.89
+                source: "title-plate.jpg"
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+            }
+
+            ColumnLayout {
+                id: menu
+                x: 0
+                y: cover.height * 0.445
+                width: root.menuWidth
+                spacing: 0
                 RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Math.round(root.layoutScale * 10)
-                    spacing: Math.round(root.layoutScale * 10)
-                    Rectangle {
-                        width: Math.round(root.layoutScale * 12)
-                        height: Math.round(root.layoutScale * 12)
-                        color: "${khPalette.lightCursorGlow}"
-                        border.color: "${khPalette.lightCursorBevel}"
-                        border.width: Math.round(root.layoutScale * 2)
+                    Layout.fillWidth: true
+                    Layout.bottomMargin: Math.round(10 * root.u)
+                    spacing: 12 * root.u
+                    InkText {
+                        text: "利用者認証"
+                        font.pixelSize: Math.max(12, Math.round(15 * root.u))
+                        font.letterSpacing: 1.8 * root.u
                     }
-                    TextInput {
+                    Rectangle { Layout.fillWidth: true; implicitHeight: root.edge; color: root.rule }
+                }
+                FormRow {
+                    label: "利用者"
+                    selected: userInput.activeFocus
+                    LoginInput {
                         id: userInput
-                        Layout.fillWidth: true
                         text: userModel.lastUser
-                        color: "${khPalette.lightTextActive}"
-                        selectionColor: "${khPalette.lightCursorBevel}"
-                        selectedTextColor: "${khPalette.lightCanvas}"
-                        Accessible.name: "利用者"
-                        font.family: "${khPalette.fontData}"
-                        font.pixelSize: Math.round(root.layoutScale * 15)
                         KeyNavigation.tab: passwordInput
                         KeyNavigation.backtab: powerOffBtn
                         Keys.onReturnPressed: passwordInput.forceActiveFocus()
                         Keys.onEnterPressed: passwordInput.forceActiveFocus()
                     }
+                    TapHandler { onTapped: userInput.forceActiveFocus() }
                 }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: Math.round(root.layoutScale * 40)
-                radius: 4
-                color: "${khPalette.lightDescStrip}"
-                border.color: passwordInput.activeFocus ? "${khPalette.lightCursorBevel}" : "${khPalette.lightRule}"
-                border.width: 1
-
-                TextInput {
-                    id: passwordInput
-                    anchors.fill: parent
-                    anchors.leftMargin: Math.round(root.layoutScale * 10)
-                    anchors.rightMargin: anchors.leftMargin
-                    echoMode: TextInput.Password
-                    verticalAlignment: TextInput.AlignVCenter
-                    Accessible.name: "認証情報"
-                    color: "${khPalette.lightTextActive}"
-                    selectionColor: "${khPalette.lightCursorBevel}"
-                    selectedTextColor: "${khPalette.lightCanvas}"
-                    font.family: "${khPalette.fontData}"
-                    font.pixelSize: Math.round(root.layoutScale * 15)
-                    focus: true
-                    KeyNavigation.tab: sessionBox.visible ? sessionBox : loadBtn
-                    KeyNavigation.backtab: userInput
-                    Keys.onReturnPressed: root.submit()
-                    Keys.onEnterPressed: root.submit()
+                FormRow {
+                    label: "認証情報"
+                    selected: passwordInput.activeFocus
+                    LoginInput {
+                        id: passwordInput
+                        echoMode: TextInput.Password
+                        focus: true
+                        onTextEdited: root.failed = false
+                        KeyNavigation.tab: sessionBox.visible ? sessionBox : loadBtn
+                        KeyNavigation.backtab: userInput
+                        Keys.onReturnPressed: root.submit()
+                        Keys.onEnterPressed: root.submit()
+                    }
+                    TapHandler { onTapped: passwordInput.forceActiveFocus() }
                 }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Math.round(root.layoutScale * 12)
-                ComboBox {
-                    id: sessionBox
+                FormRow {
+                    label: "環境"
                     visible: sessionModel.count > 1
+                    selected: sessionBox.activeFocus
+                    Controls.ComboBox {
+                        id: sessionBox
+                        anchors.fill: parent
+                        anchors.leftMargin: 158 * root.u
+                        Accessible.name: parent.label
+                        font.family: "${khPalette.fontData}"
+                        font.pixelSize: root.bodySize
+                        model: sessionModel
+                        textRole: "name"
+                        currentIndex: Math.max(0, sessionModel.lastIndex)
+                        palette.buttonText: root.ink
+                        palette.highlight: root.blue
+                        palette.highlightedText: root.ink
+                        leftPadding: 0
+                        background: Item {}
+                        KeyNavigation.tab: loadBtn
+                        KeyNavigation.backtab: passwordInput
+                    }
+                }
+                RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: loadBtn.implicitHeight
-                    font.family: "${khPalette.fontData}"
-                    font.pixelSize: Math.round(root.layoutScale * 15)
-                    model: sessionModel
-                    index: Math.max(0, sessionModel.lastIndex)
-                    KeyNavigation.tab: loadBtn
-                    KeyNavigation.backtab: passwordInput
-                }
-                TitleAction {
-                    id: loadBtn
-                    label: "認証"
-                    color: "${khPalette.lightSelectBarStart}"
-                    KeyNavigation.tab: rebootBtn
-                    KeyNavigation.backtab: sessionBox.visible ? sessionBox : passwordInput
-                    onActivated: root.submit()
-                }
-                TitleAction {
-                    id: rebootBtn
-                    label: "再起動"
-                    KeyNavigation.tab: powerOffBtn
-                    KeyNavigation.backtab: loadBtn
-                    onActivated: sddm.reboot()
-                }
-                TitleAction {
-                    id: powerOffBtn
-                    label: "電源を切る"
-                    KeyNavigation.tab: userInput
-                    KeyNavigation.backtab: rebootBtn
-                    onActivated: sddm.powerOff()
+                    Layout.topMargin: Math.round(15 * root.u)
+                    spacing: Math.round(7 * root.u)
+                    TitleAction {
+                        id: loadBtn
+                        label: "認証"
+                        Layout.fillWidth: true
+                        KeyNavigation.tab: rebootBtn
+                        KeyNavigation.backtab: sessionBox.visible ? sessionBox : passwordInput
+                        onActivated: root.submit()
+                    }
+                    TitleAction {
+                        id: rebootBtn
+                        visible: sddm.canReboot
+                        label: "再起動"
+                        KeyNavigation.tab: powerOffBtn
+                        KeyNavigation.backtab: loadBtn
+                        onActivated: sddm.reboot()
+                    }
+                    TitleAction {
+                        id: powerOffBtn
+                        visible: sddm.canPowerOff
+                        label: "電源を切る"
+                        KeyNavigation.tab: userInput
+                        KeyNavigation.backtab: rebootBtn
+                        onActivated: sddm.powerOff()
+                    }
                 }
             }
         }
@@ -302,19 +487,22 @@ let
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Math.round(root.layoutScale * 36)
-            width: Math.round(root.layoutScale * 680)
-            height: Math.round(root.layoutScale * 36)
-            radius: 4
-            color: "${khPalette.lightDescStrip}"
-            border.color: "${khPalette.lightRule}"
-            border.width: 1
-            Text {
+            anchors.bottomMargin: 37 * root.u
+            width: cover.width * 0.90
+            height: Math.max(35 * root.u, root.bodySize * 1.8)
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: "transparent" }
+                GradientStop { position: 0.18; color: "${khPalette.lightDescStrip}" }
+                GradientStop { position: 0.56; color: "${khPalette.lightDescStrip}" }
+                GradientStop { position: 1; color: "transparent" }
+            }
+            Row {
                 anchors.centerIn: parent
-                text: root.statusMessage
-                color: "${khPalette.lightTextActive}"
-                font.family: "${khPalette.fontData}"
-                font.pixelSize: Math.round(root.layoutScale * 13)
+                spacing: 15 * root.u
+                InkText { text: "Tab  移動"; font.pixelSize: Math.max(12, Math.round(14 * root.u)) }
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: root.edge; height: 13 * root.u; color: root.ink; opacity: 0.35 }
+                InkText { text: root.statusMessage; font.pixelSize: Math.max(12, Math.round(14 * root.u)) }
             }
         }
     }
@@ -322,6 +510,13 @@ let
   '';
 in
 {
+  options.workstation.khBoot.enableIllustrationReveal = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Reveal the colour illustration from a pencil detail and cycle artwork on long boots. Disable to keep a single still.";
+  };
+  options.workstation.khBoot.usePrivateOpeningArt = lib.mkEnableOption
+    "the two owner-supplied PS2 opening illustrations in this local initrd";
   options.workstation.khBoot.enableGreeter = lib.mkEnableOption "Wayland SDDM Light KH Title-Screen greeter";
 
   config = lib.mkMerge [

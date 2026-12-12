@@ -39,15 +39,64 @@ line-count abstractions.
 On x86-64 Linux, run `nix build .#checks.x86_64-linux.desktop-config-size`.
 The check reads the stock Home Manager `home-files` output shared by the
 `niri` and `nixos` targets and follows its symlinks to measure file contents.
-The report lists each file in bytes and gives totals for `home-quickshell`
-(including its generated palette), `quickshell-pause`,
-`quickshell-workspace-chrome`, and `compositor-niri` (the Quickshell adapter,
-Niri KDL, swaylock settings, and the polkit, swayidle, and swaylock user units).
-A missing required file or an unclassified file under the Quickshell, Niri,
-or swaylock configuration directories fails the check. Each module has its
-own 65,536-byte ceiling. The aggregate covers these four modules.
+The report lists each file in bytes and gives totals for
+`home-quickshell`, `quickshell-pause`, `quickshell-shotlock`,
+`quickshell-workspace-chrome`, `compositor-niri`, `home-shell`,
+`home-kh-theme`, `home-kh-assets`, and `librewolf-journal`. The workspace total
+includes the final `workstation-network-status` executable, which also has its
+own build-time size check. The assets module measures the deployed
+`kh-stage-assets` helper. The shell total covers the
+deployed environment file, Zsh, SSH, btop, direnv, Fastfetch, Fontconfig, foot, Git, imv,
+Lazygit, mpv, Neovim, tmux, Yazi, and Zathura configuration. The theme
+total includes GTK settings, the dconf input used at activation, the Qt
+stylesheet, the cursor configuration and the LibreWolf stylesheets. Both
+cursor paths must resolve to the same file, which counts once. The LibreWolf
+total covers the remaining profile settings, the full generated browser
+policy (including upstream defaults), and the packaged Journal HTML, CSS
+and JavaScript. The package check walks nested directories. The complete
+deployment check also rejects unknown files there, allowing the four
+budgeted display assets and their three notices. In the home tree the
+check skips empty placeholders, upstream Neovim plugins and the cursor
+art directories. It counts the two enabled service links once each with
+their target and counts Fontconfig rendering rules when installed.
+A missing required file or an unclassified file under a measured
+configuration directory fails the check. Each module has its own
+65,536-byte ceiling. The aggregate covers all nine modules.
+
+Run `nix build .#checks.x86_64-linux.system-artifact-size` to check the stock
+system packages. The `system-kh-boot` total includes the SDDM and Plymouth
+themes and daemon configuration, the generated Limine installer script and
+its full JSON input. The check reads the installer without executing it.
+It expects the [pinned Limine wrapper](https://github.com/NixOS/nixpkgs/blob/c555305170f8/nixos/modules/system/boot/loader/limine/limine.nix#L509-L530)
+to set the shell options and call the installer once with literal absolute
+paths. The USB check matches the [generated shell application](https://github.com/NixOS/nixpkgs/blob/c555305170f8/pkgs/build-support/trivial-builders/default.nix#L269-L311)
+and its [three runtime packages](../../modules/system/removable-boot.nix).
+Both launchers must preserve the exact `"$@"` argument list. Extra shell
+commands or substitutions fail the check. When updating Nixpkgs, compare
+the generated files with both templates before adjusting the checks.
+The final list of boot entries depends on generations retained at activation.
+The report measures the generated
+`vpn-switch` in `system-vpn` and counts both the deployed USB wrapper and its
+Python program in `system-removable-boot`. Each module has the same 65,536-byte
+ceiling. Theme artwork has its separate budgets.
+
+The Journal counts HTML, CSS and JavaScript recursively and has a separate
+163,840-byte allowance for its three fonts and emblem. The terminal font
+package has a 13 MiB limit. The Re:Collection font tree has a 512 KiB limit
+including the targets of its symbolic links. A failed read or directory
+walk fails the build even when the partial count falls below its limit.
 
 Use `tools/check_size.py --mode head` for the separate authored-source check.
+
+## Boot artwork
+
+The Plymouth builder limits each of the two stock colour illustrations to
+768 × 896 and 256 KiB. Each pencil detail and the shared crest can use up to
+64 KiB apiece. Two optional local illustrations have the same limits. The
+maximum encoded artwork is 704 KiB by default and 1,344 KiB with local art.
+Two single-pixel progress colours are separate. The script replaces the
+visible illustration at each transition and bounds its display size at
+1,536 × 1,440. These limits do not measure the renderer's peak memory.
 
 ## Exemptions and growth
 
@@ -64,15 +113,27 @@ icons, images, audio, wallpapers and other inert assets require an explicit
 resource budget. Shaders, embedded scripts and other executable content count
 as implementation wherever stored.
 
-The licensed Japanese font subset for the offline desktop preview has a
-48 KiB budget and stays in `docs/mockups/assets/`.
+The desktop and offline preview share a 48 KiB budget for
+`theme/kingdom-hearts/fonts/datascape-jp.woff2` and its license. To add characters after
+changing a label, run `python3 -B pkgs/recollection-stock-typography/extend.py`
+with fontTools and Brotli. It verifies the same source pinned for LibreWolf,
+retains all existing characters and writes the weight-500 subset only if it
+fits. Keep the accompanying OFL notice.
 
 The README design images share a 5 MiB storage budget.
+
+The workspace uses a single tile of static grain and two Re:Collection
+action icons. Each generated image is at most 96 × 96 and 32 KiB.
+The network listener builds with a separate 65,536-byte executable check.
+Its C source and build logic count toward the workspace module.
 
 The stock Re:Collection display fonts and Japanese subset share a 512 KiB
 installed font budget.
 
 The Re:Collection color glyph font for Yazi has a 32 KiB installed font budget.
+
+The SDDM title illustration and heart each have a 64 KiB installed budget.
+The greeter loads one of each and reuses the heart for the corner watermark.
 
 Record the pre-optimization baseline. Report authored configuration and
 implementation bytes, module and configuration file counts, largest modules,

@@ -3,8 +3,9 @@ import QtQuick.Layouts
 
 Rectangle {
     id: root
-    required property var palette
+    required property var theme
     required property var adapter
+    required property string outputName
     property var soundCue: null
     property bool reducedMotion: false
     property int selectedIndex: 0
@@ -13,6 +14,8 @@ Rectangle {
     readonly property bool open: adapter ? adapter.commandMenuOpen : false
     readonly property real unit: width / 268
     readonly property real rowPitch: 38 * unit
+    property bool shortcutReady: false
+    property bool shortcutHeld: false
     property real shown: 0
     signal hidden()
     signal pauseRequested()
@@ -32,7 +35,7 @@ Rectangle {
         ] },
         { label: "世界", desc: "移動先を選択", entries: [
             { label: "世界地図", desc: "作業環境の一覧", run: () => adapter.openOverview() },
-            { label: "次の世界", desc: "下の世界へ移動", run: () => adapter.focusWorkspaceOn(adapter.focusedOutput, adapter.activeWorkspace + 1) }
+            { label: "次の世界", desc: "下の世界へ移動", run: () => nextWorld() }
         ] },
         { label: "設定", desc: "操作を選択", entries: [
             { label: "一時停止", desc: "設定を開く", run: () => pauseRequested() },
@@ -42,12 +45,12 @@ Rectangle {
     readonly property var slots: category < 0 ? categories : categories[category].entries
     readonly property string description: errorText || ((slots[selectedIndex]?.desc ?? "") + " · Enter")
 
-    focus: open
+    enabled: open
     implicitHeight: Math.round((74 + 38 * slots.length) * unit)
-    color: palette.surface1
-    border.color: palette.accentGold
-    border.width: palette.borderWidth
-    radius: palette.radius
+    color: theme.surface1
+    border.color: theme.accentGold
+    border.width: theme.borderWidth
+    radius: theme.radius
 
     opacity: shown
     transform: Translate { x: root.reducedMotion ? 0 : (root.shown - 1) * 28 * root.unit }
@@ -59,22 +62,18 @@ Rectangle {
         }
     }
 
+    onShortcutReadyChanged: if (!shortcutReady) shortcutHeld = false
     onShownChanged: if (shown === 0 && !open) hidden()
     onOpenChanged: {
-        if (open) {
-            select(-1, 0)
-            forceActiveFocus()
-        } else if (shown === 0) {
-            hidden()
-        }
+        if (open) select(-1, 0)
+        else if (shown === 0) hidden()
     }
     onDescriptionChanged: if (open) descSwap.restart()
 
     Component.onCompleted: {
         descText.text = description
         shown = Qt.binding(function() { return root.open ? 1 : 0 })
-        if (open) forceActiveFocus()
-        else hidden()
+        if (!open) hidden()
     }
 
     SequentialAnimation {
@@ -102,8 +101,14 @@ Rectangle {
         errorText = ""
     }
 
+    function nextWorld() {
+        const current = adapter.activeWorkspaceOn(root.outputName)
+        return current > 0 && adapter.focusWorkspaceOn(root.outputName, current + 1)
+    }
+
     function back() {
-        if (category >= 0) select(-1, category)
+        if (root.shortcutHeld) shortcutHeld = false
+        else if (category >= 0) select(-1, category)
         else adapter.toggleCommandMenu()
     }
 
@@ -132,6 +137,9 @@ Rectangle {
     Keys.onPressed: function(event) {
         if (!open || (event.modifiers & ~Qt.KeypadModifier)) return
         switch (event.key) {
+        case Qt.Key_Tab:
+            if (shortcutReady && !event.isAutoRepeat) shortcutHeld = true
+            break
         case Qt.Key_Up:
         case Qt.Key_K:
             move(-1)
@@ -158,6 +166,12 @@ Rectangle {
         event.accepted = true
     }
 
+    Keys.onReleased: event => {
+        if (!shortcutHeld || (event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab)) return
+        if (!event.isAutoRepeat) shortcutHeld = false
+        event.accepted = true
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 10 * root.unit
@@ -166,8 +180,8 @@ Rectangle {
         Text {
             Layout.fillWidth: true
             text: root.category < 0 ? "指令" : root.categories[root.category].label
-            color: root.palette.accentGold
-            font.family: root.palette.fontData || root.palette.fontUi
+            color: root.theme.accentGold
+            font.family: root.theme.fontData || root.theme.fontUi
             font.pixelSize: 12 * root.unit
             font.bold: true
             font.letterSpacing: 2.0 * root.unit
@@ -183,14 +197,14 @@ Rectangle {
                 width: parent.width
                 height: 34 * root.unit
                 y: root.selectedIndex * root.rowPitch
-                radius: root.palette.radius
-                border.color: root.palette.lightCanvas
+                radius: root.theme.radius
+                border.color: root.theme.lightCanvas
                 border.width: 2
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: root.palette.gaugeMpCobalt }
-                    GradientStop { position: 0.55; color: root.palette.lightSelectBarStart }
-                    GradientStop { position: 1.0; color: root.palette.gaugeMpCobalt }
+                    GradientStop { position: 0.0; color: root.theme.gaugeMpCobalt }
+                    GradientStop { position: 0.55; color: root.theme.lightSelectBarStart }
+                    GradientStop { position: 1.0; color: root.theme.gaugeMpCobalt }
                 }
                 Behavior on y {
                     NumberAnimation { duration: root.reducedMotion ? 0 : 160; easing.type: Easing.OutExpo }
@@ -209,9 +223,9 @@ Rectangle {
                         readonly property bool isSelected: index === root.selectedIndex
                         width: list.width
                         height: 34 * root.unit
-                        radius: root.palette.radius
-                        color: isSelected ? "transparent" : root.palette.surface2
-                        border.color: root.palette.border
+                        radius: root.theme.radius
+                        color: isSelected ? "transparent" : root.theme.surface2
+                        border.color: root.theme.border
                         border.width: isSelected ? 0 : 1
                         Behavior on color {
                             ColorAnimation { duration: root.reducedMotion ? 0 : 120 }
@@ -219,11 +233,17 @@ Rectangle {
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            anchors.left: parent.left
-                            anchors.leftMargin: 32 * root.unit
+                            leftPadding: 32 * root.unit
                             text: (index + 1) + "  " + modelData.label
-                            color: isSelected ? root.palette.lightTextActive : root.palette.textPrimary
-                            font.family: root.palette.fontData || root.palette.fontUi
+                            focus: root.open && isSelected
+                            onFocusChanged: if (focus) root.selectedIndex = index
+                            Accessible.role: Accessible.MenuItem
+                            Accessible.name: text
+                            Accessible.selectable: true
+                            Accessible.selected: isSelected
+                            Accessible.onPressAction: root.activateSlot(index)
+                            color: isSelected ? root.theme.lightTextActive : root.theme.textPrimary
+                            font.family: root.theme.fontData || root.theme.fontUi
                             font.pixelSize: 13 * root.unit
                             font.bold: isSelected
                             font.letterSpacing: 1.0 * root.unit
@@ -239,7 +259,7 @@ Rectangle {
                 y: slab.y + (slab.height - height) / 2
                 width: 24 * root.unit
                 height: width * 0.75
-                source: root.palette.menuGlove ?? ""
+                source: root.theme.menuGlove ?? ""
                 fillMode: Image.PreserveAspectFit
                 mipmap: true
                 sourceSize.width: Math.ceil(width * 2)
@@ -250,8 +270,8 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 26 * root.unit
             radius: 2
-            color: root.palette.surface0
-            border.color: root.palette.border
+            color: root.theme.surface0
+            border.color: root.theme.border
             border.width: 1
 
             Text {
@@ -261,8 +281,8 @@ Rectangle {
                 anchors.rightMargin: 8 * root.unit
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
-                color: root.palette.accentInfo
-                font.family: root.palette.fontUi
+                color: root.theme.accentInfo
+                font.family: root.theme.fontUi
                 font.pixelSize: 11 * root.unit
             }
         }

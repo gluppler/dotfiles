@@ -58,7 +58,7 @@ class DesignQualityChecklistTests(unittest.TestCase):
             self.assertIn("L 42,11 C 46,11 46,16 42,16", html_text, name)
 
         hud = (ROOT / "config/quickshell/HudGauges.qml").read_text("utf-8")
-        for token in ("animatedHp", "animatedMp", "animatedDrive", "Behavior on", "NumberAnimation"):
+        for token in ("animatedHp", "animatedMp", "animatedFocus", "Behavior on", "NumberAnimation"):
             self.assertIn(token, hud)
         self.assertNotIn("Timer {", hud)
 

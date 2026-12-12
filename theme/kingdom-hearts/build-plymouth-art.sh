@@ -1,0 +1,81 @@
+set -eu
+dest=$1
+canvas=$2
+heart=$3
+title_font=$4
+duo=$5
+ensemble=$6
+duo_mask=$7
+ensemble_mask=$8
+reveal=$9
+shift 9
+
+magick -respect-parentheses -size 720x405 xc:none +size \
+  \( "$heart" -trim +repage -resize 344x344 \) -gravity center -geometry +0-1 -composite \
+  \( -background none -font "$title_font" -pointsize 82 -strokewidth 4 \
+     -stroke "$canvas" -fill '#23232c' label:'Kingdom Hearts' -trim +repage -resize 704x \
+  \) -geometry +0-2 -composite \
+  -background "$canvas" -alpha remove -alpha off +dither -colors 192 \
+  -fuzz 1% -transparent "$canvas" -strip PNG8:"$dest/emblem.png"
+
+plate() {
+  source=$1
+  guide=$2
+  outline=$3
+  feather=$4
+  crop=$5
+  magick -respect-parentheses "$source" -resize "$guide" \
+    \( +clone -fill black -colorize 100 -fill white \
+       -draw "polygon $outline" -blur "0x$feather" \) \
+    -alpha off -compose CopyOpacity -composite -crop "$crop" +repage \
+    -background "$canvas" -alpha remove -alpha off \
+    -resize '768x896>' +dither -colors 256 -strip PNG8:"$dest/plate-$6.png"
+}
+
+illustration() {
+  source=$1
+  crop=$2
+  geometry=$3
+  mask=$4
+  index=$5
+  magick -respect-parentheses "$source" -crop "$crop" +repage -resize "$geometry" -write mpr:paint \
+    -colorspace Gray -contrast-stretch 0.5%x1% -colorspace sRGB +level-colors "$canvas,#b8cfdf" \
+    \( +clone -colorspace Gray -fx 'sin(pi*i/(w-1))^0.5*sin(pi*j/(h-1))^0.5' \) \
+    -alpha off -compose CopyOpacity -composite -background "$canvas" -alpha remove -alpha off \
+    \( mpr:paint \( -background none -density 144 "$mask" -alpha extract -resize "$geometry!" \) \
+       -compose CopyOpacity -composite \) -compose Over -composite \
+    +dither -colors 256 -strip PNG8:"$dest/plate-$index.png"
+}
+illustration "$duo" 1240x1600+2320+600 651x840 "$duo_mask" 0
+illustration "$ensemble" 1625x2060+1588+273 650x824 "$ensemble_mask" 1
+
+if [ "$#" -eq 2 ]; then
+  plate "$1" 1438x1080 \
+    '819,858 827,799 1013,584 1045,463 1053,391 1050,334 1080,274 1090,147 1077,97 1095,2 1354,2 1385,193 1333,321 1367,555 1381,677 1422,804 1429,855' \
+    8 650x866+788+0 2
+  plate "$2" 568x425 \
+    '317,301 333,279 380,252 406,230 423,198 421,172 418,141 416,115 413,73 399,62 351,61 326,53 370,38 422,13 468,0 548,0 567,13 567,309 539,310 419,310' \
+    3 267x311+301+0 3
+fi
+if [ "$reveal" = 1 ]; then
+  for full in "$dest"/plate-*.png; do
+    index=${full##*plate-}
+    case "$index" in
+      0.png) crop=440x380+145+35 ;;
+      1.png) crop=404x355+190+145 ;;
+      2.png) crop=470x415+132+12 ;;
+      3.png) crop=201x187+65+6 ;;
+    esac
+    magick -respect-parentheses "$full" -crop "$crop" +repage -resize '640x510>' \
+      -colorspace Gray \( +clone -negate -blur 0x4 \) -compose ColorDodge -composite \
+      -level 25%,99% -colorspace sRGB +level-colors "#b9ada2,$canvas" \
+      \( +clone -colorspace Gray -fx 'min(1,i/(0.1*w))*min(1,j/(0.11*h))*min(1,(h-1-j)/(0.16*h))' \) \
+      -alpha off -compose CopyOpacity -composite -background "$canvas" -alpha remove -alpha off \
+      +dither -colors 48 -strip PNG8:"$dest/detail-$index"
+    test "$(wc -c < "$dest/detail-$index")" -le 65536
+  done
+fi
+for file in "$dest"/plate-*.png; do
+  test "$(wc -c < "$file")" -le 262144
+done
+test "$(wc -c < "$dest/emblem.png")" -le 65536

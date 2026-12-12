@@ -123,14 +123,39 @@ Used for **Limine/GRUB boot menu**, **Plymouth LUKS prompt**, **SDDM login greet
 | `lightCursorGlow` | `#ffaa33` / `#f4cf70` | Glowing amber-gold core marker inside cursor frame |
 | `lightDescStrip` | `#8ca6c8` @ 30% over `#d7e2ef` @ 88% | Centered frosted slate-blue lower description strip (`kh-menu-reference.jpg`) |
 
-#### Layout Rules (System A)
-- **Asymmetric Title Composition:** Left-column upper title crest (`KHTitle.otf` or clean vector crown/heart fallback when `kingdom-hearts/` assets are off), thin horizontal rule (`lightRule`) with small tracked uppercase caption (`KHMenu.otf`), vertical left-aligned menu stack, and right-anchored character/keyblade illustration (pre-scaled to panel resolution when asset pack is enabled; minimalist geometric crest when asset-free).
-- **Active Row & Cursor:** Compact glowing amber-gold square/orb marker (`lightCursorGlow` inside `lightCursorBevel`) on the left edge + horizontal sky-blue-to-transparent gradient highlight bar (`lightSelectBarStart -> lightSelectBarEnd`). Text on the active KH3-style bar renders in crisp `#ffffff` (`textShadow` subtle) or `#181923` depending on bar opacity so contrast always exceeds `>= 4.5:1`.
-- **Lower Description Strip:** Centered bottom frosted slate-blue strip (`lightDescStrip`) displaying the selected generation commit SHA, boot mode, or login status/error message.
-- **Diagnostics & Recovery (`B4`):**
-  - Limine/GRUB always displays a visible countdown and full generation labels (`<short-sha> <host> <compositor> <date>`), plus a reachable **Recovery (Theme-Free)** `specialisation` entry with Plymouth off and stock TTY/greeter.
-  - Plymouth switches to plain-text LUKS diagnostics immediately on `Esc`.
-  - SDDM runs on its own lightweight Wayland compositor before the Niri session. The lower description strip shows session or login errors. The greeter exposes restart and power-off controls.
+#### Boot and sign-in layout
+
+Keep the crest left of the illustration on a pale background. At sign-in,
+the amber marker and sky-blue band follow the field or action that receives
+the next key. The lower strip reports login errors. Keep generation counters,
+hardware names and compositor labels off the artwork.
+
+The owner selected these title sequences for the boot treatment.
+
+| Reference | What to carry over |
+| --- | --- |
+| [Kingdom Hearts on PS2, 00:22–00:32](https://www.youtube.com/watch?v=K8tYwfzOzNA&t=22s) | White ground, a crest on the left and a full-length figure on the right. Compare `kingdom-hearts/Opening_Menu_KH.png`. |
+| [Final Mix on PS2, 01:56–02:04](https://www.youtube.com/watch?v=TJnl5iGP9zA&t=116s) | The hooded portrait stays still as selection moves. Compare `kingdom-hearts/Opening_Menu_KHFM.png`. |
+| [Kingdom Hearts II, 00:35–00:46](https://www.youtube.com/watch?v=PWPWMv3Oyrc&t=35s) and [II Final Mix, 00:15–00:25](https://www.youtube.com/watch?v=Bd61A8egZX4&t=15s) | A close line drawing gives way to the full illustration in colour. |
+| [HD collection selector, 00:23–00:33](https://www.youtube.com/watch?v=dvKjpvFN0eA&t=23s) | A group composition occupies the illustration side of the screen. |
+
+Plymouth adapts the still poses into a rotating gallery. Each boot starts
+with a randomly chosen pencil detail. The next progress update after 1.5
+seconds or 99% completion reveals the colour artwork. Longer boots change
+illustrations every 12 seconds. Progress callbacks drive the changes so
+startup never waits for the gallery. Setting
+`workstation.khBoot.enableIllustrationReveal = false;` keeps one still.
+The two stock illustrations come from pinned Re:Collection wallpapers.
+The local-only `workstation.khBoot.usePrivateOpeningArt` option adds both
+opening portraits from the owner's reference folder. Keep those originals
+and any resulting initrd out of published artifacts. The [artwork limits](../engineering/sizecoding.md#boot-artwork)
+apply to both sets.
+
+A question or password prompt hides the illustration and suspends rotation.
+Mask password input. Verify prompts, Escape diagnostics, and the transition
+to SDDM in a running guest. SDDM uses Weston for sign-in and offers restart
+and power-off. The Limine recovery entry starts the multi-user target with
+Plymouth and SDDM disabled.
 
 ---
 
@@ -209,6 +234,26 @@ Its Pomicons notice reserves the name Pomicons. The package installs
 The installed package has a 13 MiB cap. Fontconfig prefers OpenMono Nerd for
 monospace text and falls back to Inconsolata. Foot lists Symbols Nerd Font
 Mono separately for glyphs absent from its text font.
+
+The nine local Re:Collection OTFs have proportional ASCII advances.
+`KHData.otf` covers all 95 printable ASCII characters across 25 advance
+widths and lacks the 19 tested box-drawing, block and arrow glyphs.
+Before replacing the terminal font, verify one-cell ASCII and symbol
+alignment, two-cell Japanese alignment, and the existing Re:Collection
+Yazi icons in the installed `foot`, `tmux`, Neovim and Yazi session.
+[Televo Re:Collection fonts](https://github.com/Televo/kingdom-hearts-recollection/tree/3a712e83ecbb95e871109a52396d3fda8e7cc67a/Fonts)
+
+A local ASCII prototype centers the original `KHData.otf` outlines in a
+fixed 868-unit cell on a 1000-unit em. All 95 printable ASCII glyphs fit.
+Fontconfig reports monospace spacing, and the contour comparison confirms
+that each point moved only with its glyph's horizontal translation and
+normal coordinate rounding. The ASCII-only OTF was 10,764 bytes. Its
+fixed cell is wider than many original glyphs. The bundled Datascape JP
+sample advances 1000 units on the same 1000-unit em, so the installed
+terminal still needs a two-cell Japanese layout and readability comparison
+at 1440p. The local report is
+`daily-driver-state/validation/khdata-terminal-cell-metrics.json` under the
+shared Git directory.
 
 ### Icon Families (`Kingdom Hearts ReCollection/`)
 - **Lightweight Profile (Default for MiB-Strict Target):** `Minimal/` (`Chess Pieces`, `Config`, `Forms`, `Key Items`, `Magic`, `Summons`, `Worlds`) — smaller PNG/SVG textures, lower GPU/VRAM footprint.

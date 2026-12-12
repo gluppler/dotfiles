@@ -1,0 +1,195 @@
+--- a/niri-config/src/layout.rs
++++ b/niri-config/src/layout.rs
+@@ -20,4 +20,5 @@
+     pub center_focused_column: CenterFocusedColumn,
+     pub always_center_single_column: bool,
++    pub expand_single_column: bool,
+     pub empty_workspace_above_first: bool,
+     pub default_column_display: ColumnDisplay,
+@@ -43,4 +44,5 @@
+             center_focused_column: CenterFocusedColumn::Never,
+             always_center_single_column: false,
++            expand_single_column: false,
+             empty_workspace_above_first: false,
+             default_column_display: ColumnDisplay::Normal,
+@@ -67,4 +69,5 @@
+             insert_hint,
+             always_center_single_column,
++            expand_single_column,
+             empty_workspace_above_first,
+             gaps,
+@@ -117,4 +120,6 @@
+     #[knuffel(child)]
+     pub always_center_single_column: Option<Flag>,
++    #[knuffel(child)]
++    pub expand_single_column: Option<Flag>,
+     #[knuffel(child)]
+     pub empty_workspace_above_first: Option<Flag>,
+--- a/niri-config/src/lib.rs
++++ b/niri-config/src/lib.rs
+@@ -1449,4 +1449,5 @@
+                 center_focused_column: OnOverflow,
+                 always_center_single_column: false,
++                expand_single_column: false,
+                 empty_workspace_above_first: false,
+                 default_column_display: Tabbed,
+--- a/src/layout/scrolling.rs
++++ b/src/layout/scrolling.rs
+@@ -169,4 +169,5 @@
+     /// Whether this column is full-width.
+     is_full_width: bool,
++    expanded_alone: bool,
+
+     /// Whether this column is going to be fullscreen.
+@@ -320,6 +321,12 @@
+         let working_area = compute_working_area(parent_area, scale, options.layout.struts);
+
++        let single = self.columns.len() == 1;
+         for (column, data) in zip(&mut self.columns, &mut self.data) {
+             column.update_config(view_size, working_area, parent_area, scale, options.clone());
++            if single
++                && self.options.layout.expand_single_column != options.layout.expand_single_column
++            {
++                column.expand_alone(options.layout.expand_single_column);
++            }
+             data.update(column);
+         }
+@@ -499,4 +506,9 @@
+         let working_size = self.working_area.size;
+
++        let width = if self.columns.is_empty() && self.options.layout.expand_single_column {
++            Some(PresetSize::Proportion(1.))
++        } else {
++            width
++        };
+         let width = if let Some(size) = width {
+             let size = match resolve_preset_size(size, &self.options, working_size.w, extra.w) {
+@@ -985,4 +997,8 @@
+             self.options.clone(),
+         );
++        if let [previous] = self.columns.as_mut_slice() {
++            previous.expand_alone(false);
++        }
++        column.expand_alone(was_empty && self.options.layout.expand_single_column);
+         self.data.insert(idx, ColumnData::new(&column));
+         self.columns.insert(idx, column);
+@@ -1180,4 +1196,7 @@
+         let column = self.columns.remove(column_idx);
+         self.data.remove(column_idx);
++        if let [remaining] = self.columns.as_mut_slice() {
++            remaining.expand_alone(self.options.layout.expand_single_column);
++        }
+
+         // Stop interactive resize.
+@@ -2731,5 +2750,5 @@
+
+         let col = &mut self.columns[self.active_column_idx];
+-        if !col.pending_sizing_mode().is_normal() || col.is_full_width {
++        if !col.pending_sizing_mode().is_normal() || col.full_width() {
+             return;
+         }
+@@ -3967,4 +3986,5 @@
+             preset_width_idx,
+             is_full_width,
++            expanded_alone: false,
+             is_pending_maximized: false,
+             is_pending_fullscreen: false,
+@@ -4477,5 +4497,5 @@
+         let max_width = f64::max(max_width, min_width);
+
+-        let width = if self.is_full_width {
++        let width = if self.full_width() {
+             ColumnWidth::Proportion(1.)
+         } else {
+@@ -4797,5 +4817,5 @@
+         let tile_idx = tile_idx.unwrap_or(self.active_tile_idx);
+
+-        let preset_idx = if self.is_full_width || self.is_pending_maximized {
++        let preset_idx = if self.full_width() || self.is_pending_maximized {
+             None
+         } else {
+@@ -4845,6 +4865,19 @@
+     }
+
++    fn full_width(&self) -> bool {
++        self.is_full_width || self.expanded_alone
++    }
++
++    fn expand_alone(&mut self, expand: bool) {
++        let expand = expand && !self.is_full_width;
++        if self.expanded_alone != expand {
++            self.expanded_alone = expand;
++            self.update_tile_sizes(true);
++        }
++    }
++
+     fn toggle_full_width(&mut self) {
+-        if self.is_pending_maximized {
++        if self.expanded_alone || self.is_pending_maximized {
++            self.expanded_alone = false;
+             // Treat it as unmaximize.
+             self.is_pending_maximized = false;
+@@ -4858,5 +4891,5 @@
+
+     fn set_column_width(&mut self, change: SizeChange, tile_idx: Option<usize>, animate: bool) {
+-        let current = if self.is_full_width || self.is_pending_maximized {
++        let current = if self.full_width() || self.is_pending_maximized {
+             ColumnWidth::Proportion(1.)
+         } else {
+@@ -4908,4 +4941,5 @@
+         self.preset_width_idx = None;
+         self.is_full_width = false;
++        self.expanded_alone = false;
+         self.is_pending_maximized = false;
+         self.update_tile_sizes(animate);
+--- a/src/layout/tests.rs
++++ b/src/layout/tests.rs
+@@ -3340,4 +3340,48 @@
+
+ #[test]
++fn single_column_fills_and_restores_its_requested_width() {
++    let mut options = Options::default();
++    options.layout.gaps = 0.;
++    options.layout.expand_single_column = true;
++    let mut layout = check_ops_with_options(options, [Op::AddOutput(0)]);
++    let open = |layout: &mut Layout<TestWindow>, id| {
++        layout.add_window(
++            TestWindow::new(TestWindowParams::new(id)),
++            AddWindowTarget::Auto,
++            Some(PresetSize::Proportion(0.5)),
++            None,
++            false,
++            false,
++            ActivateWindow::default(),
++        );
++        layout.verify_invariants();
++    };
++    let widths = |layout: &Layout<TestWindow>| {
++        layout
++            .windows()
++            .map(|(_, win)| win.requested_size().unwrap().w)
++            .collect::<Vec<_>>()
++    };
++
++    open(&mut layout, 1);
++    assert_eq!(widths(&layout), [1280]);
++    open(&mut layout, 2);
++    assert_eq!(widths(&layout), [640, 640]);
++    open(&mut layout, 3);
++    assert_eq!(widths(&layout), [640, 640, 640]);
++    check_ops_on_layout(&mut layout, [Op::CloseWindow(2), Op::CloseWindow(1)]);
++    assert_eq!(widths(&layout), [1280]);
++    layout.toggle_full_width();
++    assert_eq!(widths(&layout), [640]);
++    layout.set_window_width(None, SizeChange::SetFixed(500));
++    assert_eq!(widths(&layout), [500]);
++    open(&mut layout, 4);
++    check_ops_on_layout(&mut layout, [Op::CloseWindow(4)]);
++    assert_eq!(widths(&layout), [1280]);
++    layout.toggle_full_width();
++    assert_eq!(widths(&layout), [500]);
++}
++
++#[test]
+ fn preset_column_width_fixed_correct_with_border() {
+     let ops = [

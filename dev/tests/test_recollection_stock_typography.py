@@ -27,5 +27,5 @@ class ReCollectionStockTypographyTests(unittest.TestCase):
         files.extend(ROOT / name for name in ("modules/system/kh-boot.nix", "modules/system/vpn.nix"))
         for file in files:
             with self.subTest(file=file.relative_to(ROOT)):
-                chars = set(re.findall(r"[\u3000-\u30ff\u3400-\u9fff]", file.read_text("utf-8")))
+                chars = set(re.findall(r"[←↑→↓\u3000-\u30ff\u3400-\u9fff]", file.read_text("utf-8")))
                 self.assertEqual(sorted(c for c in chars if ord(c) not in available), [])

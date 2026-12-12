@@ -16,7 +16,7 @@ Scope {
     property var soundCue: null
     property bool open: false
     property real ttlLeft: 0
-    readonly property bool wanted: ready && (open || (!menuOpen && bannerTimeout.running && latest !== null))
+    readonly property bool wanted: ready && (open || (!dnd && !menuOpen && ttlCountdown.running && latest !== null))
     property real shown: wanted ? 1 : 0
 
     Behavior on shown {
@@ -28,14 +28,23 @@ Scope {
     property Notification latest: null
     property Notification selected: null
     readonly property var pending: Array.from(server.trackedNotifications.values)
-    readonly property var inbox: pending.filter(message => !message.transient).reverse()
+    readonly property var inbox: open ? pending.filter(message => !message.transient).reverse() : []
     readonly property int index: Math.max(0, inbox.indexOf(selected))
     readonly property Notification current: open ? (inbox[index] ?? null) : latest
     readonly property int limit: 12
 
     onOpenChanged: {
         selected = null
-        bannerTimeout.stop()
+        clearBanner()
+    }
+    onDndChanged: if (dnd) clearBanner()
+    onMenuOpenChanged: if (menuOpen) clearBanner()
+    onReadyChanged: if (!ready) clearBanner()
+
+    function clearBanner() {
+        ttlCountdown.stop()
+        latest = null
+        ttlLeft = 0
     }
 
     function move(step: int): void {
@@ -47,14 +56,14 @@ Scope {
     NotificationServer {
         id: server
         keepOnReload: false
+        actionsSupported: true
         onNotification: message => {
             if (root.pending.length >= root.limit) {
                 root.pending[0].expire()
             }
             message.tracked = true
-            root.latest = message
-            if (!root.open && !root.menuOpen && !root.dnd) {
-                bannerTimeout.restart()
+            if (root.ready && !root.open && !root.menuOpen && !root.dnd) {
+                root.latest = message
                 ttlCountdown.restart()
             }
             if (!root.dnd && root.soundCue) {
@@ -63,18 +72,13 @@ Scope {
         }
     }
 
-    Timer {
-        id: bannerTimeout
-        interval: 5000
-    }
-
     NumberAnimation {
         id: ttlCountdown
         target: root
         property: "ttlLeft"
         from: 1
         to: 0
-        duration: bannerTimeout.interval
+        duration: 5000
     }
 
     Instantiator {
@@ -88,6 +92,15 @@ Scope {
         }
     }
 
+    component MessageText: Text {
+        width: parent.width
+        textFormat: Text.PlainText
+        elide: Text.ElideRight
+        color: root.palette.textPrimary
+        font.family: root.palette.fontUi
+        font.pixelSize: 13 * root.viewportScale
+    }
+
     PanelWindow {
         screen: root.screen
         id: notificationWindow
@@ -95,11 +108,13 @@ Scope {
         margins { top: Math.round(16 * root.viewportScale); right: Math.round(16 * root.viewportScale) }
         implicitWidth: 320 * root.viewportScale
         implicitHeight: (root.open ? 150 : 116) * root.viewportScale
-        visible: root.screen !== null && root.ready && (root.wanted || root.shown > 0)
+        visible: root.screen !== null && root.ready && (root.open ||
+            (!root.dnd && root.latest !== null && (root.wanted || root.shown > 0)))
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         mask: Region {}
         WlrLayershell.namespace: "workstation-notifications"
+        WlrLayershell.layer: root.open ? WlrLayer.Overlay : WlrLayer.Top
         WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         Loader {
@@ -116,47 +131,38 @@ Scope {
                 opacity: root.shown
                 transform: Translate { x: root.reducedMotion ? 0 : (1 - root.shown) * 48 * root.viewportScale }
 
-                Keys.onUpPressed: root.move(-1)
-                Keys.onDownPressed: root.move(1)
-                Keys.onDeletePressed: root.current?.dismiss()
-                Keys.onEscapePressed: root.open = false
+                Keys.onPressed: event => {
+                    if (!root.open || (event.modifiers & ~Qt.KeypadModifier)) return
+                    switch (event.key) {
+                    case Qt.Key_Up: root.move(-1); break
+                    case Qt.Key_Down: root.move(1); break
+                    case Qt.Key_Delete: if (!event.isAutoRepeat) root.current?.dismiss(); break
+                    case Qt.Key_Escape: root.open = false; break
+                    default: return
+                    }
+                    event.accepted = true
+                }
 
                 Column {
                     anchors.fill: parent
                     anchors.margins: 12 * root.viewportScale
                     spacing: 5 * root.viewportScale
 
-                    Text {
-                        width: parent.width
+                    MessageText {
                         text: root.current?.appName.slice(0, 128) || "通知"
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
                         color: root.palette.accentGold
-                        font.family: root.palette.fontUi
-                        font.pixelSize: 13 * root.viewportScale
                     }
 
-                    Text {
-                        width: parent.width
+                    MessageText {
                         text: root.current?.summary.slice(0, 256) || (root.current ? "" : "通知なし")
-                        textFormat: Text.PlainText
-                        elide: Text.ElideRight
-                        color: root.palette.textPrimary
-                        font.family: root.palette.fontUi
                         font.pixelSize: 15 * root.viewportScale
                         font.bold: true
                     }
 
-                    Text {
-                        width: parent.width
+                    MessageText {
                         text: root.current?.body.slice(0, 1024) ?? ""
-                        textFormat: Text.PlainText
                         wrapMode: Text.WrapAnywhere
                         maximumLineCount: 3
-                        elide: Text.ElideRight
-                        color: root.palette.textPrimary
-                        font.family: root.palette.fontUi
-                        font.pixelSize: 13 * root.viewportScale
                     }
 
                     Rectangle {
@@ -166,13 +172,10 @@ Scope {
                         color: root.palette.accentInfo
                     }
 
-                    Text {
+                    MessageText {
                         visible: root.open && root.current !== null
-                        width: parent.width
-                        elide: Text.ElideRight
-                        text: (root.index + 1) + "/" + root.inbox.length + "   ↑/↓ 切替   Del 消去   Esc 閉じる"
+                        text: (root.index + 1) + "/" + root.inbox.length + "   上・下 切替   Del 消去   Esc 閉じる"
                         color: root.palette.textMuted
-                        font.family: root.palette.fontUi
                         font.pixelSize: 12 * root.viewportScale
                     }
                 }

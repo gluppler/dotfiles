@@ -25,7 +25,8 @@ runCommand "recollection-stock-typography" { nativeBuildInputs = [ stockPython ]
       font.flavor = None
       font.save(sys.argv[2])
   FONT
-  test "$(du -sbL "$out/share/fonts" | cut -f1)" -le 524288
+  fontBytes=$(set -o pipefail; du -sbL "$out/share/fonts" | cut -f1)
+  test "$fontBytes" -le 524288
   cp ${../../theme/kingdom-hearts/fonts/OFL-datascape-jp.txt} "$out/share/doc/recollection-stock-typography/"
   printf '%s\n' 'Re:Collection display fonts by Televo.'     'https://github.com/Televo/kingdom-hearts-recollection'     > "$out/share/doc/recollection-stock-typography/attribution.txt"
 ''

@@ -12,13 +12,15 @@ import sys
 import time
 from pathlib import Path
 
-SYS_BLOCK = Path("/sys/class/block")
 EFIVARS = Path("/sys/firmware/efi/efivars")
 GLOBAL_GUID = "8be4df61-93ca-11d2-aa0d-00e098032b8c"
+LOAD_OPTION_ACTIVE = 0x01
+LOAD_OPTION_CATEGORY = 0x1F00
+BOOT_NEXT_ATTRIBUTES = 0x07
 USB_HDD_PATH = bytes.fromhex(
     "030a2400d23878bc820f604d8316c068ee79d25b33e821aaaf33bc4789bd419f88c508037fff0400"
 )
-LSBLK_FIELDS = "NAME,TYPE,TRAN,MODEL,SIZE,SERIAL,PTUUID,FSTYPE,LABEL,PARTUUID"
+LSBLK_FIELDS = "NAME,TYPE,TRAN,MODEL,SIZE,SERIAL,PTUUID,DISK-SEQ,FSTYPE,LABEL,PARTUUID"
 
 def command(*args, env=None):
     return subprocess.check_output(args, text=True, timeout=15, env=env)
@@ -28,22 +30,28 @@ def choose_media(devices):
     if len(drives) != 1:
         raise ValueError("Connect exactly one USB storage device to use the firmware USB boot entry.")
     disk = drives[0]
+    sequence = disk.get("disk-seq")
+    if type(sequence) is not int or sequence <= 0:
+        raise ValueError("The USB attachment could not be identified. Open the picker again.")
     volumes = [disk, *disk.get("children", [])]
     image = next((v for v in volumes if v.get("fstype") in {"iso9660", "udf"}), None)
     fat = [v for v in disk.get("children", []) if v.get("type") == "part" and v.get("fstype") == "vfat"]
     if image is None or len(fat) != 1:
         raise ValueError("USB detected, but a unique FAT boot partition could not be identified. Use F12.")
-    title = " ".join(filter(None, [image.get("label"), disk.get("model")])) or "USB live image"
-    safe_title = "".join(c for c in title if c.isprintable())
+    title = " ".join(filter(None, [image.get("label"), disk.get("model")]))
+    safe_title = "".join(c for c in title if c.isprintable()).strip() or "USB live image"
     identity = json.dumps(disk, sort_keys=True).encode()
     return safe_title, hashlib.sha256(identity).hexdigest(), fat[0]["name"]
 
 def read_media():
     devices = json.loads(command("lsblk", "--json", "--bytes", "--paths", "--output", LSBLK_FIELDS))["blockdevices"]
-    for drive in devices:
-        if drive.get("type") == "disk" and drive.get("tran") == "usb":
-            drive["diskseq"] = (SYS_BLOCK / Path(drive["name"]).name / "diskseq").read_text().strip()
     return choose_media(devices)
+
+def read_selected_media(fingerprint):
+    media = read_media()
+    if media[1] != fingerprint:
+        raise ValueError("The USB device changed. Open the picker again.")
+    return media
 
 def read_efi_header(partition):
     deadline = time.monotonic() + 4
@@ -104,7 +112,7 @@ def usb_boot_entry():
     entries = []
     for file in EFIVARS.glob(f"Boot????-{GLOBAL_GUID}"):
         entry = file.name.split("-", 1)[0][4:]
-        if re.fullmatch(r"[0-9a-fA-F]{4}", entry) is None:
+        if re.fullmatch(r"[0-9A-F]{4}", entry) is None:
             continue
         data = file.read_bytes()
         if len(data) < 12:
@@ -115,8 +123,10 @@ def usb_boot_entry():
             continue
         title = data[10:end].decode("utf-16-le", errors="replace")
         path = data[end+2:end+2+path_size]
-        if attrs & 1 and title == "USB HDD" and path == USB_HDD_PATH:
-            entries.append(entry.upper())
+        if not (attrs & LOAD_OPTION_ACTIVE) or attrs & LOAD_OPTION_CATEGORY:
+            continue
+        if title == "USB HDD" and path_size == len(USB_HDD_PATH) and path == USB_HDD_PATH:
+            entries.append((entry, data))
     if len(entries) != 1:
         raise ValueError("A unique ThinkPad USB HDD firmware entry was not found. Use F12.")
     return entries[0]
@@ -130,68 +140,97 @@ def read_boot_next():
         raise ValueError("Unexpected BootNext state. Use F12.")
     return f"{struct.unpack_from('<H', data, 4)[0]:04X}"
 
-def set_one_time_boot_and_reboot(entry):
-    if read_boot_next() is not None:
-        raise ValueError("Another one-time boot is already scheduled.")
-    try:
-        command("efibootmgr", "--bootnext", entry)
-        if read_boot_next() != entry:
-            raise ValueError("Firmware did not confirm the requested boot entry.")
-        command("systemctl", "reboot", env=dict(
-            os.environ,
-            SYSTEMCTL_SKIP_AUTO_KEXEC="1",
-            SYSTEMCTL_SKIP_AUTO_SOFT_REBOOT="1",
-        ))
-    except BaseException:
-        try:
-            if read_boot_next() == entry:
-                command("efibootmgr", "--delete-bootnext")
-        except (OSError, ValueError, subprocess.SubprocessError) as exc:
-            print(f"Could not clear the requested one-time boot: {exc}", file=sys.stderr)
-        raise
+def entry_fingerprint(entry):
+    number, data = entry
+    return hashlib.sha256(number.encode("ascii") + data).hexdigest()
 
-def reboot_confirmed(fingerprint):
+def owns_selection(path, selection, record):
+    try:
+        with path.open("rb") as current:
+            same = os.path.samestat(os.fstat(selection.fileno()), os.fstat(current.fileno()))
+            return same and current.read() == record
+    except FileNotFoundError:
+        return False
+
+def set_one_time_boot_and_reboot(entry, fingerprint):
+    number, _ = entry
+    record = struct.pack("<IH", BOOT_NEXT_ATTRIBUTES, int(number, 16))
+    path = boot_variable("BootNext")
+    try:
+        selection = path.open("xb", buffering=0)
+    except FileExistsError as exc:
+        raise ValueError("Another one-time boot is already scheduled.") from exc
+    with selection:
+        try:
+            if selection.write(record) != len(record):
+                raise ValueError("Firmware did not accept the complete one-time boot request.")
+            read_selected_media(fingerprint)
+            if usb_boot_entry() != entry:
+                raise ValueError("The firmware USB entry changed. Open the picker again.")
+            if not owns_selection(path, selection, record):
+                raise ValueError("Firmware did not confirm the requested boot entry.")
+            command("systemctl", "reboot", env=dict(
+                os.environ,
+                SYSTEMCTL_SKIP_AUTO_KEXEC="1",
+                SYSTEMCTL_SKIP_AUTO_SOFT_REBOOT="1",
+            ))
+        except BaseException:
+            try:
+                if owns_selection(path, selection, record):
+                    path.unlink()
+            except OSError as exc:
+                print(f"Could not clear the requested one-time boot: {exc}", file=sys.stderr)
+            raise
+
+def reboot_confirmed(fingerprint, confirmed_entry):
     if os.geteuid() != 0:
         raise ValueError("The one-time boot action requires administrator authentication.")
     lock = os.open("/run/kh-boot-usb.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        _, current, partition = read_media()
-        if current != fingerprint:
-            raise ValueError("The USB device changed. Open the picker again.")
+        _, _, partition = read_selected_media(fingerprint)
         verify_efi_loader(partition)
-        if read_media()[1] != fingerprint:
-            raise ValueError("The USB device changed during verification. Open the picker again.")
         entry = usb_boot_entry()
+        if entry_fingerprint(entry) != confirmed_entry:
+            raise ValueError("The firmware USB entry changed. Open the picker again.")
+        read_selected_media(fingerprint)
         for signum in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
             signal.signal(signum, signal.SIG_IGN)
-        set_one_time_boot_and_reboot(entry)
+        set_one_time_boot_and_reboot(entry, fingerprint)
     finally:
         os.close(lock)
 
 def main():
     args = sys.argv[1:]
-    if len(args) == 2 and args[0] == "--reboot" and re.fullmatch(r"[0-9a-f]{64}", args[1]):
-        reboot_confirmed(args[1])
+    if len(args) == 3 and args[0] == "--reboot" and all(re.fullmatch(r"[0-9a-f]{64}", value) for value in args[1:]):
+        reboot_confirmed(args[1], args[2])
         return
     if args == ["--device-name"]:
         print(read_media()[0])
         return
-    if args:
+    if args == ["--device-info"]:
+        name, fingerprint, _ = read_media()
+        print(json.dumps({"name": name, "fingerprint": fingerprint}))
+        return
+    if args and not (len(args) == 2 and args[0] == "--select" and re.fullmatch(r"[0-9a-f]{64}", args[1])):
         raise ValueError("Run kh-boot-usb to open the USB boot picker.")
-    title, fingerprint, _ = read_media()
-    usb_boot_entry()
+    title, fingerprint, _ = read_selected_media(args[1]) if args else read_media()
+    confirmed_entry = entry_fingerprint(usb_boot_entry())
     if read_boot_next() is not None:
         raise ValueError("Another one-time boot is already scheduled.")
     print(f"USB live system: {title}")
-    if input("Restart now and boot this USB once? [y/N] ").strip().lower() != "y":
+    try:
+        answer = input("Restart now and boot this USB once? [y/N] ")
+    except (EOFError, KeyboardInterrupt):
+        return
+    if answer.strip().lower() != "y":
         return
     program = str(Path(os.environ["KH_BOOT_USB_COMMAND"]).resolve(strict=True))
-    os.execv("/run/wrappers/bin/sudo", ["sudo", "--", program, "--reboot", fingerprint])
+    os.execv("/run/wrappers/bin/sudo", ["sudo", "--", program, "--reboot", fingerprint, confirmed_entry])
 
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, EOFError, subprocess.SubprocessError) as exc:
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
         print(str(exc), file=sys.stderr)
         sys.exit(1)

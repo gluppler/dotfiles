@@ -13,17 +13,20 @@ QtObject {
     property var workspaces: []
     readonly property string focusedWindowTitle: windows.find(window => window.id === _focusedWindowId)?.title ?? ""
     property var windows: []
-    property real driveGauge: 0.0
     property bool commandMenuOpen: false
-    property alias lockOnTargetId: targetModel.lockOnTargetId
-    readonly property var lockOnTarget: targetModel.window
+    property alias lockOnTargetId: targets.lockOnTargetId
+    readonly property var lockOnTarget: targets.window
+    readonly property bool gatherReady: _stream.connected && _windowsReady && _workspacesReady
+        && /^\d+$/.test(focusedWorkspace?.id ?? "")
     property string _focusedWindowId: ""
-    readonly property TargetModel _targetModel: TargetModel {
-        id: targetModel
+    property string _commandMenuWindowId: ""
+    readonly property TargetModel targetModel: TargetModel {
+        id: targets
+        adapter: root
         windows: root.windows
     }
     property var _actionQueue: []
-    property bool _actionPending: false
+    property var _actionPending: null
     property bool _windowsReady: false
     property bool _workspacesReady: false
 
@@ -61,7 +64,6 @@ QtObject {
                         if (!root._hasWindow(root.lockOnTargetId)) {
                             root.lockOnTargetId = ""
                         }
-                        root.driveGauge = Math.min(1.0, root.windows.length / 8.0)
                         root._focusedWindowId = root.windows.find(window => window.is_focused)?.id ?? ""
                     } else if (ev.WindowOpenedOrChanged && ev.WindowOpenedOrChanged.window) {
                         var win = ev.WindowOpenedOrChanged.window
@@ -78,7 +80,6 @@ QtObject {
                             nextWins.push(win)
                         }
                         root.windows = nextWins
-                        root.driveGauge = Math.min(1.0, root.windows.length / 8.0)
                         if (win.is_focused) root._focusedWindowId = win.id
                         else if (win.id === root._focusedWindowId) root._focusedWindowId = ""
                     } else if (ev.WindowClosed) {
@@ -90,7 +91,6 @@ QtObject {
                             }
                         }
                         root.windows = filtered
-                        root.driveGauge = Math.min(1.0, root.windows.length / 8.0)
                         if (closedId === root.lockOnTargetId) root.lockOnTargetId = ""
                         if (closedId === root._focusedWindowId) root._focusedWindowId = ""
                     } else if (ev.WindowFocusChanged) {
@@ -113,7 +113,7 @@ QtObject {
             onRead: function(line) {
                 const reply = JSON.parse(line)
                 if (reply.Err) console.warn("Niri action:", reply.Err)
-                root._actionPending = false
+                root._settleAction(reply.Ok === "Handled" ? "" : "failed")
                 root._drainQueue()
             }
         }
@@ -148,9 +148,19 @@ QtObject {
         return windows.some(function(window) { return window.id === id })
     }
 
+    function _settleAction(result) {
+        const settled = _actionPending?.settled
+        _actionPending = null
+        if (settled) settled(result)
+    }
+
     function _dropCommands() {
+        const dropped = _actionQueue
         _actionQueue = []
-        _actionPending = false
+        _settleAction("unavailable")
+        for (const action of dropped) {
+            if (action.settled) action.settled("unavailable")
+        }
     }
 
     function _disconnect() {
@@ -160,7 +170,7 @@ QtObject {
         workspaces = []
         windows = []
         _focusedWindowId = ""
-        driveGauge = 0
+        _commandMenuWindowId = ""
         _dropCommands()
         _commands.connected = false
         _reconnectTimer.restart()
@@ -170,17 +180,20 @@ QtObject {
         if (!_commands.connected || _actionPending) return
         while (_actionQueue.length > 0) {
             const next = _actionQueue.shift()
-            if (next.valid && !next.valid()) continue
-            _actionPending = true
+            if (next.valid && !next.valid()) {
+                if (next.settled) next.settled("invalid")
+                continue
+            }
+            _actionPending = next
             _commands.write('{"Action":' + next.action + '}\n')
             _commands.flush()
             return
         }
     }
 
-    function _exec(action, valid) {
+    function _exec(action, valid, settled) {
         if (!_stream.connected) return false
-        _actionQueue.push({ action, valid })
+        _actionQueue.push({ action, valid, settled })
         if (_commands.connected) _drainQueue()
         else _commands.connected = true
         return true
@@ -194,17 +207,62 @@ QtObject {
         _exec(JSON.stringify({FocusWorkspace: {reference: {Index: index}}}))
     }
 
+    function _focusWorkspaceId(id, valid) {
+        if (!/^\d+$/.test(id)) return false
+        return _exec('{"FocusWorkspace":{"reference":{"Id":' + id + '}}}', valid)
+    }
+
     function focusWorkspaceOn(output, index) {
         const workspace = workspaceOn(output, index)
-        if (!workspace || !/^\d+$/.test(workspace.id)) return false
-        const id = workspace.id
-        return _exec('{"FocusWorkspace":{"reference":{"Id":' + id + '}}}',
-              () => workspaceOn(output, index)?.id === id)
+        if (!workspace) return false
+        return _focusWorkspaceId(workspace.id, () => workspaceOn(output, index)?.id === workspace.id)
+    }
+
+    function focusWorkspaceNamed(name) {
+        const workspace = workspaces.find(candidate => candidate.name === name)
+        if (!workspace) return false
+        return _focusWorkspaceId(workspace.id, () => workspaces.some(candidate =>
+            candidate.id === workspace.id && candidate.name === name))
     }
 
     function focusWindow(id) {
         if (!_windowsReady || !_workspacesReady || !_hasWindow(id) || !/^\d+$/.test(id)) return false
         return _exec('{"FocusWindow":{"id":' + id + '}}', () => _hasWindow(id))
+    }
+
+    function gatherTargets(ids, destination, active, finished) {
+        if (ids.length < 2 || new Set(ids).size !== ids.length || ids.some(id => !/^\d+$/.test(id))) {
+            finished("lost")
+            return
+        }
+        function unavailable() {
+            if (!root.gatherReady) return "unavailable"
+            if (root.focusedWorkspace.id !== destination) return "workspace"
+            if (!ids.every(id => root._hasWindow(id))) return "lost"
+            return ""
+        }
+        function move(index) {
+            if (!active()) return
+            const reason = unavailable()
+            if (reason) {
+                finished(reason)
+                return
+            }
+            while (index < ids.length && root.windows.find(window => window.id === ids[index]).workspace_id === destination)
+                index++
+            if (index === ids.length) {
+                finished("")
+                return
+            }
+            const action = '{"MoveWindowToWorkspace":{"window_id":' + ids[index]
+                + ',"reference":{"Id":' + destination + '},"focus":false}}'
+            if (!root._exec(action, () => active() && !unavailable(), result => {
+                if (!active()) return
+                if (result === "") move(index + 1)
+                else finished(result === "invalid" ? unavailable() : result)
+            })) finished("unavailable")
+        }
+        move(0)
     }
 
     function spawnCommand(cmd) {
@@ -213,6 +271,7 @@ QtObject {
     }
 
     function toggleCommandMenu() {
+        _commandMenuWindowId = commandMenuOpen ? "" : _focusedWindowId
         commandMenuOpen = !commandMenuOpen
     }
 
@@ -229,7 +288,7 @@ QtObject {
 
     function cycleTarget(delta) {
         if (!_windowsReady || !_workspacesReady) return false
-        const current = lockOnTargetId || _focusedWindowId
+        const current = lockOnTargetId || _focusedWindowId || _commandMenuWindowId
         const index = windows.findIndex(window => window.id === current)
         if (index < 0) return false
         const next = windows[(index + delta + windows.length) % windows.length].id

@@ -54,10 +54,12 @@ class SystemKhBootTests(unittest.TestCase):
 
     def test_sddm_uses_stock_typography_for_the_session_selector(self) -> None:
         theme = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
-        selector = re.search(r"ComboBox \{.*?\n                \}", theme, re.DOTALL)
+        selector = re.search(r"FormRow \{[^{}]*Controls\.ComboBox \{.*?\n                \}", theme, re.DOTALL)
         self.assertIsNotNone(selector)
         self.assertIn('font.family: "${khPalette.fontData}"', selector.group())
         self.assertIn("visible: sessionModel.count > 1", selector.group())
+        self.assertEqual(theme.count("visible: sessionModel.count > 1"), 1)
+        self.assertIn('textRole: "name"', selector.group())
         self.assertIn("KeyNavigation.tab: sessionBox.visible ? sessionBox : loadBtn", theme)
         self.assertIn("KeyNavigation.backtab: sessionBox.visible ? sessionBox : passwordInput", theme)
 
@@ -66,14 +68,28 @@ class SystemKhBootTests(unittest.TestCase):
         calls = re.findall(r"sddm\.login\([^\n]+\)", theme)
         self.assertEqual(len(calls), 1)
         self.assertEqual(theme.count("root.submit()"), 3)
-        self.assertIn("index: Math.max(0, sessionModel.lastIndex)", theme)
+        self.assertIn("currentIndex: Math.max(0, sessionModel.lastIndex)", theme)
         result = subprocess.run(
             ["node", "-e", 'const sddm = {login: (user, password, index) => {if (index !== 2) process.exit(1)}}; '
-             'const userInput = {text: "test"}, passwordInput = {text: "fixture"}, sessionBox = {index: 2}; '
+             'const userInput = {text: "test"}, passwordInput = {text: "fixture"}, sessionBox = {currentIndex: 2}; '
              + calls[0]],
             text=True, capture_output=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_sddm_row_highlights_follow_the_focused_control(self) -> None:
+        theme = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
+        for field in ("userInput", "passwordInput", "sessionBox"):
+            self.assertIn(f"selected: {field}.activeFocus", theme)
+        self.assertIn("selected: activeFocus", theme)
+        self.assertIn("visible: row.selected", theme)
+        self.assertIn("if (!userInput.text.length)", theme)
+
+    def test_sddm_offers_only_available_power_actions(self) -> None:
+        theme = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
+        for button, capability in (("powerOffBtn", "canPowerOff"), ("rebootBtn", "canReboot")):
+            body = theme.split(f"id: {button}", 1)[1].split("}", 1)[0]
+            self.assertIn(f"visible: sddm.{capability}", body)
 
 
 if __name__ == "__main__":

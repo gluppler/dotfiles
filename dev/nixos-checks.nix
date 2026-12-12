@@ -1,12 +1,44 @@
 { self, desktopUser, mkWorkstation, nixosConfigurations, lib }:
 
 let
+  packageNamed = name: packages:
+    lib.findSingle (package: (package.name or "") == name)
+      (throw "Missing deployed package ${name}")
+      (throw "Multiple deployed packages named ${name}")
+      packages;
   profileCheck = _: profile:
-    let toplevel = profile.config.system.build.toplevel;
+    let
+      toplevel = profile.config.system.build.toplevel;
+      home = profile.config.home-manager.users.${desktopUser};
+      files = home.xdg.configFile;
+      gtk4 = files."gtk-4.0/settings.ini".text;
+      sound = home.dconf.settings."org/gnome/desktop/sound" or { };
+      directory = lib.findFirst (rule: (rule.url or null) == "*/" && !(rule ? is))
+        { } (home.programs.yazi.theme.filetype.rules or [ ]);
+      palette = import ../theme/kingdom-hearts/palette.nix;
     in
     assert profile.pkgs.stdenv.hostPlatform.system == "x86_64-linux";
     assert lib.assertMsg profile.config.boot.loader.limine.enableNg
       "Enable boot.loader.limine.enableNg to use the supported Limine installer.";
+    assert lib.assertMsg (
+      (directory.bold or false) && (directory.fg or null) == "blue"
+      && (home.programs.fastfetch.settings.display.color.title or null) == palette.accentInfo
+    ) "Use bold cobalt folders in Yazi and the information color for the Fastfetch title.";
+    assert lib.assertMsg (
+      lib.hasInfix "gtk-interface-color-scheme=dark" gtk4
+      && !lib.hasInfix "gtk-application-prefer-dark-theme" gtk4
+      && !lib.hasInfix "@define-color" files."gtk-4.0/gtk.css".text
+    ) "Use current GTK 4 color preferences and CSS custom properties.";
+    assert lib.assertMsg (
+      home.dconf.enable
+      && (sound.event-sounds or true) == false
+      && (sound.theme-name or null) == "kingdom-hearts"
+      && lib.all (version:
+        let settings = files."gtk-${version}.0/settings.ini".text;
+        in lib.hasInfix "gtk-enable-event-sounds=false" settings
+           && lib.hasInfix "gtk-sound-theme-name=kingdom-hearts" settings
+      ) [ "3" "4" ]
+    ) "Use matching event sound settings in the Wayland portal and GTK defaults.";
     builtins.seq toplevel.drvPath toplevel;
 in {
   x86_64-linux = lib.mapAttrs profileCheck nixosConfigurations // {
@@ -48,22 +80,127 @@ in {
       assert cfg.systemd.services ? "home-manager-alex";
       assert home.xdg.configFile ? "niri/config.kdl";
       builtins.seq cfg.system.build.toplevel.drvPath (host.pkgs.writeText "consumer-install" "ok");
+    editor-workflows =
+      let
+        profile = nixosConfigurations.niri;
+        home = profile.config.home-manager.users.${desktopUser};
+        palette = import ../theme/kingdom-hearts/palette.nix;
+      in profile.pkgs.runCommand "editor-workflows" {
+        nativeBuildInputs = [ home.programs.neovim.finalPackage profile.pkgs.go profile.pkgs.gopls ];
+      } ''
+        export HOME="$TMPDIR" GOPROXY=off GOTOOLCHAIN=local
+        mkdir project
+        cd project
+        printf 'module example.org/editor\n\ngo 1.22\n' > go.mod
+        printf 'package main\nvar value int = "invalid"\nfunc main() {}\n' > main.go
+        export XDG_DATA_HOME="${home.home-files}/.local/share"
+        nvim --headless -i NONE --cmd 'set loadplugins' -u ${home.xdg.configFile."nvim/init.lua".source} \
+          -l ${./tests/editor.lua} ${lib.escapeShellArg palette.accentGold} > "$out" 2>&1 || { cat "$out"; exit 1; }
+        if grep -iE 'deprecat|error detected|warning:' "$out"; then exit 1; fi
+        grep -F 'live Go diagnostics passed' "$out"
+      '';
+    media-playback =
+      let
+        inherit (nixosConfigurations.niri) pkgs config;
+        home = config.home-manager.users.${desktopUser};
+      in pkgs.runCommand "media-playback" {
+        nativeBuildInputs = [ home.programs.mpv.finalPackage pkgs.dbus pkgs.playerctl pkgs.python3 ];
+      } ''
+        export HOME="$TMPDIR" XDG_RUNTIME_DIR="$TMPDIR/run"
+        mkdir -m 700 "$XDG_RUNTIME_DIR"
+        mkdir -p "$HOME/.config/mpv"
+        cp ${home.xdg.configFile."mpv/mpv.conf".source} "$HOME/.config/mpv/mpv.conf"
+        timeout 90 dbus-run-session --config-file=${pkgs.dbus}/share/dbus-1/session.conf \
+          -- python3 -IB ${./tests/mpv.py} > "$out"
+      '';
+    removable-boot-lsblk =
+      let pkgs = nixosConfigurations.niri.pkgs;
+      in pkgs.runCommand "removable-boot-lsblk" { } ''
+        ${pkgs.python3}/bin/python3 -IB ${./check-removable-boot.py} ${pkgs.util-linux}/bin/lsblk ${../modules/system/removable-boot.py} --columns-only > "$out"
+      '';
+    system-artifact-size =
+      let
+        inherit (nixosConfigurations.niri) pkgs config;
+        plymouth = packageNamed "kh-plymouth-theme" config.boot.plymouth.themePackages;
+        sddm = packageNamed "kh-sddm-theme" config.services.displayManager.sddm.extraPackages;
+        vpn = packageNamed "vpn-switch" config.environment.systemPackages;
+        removable = packageNamed "kh-boot-usb" config.environment.systemPackages;
+        inherit (config.environment) etc;
+      in pkgs.runCommand "system-artifact-size" { } ''
+        ${pkgs.python3}/bin/python3 -IB ${./system-artifact-size.py} \
+          ${plymouth}/share/plymouth/themes/kingdom-hearts ${sddm}/share/sddm/themes/kingdom-hearts \
+          ${etc."plymouth/plymouthd.conf".source} ${etc."sddm.conf.d/00-nixos.conf".source} \
+          ${vpn}/bin/vpn-switch ${removable}/bin/kh-boot-usb ${../modules/system/removable-boot.py} \
+          ${config.system.build.installBootLoader} > "$out"
+      '';
     desktop-config-size =
       let
         profile = nixosConfigurations.niri;
         home = profile.config.home-manager.users.${desktopUser};
         target = lib.removePrefix "${home.home.homeDirectory}/" home.xdg.configHome;
         configFiles = lib.escapeShellArg "${home.home-files}/${target}";
-      in profile.pkgs.runCommand "desktop-config-size" { } ''
-        ${profile.pkgs.bash}/bin/bash ${./desktop-config-size.sh} ${configFiles} > "$out"
+        yaziPreset = "${profile.pkgs.yazi-unwrapped.srcs.code_src}/yazi-config/preset/theme-dark.toml";
+        journalUrl = home.programs.librewolf.profiles.default.settings."browser.startup.homepage";
+        journal = lib.removePrefix "file://" (lib.removeSuffix "/index.html" journalUrl);
+        network = packageNamed "workstation-network-status" home.home.packages;
+        stageAssets = packageNamed "kh-stage-assets" home.home.packages;
+      in profile.pkgs.runCommand "desktop-config-size" {
+        dconfSettings = home.home.activation.dconfSettings.data;
+      } ''
+        mkdir -p settings/bin
+        ini=$(sed -n 's|^.*/bin/dconf load / < ||p' <<< "$dconfSettings")
+        ln -s "$ini" settings/hm-dconf.ini
+        ln -s ${network}/bin/workstation-network-status settings/bin/workstation-network-status
+        ln -s ${stageAssets}/bin/kh-stage-assets settings/bin/kh-stage-assets
+        ln -s ${home.programs.librewolf.finalPackage}/lib/librewolf/distribution/policies.json settings/policies.json
+        ${profile.pkgs.python3}/bin/python3 -IB - ${yaziPreset} ${configFiles}/yazi/theme.toml <<'PYTHON'
+        import json, sys, tomllib
+        from pathlib import Path
+
+        stock, configured = (tomllib.loads(Path(p).read_text())["filetype"]["rules"] for p in sys.argv[1:])
+        assert stock[-1] == {"url": "*/", "fg": "blue"}, "Pinned Yazi folder fallback changed"
+        stock[-1]["bold"] = True
+        assert configured == stock, "Yazi styles must preserve rule order and add bold only to ordinary folders"
+        policies = json.loads(Path("settings/policies.json").read_text())["policies"]
+        assert policies["SearchEngines"]["Default"] == "DuckDuckGo", "Unexpected LibreWolf search engine"
+        PYTHON
+        ${profile.pkgs.bash}/bin/bash ${./desktop-config-size.sh} ${configFiles} \
+          ${lib.escapeShellArg (toString home.home-files)} ${lib.escapeShellArg journal} "$PWD/settings" > "$out"
+        cd ${configFiles}/xdg-desktop-portal-wlr
+        chooser=${lib.getExe profile.pkgs.fuzzel}
+        grep -Fx "chooser_cmd=$chooser --dmenu --config=$(readlink -f picker.ini)" config
+        LC_ALL=C.UTF-8 "$chooser" --dmenu --config=picker.ini --check-config
       '';
-    quickshell-qml = let pkgs = nixosConfigurations.niri.pkgs; in pkgs.runCommand "quickshell-qml" {
-      nativeBuildInputs = [ pkgs.qt6.qtdeclarative ];
-    } ''
-      for source in ${../config/quickshell}/*.qml ${../config/niri/Adapter.qml}; do
-        qmlformat "$source" > /dev/null
-      done
-      touch "$out"
-    '';
+    quickshell-qml =
+      let
+        inherit (nixosConfigurations.niri) config pkgs;
+        fonts = packageNamed "recollection-stock-typography" config.fonts.packages;
+        qmlImportPath = "${pkgs.qt6.qtdeclarative}/${pkgs.qt6.qtbase.qtQmlPrefix}";
+      in pkgs.runCommand "quickshell-qml" {
+        nativeBuildInputs = [ pkgs.qt6.qtdeclarative pkgs.python3 ];
+        FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ fonts ]; };
+        QT_PLUGIN_PATH = "${pkgs.qt6.qtbase}/${pkgs.qt6.qtbase.qtPluginPrefix}";
+        QML_DISABLE_DISK_CACHE = 1;
+      } ''
+        export XDG_CACHE_HOME="$TMPDIR/cache" XDG_RUNTIME_DIR="$TMPDIR/run"
+        mkdir -m 700 "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+        for source in ${../config/quickshell}/*.qml ${../config/niri/Adapter.qml}; do
+          qmlformat "$source" > /dev/null
+        done
+        mkdir -p dev/tests config
+        cp ${./tests/WorkspaceChecks.qml} dev/tests/WorkspaceChecks.qml
+        ln -s ${../config/quickshell} config/quickshell
+        timeout 30 qml -a core -I ${qmlImportPath} dev/tests/WorkspaceChecks.qml
+        cp ${./tests/WorkspaceStatusChecks.qml} dev/tests/WorkspaceStatusChecks.qml
+        ln -s ${fonts}/share/fonts/opentype/KHData.otf dev/tests/KHData.otf
+        export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
+        for scale in 1 1.25 1.5; do
+          QT_SCALE_FACTOR="$scale" timeout 30 qml -a gui -I ${qmlImportPath} dev/tests/WorkspaceStatusChecks.qml
+        done
+        cp ${./tests/notification-countdowns.py} dev/tests/notification-countdowns.py
+        cp ${./tests/tst_NotificationCountdowns.qml} dev/tests/tst_NotificationCountdowns.qml
+        python3 -IB dev/tests/notification-countdowns.py config/quickshell -I ${qmlImportPath}
+        touch "$out"
+      '';
   };
 }
