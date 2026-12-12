@@ -9,6 +9,9 @@
   nixpkgs.overlays = [
     (_: previous: {
       niri = previous.callPackage ../../pkgs/niri-projection/override.nix { inherit (previous) niri; };
+      quickshell = previous.quickshell.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ../../pkgs/quickshell-virtual-source.patch ];
+      });
     })
   ];
   systemd.user.services.niri.environment.NIRI_WORKSPACE_PROJECTION = "1";

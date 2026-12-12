@@ -7,13 +7,9 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    quickshell = {
-      url = "git+https://git.outfoxxed.me/outfoxxed/quickshell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
-  outputs = { self, nixpkgs, home-manager, quickshell, ... }@inputs:
+  outputs = { self, nixpkgs, home-manager, ... }@inputs:
     let
       khPalette = import ./theme/kingdom-hearts/palette.nix;
       desktopUser = "gluppler";

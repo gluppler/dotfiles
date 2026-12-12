@@ -22,6 +22,7 @@ Rectangle {
     property string result: ""
     property string shownDescription: ""
     property string selectedDeviceKey: ""
+    property var audioChoice: null
     property var wifiNetworks: []
     property var usbMedia: null
     property string requestedSection: ""
@@ -88,13 +89,16 @@ Rectangle {
     readonly property real rowHeight: Math.max(28, unit * 2.4)
     readonly property real rowPitch: rowHeight + unit * 0.32
     readonly property string menuFont: theme.fontData || theme.fontMenu || theme.fontUi
-    readonly property var audioSink: Pipewire.defaultAudioSink
-    readonly property var audio: audioSink?.audio ?? null
-    readonly property var audioOutputs: open && action?.action === "output" && Pipewire.ready
-        ? Array.from(Pipewire.nodes.values).filter(node => node.audio && node.isSink && !node.isStream) : []
-    readonly property var selectedOutput: selectedDeviceKey
-        ? audioOutputs.find(node => node.name === selectedDeviceKey)
-        : audioOutputs.find(node => node === audioSink) ?? audioOutputs[0]
+    readonly property bool inputMode: action?.input === true
+    readonly property var audioNode: open && section.label === "Audio" && Pipewire.ready
+        ? audioEndpoint(inputMode ? Pipewire.defaultAudioSource : Pipewire.defaultAudioSink) : null
+    readonly property bool sharedInput: inputMode && audioNode?.isSink === true
+    readonly property var inputNode: inputMode && !sharedInput ? audioNode : null
+    readonly property var audio: !sharedInput && audioNode?.ready ? audioNode.audio : null
+    readonly property var audioDevices: open && action?.action === "audio-device" && Pipewire.ready
+        ? Array.from(Pipewire.nodes.values).filter(audioEndpoint) : []
+    readonly property var selectedAudioDevice: audioChoice
+        ? audioDevices.find(node => node === audioChoice.node) : null
     readonly property var bluetoothAdapter: open && section?.label === "Bluetooth" ? Bluetooth.defaultAdapter : null
     readonly property var pairedDevices: bluetoothAdapter
         ? Array.from(bluetoothAdapter.devices.values).filter(device => device.paired && !device.blocked) : []
@@ -108,9 +112,12 @@ Rectangle {
               command: ["systemctl", "--user", "list-units", "--type=service", "--state=running", "--no-pager", "--legend=no"] }
         ] },
         { label: "Audio", title: "音声", slots: [
-            { label: "Output device", title: "出力先", desc: "左・右で出力先を選択、Enterで決定", action: "output" },
+            { label: "Output device", title: "出力先", desc: "左・右で出力先を選択、Enterで決定", action: "audio-device" },
             { label: "Output volume", title: "音量", desc: "左・右またはH・Lで音量を変更", action: "volume" },
-            { label: "Mute output", title: "消音", desc: "出力の消音を切替", action: "mute" }
+            { label: "Mute output", title: "消音", desc: "出力の消音を切替", action: "mute" },
+            { label: "Input device", title: "入力元", desc: "左・右で入力元を選択、Enterで決定", action: "audio-device", input: true },
+            { label: "Input volume", title: "入力音量", desc: "左・右またはH・Lで入力音量を変更", action: "volume", input: true },
+            { label: "Mute input", title: "入力消音", desc: "入力の消音を切替", action: "mute", input: true }
         ] },
         { label: "Network", title: "通信", slots: [
             { label: "Network links", title: "接続状態", desc: "接続状態を表示", action: "inspect",
@@ -255,6 +262,7 @@ Rectangle {
         keyMapOpen = false
         keyPage = 0
         selectedDeviceKey = ""
+        audioChoice = null
         queryKey = ""
         result = ""
         wifiNetworks = []
@@ -306,8 +314,11 @@ Rectangle {
             changeKeyPage(step)
             return
         }
-        if (action.action === "output") {
-            selectedDeviceKey = nextDevice(audioOutputs, selectedOutput, step)?.name ?? ""
+        if (action.action === "audio-device") {
+            if (audioDevices.length) {
+                const current = audioChoice ? selectedAudioDevice : audioNode
+                audioChoice = {node: nextDevice(audioDevices, current, step)}
+            }
             return
         }
         if (action.action === "bluetooth-device" && bluetoothAdapter?.enabled) {
@@ -323,15 +334,31 @@ Rectangle {
         audio.volume = Math.min(1, Math.max(0, audio.volume + step * 0.05))
     }
 
-    function outputSummary() {
+    function audioEndpoint(node) {
+        const role = inputMode ? PwNodeType.AudioSource : PwNodeType.AudioSink
+        return node && !node.isStream && (node.type & role) === role ? node : null
+    }
+
+    function deviceSummary() {
         if (!Pipewire.ready) return "PipeWireに接続中"
-        if (!audioOutputs.length) return "音声出力なし"
-        const rows = audioOutputs.map(node => {
-            const status = node === audioSink ? " · 使用中" : node === Pipewire.preferredDefaultAudioSink ? " · 選択済み" : ""
-            const label = node.description || node.nickname || node.name
-            return (node === selectedOutput ? "> " : "  ") + label + status
+        const unavailable = inputMode ? "音声入力なし" : "音声出力なし"
+        if (action.action !== "audio-device") {
+            if (sharedInput) return "入出力共通。別の入力元を選択"
+            if (!audioNode) return unavailable
+            if (!audio) return "PipeWireに接続中"
+            return (audioNode.description || audioNode.name) + "\n"
+                + Math.round(audio.volume * 100) + "% · " + (audio.muted ? "消音中" : "消音なし")
+        }
+        if (!audioDevices.length && !audioChoice) return unavailable
+        const preferred = inputMode ? Pipewire.preferredDefaultAudioSource : Pipewire.preferredDefaultAudioSink
+        const labels = audioDevices.map(node => node.description || node.nickname || node.name)
+        const rows = audioDevices.map((node, index) => {
+            const status = node === audioNode ? " · 使用中" : node === preferred ? " · 選択済み" : ""
+            const label = labels[index]
+            const suffix = labels.indexOf(label) === labels.lastIndexOf(label) ? "" : " [" + node.id + "]"
+            return (node === selectedAudioDevice ? "> " : "  ") + label + suffix + status
         })
-        if (!selectedOutput) rows.unshift("出力先が切断。再選択")
+        if (audioChoice && !selectedAudioDevice) rows.unshift(action.title + "が切断。再選択")
         return rows.join("\n")
     }
 
@@ -396,6 +423,7 @@ Rectangle {
             return
         }
         const item = action
+        if (item.action === "audio-device" && !selectedAudioDevice) return
         if (item.action === "usb-boot" && !usbMedia) {
             if (!usbProbe.running) refreshUsbName()
             return
@@ -412,7 +440,10 @@ Rectangle {
         switch (item.action) {
         case "keymap": keyMapOpen = !keyMapOpen; break
         case "motion": motionToggled(); break
-        case "output": if (selectedOutput) Pipewire.preferredDefaultAudioSink = selectedOutput; break
+        case "audio-device":
+            if (inputMode) Pipewire.preferredDefaultAudioSource = selectedAudioDevice
+            else Pipewire.preferredDefaultAudioSink = selectedAudioDevice
+            break
         case "bluetooth-power":
             bluetoothAdapter.enabled = !bluetoothAdapter.enabled
             pendingConfirmIndex = -1
@@ -493,7 +524,7 @@ Rectangle {
         case Qt.Key_K: moveSelection(-1); break
         case Qt.Key_H:
         case Qt.Key_L:
-            if (!keyMapOpen && ["output", "volume", "bluetooth-device", "wifi"].includes(action.action)) {
+            if (!keyMapOpen && ["audio-device", "volume", "bluetooth-device", "wifi"].includes(action.action)) {
                 adjustSelection(event.key === Qt.Key_L ? 1 : -1)
             } else if (!event.isAutoRepeat) {
                 if (event.key === Qt.Key_H) dismiss()
@@ -856,18 +887,12 @@ Rectangle {
                                         if (root.pendingConfirmIndex >= 0) return "3秒以内にEnterまたはLで決定、Escで取消"
                                         if (root.action.action === "usb-boot")
                                             return root.usbMedia?.name || (usbProbe.running ? "読込中" : "USB 起動先なし\nEnterで再読込")
-                                        if (root.action.action === "output") return root.outputSummary()
+                                        if (root.section.label === "Audio") return root.deviceSummary()
                                         if (root.action.action === "bluetooth-device" || root.action.action === "bluetooth-power")
                                             return root.bluetoothSummary()
                                         if (root.action.action === "wifi" && root.wifiNetworks.length) {
                                             return root.result + "\n\n" + root.wifiNetworks.map(network =>
                                                 (network === root.selectedWifi ? "> " : "  ") + network.name + (network.connected ? " · 接続済み" : "")).join("\n")
-                                        }
-                                        if (root.section.label === "Audio") {
-                                            if (!root.audio) return "音声出力なし"
-                                            return (root.audioSink.description || "出力先") + "\n"
-                                                + Math.round(root.audio.volume * 100) + "% · "
-                                                + (root.audio.muted ? "消音中" : "消音なし")
                                         }
                                         if (root.action.action === "motion") return root.preferredReducedMotion ? "動作軽減設定 · 有効" : "動作軽減設定 · 無効"
                                         return root.result || "Enter · 決定"

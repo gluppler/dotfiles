@@ -23,7 +23,7 @@ for entry in \
   quickshell-workspace-chrome:"$settings/bin/workstation-network-status" \
   home-kh-assets:"$settings/bin/kh-stage-assets" \
   compositor-niri:quickshell/Adapter.qml \
-  compositor-niri:niri/config.kdl \
+  compositor-niri:niri/{config.kdl,mic-mute.lua} \
   compositor-niri:swaylock/config \
   compositor-niri:xdg-desktop-portal-wlr/{config,picker.ini} \
   "${niri_units[@]/#/compositor-niri:}" \

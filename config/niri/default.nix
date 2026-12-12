@@ -2,6 +2,7 @@
 
 let
   wpctl = "${pkgs.wireplumber}/bin/wpctl";
+  micMute = ''"${pkgs.coreutils}/bin/timeout" "5" "${pkgs.wireplumber}/bin/wpexec" "${./mic-mute.lua}"'';
   backlight = lib.getExe pkgs.brightnessctl;
   outputLayout = config.xdg.configHome + "/niri/outputs.kdl";
   picker = config.xdg.configFile."xdg-desktop-portal-wlr/picker.ini".source;
@@ -122,6 +123,7 @@ in
     run ${pkgs.coreutils}/bin/cp --update=none --no-target-directory /dev/null ${lib.escapeShellArg outputLayout}
   '';
 
+  xdg.configFile."niri/mic-mute.lua".source = ./mic-mute.lua;
   xdg.configFile."niri/config.kdl".text = ''
     include optional=true ${builtins.toJSON outputLayout}
 
@@ -210,7 +212,7 @@ in
       XF86AudioRaiseVolume allow-when-locked=true { spawn "${wpctl}" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"; }
       XF86AudioLowerVolume allow-when-locked=true { spawn "${wpctl}" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
       XF86AudioMute allow-when-locked=true repeat=false { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
-      XF86AudioMicMute allow-when-locked=true repeat=false { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+      XF86AudioMicMute allow-when-locked=true repeat=false { spawn ${micMute}; }
       XF86AudioPlay repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "toggle"; }
       XF86AudioPrev repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "previous"; }
       XF86AudioNext repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "next"; }
@@ -234,7 +236,7 @@ in
       Mod+Alt+A repeat=false { spawn "foot" "--hold" "-e" "${wpctl}" "status"; }
       Mod+Alt+Minus { spawn "${wpctl}" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
       Mod+Alt+Equal { spawn "${wpctl}" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"; }
-      Mod+Alt+M repeat=false { spawn "${wpctl}" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+      Mod+Alt+M repeat=false { spawn ${micMute}; }
       Mod+Alt+P repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "toggle"; }
       Mod+Alt+bracketleft repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "previous"; }
       Mod+Alt+bracketright repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "next"; }

@@ -22,7 +22,7 @@ topics and `Esc` to return to your previous view.
 | `Super+Alt+E` / `Super+Alt+T` | Open Neovim or attach to the workstation tmux session. |
 | `Super+Alt+A` | List audio devices and streams. |
 | `Super+Alt+-` / `Super+Alt+=` | Lower or raise output volume by 5%. The media keys also work. |
-| `Super+Alt+M` | Mute or unmute the microphone. |
+| `Super+Alt+M` or the microphone mute key | Toggle the selected microphone. Only the hardware key works while locked. |
 | `Super+Alt+P` / `Super+Alt+[` / `Super+Alt+]` | Play or pause, go back, or skip ahead. The media keys and dashboard use the same player. |
 | `Super+Alt+B` / `Super+Alt+W` | Open the Bluetooth or Wi-Fi console. |
 | `Super+Alt+V` | Open the VPN menu. |
@@ -134,7 +134,8 @@ on adjustable rows, confirm with `Enter`, and return with `Esc`.
 
 | Control | Keyboard path |
 | --- | --- |
-| Audio | Pause → `2`. On **出力先**, choose the output and press `Enter`. On **音量**, adjust with left/right. On **消音**, press `Enter` to toggle mute. Use `Super+Alt+M` for microphone mute. |
+| Playback | Pause → `2`. On **出力先**, choose the output with left/right and press `Enter`. Adjust **音量** with left/right. Press `Enter` on **消音** to toggle mute. |
+| Microphone | Pause → `2`. Move down to **入力元**, choose the input with left/right and press `Enter`. **使用中** marks the active device. **選択済み** marks a preference that has not taken effect. Adjust **入力音量** with left/right or `H`/`L`. Toggle **入力消音** with `Enter`. `Super+Alt+M` toggles the active microphone from the desktop. |
 | Wi-Fi and Ethernet | Pause → `3`. **接続状態** lists interfaces. On **保存済み Wi-Fi**, press `Enter` to load saved networks, choose with left/right and press `Enter` to connect. The list refreshes once and keeps the selection if still visible. **接続完了。無線一覧の読込失敗** means the connection succeeded but the refresh failed. Press `r` to reload the list. Use `Super+Alt+W` to open `iwctl`. Run `device list`, then `station DEVICE scan`, `station DEVICE get-networks`, `station DEVICE connect NETWORK`, or `station DEVICE disconnect`. |
 | Bluetooth | Pause → `4`. **Bluetooth 電源** toggles adapter power after two `Enter` presses. On **登録機器**, left/right chooses a paired device and `Enter` connects or disconnects it. For new devices, `Super+Alt+B` opens `bluetoothctl`. Use `scan on`, `pair ADDRESS`, then `connect ADDRESS`. |
 | VPN | `Super+Alt+V` opens the on-demand Tailscale menu. Press `1` then `Enter` to connect and follow the first-use sign-in prompt, or `2` then `Enter` to disconnect. In Pause → `3`, **VPN 状態** reports service status. Run [`tailscale status`](https://tailscale.com/docs/reference/tailscale-cli#status) to check the connection. |
@@ -142,6 +143,16 @@ on adjustable rows, confirm with `Enter`, and return with `Esc`.
 | Save Point | Pause → `6` shows the current system and backup status. |
 | Session | In Pause → `7`, one `Enter` locks or suspends. To log out, reboot or power off, press `Enter` twice within three seconds. `Esc` cancels a pending confirmation. |
 | Live USB | Pause → `7` → USB or `Super+Alt+U` opens a terminal confirmation. Check the device. Press `Enter` to cancel. To restart immediately into that device, save your work, then type `y` and press `Enter`. |
+
+When devices share a name, match the number in brackets to `wpctl status`.
+Left or right marks a device with `>`. Only that device can be confirmed
+with `Enter`. If **再選択** appears after a disconnect, select again even
+when the device returns with the same name.
+
+If **入出力共通** appears, one device node controls recording and playback.
+Choose a separate microphone under **入力元**. The microphone controls
+leave shared nodes and playback monitors unchanged. In either case,
+check **入力消音** before assuming the microphone is muted.
 
 See the [Niri bindings](../../config/niri/default.nix),
 [application settings](../../config/) and

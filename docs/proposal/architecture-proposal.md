@@ -46,13 +46,13 @@ if the owner asks for it.
 
 **Release (`D3`, confirmed 2026-12-04).** Locked `nixos-unstable` (`flake.lock`) provides current `niri`, `quickshell`, and `limine` support, with the option to evaluate a stable `nixos-26.11` base + pinned compositor inputs once `26.11` ships. `system.stateVersion` and `home.stateVersion` are set once per host at install time and never raised afterwards.
 
-**Flake inputs:**
+### Flake inputs and packages
 
 | Input | Purpose | Status |
 | --- | --- | --- |
 | `nixpkgs` (`nixos-unstable`, pinned in `flake.lock`) | Packages and NixOS modules | Required |
 | `home-manager` (`inputs.nixpkgs.follows = "nixpkgs"`) | User configuration (`backupFileExtension` enabled per `M4`) | Required |
-| `quickshell` (`inputs.nixpkgs.follows = "nixpkgs"`) | Unified Kingdom Hearts QML shell (`v0.3.2`) | Required |
+| [`pkgs.quickshell` from the same Nixpkgs pin](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/pkgs/by-name/qu/quickshell/package.nix#L27-L35) | Kingdom Hearts QML shell (`v0.3.2`) with the [virtual microphone patch](../../pkgs/quickshell-virtual-source.patch) | Required package |
 | `nixos-hardware` | Only if hardware discovery uncovers a quirk needing it | Not added by default |
 | `sops-nix` or `agenix` | Declared secrets | Not added: secrets stay outside Nix store |
 | `disko` | Declared disk partitioning (optional) | Not added unless needed |

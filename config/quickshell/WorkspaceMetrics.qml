@@ -12,6 +12,7 @@ Scope {
     id: root
     required property bool enabled
     property bool locked: true
+    property var inputNode: null
     readonly property bool unlocked: enabled && !locked
     readonly property bool sampling: unlocked && activity.enabled && !activity.isIdle
     property var previousCpu: null
@@ -49,7 +50,7 @@ Scope {
         (players.includes(lastPlayingPlayer) ? lastPlayingPlayer : players[0]) ?? null
 
     PwObjectTracker {
-        objects: root.unlocked && Pipewire.defaultAudioSink ? [Pipewire.defaultAudioSink] : []
+        objects: root.unlocked ? [Pipewire.defaultAudioSink, root.inputNode].filter(node => node != null) : []
     }
 
     function media(action) {

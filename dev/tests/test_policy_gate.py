@@ -67,6 +67,71 @@ class PolicyGateTests(unittest.TestCase):
             self.assertIn("tools/bypass.py:1", joined)
             self.assertIn("config/quickshell/Shell.qml:1", joined)
 
+    def test_lua_comments_skip_strings_and_keep_line_numbers(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            source = root / "config" / "sample.lua"
+            source.parent.mkdir()
+            source.write_text(
+                r"local single = 'it\'s -- quoted'" "\n"
+                r'local double = "a \"quote\" -- quoted"' "\n"
+                "local short = [[-- quoted]]\n"
+                "local long = [==[-- quoted\n"
+                "]=] still quoted -- including ' and \"\n"
+                "]==] -- trailing comment\n"
+                "--[=[\n"
+                "]] is not the closer\n"
+                "]=]\n"
+                "local value = 1 -- another comment\n"
+                "-- comment at end of file",
+                encoding="utf-8",
+            )
+            self.assertEqual(check_policy.check_no_comments(root), [
+                "config/sample.lua:6: prohibited comment: -- trailing comment",
+                "config/sample.lua:7: prohibited block comment",
+                "config/sample.lua:10: prohibited comment: -- another comment",
+                "config/sample.lua:11: prohibited comment: -- comment at end of file",
+            ])
+
+    def test_lua_comment_exceptions_apply_to_each_comment(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            source = root / "script.lua"
+            source.write_text(
+                "#!/usr/bin/env -S lua --\n"
+                "-- SPDX-License-Identifier: MIT\n"
+                "--[[\n"
+                "Copyright 2026 Example\n"
+                "]] -- after license\n"
+                "local value = 1 -- luacheck: ignore 211\n"
+                "-- stylua: ignore\n"
+                "local other = 2\n"
+                "-- prose that mentions SPDX-License-Identifier: MIT\n"
+                "-- noqa\n"
+                "-- shellcheck disable=SC2000\n"
+                "---@diagnostic disable-next-line: undefined-global\n"
+                "local path = vim.env.PATH\n"
+                "-- stylua: ordinary prose\n"
+                "-- stylua: ignore start\n"
+                "local vector = { 1, 2 }\n"
+                "-- stylua: ignore end\n"
+                "--[[selene: disable]]\n",
+                encoding="utf-8",
+            )
+            vendor = root / "library" / "vendor.lua"
+            vendor.parent.mkdir()
+            vendor.write_text("-- upstream comment\n", encoding="utf-8")
+            self.assertEqual(check_policy.check_no_comments(root), [
+                "script.lua:5: prohibited comment: -- after license",
+                "script.lua:6: prohibited comment: -- luacheck: ignore 211",
+                "script.lua:9: prohibited comment: -- prose that mentions SPDX-License-Identifier: MIT",
+                "script.lua:10: prohibited comment: -- noqa",
+                "script.lua:11: prohibited comment: -- shellcheck disable=SC2000",
+                "script.lua:12: prohibited comment: ---@diagnostic disable-next-line: undefined-global",
+                "script.lua:14: prohibited comment: -- stylua: ordinary prose",
+                "script.lua:18: prohibited block comment",
+            ])
+
     def test_compositor_gate_rejects_active_hyprland_allows_historical_docs(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

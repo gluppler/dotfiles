@@ -18,6 +18,21 @@ class WorkspaceChromeTests(unittest.TestCase):
         self.assertEqual(shell.count("metrics: workspaceMetrics"), 3)
         self.assertEqual(metrics.count("PwObjectTracker {"), 1)
         self.assertNotIn("PwObjectTracker {", pause)
+        self.assertIn("inputNode: pauseMenuLoader.item?.inputNode ?? null", shell)
+        tracker = re.search(r"PwObjectTracker \{\s+objects: ([^\n]+)", metrics)[1]
+        subprocess.run(["node", "-e", """
+const assert = require('node:assert/strict');
+const root = {unlocked: true, inputNode: null};
+const Pipewire = {defaultAudioSink: 'speakers'};
+function tracked() { return """ + tracker + """ }
+assert.deepEqual(tracked(), ['speakers']);
+root.inputNode = 'usb';
+assert.deepEqual(tracked(), ['speakers', 'usb']);
+Pipewire.defaultAudioSink = null;
+assert.deepEqual(tracked(), ['usb']);
+root.unlocked = false;
+assert.deepEqual(tracked(), []);
+"""], check=True)
         self.assertIn("Mpris.players.values", metrics)
         self.assertIn("Bluetooth.defaultAdapter", metrics)
         self.assertIn("UPower.onBattery", metrics)

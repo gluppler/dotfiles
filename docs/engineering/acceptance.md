@@ -115,6 +115,44 @@ The storage reading refreshes on unlock and at most once a minute during
 normal sampling. Keep the session active while verifying an updated value.
 [Quickshell requires a tracker for live PipeWire nodes](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Pipewire/PwObjectTracker/).
 
+Open Pause → `2` with one `Audio/Source` and one `Audio/Source/Virtual`
+input. Check the media classes with `pw-dump`. The
+[WirePlumber selection policy](https://github.com/PipeWire/wireplumber/blob/0.5.19/src/scripts/default-nodes/rescan.lua#L62-L70)
+accepts both. The [stock package patch](../../pkgs/quickshell-virtual-source.patch)
+maps both to the same Quickshell input role. Check that both names appear.
+Open **入力元** and press `Enter` before moving left or right. No row
+should have a `>` marker and the preference must stay unchanged. Repeat
+with a playback monitor as the default and a single microphone available.
+Choose an input with an arrow key and unplug it before confirming.
+Press `Enter`, reconnect a device with the same PipeWire name and press
+`Enter` again. The preference must stay unchanged and **再選択** must
+remain visible even when the list empties. Repeat with an output under
+**出力先**. Select a connected input with the arrow keys and confirm it.
+Give two nodes the same display name. Match each bracketed
+[PipeWire ID](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Pipewire/PwNode/#id)
+to `wpctl status`. Remove one node and check that the other loses its suffix.
+Compare **使用中** with `wpctl status`. The [pinned PipeWire API](https://github.com/quickshell-mirror/quickshell/blob/v0.3.2/src/services/pipewire/qml.hpp#L94-L117)
+distinguishes a preference from the current default. Check gain and mute
+with `wpctl get-volume @DEFAULT_AUDIO_SOURCE@`. Confirm that the output
+and its volume stay unchanged. Return to playback or close Pause and verify
+that the shared tracker releases the input. Repeat with no input connected.
+
+Include a configured playback monitor and a duplex node. WirePlumber
+[considers both when selecting the source](https://github.com/PipeWire/wireplumber/blob/0.5.19/src/scripts/default-nodes/rescan.lua#L58-L72).
+The input list must include a [duplex endpoint](https://github.com/quickshell-mirror/quickshell/blob/v0.3.2/src/services/pipewire/node.hpp#L112-L122)
+and exclude playback-only nodes. Select a duplex node as the input and
+check for **入出力共通**. Repeat with a different default output. Both
+microphone keys and the Pause controls must leave playback unchanged
+in both cases. Repeat with a playback monitor as the default source.
+
+With a separate input, press `Super+Alt+M` twice. Check that only this
+input toggles, with no change in gain or playback. Repeat using the
+hardware microphone key while locked. Each binding starts
+[`wpexec`](https://github.com/PipeWire/wireplumber/blob/0.5.19/docs/rst/man/wpexec.rst)
+on demand. The [object manager](https://github.com/PipeWire/wireplumber/blob/0.5.19/docs/rst/scripting/lua_api/lua_object_manager_api.rst)
+selects a physical or virtual source by its current PipeWire ID.
+Verify that the process exits even if the audio service is unavailable.
+
 The Intel clock reading uses the [i915 actual and RP0 frequency attributes](https://github.com/gregkh/linux/blob/v7.3.6/drivers/gpu/drm/i915/gt/intel_gt_sysfs_pm.c#L390-L412).
 Compare MHz with `cardN/gt/gt0/rps_act_freq_mhz` under `/sys/class/drm`.
 The bar scales the frequency against RP0. It does not measure utilization.

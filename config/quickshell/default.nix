@@ -1,7 +1,6 @@
-{ config, lib, pkgs, inputs, khPalette, ... }:
+{ config, lib, pkgs, khPalette, ... }:
 
 let
-  quickshellPkg = pkgs.quickshell or inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
   cfg = config.workstation.quickshell;
   defaultWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
   menuGlove = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove.nix { };
@@ -35,7 +34,7 @@ in
   };
 
   config = {
-    home.packages = [ quickshellPkg ];
+    home.packages = [ pkgs.quickshell ];
 
     xdg.configFile."quickshell/palette.json".text = builtins.toJSON (khPalette // {
       inherit (cfg) reducedMotion;

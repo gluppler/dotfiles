@@ -310,36 +310,158 @@ assert.equal(probe.running, false);
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const source = require("node:fs").readFileSync(0, "utf8");
-const speakers = { name: "speakers" };
-const headphones = { name: "headphones" };
-const state = { action: { action: "output" }, audioOutputs: [speakers, headphones],
-    audioSink: speakers, selectedDeviceKey: "", soundCue: null,
-    Pipewire: { preferredDefaultAudioSink: speakers },
+const sections = vm.runInNewContext(source.match(/property var sections: (\[[\s\S]+?\n    \])/)[1]);
+const controls = sections.find(section => section.label === "Audio").slots;
+assert.deepEqual(Array.from(controls, item => item.label), [
+    "Output device", "Output volume", "Mute output", "Input device", "Input volume", "Mute input"
+]);
+const PwNodeType = {AudioSource:9, AudioSink:17, AudioDuplex:25};
+const node = (name, isSink) => ({name, isSink, isStream:false, ready:true,
+    type:isSink ? PwNodeType.AudioSink : PwNodeType.AudioSource, audio:{volume:0.5, muted:false}});
+const speakers = node("speakers", true);
+const headphones = node("headphones", true);
+const internal = node("internal", false);
+let usb = node("usb", false);
+const nodes = { values: [speakers, internal, {...usb, isStream:true}, { name:"camera", isSink:false }, headphones, usb] };
+const state = { section:{label:"Audio"}, action: controls[0], open: true, selectedDeviceKey: "", soundCue: null, PwNodeType,
+    Pipewire: { ready:true, nodes, defaultAudioSink:speakers, defaultAudioSource:internal,
+        preferredDefaultAudioSink:speakers, preferredDefaultAudioSource:internal },
     BluetoothDeviceState: { Connected: 1, Disconnected: 0 },
     BluetoothAdapterState: { Enabled: 1, Disabled: 0 },
     keyMapOpen: false, driveSelecting: false, wifiNetworks: [], inspect: { running: false }, selectionKey: "network:2",
+    work: {contentY:0}, audioChoice: null,
 };
 const context = vm.createContext(state);
-for (const name of ["selectedOutput", "selectedBluetoothDevice", "selectedWifi"]) {
-    const binding = source.match(new RegExp("property var " + name + ":([\\s\\S]+?)\\n    (?:readonly|required) property"))[1];
+for (const name of ["inputMode", "inputNode", "audioNode", "sharedInput", "audio", "audioDevices", "selectedAudioDevice",
+    "selectedBluetoothDevice", "selectedWifi"]) {
+    const binding = source.match(new RegExp("property (?:var|bool) " + name + ":([\\s\\S]+?)\\n    (?:readonly|required) property"))[1];
     Object.defineProperty(state, name, { get: () => vm.runInContext(binding, context) });
 }
-for (const name of ["nextDevice", "adjustSelection", "triggerSlot", "readWifiNetworks",
-    "runInspection", "listWifiNetworks", "dismiss"]) {
+for (const name of ["nextDevice", "adjustSelection", "triggerSlot", "deviceSummary", "audioEndpoint", "readWifiNetworks",
+    "runInspection", "listWifiNetworks", "dismiss", "clearSelectionFeedback"]) {
     const start = source.indexOf("    function " + name + "(");
     const end = source.indexOf("\n    }", start) + 6;
     vm.runInContext(source.slice(start, end), context);
 }
 state.adjustSelection(1);
-assert.equal(state.selectedOutput, headphones);
-state.audioOutputs = [speakers];
-assert.equal(state.selectedOutput, undefined);
+assert.equal(state.selectedAudioDevice, headphones);
+nodes.values = nodes.values.filter(n => n !== headphones);
+assert.equal(state.selectedAudioDevice, undefined);
 state.Pipewire.preferredDefaultAudioSink = null;
 state.triggerSlot();
 assert.equal(state.Pipewire.preferredDefaultAudioSink, null);
+nodes.values.push({...headphones});
+state.triggerSlot();
+assert.equal(state.Pipewire.preferredDefaultAudioSink, null, "a reconnected output needs a fresh selection");
+assert.match(state.deviceSummary(), /再選択/);
 state.adjustSelection(1);
 state.triggerSlot();
 assert.equal(state.Pipewire.preferredDefaultAudioSink, speakers);
+assert.equal(state.inputNode, null);
+state.clearSelectionFeedback();
+state.action = controls[3];
+const available = nodes.values;
+const pair = [17, 21].map(id => ({...node("mic-" + id, false), id, description:"USB microphone"}));
+nodes.values = pair;
+assert.equal(state.deviceSummary(), "  USB microphone [17]\n  USB microphone [21]");
+state.adjustSelection(1);
+state.adjustSelection(1);
+assert.match(state.deviceSummary(), /^> USB microphone \[21\]$/m);
+assert.equal(state.selectedAudioDevice, pair[1]);
+nodes.values = [pair[1]];
+assert.equal(state.deviceSummary(), "> USB microphone");
+state.clearSelectionFeedback();
+state.Pipewire.defaultAudioSource = speakers;
+nodes.values = [usb];
+assert.doesNotMatch(state.deviceSummary(), /^>|再選択/m);
+nodes.values = [];
+assert.equal(state.deviceSummary(), "音声入力なし");
+nodes.values = [node("usb", false)];
+state.triggerSlot();
+assert.equal(state.Pipewire.preferredDefaultAudioSource, internal, "confirm requires a directional selection");
+assert.doesNotMatch(state.deviceSummary(), /^>|再選択/m);
+nodes.values = available;
+state.Pipewire.defaultAudioSource = internal;
+assert.deepEqual(Array.from(state.audioDevices), [internal,usb]);
+assert.equal(state.selectedAudioDevice, null);
+assert.match(state.deviceSummary(), /internal · 使用中/);
+state.adjustSelection(-1);
+assert.equal(state.selectedAudioDevice, usb);
+assert.equal(state.Pipewire.preferredDefaultAudioSource, internal);
+nodes.values = nodes.values.filter(n => n !== usb);
+assert.match(state.deviceSummary(), /再選択/);
+const withoutUsb = nodes.values;
+nodes.values = [];
+state.adjustSelection(1);
+assert.match(state.deviceSummary(), /再選択/);
+nodes.values = withoutUsb;
+state.Pipewire.preferredDefaultAudioSource = null;
+state.triggerSlot();
+assert.equal(state.Pipewire.preferredDefaultAudioSource, null);
+usb = node("usb", false);
+nodes.values.push(usb);
+state.triggerSlot();
+assert.equal(state.Pipewire.preferredDefaultAudioSource, null, "a reused input name must not confirm its replacement");
+assert.match(state.deviceSummary(), /再選択/);
+state.adjustSelection(1);
+assert.equal(state.selectedAudioDevice, internal);
+state.adjustSelection(1);
+state.triggerSlot();
+assert.equal(state.Pipewire.preferredDefaultAudioSource, usb);
+assert.equal(state.Pipewire.preferredDefaultAudioSink, speakers);
+assert.match(state.deviceSummary(), /usb · 選択済み/);
+state.Pipewire.defaultAudioSource = usb;
+usb.ready = false;
+state.action = controls[5];
+state.triggerSlot();
+state.action = controls[4];
+assert.equal(state.audioDevices.length, 0);
+state.adjustSelection(1);
+assert.deepEqual(usb.audio, {volume:0.5, muted:false});
+usb.ready = true;
+state.adjustSelection(1);
+assert.equal(usb.audio.volume, 0.55);
+state.action = controls[5];
+state.triggerSlot();
+assert.equal(usb.audio.muted, true);
+assert.deepEqual(internal.audio, {volume:0.5, muted:false});
+assert.deepEqual(speakers.audio, {volume:0.5, muted:false});
+state.open = false;
+assert.equal(state.inputNode, null);
+state.open = true;
+function checkNoInputWrites(source) {
+    state.Pipewire.defaultAudioSource = source;
+    state.action = controls[5];
+    state.triggerSlot();
+    state.action = controls[4];
+    state.adjustSelection(-1);
+    assert.deepEqual(state.Pipewire.defaultAudioSink.audio, {volume:0.5, muted:false});
+}
+checkNoInputWrites(null);
+checkNoInputWrites(speakers);
+assert.equal(state.inputNode, null);
+const duplex = {...node("headset",true), type:PwNodeType.AudioDuplex};
+nodes.values.push(duplex);
+state.action = controls[3];
+assert.ok(state.audioDevices.includes(duplex));
+state.action = controls[0];
+assert.ok(state.audioDevices.includes(duplex));
+state.Pipewire.defaultAudioSink = duplex;
+checkNoInputWrites(duplex);
+assert.match(state.deviceSummary(), /入出力共通/);
+state.Pipewire.defaultAudioSink = speakers;
+checkNoInputWrites(duplex);
+assert.equal(state.inputNode, null);
+assert.deepEqual(duplex.audio, {volume:0.5, muted:false});
+state.Pipewire.defaultAudioSource = internal;
+state.adjustSelection(1);
+assert.equal(internal.audio.volume,0.55);
+state.action = controls[1];
+state.adjustSelection(-1);
+assert.equal(speakers.audio.volume, 0.45);
+state.action = controls[2];
+state.triggerSlot();
+assert.equal(speakers.audio.muted, true);
 
 let connected = null;
 const controller = { dbusPath: "/device/1", state: 0, connect() { connected = this; } };

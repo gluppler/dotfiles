@@ -63,9 +63,11 @@ ACTIVE_DESKTOP_SPECS = (
     "docs/proposal/kingdom-hearts-visual-design.md",
     "docs/engineering/resources.md",
 )
-ALLOWED_DIRECTIVES = (
+LICENSE_PREFIXES = (
     "SPDX-License-Identifier:",
     "Copyright",
+)
+ALLOWED_DIRECTIVES = LICENSE_PREFIXES + (
     "noqa",
     "type:",
     "pylint:",
@@ -73,6 +75,17 @@ ALLOWED_DIRECTIVES = (
     "fmt:",
     "shellcheck",
     "nixfmt",
+)
+LUA_FORMAT_DIRECTIVES = {"stylua: ignore", "stylua: ignore start", "stylua: ignore end"}
+LUA_TOKEN_RE = re.compile(
+    r"""
+    \A\ufeff?\#![^\n]*
+    | (?P<block_comment>--)?\[(?P<level>=*)\[
+    | (?P<line_comment>--[^\n]*)
+    | '(?:\\[\s\S]|[^'\\])*'
+    | "(?:\\[\s\S]|[^"\\])*"
+    """,
+    re.VERBOSE,
 )
 
 
@@ -234,10 +247,33 @@ def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
     return violations
 
 
+def _scan_lua_comments(src: str, rel: str) -> list[str]:
+    violations: list[str] = []
+    offset = 0
+    line = 1
+    while (token := LUA_TOKEN_RE.search(src, offset)) is not None:
+        line += src.count("\n", offset, token.start())
+        offset = token.end()
+        if (level := token["level"]) is not None:
+            closer = f"]{level}]"
+            close_at = src.find(closer, offset)
+            if close_at == -1:
+                close_at = len(src)
+            if token["block_comment"] and not src[offset:close_at].lstrip().startswith(LICENSE_PREFIXES):
+                violations.append(f"{rel}:{line}: prohibited block comment")
+            offset = min(close_at + len(closer), len(src))
+        elif (comment := token["line_comment"]) is not None:
+            body = comment[2:].strip()
+            if not body.startswith(LICENSE_PREFIXES) and body not in LUA_FORMAT_DIRECTIVES:
+                violations.append(f"{rel}:{line}: prohibited comment: {comment.strip()}")
+        line += src.count("\n", token.start(), offset)
+    return violations
+
+
 def _iter_impl_files(root: Path, paths: tuple[str, ...]) -> list[Path]:
     files: list[Path] = []
     for p in sorted(root.iterdir()):
-        if p.is_file() and p.suffix.lower() in {".py", ".sh", ".nix"}:
+        if p.is_file() and p.suffix.lower() in {".py", ".sh", ".nix", ".lua"}:
             files.append(p)
     for rel in paths:
         base = root / rel
@@ -263,6 +299,8 @@ def check_no_comments(root: Path) -> list[str]:
             violations.extend(_scan_generic_comments(p.read_text(encoding="utf-8"), rel, "nix"))
         elif ext == ".rs":
             violations.extend(_scan_generic_comments(p.read_text(encoding="utf-8"), rel, "rust"))
+        elif ext == ".lua":
+            violations.extend(_scan_lua_comments(p.read_text(encoding="utf-8"), rel))
         elif ext in {".qml", ".js", ".ts", ".c", ".h", ".cpp", ".hpp", ".go", ".glsl", ".frag", ".vert", ".comp"}:
             violations.extend(_scan_generic_comments(p.read_text(encoding="utf-8"), rel, "c_like"))
     return violations

@@ -103,6 +103,13 @@ class CompositorNiriTests(unittest.TestCase):
         menu = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
         self.assertIn('["Mod+Shift+Esc", "キー入力先を切替"]', menu)
 
+    def test_microphone_keys_use_the_same_capture_only_action(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        for key in ("XF86AudioMicMute allow-when-locked=true", "Mod+Alt+M"):
+            self.assertIn(key + " repeat=false { spawn ${micMute}; }", config)
+        self.assertNotIn("@DEFAULT_AUDIO_SOURCE@", config)
+        self.assertIn('"${pkgs.wireplumber}/bin/wpexec" "${./mic-mute.lua}"', config)
+
     def test_one_press_actions_do_not_repeat(self) -> None:
         config = (ROOT / "config/niri/default.nix").read_text("utf-8")
         block = config.split("    binds {\n", 1)[1].split("\n    }", 1)[0]

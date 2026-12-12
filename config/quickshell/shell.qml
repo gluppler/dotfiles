@@ -224,6 +224,7 @@ ShellRoot {
     WorkspaceMetrics {
         id: workspaceMetrics
         enabled: root.paletteReady
+        inputNode: pauseMenuLoader.item?.inputNode ?? null
     }
 
     IpcHandler {
@@ -577,6 +578,7 @@ ShellRoot {
         color: "transparent"
 
         Loader {
+            id: pauseMenuLoader
             active: root.paletteReady && root.pauseShowing
             focus: true
             anchors.fill: parent

@@ -58,11 +58,34 @@ current reference unit reports 16,092,328 KiB of usable memory and uses
 the Intel Iris Xe iGPU with `i915`. Keep VM functional results separate
 from physical performance measurements. [ThinkPad hardware inventory](t14-hardware-discovery.md)
 
+## Browser-free x86-64 measurement
+
+Both boots at `8ad06a11b` exceeded 524,288 KiB in every sample.
+The installed guest used Linux 7.3.7, four virtual CPUs and a 2560 × 1440
+VirGL display at 100%. LibreWolf stayed closed. The second boot set
+[`MALLOC_CONF=dirty_decay_ms:0`](https://jemalloc.net/jemalloc.3.html#opt.dirty_decay_ms)
+on the Quickshell launch. Child processes could inherit that setting.
+
+| Workload | Median used KiB | Peak used KiB | Median and peak swap KiB | Guest CPU | Median Quickshell PSS KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stock idle | 726,844 | 726,844 | 0 | 1.33% | 128,670 |
+| Stock active core | 787,844 | 787,844 | 0 | 1.71% | 132,580 |
+| Immediate decay idle | 711,660 | 711,660 | 0 | 1.38% | 123,095 |
+| Immediate decay active core | 776,916 | 776,916 | 0 | 1.33% | 126,883 |
+
+The second boot used less memory and slightly more CPU at idle. Keep
+the allocator setting experimental until repeat measurements establish
+the variation across boots and the effect on frame times.
+
+After the workload, Niri’s configuration watcher recorded 121 voluntary
+context switches in 61 seconds on each boot. Check reload behavior and
+idle activity together before accepting a watcher change.
+
 ## Installed package closure
 
-At `c30ce25c9`, the stock x86-64 system contained 1,475 store paths
-and 7,040,090,008 NAR bytes. The disposable validation system contained
-1,476 paths and 7,040,770,256 NAR bytes. Both used Nixpkgs `c555305170f8`.
+At `8ad06a11b`, the stock x86-64 system contained 1,475 store paths
+and 7,040,090,232 NAR bytes. The disposable validation system contained
+1,476 paths and 7,040,770,480 NAR bytes. Both used Nixpkgs `c555305170f8`.
 These are [serialized store sizes](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-path-info).
 Measure disk allocation and live memory separately.
 
