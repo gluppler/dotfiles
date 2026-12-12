@@ -31,19 +31,16 @@ class SystemKhBootTests(unittest.TestCase):
         ):
             self.assertIn(token, src)
 
-        for host_path in ("hosts/nixos/default.nix", "dev/tests/fixtures/nixos/default.nix"):
-            host_src = (ROOT / host_path).read_text("utf-8")
-            self.assertIn("boot.plymouth.enable = lib.mkForce false", host_src)
-            self.assertIn("services.displayManager.sddm.enable = lib.mkForce false", host_src)
-
-
+        host_src = (ROOT / "hosts/nixos/default.nix").read_text("utf-8")
+        self.assertIn("boot.plymouth.enable = lib.mkForce false", host_src)
+        self.assertIn("services.displayManager.sddm.enable = lib.mkForce false", host_src)
 
     def test_sddm_and_desktop_share_the_stock_cursor(self) -> None:
         boot = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
-        home = (ROOT / "modules/home/kh-theme.nix").read_text("utf-8")
+        home = (ROOT / "theme/kingdom-hearts/default.nix").read_text("utf-8")
         cursor = (ROOT / "theme/kingdom-hearts/menu-glove-cursor.nix").read_text("utf-8")
-        for module in (boot, home):
-            self.assertIn("callPackage ../../theme/kingdom-hearts/menu-glove-cursor.nix", module)
+        self.assertIn("callPackage ../../theme/kingdom-hearts/menu-glove-cursor.nix", boot)
+        self.assertIn("callPackage ./menu-glove-cursor.nix", home)
         self.assertIn('GreeterEnvironment = "XCURSOR_PATH=${cursorPackage}/share/icons:${pkgs.bibata-cursors}/share/icons"', boot)
         self.assertIn("CursorTheme = cursorPackage.themeName;", boot)
         self.assertIn("CursorSize = cursorPackage.size;", boot)

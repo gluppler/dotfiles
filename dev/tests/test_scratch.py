@@ -245,6 +245,31 @@ with interruption, scratch.validation_runner():
                 os.utime(path, (OLD, OLD))
         self.assertEqual([r["path"] for r in scratch.unleased()], [str(peer)])
 
+    def test_review_checkout_loads_the_candidates_agent_instructions(self) -> None:
+        source = self.root / "source"
+        names = ("AGENTS.md", "CLAUDE.md", "GEMINI.md")
+
+        def git(*args: str) -> str:
+            return subprocess.check_output(["git", "-C", str(source), *args], text=True).strip()
+
+        (source / "dev/agents").mkdir(parents=True)
+        git("init", "-q", "-b", "main")
+        (source / ".gitignore").write_text("".join(f"/{name}\n" for name in names))
+        for name in names:
+            (source / "dev/agents" / name).write_text(f"{name} instructions")
+        git("add", ".gitignore", "dev/agents")
+        git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", "commit", "-qm", "entrypoints")
+
+        def verify(checkout: Path) -> None:
+            for name in names:
+                entry = checkout / name
+                self.assertTrue(entry.is_symlink(), name)
+                self.assertEqual(entry.read_text(), f"{name} instructions")
+            self.assertEqual(git("-C", str(checkout), "status", "--porcelain"), "")
+
+        scratch.clone("codex", "instructions", 1, git("rev-parse", "HEAD"), repo=source, use=verify)
+        self.assertEqual(list(self.base.iterdir()), [])
+
     def test_a_clone_has_the_canonical_main_whatever_the_callers_branch(self) -> None:
         repo = scratch.clone("Claude", "main-ref", 1, None)
         try:

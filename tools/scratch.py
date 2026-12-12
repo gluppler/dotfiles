@@ -317,6 +317,11 @@ def clone(
         run_git([*command, str(repo), str(checkout)]).check_returncode()
         if rev:
             run_git([*git, "-C", str(checkout), "checkout", "-q", rev]).check_returncode()
+        for name in ("AGENTS.md", "CLAUDE.md", "GEMINI.md"):
+            entry = checkout / name
+            template = Path("dev/agents") / name
+            if (checkout / template).is_file() and not entry.exists() and not entry.is_symlink():
+                entry.symlink_to(template)
         if use is not None:
             return use(checkout)
         keep = True

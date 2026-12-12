@@ -64,7 +64,38 @@ memory exceeded the Phase 11 target. See the
 [Phase 11 session validation report](phase-11-session-validation.md) for the
 rendered results and the outstanding acceptance checks.
 
-## 8. Run the shared evaluation guest on macOS
+## Current x86-64 validation
+
+The public flake supplies the stock workstation. The engineering checkout
+keeps the disposable disk, firmware variables and serial console setup
+outside the flake. Resolve the private validation directory from the shared
+repository.
+
+```sh
+common=$(git rev-parse --path-format=absolute --git-common-dir)
+validation="$common/daily-driver-state/validation/stock-x86-native-release"
+```
+
+Read `$validation/installed-x86-result.md` for the original install and
+`$validation/install-profile.nix` for the test hardware additions. The
+current runner is `$validation/full-nested-runtime/build-and-replay-exact-x86.py`.
+It uses `tools/qemu_eval.py` for the single shared session. It needs both
+files in `/tmp/dotfiles-nixos-vm/resume-installed-x86/`, an exact Git
+revision, and the matching private fixtures. Check the shared lock before
+using the retained disk.
+
+If the retained pair is missing, treat the replay as unavailable. The
+original `run-installed-x86.py` and `install-vm.sh` record the installer and
+disk checks for reprovisioning the disposable environment. Those scripts
+refer to older revisions. Verify the pinned installer, isolated target,
+serial number, disk size and configuration paths before any new install.
+Never run the guest installer on a workstation.
+
+## 8. Historical evaluation procedure on macOS
+
+The commands below describe the previous setup at `86807f46c3b8`.
+The workstation flake no longer exports guest checks. For current x86-64
+builds, see [contributor checks](../../dev/README.md).
 
 Use the Linux guest to evaluate the flake from an Apple Silicon Mac.
 QEMU uses `qemu-system-aarch64` with HVF and the AArch64 EDK2 firmware for
@@ -98,3 +129,26 @@ vm_system=$(sudo nix --extra-experimental-features 'nix-command flakes' build \
 In the x86-64 guest, use `.#checks.x86_64-linux.vm-niri-x86_64` in the
 same command. Boot the installed system and exercise the session to
 verify runtime behavior.
+
+## 9. Recovery verification at `a25c86e0`
+
+An AArch64 UEFI VM installed and booted the locked `vm-niri` configuration at
+`a25c86e0a8abee9a6f38e06282fb6cf55ac2d2a0`. The fixture staged a second
+generation, then used the generated Limine recovery entry for that
+generation. The recovery session reached a console and preserved a
+test file under the user's home directory.
+
+In the flake-only guest, rollback without an explicit flake failed because
+Nix could not find the legacy `nixos-config`. The guest ran
+`nixos-rebuild boot --rollback --flake .#vm-niri` and rebooted into the original
+generation. The test file's checksum still matched. Restic restored an
+identical copy from a temporary encrypted repository.
+
+The T14 configuration was evaluated separately. Its recovery settings
+select `multi-user.target` and disable Plymouth and SDDM.
+That historical VM recovery profile uses its serial console
+without a `systemd.unit=multi-user.target` override.
+The physical live-USB and firmware recovery paths remain to be verified.
+Scripts and markers are under
+`daily-driver-state/validation/limine-recovery-rollback-a25c86e0/` in the
+Git common directory.

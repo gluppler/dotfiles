@@ -3,7 +3,7 @@
 let
   wpctl = "${pkgs.wireplumber}/bin/wpctl";
   backlight = lib.getExe pkgs.brightnessctl;
-  wallpaper = pkgs.callPackage ../../../../theme/kingdom-hearts/workspace-wallpaper.nix { };
+  wallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
   lockHex = lib.removePrefix "#";
   lockSession = "${pkgs.systemd}/bin/systemctl --user start swaylock.service";
 in

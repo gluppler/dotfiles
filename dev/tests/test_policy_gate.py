@@ -129,7 +129,7 @@ class PolicyGateTests(unittest.TestCase):
             (prototype / "default.nix").write_text('{ pname = "kh-native-shell"; }\n')
             self.assertEqual(check_policy.check_compositor_compliance(root), [])
 
-            (root / "flake.nix").write_text('{ imports = [ ./modules/home/kh-native-shell/default.nix ]; }\n')
+            (root / "flake.nix").write_text('{ imports = [ ./config/kh-native-shell/default.nix ]; }\n')
             self.assertEqual(
                 check_policy.check_compositor_compliance(root),
                 ["flake.nix:1: use Quickshell and the SDDM greeter in desktop deployment"],
@@ -141,8 +141,10 @@ class PolicyGateTests(unittest.TestCase):
             (root / "docs").mkdir()
             (root / "docs" / "CONSTITUTION.md").write_text("# Constitution\n", encoding="utf-8")
             good_sha = hashlib.sha256((root / "docs" / "CONSTITUTION.md").read_bytes()).hexdigest()
+            templates = root / "dev/agents"
+            templates.mkdir(parents=True)
             for name in ("AGENTS.md", "CLAUDE.md", "GEMINI.md"):
-                (root / name).write_text("Follow docs/CONSTITUTION.md.\n", encoding="utf-8")
+                (templates / name).write_text("Follow docs/CONSTITUTION.md.\n", encoding="utf-8")
             (root / ".gitignore").write_text("/kingdom-hearts/\n", encoding="utf-8")
             (root / "kingdom-hearts").mkdir()
 
@@ -150,6 +152,13 @@ class PolicyGateTests(unittest.TestCase):
             self.assertEqual(sha, good_sha)
             self.assertEqual(errs, [])
 
+            local = root / "AGENTS.md"
+            local.symlink_to("dev/agents/AGENTS.md")
+            self.assertEqual(check_policy.check_spec(root, expect_sha256=good_sha)[1], [])
+            local.unlink()
+            local.write_text("Stale instructions", encoding="utf-8")
+            self.assertIn("AGENTS.md", check_policy.check_spec(root, expect_sha256=good_sha)[1][0])
+            local.unlink()
             _, drift_errs = check_policy.check_spec(root, expect_sha256="0" * 64)
             self.assertEqual(len(drift_errs), 1)
             self.assertIn("Specification drift", drift_errs[0])

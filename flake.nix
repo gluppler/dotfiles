@@ -18,17 +18,20 @@
       khPalette = import ./theme/kingdom-hearts/palette.nix;
       desktopUser = "gluppler";
       defaultHomeStateVersion = "24.11";
-      mkSystem = {
-        hostModule, compositorModule, system, login ? desktopUser,
-        homeStateVersion ? defaultHomeStateVersion, hostArgs ? { },
+      mkWorkstation = {
+        hardwareModule, systemStateVersion, login,
+        homeStateVersion ? defaultHomeStateVersion,
       }: nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit inputs khPalette; desktopUser = login; } // hostArgs;
+        specialArgs = {
+          inherit inputs khPalette hardwareModule systemStateVersion;
+          desktopUser = login;
+        };
         modules = [
           {
-            nixpkgs.hostPlatform = system;
+            nixpkgs.hostPlatform = "x86_64-linux";
             system.configurationRevision = self.rev or self.dirtyRev or "dirty";
           }
-          hostModule
+          ./hosts/nixos/default.nix
           home-manager.nixosModules.home-manager
           {
             home-manager.useGlobalPkgs = true;
@@ -37,26 +40,16 @@
             home-manager.extraSpecialArgs = { inherit inputs khPalette; };
             home-manager.users.${login} = {
               imports = [
-                ./modules/home/apps
-                ./modules/home/kh-assets.nix
-                ./modules/home/kh-theme.nix
-                ./modules/home/quickshell/default.nix
-                compositorModule
+                ./config
+                ./theme/kingdom-hearts/assets.nix
+                ./theme/kingdom-hearts
+                ./config/quickshell
+                ./config/niri
               ];
               home.stateVersion = homeStateVersion;
             };
           }
         ];
-      };
-      mkWorkstation = {
-        hardwareModule, systemStateVersion, login,
-        homeStateVersion ? defaultHomeStateVersion,
-      }: mkSystem {
-        inherit login homeStateVersion;
-        hostArgs = { inherit hardwareModule systemStateVersion; };
-        hostModule = ./hosts/nixos/default.nix;
-        compositorModule = ./modules/home/compositor/niri/default.nix;
-        system = "x86_64-linux";
       };
       niriSystem = mkWorkstation {
         hardwareModule = ./hosts/nixos/hardware.nix;
@@ -78,7 +71,7 @@
         nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/niri-projection/override.nix { };
       devShells.x86_64-linux = import ./dev/shells.nix nixpkgs.legacyPackages.x86_64-linux;
       checks = import ./dev/nixos-checks.nix {
-        inherit desktopUser mkSystem mkWorkstation nixosConfigurations;
+        inherit self desktopUser mkWorkstation nixosConfigurations;
         inherit (nixpkgs) lib;
       };
     };

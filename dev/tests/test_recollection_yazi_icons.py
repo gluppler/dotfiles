@@ -15,7 +15,7 @@ class ReCollectionYaziIconTests(unittest.TestCase):
         self.assertTrue(all("/579980371785c1d382e7d38098f86667dc3a0cba/" in icon["url"] for icon in icons.values()))
         exts = [ext for icon in icons.values() for ext in icon["extensions"]]
         self.assertEqual(len(exts), len(set(exts)))
-        config = (ROOT / "modules/home/apps/yazi.nix").read_text("utf-8")
+        config = (ROOT / "config/yazi/default.nix").read_text("utf-8")
         self.assertIn('iconStyle icons.folder // { "if" = "dir"; }', config)
         self.assertIn('iconStyle icons.file // { "if" = "!dir"; }', config)
         self.assertNotIn("nerd-fonts", config)

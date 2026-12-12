@@ -1,7 +1,7 @@
 { config, lib, pkgs, khPalette, ... }:
 
 let
-  cursorPackage = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove-cursor.nix { };
+  cursorPackage = pkgs.callPackage ./menu-glove-cursor.nix { };
 
   gtkCss = ''
     @define-color window_bg_color ${khPalette.surface0};

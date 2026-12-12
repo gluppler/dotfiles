@@ -41,8 +41,8 @@ assert.equal(evaluate()[0].name, "DP-1");
         from urllib.parse import unquote
 
         preview = (ROOT / "docs/mockups/system-b-desktop.html").read_text("utf-8")
-        settings = (ROOT / "modules/home/quickshell/default.nix").read_text("utf-8")
-        niri = (ROOT / "modules/home/compositor/niri/default.nix").read_text("utf-8")
+        settings = (ROOT / "config/quickshell/default.nix").read_text("utf-8")
+        niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
         artwork = (ROOT / "theme/kingdom-hearts/workspace-wallpaper.nix").read_text("utf-8")
         self.assertIn("workspace-wallpaper.nix", settings)
         self.assertIn("workspace-wallpaper.nix", niri)
@@ -176,14 +176,14 @@ assert.match(shell, /onDriveFormRequested: root\.applyDriveForm\(root\.driveForm
 """
         result = subprocess.run(["node", "-e", code,
             ROOT / "config/quickshell/CommandMenu.qml",
-            ROOT / "modules/home/compositor/niri/Adapter.qml",
+            ROOT / "config/niri/Adapter.qml",
             ROOT / "config/quickshell/shell.qml",
         ], text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_shortcut_menu_labels_match_direct_niri_bindings(self) -> None:
         shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
-        niri = (ROOT / "modules/home/compositor/niri/default.nix").read_text("utf-8")
+        niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
         deck = shell.split("id: shortcutWindow", 1)[1].split("    PanelWindow {", 1)[0]
         labels = json.loads(re.search(r"model: (\[[^]]+\])", deck)[1])
         commands = re.findall(r'Mod\+Alt\+([1-4]) repeat=false \{ spawn (.*?); \}', niri)
@@ -382,7 +382,7 @@ if (process.argv[1] === "dock") {
         self.assertEqual(shell.count("reducedMotion: root.reducedMotion"), 7)
         self.assertIn("root.reducedMotion = root.palette.reducedMotion === true", shell)
         self.assertIn('target: "motion"', shell)
-        nix = (ROOT / "modules/home/quickshell/default.nix").read_text("utf-8")
+        nix = (ROOT / "config/quickshell/default.nix").read_text("utf-8")
         self.assertIn("options.workstation.quickshell.reducedMotion", nix)
         self.assertIn("inherit (cfg) reducedMotion", nix)
 

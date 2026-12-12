@@ -1,30 +1,6 @@
-# Development environments and performance verification
+# Performance verification
 
-The workstation flake manages the desktop. The development shells below
-describe planned toolchains. The ThinkPad hardware inventory is recorded,
-and physical performance acceptance is still pending.
-
----
-
-## Planned development shells
-
-Use per-project `devShells` for language toolchains and opt-in host profiles
-for tools that need system services, devices, or permissions.
-
-| Domain (§37) | Scope / Toolchain | Isolation & Notes |
-| --- | --- | --- |
-| **C / C++** | `gcc`/`clang`, `cmake`, `ninja`, `pkg-config`, `gdb`, `valgrind` | Project `flake.nix` + `nix-direnv` |
-| **Rust & WebAssembly** | `rustc`, `cargo`, `rust-analyzer`, `clippy`, `wasm32-unknown-unknown`, `wasmtime` | Project `devShell` (avoid global `rustup` drift) |
-| **Go** | `go`, `gopls`, `delve` | Project `devShell` |
-| **Python** | `python3`, stdlib-first; isolated venv/Nix packages only where justified | Project `devShell` |
-| **ARM / MIPS / x86 Assembly** | Cross binutils/GCC (`aarch64`, `arm-none-eabi`, `mips`), `qemu-user`, `qemu-system` | Project `devShell` |
-| **Kernel & Bare-Metal** | Kernel headers, `flex`, `bison`, `bc`, `elfutils`, `qemu-system` | Project `devShell` + QEMU boot |
-| **Hardware & Firmware** | `openocd`, `picotool`, `esptool`, `sigrok`, `minicom` | Opt-in `embedded` profile (`dialout` + narrow udev rules) |
-| **Cybersecurity** | `gdb` + `pwndbg`, `ghidra`, `radare2`, `binwalk`, `wireshark` | Opt-in `security-research` profile; vulnerable targets in isolated libvirt VMs only |
-| **Virtualization** | `libvirt`, `qemu`, `virt-manager`, rootless `podman` | Opt-in `virtualisation` profile |
-| **Electronics (KiCad)** | `kicad` | Opt-in `electronics` profile |
-
----
+See [Development environments](development.md) for the available x86-64 shells.
 
 ## Verify performance on the ThinkPad
 
@@ -47,12 +23,10 @@ requires authorized physical hardware testing.
    Repeat the sample with the same duration and report the sample count
    and range.
 3. Repeat the same active keyboard sequence with the Command Menu open and
-   foot, tmux, Zsh, Neovim, and Yazi active. Track browser workloads, VMs,
-   and other heavier applications in separate runs.
+   foot, tmux, Zsh, Neovim, and Yazi active. Track browser workloads and
+   other heavier applications in separate runs.
 4. Repeat cold startup, sustained use, and battery measurements. Check
    frame pacing and input responsiveness under the same interactions.
-   Use the shared VM for preliminary checks and record its renderer and
-   architecture in the result.
 
 ### Record and compare the counters
 

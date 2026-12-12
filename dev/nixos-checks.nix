@@ -1,25 +1,15 @@
-{ desktopUser, mkSystem, mkWorkstation, nixosConfigurations, lib }:
+{ self, desktopUser, mkWorkstation, nixosConfigurations, lib }:
 
 let
-  mkGuest = system: mkSystem {
-    inherit system;
-    hostModule = ./tests/fixtures/nixos/default.nix;
-    compositorModule = ../modules/home/compositor/niri/default.nix;
-  };
   profileCheck = _: profile:
     let toplevel = profile.config.system.build.toplevel;
     in
+    assert profile.pkgs.stdenv.hostPlatform.system == "x86_64-linux";
     assert lib.assertMsg profile.config.boot.loader.limine.enableNg
       "Enable boot.loader.limine.enableNg to use the supported Limine installer.";
     builtins.seq toplevel.drvPath toplevel;
 in {
-  aarch64-linux = lib.mapAttrs profileCheck {
-    vm-niri = mkGuest "aarch64-linux";
-  };
-  x86_64-linux = lib.mapAttrs profileCheck {
-    vm-niri-x86_64 = mkGuest "x86_64-linux";
-    inherit (nixosConfigurations) nixos niri;
-  } // {
+  x86_64-linux = lib.mapAttrs profileCheck nixosConfigurations // {
     consumer-install =
       let
         template = import ../templates/workstation/flake.nix;
@@ -39,6 +29,10 @@ in {
         cfg = host.config;
         home = cfg.home-manager.users.alex;
       in
+      assert builtins.attrNames self.nixosConfigurations == [ "niri" "nixos" ];
+      assert lib.all (outputs: builtins.attrNames outputs == [ "x86_64-linux" ])
+        [ self.checks self.devShells self.packages ];
+      assert host.pkgs.stdenv.hostPlatform.system == "x86_64-linux";
       assert !(builtins.tryEval settings.login).success;
       assert !(builtins.tryEval settings.systemStateVersion).success;
       assert cfg.fileSystems."/".fsType == "ext4" && cfg.fileSystems."/".device == "/dev/disk/by-label/consumer-root";
@@ -66,7 +60,7 @@ in {
     quickshell-qml = let pkgs = nixosConfigurations.niri.pkgs; in pkgs.runCommand "quickshell-qml" {
       nativeBuildInputs = [ pkgs.qt6.qtdeclarative ];
     } ''
-      for source in ${../config/quickshell}/*.qml ${../modules/home/compositor/niri/Adapter.qml}; do
+      for source in ${../config/quickshell}/*.qml ${../config/niri/Adapter.qml}; do
         qmlformat "$source" > /dev/null
       done
       touch "$out"

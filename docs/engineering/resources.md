@@ -1,13 +1,52 @@
 # Desktop resource budgets
 
-The table records earlier milestones. Decision `0019` sets the current goal
-to reduce the complete desktop to the lowest achievable footprint while
-retaining the required features, visual quality, and Quickshell.
+The owner set a **512 MiB whole-system ceiling** for idle and active use on
+2026-12-12. Continue reducing usage below that ceiling while retaining
+Quickshell, full image quality, input responsiveness and every required
+desktop feature. The [65,536-byte module limit](sizecoding.md) still applies
+independently to source, generated files and release executables.
+
+## Whole-system acceptance
+
+Capture all three workloads from one installed x86-64 revision with the
+same display, renderer and services. Let each workload settle for 60 seconds.
+Collect CPU and wakeups separately from memory. Sample memory five times
+per workload, five seconds apart, keeping the applications open.
+
+| Capture | Workload |
+| --- | --- |
+| `idle-memory.json` | Signed-in desktop with the dashboard and no foreground applications. |
+| `active-core-memory.json` | Yazi, Neovim in tmux, and the Command Menu. |
+| `browser-memory.json` | LibreWolf with the stock Journal open. |
+
+Run the check on a directory containing the three captures.
+
+```sh
+python3 -B tools/mem_kib_audit.py --memory-ceiling "$capture_directory"
+```
+
+Each capture contains `mode` set to `memory` and a `samples` array. For
+each observation record the monotonic start time in `mono_start_ns` and
+the raw `MemTotal`, `MemAvailable`, `SwapTotal` and `SwapFree` counters from
+[`/proc/meminfo`](https://docs.kernel.org/filesystems/proc.html) in
+`system_kib`. The check recomputes `MemTotal − MemAvailable`. Every sample
+must be at most **524,288 KiB**. Missing or malformed captures fail the
+check. Report median and maximum usage for each workload, including swap.
+Inspect the workload, swap activity, CPU, wakeups and frame times before
+accepting a change. Keep process PSS and graphics allocations separate
+from the system estimate to avoid counting shared pages twice.
 
 Run final resource tuning on the x86-64 Intel ThinkPad T14 Gen 2. The
 current reference unit reports 16,092,328 KiB of usable memory and uses
 the Intel Iris Xe iGPU with `i915`. Keep VM functional results separate
 from physical performance measurements. [ThinkPad hardware inventory](t14-hardware-discovery.md)
+
+
+
+## Historical budgets
+
+These earlier targets are retained for comparison under Decision `0019`.
+Use the whole-system acceptance rule above for new measurements.
 
 | Measure | Stretch Goal | Target | Hard Ceiling |
 | --- | --- | --- | --- |
@@ -122,3 +161,21 @@ blur and fullscreen effects. Use hardware acceleration where beneficial.
 Support reduced motion and keep all mechanics available with effects off.
 Avoid redundant processes, Qt runtimes and overlapping services. Record
 per-category asset budgets in bytes before adding a deployment asset pack.
+
+## Historical development shell plans at `86807f46c3b8`
+
+Use per-project `devShells` for language toolchains and opt-in host profiles
+for tools that need system services, devices, or permissions.
+
+| Domain (§37) | Scope / Toolchain | Isolation & Notes |
+| --- | --- | --- |
+| **C / C++** | `gcc`/`clang`, `cmake`, `ninja`, `pkg-config`, `gdb`, `valgrind` | Project `flake.nix` + `nix-direnv` |
+| **Rust & WebAssembly** | `rustc`, `cargo`, `rust-analyzer`, `clippy`, `wasm32-unknown-unknown`, `wasmtime` | Project `devShell` (avoid global `rustup` drift) |
+| **Go** | `go`, `gopls`, `delve` | Project `devShell` |
+| **Python** | `python3`, stdlib-first; isolated venv/Nix packages only where justified | Project `devShell` |
+| **ARM / MIPS / x86 Assembly** | Cross binutils/GCC (`aarch64`, `arm-none-eabi`, `mips`), `qemu-user`, `qemu-system` | Project `devShell` |
+| **Kernel & Bare-Metal** | Kernel headers, `flex`, `bison`, `bc`, `elfutils`, `qemu-system` | Project `devShell` + QEMU boot |
+| **Hardware & Firmware** | `openocd`, `picotool`, `esptool`, `sigrok`, `minicom` | Opt-in `embedded` profile (`dialout` + narrow udev rules) |
+| **Cybersecurity** | `gdb` + `pwndbg`, `ghidra`, `radare2`, `binwalk`, `wireshark` | Opt-in `security-research` profile; vulnerable targets in isolated libvirt VMs only |
+| **Virtualization** | `libvirt`, `qemu`, `virt-manager`, rootless `podman` | Opt-in `virtualisation` profile |
+| **Electronics (KiCad)** | `kicad` | Opt-in `electronics` profile |

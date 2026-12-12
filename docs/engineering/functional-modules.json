@@ -83,8 +83,8 @@
     },
     {
       "id": "flake-entrypoint",
-      "responsibility": "Wire nixpkgs, Home Manager, and Quickshell into the workstation and the evaluation guests.",
-      "interface": "Workstation targets nixosConfigurations.{niri,nixos}. templates.workstation calls lib.mkWorkstation for a separate machine. Guest system derivations at checks.aarch64-linux.vm-niri and checks.x86_64-linux.vm-niri-x86_64. Stock desktop output sizes at checks.x86_64-linux.desktop-config-size. Developer Niri at packages.x86_64-linux.niri-projection.",
+      "responsibility": "Wire nixpkgs, Home Manager, and Quickshell into the x86-64 workstation.",
+      "interface": "Workstation targets nixosConfigurations.{niri,nixos}. templates.workstation calls lib.mkWorkstation for a separate machine. Stock desktop output sizes at checks.x86_64-linux.desktop-config-size. Developer Niri at packages.x86_64-linux.niri-projection.",
       "tests": [
         "dev/tests/test_prototype_modules.py",
         "dev/tests/test_desktop_config_size.py"
@@ -99,13 +99,8 @@
       "dependencies": {
         "first_party": [
           "theme-kingdom-hearts",
-          "host-vm",
           "host-nixos",
           "home-shell",
-          "home-kh-assets",
-          "home-kh-theme",
-          "home-quickshell",
-          "compositor-niri",
           "niri-projection-developer-package"
         ],
         "upstream": [
@@ -186,26 +181,6 @@
       "outputs": []
     },
     {
-      "id": "host-vm",
-      "responsibility": "Multi-arch QEMU NixOS evaluation host (aarch64-linux default, x86_64-linux override) with Btrfs, Limine EFI default, and autologin test user.",
-      "interface": "NixOS host module dev/tests/fixtures/nixos/default.nix.",
-      "tests": [
-        "dev/tests/test_host_vm.py"
-      ],
-      "source": [
-        "dev/tests/fixtures/nixos/default.nix"
-      ],
-      "dependencies": {
-        "first_party": [
-          "system-base"
-        ],
-        "upstream": [
-          "nixpkgs"
-        ]
-      },
-      "outputs": []
-    },
-    {
       "id": "home-shell",
       "responsibility": "Shared Home Manager keyboard-first environment: zsh, tmux, foot, yazi, neovim, and LibreWolf.",
       "interface": "Home Manager module consuming khPalette.",
@@ -213,23 +188,27 @@
         "dev/tests/test_home_shell.py"
       ],
       "source": [
-        "modules/home/apps/default.nix",
-        "modules/home/apps/zsh.nix",
-        "modules/home/apps/foot.nix",
-        "modules/home/apps/tmux.nix",
-        "modules/home/apps/yazi.nix",
-        "modules/home/apps/neovim.nix",
-        "modules/home/apps/git.nix",
-        "modules/home/apps/fastfetch.nix",
-        "modules/home/apps/ssh.nix",
-        "modules/home/apps/media.nix",
-        "modules/home/apps/btop.nix",
-        "modules/home/apps/librewolf.nix"
+        "config/default.nix",
+        "config/zsh/default.nix",
+        "config/foot/default.nix",
+        "config/tmux/default.nix",
+        "config/yazi/default.nix",
+        "config/neovim/default.nix",
+        "config/git/default.nix",
+        "config/fastfetch/default.nix",
+        "config/ssh/default.nix",
+        "config/media/default.nix",
+        "config/btop/default.nix",
+        "config/librewolf/default.nix"
       ],
       "dependencies": {
         "first_party": [
           "theme-kingdom-hearts",
-          "recollection-yazi-icons"
+          "recollection-yazi-icons",
+          "home-kh-assets",
+          "home-kh-theme",
+          "home-quickshell",
+          "compositor-niri"
         ],
         "upstream": [
           "home-manager",
@@ -269,7 +248,7 @@
         "dev/tests/test_home_quickshell.py"
       ],
       "source": [
-        "modules/home/quickshell/default.nix",
+        "config/quickshell/default.nix",
         "config/quickshell/shell.qml",
         "config/quickshell/TargetModel.qml",
         "config/quickshell/CommandMenu.qml",
@@ -325,8 +304,8 @@
         "dev/tests/test_compositor_niri.py"
       ],
       "source": [
-        "modules/home/compositor/niri/default.nix",
-        "modules/home/compositor/niri/Adapter.qml"
+        "config/niri/default.nix",
+        "config/niri/Adapter.qml"
       ],
       "dependencies": {
         "first_party": [
@@ -547,7 +526,7 @@
         "dev/tests/test_home_kh_assets.py"
       ],
       "source": [
-        "modules/home/kh-assets.nix"
+        "theme/kingdom-hearts/assets.nix"
       ],
       "dependencies": {
         "first_party": [],
@@ -566,7 +545,7 @@
         "dev/tests/test_home_kh_theme.py"
       ],
       "source": [
-        "modules/home/kh-theme.nix"
+        "theme/kingdom-hearts/default.nix"
       ],
       "dependencies": {
         "first_party": [
@@ -709,7 +688,7 @@
     {
       "id": "mem-kib-audit",
       "responsibility": "KiB-level system meminfo and per-process smaps_rollup (Pss_Anon/Pss_File/Pss_Shmem, Slab, PageTables) audit tool.",
-      "interface": "Python CLI tools/mem_kib_audit.py (--meminfo, --smaps, --top, --json) and audit_meminfo/audit_smaps/build_report helpers.",
+      "interface": "Python CLI tools/mem_kib_audit.py (--meminfo, --smaps, --top, --json, or --memory-ceiling RUN_DIR) and audit_meminfo/audit_smaps/build_report helpers.",
       "tests": [
         "dev/tests/test_mem_kib_audit.py"
       ],
@@ -1340,7 +1319,7 @@
         "dev/tests/test_workspace_chrome.py"
       ],
       "source": [
-        "modules/home/quickshell/workspace-status.nix",
+        "config/quickshell/workspace-status.nix",
         "config/quickshell/WorkspaceBar.qml",
         "config/quickshell/WorkspaceStatus.qml",
         "config/quickshell/WorkspaceMetrics.qml"
@@ -1441,20 +1420,20 @@
     {
       "path": "dev/README.md",
       "category": "documentation",
-      "reason": "Contributor instructions for source checks and disposable guests"
+      "reason": "Contributor instructions for source checks and x86-64 builds"
     },
     {
-      "path": "AGENTS.md",
+      "path": "dev/agents/AGENTS.md",
       "category": "documentation",
       "reason": "Agent onboarding prose"
     },
     {
-      "path": "CLAUDE.md",
+      "path": "dev/agents/CLAUDE.md",
       "category": "documentation",
       "reason": "Claude Code onboarding prose"
     },
     {
-      "path": "GEMINI.md",
+      "path": "dev/agents/GEMINI.md",
       "category": "documentation",
       "reason": "Gemini onboarding prose"
     }

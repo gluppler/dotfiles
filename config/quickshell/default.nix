@@ -3,9 +3,9 @@
 let
   quickshellPkg = pkgs.quickshell or inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
   cfg = config.workstation.quickshell;
-  defaultWallpaper = pkgs.callPackage ../../../theme/kingdom-hearts/workspace-wallpaper.nix { };
-  menuGlove = pkgs.callPackage ../../../theme/kingdom-hearts/menu-glove.nix { };
-  workspaceEmblem = pkgs.callPackage ../../../theme/kingdom-hearts/workspace-emblem.nix { };
+  defaultWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
+  menuGlove = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove.nix { };
+  workspaceEmblem = pkgs.callPackage ../../theme/kingdom-hearts/workspace-emblem.nix { };
 in
 {
   imports = [ ./workspace-status.nix ];
@@ -33,14 +33,14 @@ in
       wallpaperTintMiddle = "#260d2a52";
       wallpaperTintBottom = "#8008172d";
     });
-    xdg.configFile."quickshell/WorkspaceBar.qml".source = ../../../config/quickshell/WorkspaceBar.qml;
-    xdg.configFile."quickshell/shell.qml".source = ../../../config/quickshell/shell.qml;
-    xdg.configFile."quickshell/TargetModel.qml".source = ../../../config/quickshell/TargetModel.qml;
-    xdg.configFile."quickshell/CommandMenu.qml".source = ../../../config/quickshell/CommandMenu.qml;
-    xdg.configFile."quickshell/HudGauges.qml".source = ../../../config/quickshell/HudGauges.qml;
-    xdg.configFile."quickshell/PauseMenu.qml".source = ../../../config/quickshell/PauseMenu.qml;
-    xdg.configFile."quickshell/Notifications.qml".source = ../../../config/quickshell/Notifications.qml;
-    xdg.configFile."quickshell/SoundCue.qml".source = ../../../config/quickshell/SoundCue.qml;
-    xdg.configFile."quickshell/SituationCommand.qml".source = ../../../config/quickshell/SituationCommand.qml;
+    xdg.configFile."quickshell/WorkspaceBar.qml".source = ./WorkspaceBar.qml;
+    xdg.configFile."quickshell/shell.qml".source = ./shell.qml;
+    xdg.configFile."quickshell/TargetModel.qml".source = ./TargetModel.qml;
+    xdg.configFile."quickshell/CommandMenu.qml".source = ./CommandMenu.qml;
+    xdg.configFile."quickshell/HudGauges.qml".source = ./HudGauges.qml;
+    xdg.configFile."quickshell/PauseMenu.qml".source = ./PauseMenu.qml;
+    xdg.configFile."quickshell/Notifications.qml".source = ./Notifications.qml;
+    xdg.configFile."quickshell/SoundCue.qml".source = ./SoundCue.qml;
+    xdg.configFile."quickshell/SituationCommand.qml".source = ./SituationCommand.qml;
   };
 }

@@ -30,7 +30,7 @@ class DesignQualityChecklistTests(unittest.TestCase):
         self.assertIn("design-quality-checklist.md", loop_doc)
 
         for peer_doc in ("AGENTS.md", "GEMINI.md", "CLAUDE.md"):
-            txt = (ROOT / peer_doc).read_text("utf-8")
+            txt = (ROOT / "dev/agents" / peer_doc).read_text("utf-8")
             self.assertIn("design-quality-checklist.md", txt, peer_doc)
             self.assertIn("0022", txt, peer_doc)
 

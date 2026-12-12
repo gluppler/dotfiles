@@ -12,7 +12,7 @@ services stay independent of these shells.
 | `wasm` | Clang, LLD, and WABT for WebAssembly object files, disassembly, and interpreter tests. |
 | `rust`, `go`, `python` | Language-specific environments. Use the one your project needs. |
 | `electronics` | OpenOCD and Sigrok's CLI for attached debug adapters and instruments. |
-| `virtualization` | QEMU tools. Add a VM definition explicitly when you need a guest. |
+| `virtualization` | QEMU tools for development on x86-64 Linux. |
 | `network` | iproute2, ethtool, and tcpdump for diagnostics and authorized traffic inspection. |
 
 Exit the shell to return to the ordinary desktop environment. Nix can reuse

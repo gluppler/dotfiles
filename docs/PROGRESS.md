@@ -2,8 +2,11 @@
 
 ## Active work handoff
 
+The x86-64 workstation now groups each Home Manager program under [config](../config/). The public flake keeps the workstation aliases and machine template. The guest configurations have retired. Development checkouts can [link their own harness instructions](../dev/README.md#local-agent-instructions).
+
 Updated by Codex on 2026-12-12.
 
+- Keep [memory tuning](engineering/resources.md#whole-system-acceptance) open until the whole system stays within 524,288 KiB at idle, with the core tools active and with LibreWolf open. The earlier idle median of 933,900 KiB exceeds this limit. The checker rejected a simulated 524,289 KiB sample even with a passing median.
 - The [workstation template](guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos) evaluated with an alternate login, ext4 root and a separate EFI partition. Both missing-input checks fired. Re-evaluating offline preserved the lock and system derivation. Interactive login on that profile remains untested.
 - Main includes the [ThinkPad power policy](engineering/resources.md#thinkpad-power-policy) at `3b5dd2fad`. Both x86-64 aliases evaluated to the same system derivation. Eight checks passed before and after integration. Physical power and latency measurements remain pending.
 
@@ -97,7 +100,7 @@ All queued phases must enforce the `65,536 B` functional-module cap (`tools/chec
 
 | Priority | Task ID | Scope & Acceptance Criteria | State |
 | :--- | :--- | :--- | :--- |
-| `P0` (Owner directive 2026-12-07, non-negotiable) | `integration-runs-library-floor` | [AGENTS.md](../AGENTS.md) requires `python3 -B tools/check_library.py` before every review and integration ([Decision 0024](decisions.md#0024--library-content-is-never-shortened-and-every-non-electronics-shelf-matches-jons-arm-reference-owner-directive-non-negotiable-2026-12-07)), but `coord.py integrate-candidate` does not run it. Add it to the exact-candidate integration checks against the locked `main` HEAD, with a test that a shortened library page is refused. | Integrated at `965cd5376`. Reviewed candidate `eca280d26`. |
+| `P0` (Owner directive 2026-12-07, non-negotiable) | `integration-runs-library-floor` | [AGENTS.md](../dev/agents/AGENTS.md) requires `python3 -B tools/check_library.py` before every review and integration ([Decision 0024](decisions.md#0024--library-content-is-never-shortened-and-every-non-electronics-shelf-matches-jons-arm-reference-owner-directive-non-negotiable-2026-12-07)), but `coord.py integrate-candidate` does not run it. Add it to the exact-candidate integration checks against the locked `main` HEAD, with a test that a shortened library page is refused. | Integrated at `965cd5376`. Reviewed candidate `eca280d26`. |
 | `P2` (Reviewability defect 2026-12-08) | `library-import-missing-archive` | The NixOS and system-design importers read a mirror archive that Git ignores, so their `--check` crashed with a traceback in any clean clone. Name the missing path, the `sources.lock` record and its download URL instead. The C importer (`library/c-src/build.py`) has the same gap but no registered module or test yet. | Integrated at `965cd5376`. Reviewed candidate `4432b84d3`. |
 | `P1` (Coordination defect 2026-12-08) | `review-gate-squash-integrated` | Stop the Decision 0026 review gate from listing candidates that are already on `main` through a squashed integration commit. Count a candidate as integrated when merging it into `main` changes nothing; keep conflicting and partly applied candidates owed. Add a regression test and record the root cause (recurring failure 14). | Integrated at `965cd5376`. Reviewed candidate `104b81f0f`. |
 | `P1` (Coordination defect 2026-12-08) | `scratch-clone-local-main` | Give every `tools/scratch.py` clone a local `main` equal to the canonical `main`, so reviewers' gates that compare against `main` do not fail falsely when the caller's worktree is on another branch. Add a regression test and record the root cause (recurring failure 15). | Integrated at `965cd5376`. Reviewed candidate `5b5945942`. |

@@ -62,7 +62,7 @@ class HostNixosTests(unittest.TestCase):
         self.assertNotIn("t14-niri", flake_src)
         self.assertNotIn("mangowm", flake_src.lower())
 
-    def test_stock_install_targets_and_guest_checks(self) -> None:
+    def test_stock_workstation_outputs(self) -> None:
         flake = (ROOT / "flake.nix").read_text("utf-8")
         stock = re.search(r"(?ms)^\s*nixosConfigurations = \{(.*?)^\s*\};", flake)
         self.assertIsNotNone(stock)
@@ -74,32 +74,21 @@ class HostNixosTests(unittest.TestCase):
         self.assertNotIn("vm-niri", flake)
         self.assertIn("checks = import ./dev/nixos-checks.nix", flake)
         checks = (ROOT / "dev/nixos-checks.nix").read_text("utf-8")
-        self.assertIn("inherit (nixosConfigurations) nixos niri;", checks)
-        for system, profile in (
-            ("aarch64-linux", "vm-niri"),
-            ("x86_64-linux", "vm-niri-x86_64"),
-        ):
-            self.assertRegex(
-                checks,
-                rf'{system} = lib\.mapAttrs profileCheck \{{\s*'
-                rf'{profile} = mkGuest "{system}";',
-            )
-
+        self.assertNotIn("aarch64-linux", checks)
+        self.assertNotIn("vm-niri", checks)
+        self.assertNotIn("mkGuest", checks)
 
     def test_one_desktop_login_wires_the_host_and_development_checks(self) -> None:
         flake = (ROOT / "flake.nix").read_text("utf-8")
         host = (ROOT / "hosts/nixos/default.nix").read_text("utf-8")
         checks = (ROOT / "dev/nixos-checks.nix").read_text("utf-8")
-        fixture = (ROOT / "dev/tests/fixtures/nixos/default.nix").read_text("utf-8")
         self.assertIn('desktopUser = "gluppler";', flake)
         self.assertIn("desktopUser = login;", flake)
         self.assertNotRegex(flake, r"\bdesktopUser\s*\?")
         self.assertIn("home-manager.users.${login}", flake)
-        self.assertIn("inherit desktopUser mkSystem mkWorkstation nixosConfigurations;", flake)
+        self.assertIn("inherit self desktopUser mkWorkstation nixosConfigurations;", flake)
         self.assertIn("users.users.${desktopUser}", host)
         self.assertIn("home-manager.users.${desktopUser}", checks)
-        self.assertIn("users.users.${desktopUser}", fixture)
-        self.assertIn("services.getty.autologinUser = desktopUser;", fixture)
 
     def test_lid_action_stays_awake_only_when_docked(self) -> None:
         hardware = (ROOT / "hosts/nixos/hardware.nix").read_text("utf-8")

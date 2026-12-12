@@ -102,5 +102,162 @@ class MemKibAuditTests(unittest.TestCase):
             self.assertEqual(parsed["processes"][0]["pss_kib"], 45000)
 
 
+class MemoryCeilingTests(unittest.TestCase):
+    PHASES = {
+        "idle": "idle-memory.json",
+        "active-core": "active-core-memory.json",
+        "active-browser": "browser-memory.json",
+    }
+
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.capture_dir = Path(directory.name)
+        self.captures = {
+            phase: {
+                "mode": "memory",
+                "samples": [
+                    {
+                        "mono_start_ns": 10_000_000_000 + index * 5_000_000_000,
+                        "system_kib": {
+                            "MemTotal": 2_000_000,
+                            "MemAvailable": 1_475_712,
+                            "SwapTotal": 2048,
+                            "SwapFree": 2048 - index,
+                            "Cached": 900_000,
+                            "SReclaimable": 200_000,
+                            "UsedEstimate": 9000,
+                            "SwapUsed": 9000,
+                        },
+                        "tasks": [{"kib": {"Pss": 700_000}}],
+                    }
+                    for index in range(5)
+                ],
+                "system_summary_kib": {"UsedEstimate": {"median": 9000, "max": 9000}},
+            }
+            for phase in self.PHASES
+        }
+
+    def write_captures(self) -> None:
+        for phase, filename in self.PHASES.items():
+            path = self.capture_dir / filename
+            if phase in self.captures:
+                path.write_text(json.dumps(self.captures[phase]), encoding="utf-8")
+            else:
+                path.unlink(missing_ok=True)
+
+    def run_ceiling(self) -> tuple[int, dict]:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(ROOT / "tools/mem_kib_audit.py"),
+                "--memory-ceiling",
+                str(self.capture_dir),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertTrue(proc.stdout, proc.stderr)
+        return proc.returncode, json.loads(proc.stdout)
+
+    def test_exact_ceiling_passes_with_cache_pss_and_swap_reported_separately(self) -> None:
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 0)
+        self.assertTrue(report["passed"])
+        self.assertEqual(report["ceiling_kib"], 524288)
+        self.assertEqual(set(report["phases"]), set(self.PHASES))
+        for phase in report["phases"].values():
+            self.assertEqual(len(phase["samples"]), 5)
+            self.assertEqual(phase["used_kib"], {"median": 524288, "worst": 524288})
+            self.assertEqual(phase["swap_used_kib"], {"median": 2, "worst": 4})
+            self.assertEqual([row["swap_used_kib"] for row in phase["samples"]], [0, 1, 2, 3, 4])
+
+    def test_spike_fails_each_phase_even_when_median_and_input_summary_pass(self) -> None:
+        for phase, capture in self.captures.items():
+            with self.subTest(phase=phase):
+                fields = capture["samples"][4]["system_kib"]
+                fields["MemAvailable"] -= 1
+                self.write_captures()
+                code, report = self.run_ceiling()
+                self.assertEqual(code, 1)
+                self.assertFalse(report["passed"])
+                self.assertEqual(report["phases"][phase]["used_kib"], {"median": 524288, "worst": 524289})
+                self.assertEqual(report["phases"][phase]["samples"][4]["used_kib"], 524289)
+                self.assertFalse(report["phases"][phase]["passed"])
+                fields["MemAvailable"] += 1
+
+    def test_missing_short_and_empty_captures_fail_with_phase_errors(self) -> None:
+        del self.captures["active-browser"]
+        self.captures["active-core"]["samples"].pop()
+        self.captures["idle"]["samples"].clear()
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        phases = report["phases"]
+        self.assertIn("missing", " ".join(phases["active-browser"]["errors"]))
+        self.assertIn("expected 5", " ".join(phases["active-core"]["errors"]))
+        self.assertIn("expected 5", " ".join(phases["idle"]["errors"]))
+        self.assertIsNone(phases["idle"]["used_kib"]["worst"])
+        self.assertEqual(len(phases["active-core"]["samples"]), 4)
+
+    def test_extra_sample_is_reported_and_cannot_hide_a_spike(self) -> None:
+        capture = self.captures["active-browser"]
+        extra = dict(capture["samples"][-1])
+        extra["mono_start_ns"] += 5_000_000_000
+        extra["system_kib"] = {**extra["system_kib"], "MemAvailable": 1_475_711}
+        capture["samples"].append(extra)
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        browser = report["phases"]["active-browser"]
+        self.assertIn("expected 5", " ".join(browser["errors"]))
+        self.assertEqual(browser["used_kib"]["worst"], 524289)
+        self.assertEqual(len(browser["samples"]), 6)
+
+    def test_invalid_samples_do_not_discard_independent_values(self) -> None:
+        samples = self.captures["idle"]["samples"]
+        del samples[0]["system_kib"]["MemAvailable"]
+        samples[1]["system_kib"]["MemTotal"] = True
+        samples[2]["system_kib"]["MemAvailable"] = 2_000_001
+        samples[3]["system_kib"]["SwapFree"] = -1
+        samples[3]["system_kib"]["MemAvailable"] = 1_475_711
+        samples[4]["system_kib"]["SwapFree"] = 2049
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        idle = report["phases"]["idle"]
+        self.assertEqual(idle["used_kib"]["worst"], 524289)
+        self.assertEqual(idle["swap_used_kib"]["worst"], 2)
+        self.assertTrue(all(row["errors"] for row in idle["samples"]))
+        self.assertIsNone(idle["samples"][0]["used_kib"])
+        self.assertEqual(idle["samples"][0]["swap_used_kib"], 0)
+        self.assertIsNone(idle["samples"][3]["swap_used_kib"])
+
+    def test_wrong_mode_bad_shape_and_repeated_sample_fail(self) -> None:
+        self.captures["idle"]["mode"] = "cpu"
+        self.captures["active-core"]["samples"] = {}
+        samples = self.captures["active-browser"]["samples"]
+        samples[4] = samples[3]
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        phases = report["phases"]
+        self.assertTrue(phases["idle"]["errors"])
+        self.assertTrue(phases["active-core"]["errors"])
+        self.assertTrue(phases["active-browser"]["samples"][4]["errors"])
+
+    def test_truncated_json_reports_an_invalid_phase(self) -> None:
+        self.write_captures()
+        (self.capture_dir / self.PHASES["active-browser"]).write_text(
+            '{"mode": "memory", "samples": [', encoding="utf-8"
+        )
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        browser = report["phases"]["active-browser"]
+        self.assertIn("invalid JSON", " ".join(browser["errors"]))
+
+
 if __name__ == "__main__":
     unittest.main()

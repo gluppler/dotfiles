@@ -1,7 +1,7 @@
 { khPalette, pkgs, ... }:
 
 let
-  emblem = pkgs.callPackage ../../../theme/kingdom-hearts/workspace-emblem.nix { };
+  emblem = pkgs.callPackage ../../theme/kingdom-hearts/workspace-emblem.nix { };
   logo = pkgs.runCommand "fastfetch-recollection-emblem.sixel" {
     nativeBuildInputs = [ pkgs.imagemagick ];
   } ''

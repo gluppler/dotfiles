@@ -31,7 +31,7 @@ ADAPTER_METHODS = (
 
 class CompositorNiriTests(unittest.TestCase):
     def test_window_identity_and_queued_action_follow_live_snapshots(self) -> None:
-        source = ROOT / "modules/home/compositor/niri/Adapter.qml"
+        source = ROOT / "config/niri/Adapter.qml"
         result = subprocess.run(
             ["node", "-e", r"""
 const assert = require("node:assert/strict");
@@ -159,7 +159,7 @@ assert.equal(state._actionQueue.length, 0);
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_lock_on_keys_reach_the_shell_handler(self) -> None:
-        niri = (ROOT / "modules/home/compositor/niri/default.nix").read_text("utf-8")
+        niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
         shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
         handler = shell.split('target: "lockOn"', 1)[1].split("IpcHandler", 1)[0]
         for key, verb, action in (
@@ -176,7 +176,7 @@ assert.equal(state._actionQueue.length, 0);
         self.assertIn("function focus(): void { compositorAdapter.focusTarget() }", handler)
 
     def test_niri_adapter_matches_contract_events_queue_and_no_hex(self) -> None:
-        src = (ROOT / "modules/home/compositor/niri/Adapter.qml").read_text("utf-8")
+        src = (ROOT / "config/niri/Adapter.qml").read_text("utf-8")
         self.assertIn('compositorName: "niri"', src)
         for prop in ADAPTER_PROPERTIES:
             self.assertRegex(src, rf"\bproperty\s+\S+\s+{prop}:")
@@ -186,7 +186,7 @@ assert.equal(state._actionQueue.length, 0);
             self.assertIn(token, src)
         self.assertIsNone(re.search(r"#[0-9a-fA-F]{6}\b", src))
 
-        niri_src = (ROOT / "modules/home/compositor/niri/default.nix").read_text("utf-8")
+        niri_src = (ROOT / "config/niri/default.nix").read_text("utf-8")
         for token in (
             "lxqt-policykit",
             'include optional=true ${builtins.toJSON (config.xdg.configHome + "/niri/outputs.kdl")}',

@@ -1,7 +1,7 @@
 # Contributor checks
 
 The workstation installs through `.#niri` or `.#nixos`. Use this directory
-to verify the configuration and to build disposable evaluation guests.
+to verify the x86-64 configuration.
 
 From the repository root, run the source tests and policy checks.
 
@@ -15,12 +15,28 @@ python3 -B tools/check_size.py --mode head
 The coordinator applies the same Python and Node deprecation checks to
 every exact-candidate validation.
 
-On x86-64 Linux, evaluate the flake and build the x86-64 guest when a
-workstation change needs a disposable runtime test.
+## Local agent instructions
+
+The [three entrypoints](agents/) share the [constitution](../docs/CONSTITUTION.md).
+The [scratch checkout tool](../tools/scratch.py) links them automatically
+when the selected revision provides them. To enable the same instructions
+in a long-lived development checkout, run this from its root. Existing
+files stay in place.
+
+```sh
+for name in AGENTS.md CLAUDE.md GEMINI.md; do
+  test -e "$name" || test -L "$name" || ln -s "dev/agents/$name" "$name"
+done
+```
+
+## Workstation builds
+
+On x86-64 Linux, evaluate the flake and build the workstation without
+activating it.
 
 ```sh
 NIX_ABORT_ON_WARN=1 nix flake check --no-build --no-write-lock-file
-nix build .#checks.x86_64-linux.vm-niri-x86_64
+nix build --no-link .#checks.x86_64-linux.niri .#checks.x86_64-linux.consumer-install
 ```
 
 Check changed options and commands against current upstream documentation
@@ -29,10 +45,10 @@ option is deprecated, migrate it and rerun the affected feature from the
 installed x86-64 configuration. Record the tested revision and component
 version with the result. [Nix warning configuration](https://nix.dev/manual/nix/latest/command-ref/conf-file.html#conf-abort-on-warn)
 
-See the [QEMU runbook](../docs/engineering/qemu-eval-report.md) for the
-shared guest and cleanup policy.
-
 ## Niri workspace projection comparison
+
+Use the [private x86-64 test session](../docs/engineering/qemu-eval-report.md#current-x86-64-validation)
+for installed comparisons.
 
 On x86-64 Linux, evaluate and build the developer package from the repository
 root.
@@ -50,7 +66,7 @@ compilation, and 32 render-plane policy cases. The workstation targets use
 the locked Nixpkgs Niri package.
 
 Use the printed output's `bin/niri` with the stock Niri configuration for
-both runs in the shared x86-64 test guest. Run `niri msg --json outputs`
+both runs on x86-64 Linux. Run `niri msg --json outputs`
 with each instance's `NIRI_SOCKET`. Confirm the output you will capture
 reports 2560 × 1440 and `logical.transform` equal to `"Normal"`.
 Niri v26.04 uses `"Flipped180"` in its nested winit backend, so that backend

@@ -120,23 +120,6 @@ Compare the output with the expected checksum for that snapshot.
 
 ## 5. Recovery verification
 
-An AArch64 UEFI VM installed and booted the locked `vm-niri` configuration at
-`a25c86e0a8abee9a6f38e06282fb6cf55ac2d2a0`. The fixture staged a second
-generation, then used the generated Limine recovery entry for that
-generation. The recovery session reached a console and preserved a
-test file under the user's home directory.
-
-In the flake-only guest, rollback without an explicit flake failed because
-Nix could not find the legacy `nixos-config`. The guest ran
-`nixos-rebuild boot --rollback --flake .#vm-niri` and rebooted into the original
-generation. The test file's checksum still matched. Restic restored an
-identical copy from a temporary encrypted repository.
-
-The T14 configuration was evaluated separately. Its recovery settings
-select `multi-user.target` and disable Plymouth and SDDM.
-That historical VM recovery profile uses its serial console
-without a `systemd.unit=multi-user.target` override.
-The physical live-USB and firmware recovery paths remain to be verified.
-Scripts and markers are under
-`daily-driver-state/validation/limine-recovery-rollback-a25c86e0/` in the
-Git common directory.
+The ThinkPad recovery entry selects `multi-user.target` and disables
+Plymouth and SDDM. Physical live-USB and firmware recovery still need
+verification.

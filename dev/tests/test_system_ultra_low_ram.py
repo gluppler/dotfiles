@@ -20,10 +20,10 @@ class SystemUltraLowRamTests(unittest.TestCase):
         base_src = (ROOT / "modules/system/base.nix").read_text("utf-8")
         self.assertIn("./ultra-low-ram.nix", base_src)
         self.assertNotIn("services.lvm.enable", src)
-        for path in ("hosts/nixos/hardware.nix", "dev/tests/fixtures/nixos/default.nix"):
-            self.assertIn("services.lvm.enable = lib.mkDefault false", (ROOT / path).read_text("utf-8"))
+        hardware = (ROOT / "hosts/nixos/hardware.nix").read_text("utf-8")
+        self.assertIn("services.lvm.enable = lib.mkDefault false", hardware)
 
-        niri_src = (ROOT / "modules/home/compositor/niri/default.nix").read_text("utf-8")
+        niri_src = (ROOT / "config/niri/default.nix").read_text("utf-8")
         self.assertIn("hotkey-overlay {", niri_src)
         self.assertIn("skip-at-startup", niri_src)
 

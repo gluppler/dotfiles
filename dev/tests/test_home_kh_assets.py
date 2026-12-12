@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class HomeKhAssetsTests(unittest.TestCase):
     def test_kh_assets_stages_without_hardcoded_host_paths(self) -> None:
-        src = (ROOT / "modules/home/kh-assets.nix").read_text("utf-8")
+        src = (ROOT / "theme/kingdom-hearts/assets.nix").read_text("utf-8")
         for token in (
             "workstation.khAssets",
             "default = null;",

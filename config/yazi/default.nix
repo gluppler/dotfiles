@@ -1,11 +1,11 @@
 { lib, pkgs, khPalette, ... }:
 
 let
-  icons = builtins.fromJSON (builtins.readFile ../../../config/yazi/recollection-icons.json);
+  icons = builtins.fromJSON (builtins.readFile ./recollection-icons.json);
   iconStyle = icon: { text = icon.glyph; fg = khPalette.${icon.color}; };
 in
 {
-  home.packages = [ (pkgs.callPackage ../../../pkgs/recollection-yazi-icons { }) ];
+  home.packages = [ (pkgs.callPackage ../../pkgs/recollection-yazi-icons { }) ];
 
   programs.yazi = {
     enable = true;

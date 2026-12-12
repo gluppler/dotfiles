@@ -7,7 +7,16 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from statistics import median
 from typing import Any
+
+MEMORY_CEILING_KIB = 512 * 1024
+MEMORY_SAMPLE_COUNT = 5
+MEMORY_PHASE_FILES = {
+    "idle": "idle-memory.json",
+    "active-core": "active-core-memory.json",
+    "active-browser": "browser-memory.json",
+}
 
 MEMINFO_KEYS = (
     "MemTotal",
@@ -119,13 +128,113 @@ def build_report(
     }
 
 
+def counter_difference(
+    counters: dict[str, Any], total_key: str, available_key: str, errors: list[str]
+) -> int | None:
+    for key in (total_key, available_key):
+        value = counters.get(key)
+        if type(value) is not int or value < 0:
+            errors.append(f"{key} must be a nonnegative integer in KiB")
+            return None
+    total = counters[total_key]
+    available = counters[available_key]
+    if total_key == "MemTotal" and total == 0:
+        errors.append("MemTotal must be positive")
+        return None
+    if available > total:
+        errors.append(f"{available_key} exceeds {total_key}")
+        return None
+    return total - available
+
+
+def read_memory_samples(path: Path, errors: list[str]) -> list[Any]:
+    try:
+        capture = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        errors.append("missing capture")
+    except OSError as error:
+        errors.append(f"could not read capture: {error}")
+    except (ValueError, RecursionError) as error:
+        errors.append(f"invalid JSON: {error}")
+    else:
+        samples = capture.get("samples") if isinstance(capture, dict) else None
+        if isinstance(samples, list) and capture.get("mode") == "memory":
+            if len(samples) != MEMORY_SAMPLE_COUNT:
+                errors.append(f"expected {MEMORY_SAMPLE_COUNT} samples, found {len(samples)}")
+            return samples
+        errors.append("expected a memory capture with a samples array")
+    return []
+
+
+def audit_memory_phase(path: Path) -> dict[str, Any]:
+    phase_errors: list[str] = []
+    samples = []
+    previous_timestamp = 0
+    for index, raw in enumerate(read_memory_samples(path, phase_errors), start=1):
+        errors: list[str] = []
+        sample = raw if isinstance(raw, dict) else {}
+        timestamp = sample.get("mono_start_ns")
+        if type(timestamp) is not int or timestamp <= previous_timestamp:
+            errors.append("mono_start_ns must be positive and strictly increasing")
+        else:
+            previous_timestamp = timestamp
+
+        used = swap_used = None
+        counters = sample.get("system_kib")
+        if isinstance(counters, dict):
+            used = counter_difference(counters, "MemTotal", "MemAvailable", errors)
+            swap_used = counter_difference(counters, "SwapTotal", "SwapFree", errors)
+        else:
+            errors.append("missing or invalid system_kib")
+        samples.append({"index": index, "used_kib": used, "swap_used_kib": swap_used, "errors": errors})
+
+    report = {"file": str(path), "errors": phase_errors, "samples": samples}
+    for key in ("used_kib", "swap_used_kib"):
+        values = [sample[key] for sample in samples if sample[key] is not None]
+        report[key] = {
+            "median": median(values) if values else None,
+            "worst": max(values, default=None),
+        }
+
+    worst = report["used_kib"]["worst"]
+    report["passed"] = (
+        not phase_errors
+        and not any(sample["errors"] for sample in samples)
+        and worst is not None
+        and worst <= MEMORY_CEILING_KIB
+    )
+    return report
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Audit system and per-process memory in KiB.")
-    parser.add_argument("--meminfo", type=Path, required=True, help="Path to /proc/meminfo snapshot")
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--meminfo", type=Path, help="Path to /proc/meminfo snapshot")
+    inputs.add_argument(
+        "--memory-ceiling", type=Path, metavar="RUN_DIR",
+        help="Check idle, active-core and browser memory JSON captures and emit a JSON verdict",
+    )
     parser.add_argument("--smaps", action="append", default=[], metavar="NAME=PATH", help="Process smaps_rollup snapshot")
-    parser.add_argument("--top", type=int, default=20, help="Maximum processes to include")
+    parser.add_argument("--top", type=int, help="Maximum processes to include (default: 20)")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args(argv)
+
+    if args.memory_ceiling is not None:
+        if args.smaps or args.top is not None:
+            parser.error("--smaps and --top require --meminfo")
+        phases = {
+            phase: audit_memory_phase(args.memory_ceiling / filename)
+            for phase, filename in MEMORY_PHASE_FILES.items()
+        }
+        passed = all(phase["passed"] for phase in phases.values())
+        report = {
+            "ceiling_kib": MEMORY_CEILING_KIB,
+            "required_samples_per_phase": MEMORY_SAMPLE_COUNT,
+            "phases": phases,
+            "passed": passed,
+        }
+        print(json.dumps(report, indent=2))
+        return 0 if passed else 1
 
     meminfo_text = args.meminfo.read_text(encoding="utf-8")
     entries: list[tuple[str, str]] = []
@@ -138,7 +247,7 @@ def main(argv: list[str] | None = None) -> int:
             name = path.stem
         entries.append((name, path.read_text(encoding="utf-8")))
 
-    report = build_report(meminfo_text, entries, top=args.top)
+    report = build_report(meminfo_text, entries, top=20 if args.top is None else args.top)
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
     else:

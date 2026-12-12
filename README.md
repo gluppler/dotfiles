@@ -1,6 +1,6 @@
 # dotfiles
 
-NixOS dotfiles for a Kingdom Hearts desktop with Niri, Quickshell, and Home Manager.
+x86-64 NixOS dotfiles for a Kingdom Hearts desktop with Niri, Quickshell, and Home Manager.
 The desktop pairs a light startup theme with a dark, keyboard-driven workspace.
 
 ## Desktop previews
@@ -100,10 +100,10 @@ Choose **切断** to disconnect.
 | Change | File or directory |
 | --- | --- |
 | ThinkPad hardware, boot, and system settings | [hosts/nixos/](hosts/nixos/) and [modules/system/](modules/system/) |
-| Niri bindings and window rules | [modules/home/compositor/niri/](modules/home/compositor/niri/) |
+| Niri bindings and window rules | [config/niri/default.nix](config/niri/default.nix) |
 | Command Menu, Pause Menu, and HUD | [config/quickshell/](config/quickshell/) |
-| Terminal, shell, editor, and applications | [modules/home/apps/](modules/home/apps/) |
-| Colors and application theming | [theme/kingdom-hearts/](theme/kingdom-hearts/) and [modules/home/kh-theme.nix](modules/home/kh-theme.nix) |
+| Terminal, shell, editor, and applications | [config/default.nix](config/default.nix) |
+| Colors and application theming | [theme/kingdom-hearts/palette.nix](theme/kingdom-hearts/palette.nix) and [theme/kingdom-hearts/default.nix](theme/kingdom-hearts/default.nix) |
 
 The packages in [pkgs/](pkgs/) build the project’s fonts, icons and
 other desktop components. [flake.lock](flake.lock) pins the system and

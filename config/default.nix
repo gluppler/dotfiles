@@ -2,17 +2,17 @@
 
 {
   imports = [
-    ./zsh.nix
-    ./foot.nix
-    ./tmux.nix
-    ./yazi.nix
-    ./neovim.nix
-    ./git.nix
-    ./fastfetch.nix
-    ./ssh.nix
-    ./media.nix
-    ./btop.nix
-    ./librewolf.nix
+    ./zsh
+    ./foot
+    ./tmux
+    ./yazi
+    ./neovim
+    ./git
+    ./fastfetch
+    ./ssh
+    ./media
+    ./btop
+    ./librewolf
   ];
 
   fonts.fontconfig.enable = true;

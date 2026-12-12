@@ -39,7 +39,7 @@ class HomePauseMenuTests(unittest.TestCase):
         self.assertNotIn("--list-generations", save)
         self.assertNotIn("nixos-rebuild", save)
         self.assertRegex(pause, r"onOpenChanged: \{\s+pendingConfirmIndex = -1\s+if \(open\) \{\s+openRequestedSection\(\)")
-        niri = (ROOT / "modules/home/compositor/niri/default.nix").read_text("utf-8")
+        niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
         self.assertIn('Mod+S repeat=false { spawn "quickshell" "ipc" "call" "pauseMenu" "savePoint"; }', niri)
         shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
         self.assertIn('function savePoint(): void', shell)

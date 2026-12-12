@@ -321,10 +321,16 @@ def check_spec(root: Path, expect_sha256: str | None = None) -> tuple[str | None
         re.IGNORECASE,
     )
     for name in ("AGENTS.md", "CLAUDE.md", "GEMINI.md"):
-        ep = root / name
+        ep = root / "dev/agents" / name
         if not ep.is_file():
             errors.append(f"Missing onboarding file: {name}")
             continue
+        local = root / name
+        if local.is_symlink():
+            if local.readlink() != ep.relative_to(root):
+                errors.append(f"{name} must link to dev/agents/{name}")
+        elif local.exists():
+            errors.append(f"{name} shadows dev/agents/{name}")
         text = ep.read_text(encoding="utf-8")
         if "docs/CONSTITUTION.md" not in text:
             errors.append(f"{name} does not reference docs/CONSTITUTION.md")
