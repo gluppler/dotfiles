@@ -13,10 +13,9 @@ from typing import Any
 MEMORY_CEILING_KIB = 512 * 1024
 MEMORY_SAMPLE_COUNT = 5
 MEMORY_INTERVAL_NS = 5_000_000_000
-MEMORY_PHASE_FILES = {
+REQUIRED_MEMORY_PHASES = {
     "idle": "idle-memory.json",
     "active-core": "active-core-memory.json",
-    "active-browser": "browser-memory.json",
 }
 
 MEMINFO_KEYS = (
@@ -167,13 +166,19 @@ def read_memory_samples(path: Path, errors: list[str]) -> list[Any]:
     return []
 
 
-def audit_memory_phase(path: Path) -> dict[str, Any]:
+def audit_memory_phase(path: Path, ceiling_kib: int | None) -> dict[str, Any]:
     phase_errors: list[str] = []
     samples = []
     previous_timestamp = 0
     for index, raw in enumerate(read_memory_samples(path, phase_errors), start=1):
         errors: list[str] = []
         sample = raw if isinstance(raw, dict) else {}
+        tasks = sample.get("tasks", [])
+        if ceiling_kib is not None and isinstance(tasks, list) and any(
+            isinstance(task, dict) and task.get("comm") in ("librewolf", "librewolf-bin", ".librewolf-wrap")
+            for task in tasks
+        ):
+            errors.append("LibreWolf was running during a browser-free measurement")
         timestamp = sample.get("mono_start_ns")
         if type(timestamp) is not int or timestamp <= previous_timestamp:
             errors.append("mono_start_ns must be positive and strictly increasing")
@@ -199,7 +204,13 @@ def audit_memory_phase(path: Path) -> dict[str, Any]:
             "errors": errors,
         })
 
-    report = {"file": str(path), "errors": phase_errors, "samples": samples}
+    totals = {row["mem_total_kib"] for row in samples if row["mem_total_kib"] is not None}
+    if len(totals) > 1:
+        phase_errors.append("MemTotal changed during sampling")
+    report = {
+        "file": str(path), "errors": phase_errors, "samples": samples, "ceiling_kib": ceiling_kib,
+        "mem_total_kib": totals.pop() if len(totals) == 1 else None,
+    }
     for key in ("used_kib", "swap_used_kib"):
         values = [sample[key] for sample in samples if sample[key] is not None]
         report[key] = {
@@ -207,13 +218,10 @@ def audit_memory_phase(path: Path) -> dict[str, Any]:
             "worst": max(values, default=None),
         }
 
-    worst = report["used_kib"]["worst"]
-    report["passed"] = (
-        not phase_errors
-        and not any(sample["errors"] for sample in samples)
-        and worst is not None
-        and worst <= MEMORY_CEILING_KIB
-    )
+    report["valid"] = not phase_errors and not any(sample["errors"] for sample in samples)
+    report["passed"] = None
+    if ceiling_kib is not None:
+        report["passed"] = report["valid"] and report["used_kib"]["worst"] <= ceiling_kib
     return report
 
 
@@ -223,7 +231,8 @@ def memory_run_errors(phases: dict[str, dict[str, Any]]) -> list[str]:
     previous_end = 0
     for name, phase in phases.items():
         samples = phase["samples"]
-        totals.update(row["mem_total_kib"] for row in samples if row["mem_total_kib"] is not None)
+        if phase["mem_total_kib"] is not None:
+            totals.add(phase["mem_total_kib"])
         starts = [row["mono_start_ns"] for row in samples if row["mono_start_ns"] is not None]
         if starts:
             if starts[0] <= previous_end:
@@ -240,7 +249,7 @@ def main(argv: list[str] | None = None) -> int:
     inputs.add_argument("--meminfo", type=Path, help="Path to /proc/meminfo snapshot")
     inputs.add_argument(
         "--memory-ceiling", type=Path, metavar="RUN_DIR",
-        help="Check idle, active-core and browser memory JSON captures and emit a JSON verdict",
+        help="Check idle and active-core memory with the browser closed. Report optional browser use separately.",
     )
     parser.add_argument("--smaps", action="append", default=[], metavar="NAME=PATH", help="Process smaps_rollup snapshot")
     parser.add_argument("--top", type=int, help="Maximum processes to include (default: 20)")
@@ -251,11 +260,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.smaps or args.top is not None:
             parser.error("--smaps and --top require --meminfo")
         phases = {
-            phase: audit_memory_phase(args.memory_ceiling / filename)
-            for phase, filename in MEMORY_PHASE_FILES.items()
+            phase: audit_memory_phase(args.memory_ceiling / filename, MEMORY_CEILING_KIB)
+            for phase, filename in REQUIRED_MEMORY_PHASES.items()
         }
         errors = memory_run_errors(phases)
         passed = not errors and all(phase["passed"] for phase in phases.values())
+        browser = args.memory_ceiling / "browser-memory.json"
+        if browser.exists():
+            phases["active-browser"] = audit_memory_phase(browser, None)
         report = {
             "ceiling_kib": MEMORY_CEILING_KIB,
             "required_samples_per_phase": MEMORY_SAMPLE_COUNT,

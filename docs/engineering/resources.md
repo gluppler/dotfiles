@@ -1,26 +1,27 @@
 # Desktop resource budgets
 
-The owner set a **512 MiB whole-system ceiling** for idle and active use on
-2026-12-12. Continue reducing usage below that ceiling while retaining
+The owner set a **512 MiB whole-system ceiling with the browser closed**
+on 2026-12-12. It covers both idle and active desktop use.
+Continue reducing usage below that ceiling while retaining
 Quickshell, full image quality, input responsiveness and every required
 desktop feature. The [65,536-byte module limit](sizecoding.md) still applies
 independently to source, generated files and release executables.
 
 ## Whole-system acceptance
 
-Capture the workloads in the order shown below during one boot of the
+Capture idle and then active core during one boot of the
 installed x86-64 revision. Keep the same display, renderer and services.
 Let each workload settle for 60 seconds.
 Collect CPU and wakeups separately from memory. Sample memory five times
 per workload, five seconds apart, keeping the applications open.
 
-| Capture | Workload |
-| --- | --- |
-| `idle-memory.json` | Signed-in desktop with the dashboard and no foreground applications. |
-| `active-core-memory.json` | Yazi, Neovim in tmux, and the Command Menu. |
-| `browser-memory.json` | LibreWolf with the stock Journal open. |
+| Capture | Workload | Ceiling |
+| --- | --- | --- |
+| `idle-memory.json` | Signed-in desktop with the dashboard and no foreground applications. | 512 MiB |
+| `active-core-memory.json` | Yazi, Neovim in tmux, and the Command Menu, with the browser closed. | 512 MiB |
+| `browser-memory.json` | Open LibreWolf on the stock Journal after the core run. | Optional measurement |
 
-Run the check on a directory containing the three captures.
+Run the check on a directory containing both required captures.
 
 ```sh
 python3 -B tools/mem_kib_audit.py --memory-ceiling "$capture_directory"
@@ -30,12 +31,18 @@ Each capture contains `mode` set to `memory` and a `samples` array. For
 each observation record the monotonic start time in `mono_start_ns` and
 the raw `MemTotal`, `MemAvailable`, `SwapTotal` and `SwapFree` counters from
 [`/proc/meminfo`](https://docs.kernel.org/filesystems/proc.html) in
-`system_kib`. The check recomputes `MemTotal − MemAvailable`. Every sample
-must be at most **524,288 KiB**. The check rejects missing or malformed
-captures, samples less than five seconds apart within a workload, overlapping
-or reversed observation windows and changes in `MemTotal`. Keep the boot
-log and application evidence alongside the captures. Monotonic times and
-matching totals alone cannot establish which applications were running.
+`system_kib`. The check recomputes `MemTotal − MemAvailable`. Each of the ten
+required observations must be at most **524,288 KiB**. Missing or malformed
+required captures, short sample intervals, overlapping or reversed windows
+and changes in `MemTotal` fail the check. A known LibreWolf process name in
+either workload invalidates the sample. Close the browser and repeat the run.
+Never subtract a browser process estimate from the system total.
+Keep boot and application evidence alongside the captures. A process name
+check alone cannot establish which applications were running.
+
+If present, the browser capture has its own `valid` flag and errors.
+Its `ceiling_kib` and `passed` fields are `null`. Browser usage and
+browser capture errors do not affect the desktop verdict or exit code.
 Report median and maximum usage for each workload, including swap.
 Inspect the workload, swap activity, CPU, wakeups and frame times before
 accepting a change. Keep process PSS and graphics allocations separate

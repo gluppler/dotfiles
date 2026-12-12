@@ -3,7 +3,7 @@
 - **Status:** Working specification for EGM Goldfish review and owner approval (M0).
 - **Authority:** [Constitution](../CONSTITUTION.md) §§ 2, 6, 7, 8, 9, 10, 11; [Decision 0017](../decisions.md#0017--mib-range-idle--active-ram-budgets-exact-kingdom-hearts-visual-fidelity-openmono-nerd-font-terminal-typography-and-design-before-build-gate-accepted-by-owner-2026-12-04).
 - **Visual Design & Asset Spec:** [kingdom-hearts-visual-design.md](kingdom-hearts-visual-design.md) and [kingdom-hearts-inventory.md](kingdom-hearts-inventory.md).
-- **Confirmed Baseline:** Quickshell + QML unified runtime, native keyboard-driven desktop, Niri (Decision 0018, updated 2026-12-05), `foot` (`OpenMono Nerd Font / Symbols Nerd Font Mono`), `tmux`, `Zsh`, `Neovim`, `Yazi`, Televo Re:Collection assets (licensed/local-only), MiB-range idle (`<= 384 MiB` target, `< 512 MiB` ceiling) & active core desktop (`<= 640 MiB` target, `< 900 MiB` ceiling) RAM.
+- **Confirmed baseline** includes Quickshell and QML, keyboard navigation, Niri (Decision 0018), `foot` with OpenMono and Symbols, `tmux`, `Zsh`, `Neovim`, `Yazi` and Televo Re:Collection assets under their applicable licenses. The [512 MiB whole-system ceiling](../engineering/resources.md#whole-system-acceptance) applies to idle and active core use with the browser closed.
 
 ---
 
