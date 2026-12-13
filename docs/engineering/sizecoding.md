@@ -120,7 +120,11 @@ with fontTools and Brotli. It verifies the same source pinned for LibreWolf,
 retains all existing characters and writes the weight-500 subset only if it
 fits. Keep the accompanying OFL notice.
 
-The README design images share a 5 MiB storage budget.
+The three original design studies in `docs/mockups/` share a 5 MiB budget.
+The separate [installed gallery](../images/captures.json) has a 25 MiB
+budget for lossless x86-64 screen captures. At `5e8cacfbf` the eleven
+2560 × 1440 PNGs total 25,585,451 bytes. These files document the desktop
+and stay outside its runtime theme.
 
 The workspace uses a single tile of static grain and two Re:Collection
 action icons. Each generated image is at most 96 × 96 and 32 KiB.

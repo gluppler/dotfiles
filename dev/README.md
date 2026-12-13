@@ -120,9 +120,40 @@ and resource costs for both runs. Verify capture and input against the
 composited scene. Use the Intel ThinkPad for hardware DRM scanout, dock,
 power and input-latency measurements after owner authorization.
 
-The README workspace and Yazi PNGs come from the installed x86-64
-guest at `894dfe4c0d03`. The capture fixture ran its Niri v26.04
-projection code with a software output set to `Normal` and captured the
-compositor's output with `grim` at 2560 × 1440. The Pause Menu capture
-comes from the earlier installed build at `95b327a3aba0`, which uses the
-same Pause Menu implementation. Its Audio tab was selected with `Tab`.
+## Desktop captures
+
+The [README](../README.md) shows the installed x86-64 desktop at
+[`5e8cacfbf`](https://github.com/gluppler/dotfiles/commit/5e8cacfbf8fbb3a53c232c08fcc4cc613543e93e).
+The [capture record](../docs/images/captures.json) pins the source revision,
+the flake lock digest and the SHA-256 of each original PNG.
+
+Two boots used the same NixOS generation. The guest ran Niri on a single
+2560 × 1440 VirGL display at 100% scale. The pictures show the display
+output, including the curved edges and grain. Fastfetch reports the guest
+CPU and RAM. The guest had no network connection during capture.
+
+- **Workspace.** Yazi previews `~/.config/quickshell/WorkspaceReadings.js`.
+  Neovim opens `~/.config/nvim/init.lua` read-only inside tmux. The two Foot
+  windows share a workspace. A single window fills the area beside the dashboard.
+- **Boot and sign-in.** Plymouth cycles the packaged illustrations as boot
+  progresses. The guest used `plymouth.ignore-serial-consoles` so its serial
+  test console would leave the graphical splash visible. The sign-in image
+  shows SDDM before password entry.
+- **Lock.** The installed swaylock service stayed active with its marker
+  present. After authentication, the service stopped and the marker disappeared.
+- **Browser.** `Super+J` opens the local Journal. The search capture shows
+  the address bar before submission. The query never left the guest.
+
+In a checkout with the capture commit, verify the lock file from that
+revision. A later dependency update can change the working copy.
+
+```sh
+record=docs/images/captures.json
+revision=$(jq -r .revision "$record")
+git show "${revision}:flake.lock" | sha256sum | cut -d ' ' -f 1 |
+  grep -Fx "$(jq -r .flake_lock_sha256 "$record")"
+```
+
+When refreshing the gallery, capture the installed release at native
+resolution. Keep the PNGs unchanged, update the record and run
+`python3 -B -m unittest dev.tests.test_dotfiles_readme`.

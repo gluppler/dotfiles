@@ -56,11 +56,15 @@ waits for compositor confirmation before daemonizing. For a forking service,
 runs the post-start command after the parent exits successfully. Only the
 desktop sampler uses the marker. It cannot establish that the screen is locked.
 
-On an installed build, start the unit in the graphical session, check that
-it stays active and inspect the lock screen. Authenticate and verify both
-that the desktop returns and that the unit stops and removes the marker.
-Keep the four-second start timeout. A nested software-rendered run timed out
-on an earlier build. The direct guest result does not cover the ThinkPad.
+The [installed lock screen](../images/lock-x86.png) at `5e8cacfbf` passed
+the same test without an override. The service remained active with
+`SubState=running` and the sampling marker present. After authentication,
+the desktop returned, the unit became inactive and the marker disappeared.
+Both Linux marker tests passed. Check all three states on future releases.
+
+The four-second start timeout is unchanged. A nested software-rendered
+run timed out on an earlier build. The direct guest result does not cover
+the ThinkPad.
 
 ### Volume and mute on an emulated x86-64 output
 

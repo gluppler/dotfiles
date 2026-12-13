@@ -7,19 +7,67 @@ apps, the Pause Menu controls the system and the Journal opens in LibreWolf.
 [Install](#install) · [Keyboard shortcuts](docs/guides/keyboard.md) ·
 [Configuration](#configuration) · [Recovery](docs/guides/maintenance-and-recovery.md)
 
-[![Yazi and Neovim side by side on the curved desktop](docs/images/workspace-x86.png)](docs/images/workspace-x86.png)
+[![Yazi and Neovim tiled beside the system dashboard](docs/images/workspace-x86.png)](docs/images/workspace-x86.png)
 
-These 2560 × 1440 PNGs show earlier installed x86-64 builds.
-[Capture notes](dev/README.md#niri-workspace-projection-comparison)
+Click any screenshot for the full 2560 × 1440 PNG. [Capture details](dev/README.md#desktop-captures)
 
 <details>
-<summary>Sign-in, Yazi and the Pause Menu</summary>
+<summary>Fastfetch</summary>
 
-[![Sign-in screen](docs/images/sign-in-x86.png)](docs/images/sign-in-x86.png)
+Run `fastfetch` in Foot. The hardware and memory readings describe the capture system.
 
-[![Yazi with Re:Collection file and folder icons](docs/images/yazi-x86.png)](docs/images/yazi-x86.png)
+[![Fastfetch in Foot with the Re:Collection emblem](docs/images/fastfetch-x86.png)](docs/images/fastfetch-x86.png)
 
-[![Audio controls in the Pause Menu](docs/images/pause-x86.png)](docs/images/pause-x86.png)
+</details>
+
+<details>
+<summary>Sign-in, boot splash, idle desktop and lock screen</summary>
+
+**Sign-in**
+
+[![Japanese sign-in screen with the password field selected](docs/images/sign-in-x86.png)](docs/images/sign-in-x86.png)
+
+**Boot splash**
+
+[![Plymouth boot artwork and progress bar](docs/images/splash-x86.png)](docs/images/splash-x86.png)
+
+**Idle desktop**
+
+[![Desktop with the workspace bar and system dashboard](docs/images/idle-x86.png)](docs/images/idle-x86.png)
+
+**Lock screen**
+
+[![Lock screen with a gold ring over the wallpaper](docs/images/lock-x86.png)](docs/images/lock-x86.png)
+
+</details>
+
+<details>
+<summary>Yazi, Command Menu and Pause Menu</summary>
+
+**Yazi · `Super+Alt+2`**
+
+[![Yazi showing Re:Collection icons and a source preview](docs/images/yazi-x86.png)](docs/images/yazi-x86.png)
+
+**Command Menu · `Super+Space`**
+
+[![Command Menu open over the tiled workspace](docs/images/command-menu-x86.png)](docs/images/command-menu-x86.png)
+
+**Pause Menu · `Super+Escape`**
+
+[![Pause Menu with the keyboard guide selected](docs/images/pause-x86.png)](docs/images/pause-x86.png)
+
+</details>
+
+<details>
+<summary>LibreWolf, Journal and web search</summary>
+
+**Journal · `Super+J`**
+
+[![The offline Journal open in LibreWolf](docs/images/librewolf-x86.png)](docs/images/librewolf-x86.png)
+
+**Web search · `Ctrl+L` in LibreWolf**
+
+[![LibreWolf offering a DuckDuckGo No-AI search from the address bar](docs/images/web-search-x86.png)](docs/images/web-search-x86.png)
 
 </details>
 

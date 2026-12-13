@@ -1,3 +1,5 @@
+import hashlib
+import json
 import re
 import struct
 import unittest
@@ -26,12 +28,29 @@ class DotfilesReadmeTests(unittest.TestCase):
 
     def test_gallery_uses_full_resolution_installed_desktop_pngs(self):
         images = re.findall(r"!\[[^\]]+\]\(([^)]+)\)", README)
-        self.assertTrue(images)
-        self.assertEqual(images[0], "docs/images/workspace-x86.png")
-        self.assertEqual(len(images), len(set(images)))
+        views = (
+            "workspace", "fastfetch", "sign-in", "splash", "idle", "lock",
+            "yazi", "command-menu", "pause", "librewolf", "web-search",
+        )
+        self.assertEqual(images, [f"docs/images/{view}-x86.png" for view in views])
         for image in images:
             with self.subTest(image=image):
                 self.assertRegex(image, r"^docs/images/[\w-]+-x86\.png$")
+                self.assertIn(f"]({image})]({image})", README)
                 with (ROOT / image).open("rb") as source:
                     self.assertEqual(source.read(16), b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
                     self.assertEqual(struct.unpack(">II", source.read(8)), (2560, 1440))
+
+    def test_gallery_matches_the_recorded_capture(self):
+        directory = ROOT / "docs/images"
+        record = json.loads((directory / "captures.json").read_text())
+        self.assertRegex(record["revision"], r"^[0-9a-f]{40}$")
+        self.assertIn(record["revision"], (ROOT / "dev/README.md").read_text())
+        self.assertRegex(record["flake_lock_sha256"], r"^[0-9a-f]{64}$")
+        paths = {path.name for path in directory.glob("*.png")}
+        self.assertEqual(paths, set(record["sha256"]))
+        self.assertEqual(len(paths), len(set(record["sha256"].values())))
+        for name, digest in record["sha256"].items():
+            with self.subTest(name=name):
+                self.assertIn(f"](docs/images/{name})", README)
+                self.assertEqual(hashlib.sha256((directory / name).read_bytes()).hexdigest(), digest)
