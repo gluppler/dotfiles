@@ -50,7 +50,11 @@ APP_FILES = {
     ],
 }
 JOURNAL_FILES = ["index.html", "reference.html", "journal.css", "journal.js", "palette.css"]
-GENERATED = {"home-kh-theme": "hm-dconf.ini", "librewolf-journal": "policies.json"}
+GENERATED = {
+    "home-shell": "bin/fastfetch",
+    "home-kh-theme": "hm-dconf.ini",
+    "librewolf-journal": "policies.json",
+}
 
 
 class DesktopConfigSizeTests(unittest.TestCase):
@@ -237,7 +241,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
 
     def test_caps_aggregate_app_config_and_journal_bytes(self):
         cases = [
-            ("home-shell", self.deployed / "yazi/theme.toml", len(APP_FILES["home-shell"])),
+            ("home-shell", self.deployed / "yazi/theme.toml", len(APP_FILES["home-shell"]) + 1),
             ("home-kh-theme", self.settings / "hm-dconf.ini", len(APP_FILES["home-kh-theme"]) + 1),
             ("librewolf-journal", self.journal / "journal.js",
              len(APP_FILES["librewolf-journal"]) + len(JOURNAL_FILES) + 1),

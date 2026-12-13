@@ -18,6 +18,7 @@ let
       directory = lib.findFirst (rule: (rule.url or null) == "*/" && !(rule ? is))
         { } (home.programs.yazi.theme.filetype.rules or [ ]);
       palette = import ../theme/kingdom-hearts/palette.nix;
+      fetch = home.programs.fastfetch.settings;
     in
     assert profile.pkgs.stdenv.hostPlatform.system == "x86_64-linux";
     assert lib.assertMsg (builtins.elem ../pkgs/quickshell-virtual-source.patch (shell.patches or [ ]))
@@ -30,8 +31,13 @@ let
       "Enable boot.loader.limine.enableNg to use the supported Limine installer.";
     assert lib.assertMsg (
       (directory.bold or false) && (directory.fg or null) == "blue"
-      && (home.programs.fastfetch.settings.display.color.title or null) == palette.accentInfo
+      && (fetch.display.color.title or null) == palette.accentInfo
     ) "Use bold cobalt folders in Yazi and the information color for the Fastfetch title.";
+    assert lib.assertMsg (
+      (fetch.logo.padding.left or 0) > 0
+      && fetch.logo.padding.left == fetch.logo.padding.right
+      && fetch.logo.height + 2 * (fetch.logo.padding.top or 0) == builtins.length fetch.modules
+    ) "Center the Fastfetch emblem beside the system information with equal side margins.";
     assert lib.assertMsg (
       lib.hasInfix "gtk-interface-color-scheme=dark" gtk4
       && !lib.hasInfix "gtk-application-prefer-dark-theme" gtk4
@@ -160,6 +166,7 @@ in {
         mkdir -p settings/bin
         ini=$(sed -n 's|^.*/bin/dconf load / < ||p' <<< "$dconfSettings")
         ln -s "$ini" settings/hm-dconf.ini
+        ln -s ${home.programs.fastfetch.package}/bin/fastfetch settings/bin/fastfetch
         ln -s ${network}/bin/workstation-network-status settings/bin/workstation-network-status
         ln -s ${stageAssets}/bin/kh-stage-assets settings/bin/kh-stage-assets
         ln -s ${home.programs.librewolf.finalPackage}/lib/librewolf/distribution/policies.json settings/policies.json
