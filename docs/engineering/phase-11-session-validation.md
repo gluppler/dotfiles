@@ -56,7 +56,8 @@ waits for compositor confirmation before daemonizing. For a forking service,
 runs the post-start command after the parent exits successfully. Only the
 desktop sampler uses the marker. It cannot establish that the screen is locked.
 
-The [installed lock screen](../images/lock-x86.png) at `5e8cacfbf` passed
+At `5e8cacfbf` and `a4dc5085a`, the
+[installed lock screen](../images/lock-x86.png) passed
 the same test without an override. The service remained active with
 `SubState=running` and the sampling marker present. After authentication,
 the desktop returned, the unit became inactive and the marker disappeared.

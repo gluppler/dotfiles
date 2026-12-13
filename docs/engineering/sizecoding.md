@@ -47,8 +47,9 @@ includes the final `workstation-network-status` executable, which also has its
 own build-time size check. The assets module measures the deployed
 `kh-stage-assets` helper. The shell total covers the
 deployed environment file, Zsh, SSH, btop, direnv, Fastfetch, Fontconfig, foot, Git, imv,
-Lazygit, mpv, Neovim, tmux, Yazi, and Zathura configuration. The theme
-total includes GTK settings, the dconf input used at activation, the Qt
+Lazygit, mpv, Neovim, tmux, Yazi, and Zathura configuration. It also counts
+the Fastfetch launcher. The generated SIXEL emblem has a separate 16 KiB
+asset limit. The theme total includes GTK settings, the dconf input used at activation, the Qt
 stylesheet, the cursor configuration and the LibreWolf stylesheets. Both
 cursor paths must resolve to the same file, which counts once. The LibreWolf
 total covers the remaining profile settings, the full generated browser
@@ -122,8 +123,8 @@ fits. Keep the accompanying OFL notice.
 
 The three original design studies in `docs/mockups/` share a 5 MiB budget.
 The separate [installed gallery](../images/captures.json) has a 25 MiB
-budget for lossless x86-64 screen captures. At `5e8cacfbf` the eleven
-2560 × 1440 PNGs total 25,585,451 bytes. These files document the desktop
+budget for lossless x86-64 screen captures. At `a4dc5085a` the eleven
+2560 × 1440 PNGs total 25,592,214 bytes. These files document the desktop
 and stay outside its runtime theme.
 
 The workspace uses a single tile of static grain and two Re:Collection

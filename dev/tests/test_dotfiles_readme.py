@@ -49,6 +49,10 @@ class DotfilesReadmeTests(unittest.TestCase):
         self.assertRegex(record["flake_lock_sha256"], r"^[0-9a-f]{64}$")
         paths = {path.name for path in directory.glob("*.png")}
         self.assertEqual(paths, set(record["sha256"]))
+        manifest = json.loads((ROOT / "docs/engineering/functional-modules.json").read_text())
+        gallery = next(budget for budget in manifest["asset_budgets"]
+                       if budget["category"] == "installed x86-64 desktop screenshots")
+        self.assertCountEqual(gallery["paths"], [f"docs/images/{name}" for name in paths])
         self.assertEqual(len(paths), len(set(record["sha256"].values())))
         for name, digest in record["sha256"].items():
             with self.subTest(name=name):

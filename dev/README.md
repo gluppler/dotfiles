@@ -123,7 +123,7 @@ power and input-latency measurements after owner authorization.
 ## Desktop captures
 
 The [README](../README.md) shows the installed x86-64 desktop at
-[`5e8cacfbf`](https://github.com/gluppler/dotfiles/commit/5e8cacfbf8fbb3a53c232c08fcc4cc613543e93e).
+[`a4dc5085a`](https://github.com/gluppler/dotfiles/commit/a4dc5085aaf90b17f58b62e935e5321f7ae6971b).
 The [capture record](../docs/images/captures.json) pins the source revision,
 the flake lock digest and the SHA-256 of each original PNG.
 
@@ -132,6 +132,10 @@ Two boots used the same NixOS generation. The guest ran Niri on a single
 output, including the curved edges and grain. Fastfetch reports the guest
 CPU and RAM. The guest had no network connection during capture.
 
+- **Fastfetch.** Run `fastfetch` in Foot and again inside an attached tmux
+  session. The command stays above the title. The emblem spans five rows,
+  with two rows above and below. Compare its midpoint with the center of the
+  nine text rows. Redirected output must contain no terminal escapes.
 - **Workspace.** Yazi previews `~/.config/quickshell/WorkspaceReadings.js`.
   Neovim opens `~/.config/nvim/init.lua` read-only inside tmux. The two Foot
   windows share a workspace. A single window fills the area beside the dashboard.
