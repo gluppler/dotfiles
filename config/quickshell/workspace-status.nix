@@ -13,4 +13,5 @@ in
   xdg.configFile."quickshell/WorkspaceMetrics.qml".source = ./WorkspaceMetrics.qml;
   xdg.configFile."quickshell/WorkspaceReadings.js".source = ./WorkspaceReadings.js;
   xdg.configFile."quickshell/WorkspaceStatus.qml".source = ./WorkspaceStatus.qml;
+  xdg.configFile."quickshell/WorldTravel.qml".source = ./WorldTravel.qml;
 }

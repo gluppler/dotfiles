@@ -24,6 +24,7 @@ ShellRoot {
     property bool pauseShowing: false
     property bool cmdShowing: false
     property bool shortcutMenuOpen: false
+    readonly property bool activeMenu: pauseMenuOpen || shortcutMenuOpen || compositorAdapter.commandMenuOpen || compositorAdapter.targetModel?.open === true
     readonly property bool shortcutMenuBlocked: !paletteReady || !compositorAdapter.workspaceSnapshotReady
         || focusedScreen === null || pauseShowing || cmdShowing || notifications.open || compositorAdapter.targetModel?.open === true
     property bool preferredReducedMotion: false
@@ -343,10 +344,17 @@ ShellRoot {
         viewportScale: root.interactionScale
         palette: root.palette
         ready: workspaceMetrics.unlocked
-        menuOpen: root.pauseMenuOpen || root.shortcutMenuOpen || compositorAdapter.commandMenuOpen || compositorAdapter.targetModel?.open === true
+        menuOpen: root.activeMenu || worldTravel.open
         dnd: root.dnd
         reducedMotion: root.reducedMotion
         soundCue: soundCue
+    }
+
+    WorldTravel {
+        id: worldTravel; theme: root.palette; adapter: compositorAdapter; screen: root.interactionScreen
+        unit: root.interactionScale; ready: root.paletteReady && workspaceMetrics.unlocked
+        menuOpen: root.activeMenu || notifications.open; reducedMotion: root.reducedMotion; soundCue: soundCue
+        onOverviewRequested: compositorAdapter.openOverview()
     }
 
     Variants {
@@ -382,6 +390,7 @@ ShellRoot {
                     onOverviewRequested: compositorAdapter.openOverview()
                     onCommandRequested: root.toggleCommandMenu(modelData)
                     onPauseRequested: root.togglePauseMenu(modelData)
+                    onWorldTravelRequested: worldTravel.toggle()
                 }
             }
 
@@ -563,12 +572,7 @@ ShellRoot {
     }
 
     PanelWindow {
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
+        anchors { top: true; bottom: true; left: true; right: true }
         screen: root.pauseScreen
         visible: root.pauseScreen !== null && root.paletteReady && root.pauseShowing
         WlrLayershell.keyboardFocus: root.pauseMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None

@@ -271,6 +271,7 @@ in
       Mod+bracketright repeat=false { spawn "quickshell" "ipc" "call" "lockOn" "cycle"; }
       Mod+bracketleft repeat=false { spawn "quickshell" "ipc" "call" "lockOn" "previous"; }
       Mod+W repeat=false { toggle-overview; }
+      Mod+Shift+W repeat=false { spawn "quickshell" "ipc" "call" "worldTravel" "toggle"; }
       Mod+Left { focus-column-left; }
       Mod+Right { focus-column-right; }
       Mod+Up { focus-window-or-workspace-up; }

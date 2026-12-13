@@ -19,6 +19,7 @@ for entry in \
   quickshell-shotlock:quickshell/Shotlock.qml \
   quickshell-pause:quickshell/PauseMenu.qml \
   quickshell-workspace-chrome:quickshell/Workspace{Bar,Metrics,Status}.qml \
+  quickshell-workspace-chrome:quickshell/WorldTravel.qml \
   quickshell-workspace-chrome:quickshell/WorkspaceReadings.js \
   quickshell-workspace-chrome:"$settings/bin/workstation-network-status" \
   home-kh-assets:"$settings/bin/kh-stage-assets" \

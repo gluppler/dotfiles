@@ -261,3 +261,56 @@ assert.deepEqual(calls,[-1,0,1])
         self.assertEqual(footer.count("FooterLabel {"), 3)
         self.assertRegex(pause, r"component FooterLabel: MenuLabel \{\s*Layout.fillWidth: true")
         self.assertIn("horizontalAlignment: Text.AlignHCenter", footer)
+
+    def test_world_travel_arrival_banner_and_switcher_follow_design(self):
+        path = ROOT / "config/quickshell"
+        wt = (path / "WorldTravel.qml").read_text(encoding="utf-8")
+        shell = (path / "shell.qml").read_text(encoding="utf-8")
+        bar = (path / "WorkspaceBar.qml").read_text(encoding="utf-8")
+        nix = (path / "workspace-status.nix").read_text(encoding="utf-8")
+        niri = (ROOT / "config/niri/default.nix").read_text(encoding="utf-8")
+        self.assertIn('xdg.configFile."quickshell/WorldTravel.qml".source = ./WorldTravel.qml;', nix)
+        self.assertIn("WorldTravel {", shell)
+        self.assertIn("onWorldTravelRequested: worldTravel.toggle()", shell)
+        self.assertIn("signal worldTravelRequested()", bar)
+        self.assertIn('Mod+Shift+W repeat=false { spawn "quickshell" "ipc" "call" "worldTravel" "toggle"; }', niri)
+        pause = (path / "PauseMenu.qml").read_text(encoding="utf-8")
+        self.assertIn('["Mod+Shift+W", "世界選択"]', pause)
+        self.assertIn("required property var theme", wt)
+        self.assertNotIn("property var palette", wt)
+        self.assertNotIn("Animation.Infinite", wt)
+        self.assertIn("Loader {", wt)
+        self.assertIn('target: "worldTravel"', wt)
+        meta_fn = re.search(r"    function worldMeta\(ws\) \{.*?\n    \}", wt, re.S)[0]
+        worlds_fn = re.search(r"    function outputWorlds\(\) \{.*?\n    \}", wt, re.S)[0]
+        script = f"""
+const assert = require("node:assert/strict");
+const screen = {{ name: "eDP-1" }};
+const adapter = {{
+    workspaces: [
+        {{ id: "3", idx: 3, name: "focus", output: "eDP-1", is_active: false }},
+        {{ id: "1", idx: 1, name: "engineering", output: "eDP-1", is_active: true }},
+        {{ id: "2", idx: 2, name: "research", output: "eDP-1", is_active: false }},
+        {{ id: "5", idx: 5, name: "", output: "eDP-1", is_active: false }},
+        {{ id: "9", idx: 1, name: "presentation", output: "DP-1", is_active: true }},
+    ],
+    windows: [
+        {{ id: "w1", workspace_id: "1", app_id: "foot", title: "terminal" }},
+        {{ id: "w2", workspace_id: "1", app_id: "very-long-application-identifier", title: "x" }},
+        {{ id: "w3", workspace_id: "1", app_id: "librewolf", title: "browser" }},
+    ],
+}};
+{meta_fn}
+{worlds_fn}
+const out = outputWorlds();
+assert.deepEqual(out.map(w => [w.number, w.jp, w.en, w.windowCount]), [
+    ["01", "開発", "ENGINEERING", 3],
+    ["02", "調査", "RESEARCH", 0],
+    ["03", "集中", "FOCUS", 0],
+    ["05", "世界 05", "WORLD 05", 0],
+]);
+assert.equal(out[0].preview.length, 2);
+assert.equal(out[0].preview[0], "foot");
+assert.ok(out[0].preview[1].endsWith("…"));
+"""
+        subprocess.run(["node", "-e", script], check=True)

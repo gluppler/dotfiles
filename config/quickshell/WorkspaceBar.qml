@@ -14,6 +14,7 @@ Item {
     signal overviewRequested()
     signal commandRequested()
     signal pauseRequested()
+    signal worldTravelRequested()
     readonly property real unit: height
     readonly property int activeIndex: adapter.activeWorkspaceOn(outputName)
     readonly property int firstIndex: activeIndex > 5 ? activeIndex - 2 : 1
@@ -69,6 +70,14 @@ Item {
             x: parent.width * 0.23
             height: parent.height
             text: "世界"
+            color: worldTriggerHover.hovered ? root.theme.accentGold : root.theme.textPrimary
+        }
+
+        Item {
+            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+            width: parent.width * 0.43
+            HoverHandler { id: worldTriggerHover }
+            TapHandler { onTapped: root.worldTravelRequested() }
         }
 
         Item {

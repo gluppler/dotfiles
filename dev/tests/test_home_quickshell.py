@@ -883,11 +883,11 @@ assert.equal(metrics.memoryRatio, 0.25);
     def test_every_surface_moves_and_honours_reduced_motion(self) -> None:
         sys.path.insert(0, str(ROOT / "tools"))
         import check_design
-        for name in ("shell", "CommandMenu", "HudGauges", "Notifications", "PauseMenu", "SituationCommand"):
+        for name in ("shell", "CommandMenu", "HudGauges", "Notifications", "PauseMenu", "SituationCommand", "WorldTravel"):
             qml = (ROOT / f"config/quickshell/{name}.qml").read_text("utf-8")
             self.assertEqual(check_design.qml_violations(name, qml), [], name)
         shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
-        self.assertEqual(shell.count("reducedMotion: root.reducedMotion"), 8)
+        self.assertEqual(shell.count("reducedMotion: root.reducedMotion"), 9)
         self.assertIn("root.preferredReducedMotion = root.palette.reducedMotion === true", shell)
         self.assertIn('target: "motion"', shell)
         nix = (ROOT / "config/quickshell/default.nix").read_text("utf-8")
@@ -898,7 +898,7 @@ assert.equal(metrics.memoryRatio, 0.25);
         shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
         self.assertRegex(shell, r"onHidden: \{\s*root\.cmdShowing = false\s*root\.requestedCommandScreen = null")
         self.assertRegex(shell, r"onHidden: \{\s*root\.pauseShowing = false")
-        for name in ("CommandMenu", "PauseMenu", "Notifications", "SituationCommand"):
+        for name in ("CommandMenu", "PauseMenu", "Notifications", "SituationCommand", "WorldTravel"):
             qml = (ROOT / f"config/quickshell/{name}.qml").read_text("utf-8")
             entry, exit_ = re.search(r"\? \(root\.reducedMotion \? 120 : (\d+)\) : \(root\.reducedMotion \? 90 : (\d+)\)", qml).groups()
             self.assertLess(int(exit_), int(entry), name)
