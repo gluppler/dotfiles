@@ -82,6 +82,16 @@ The source artwork files are not in this repository; see [Stage local theme asse
 
 </details>
 
+<details>
+<summary>World switcher and arrival banner</summary>
+
+Press `Super+Shift+W` or click `世界` on the top-left island to open the interactive world switcher (`世界選択`), showing each active workspace, its world label and open windows.
+Switching workspaces also displays a brief non-blocking arrival banner below the floating islands.
+
+[![Interactive world switcher popup below the floating islands showing active worlds and open windows](docs/images/world-travel-x86.png)](docs/images/world-travel-x86.png)
+
+</details>
+
 ## Install
 
 Start with an installed x86-64 UEFI NixOS system. The
