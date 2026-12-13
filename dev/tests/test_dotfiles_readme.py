@@ -30,7 +30,7 @@ class DotfilesReadmeTests(unittest.TestCase):
         images = re.findall(r"!\[[^\]]+\]\(([^)]+)\)", README)
         views = (
             "workspace", "fastfetch", "sign-in", "splash", "idle", "lock",
-            "yazi", "command-menu", "pause", "librewolf", "web-search",
+            "yazi", "command-menu", "pause", "librewolf", "web-search", "islands",
         )
         self.assertEqual(images, [f"docs/images/{view}-x86.png" for view in views])
         for image in images:
@@ -54,6 +54,21 @@ class DotfilesReadmeTests(unittest.TestCase):
                        if budget["category"] == "installed x86-64 desktop screenshots")
         self.assertCountEqual(gallery["paths"], [f"docs/images/{name}" for name in paths])
         self.assertEqual(len(paths), len(set(record["sha256"].values())))
+        total_bytes = sum((directory / name).stat().st_size for name in paths)
+        self.assertLessEqual(total_bytes, gallery["maximum_bytes"])
+        supplemental = record.get("supplemental_captures", {})
+        self.assertIn("islands-x86.png", supplemental)
+        dev_readme = (ROOT / "dev/README.md").read_text()
+        for name, meta in supplemental.items():
+            with self.subTest(supplemental=name):
+                self.assertIn(name, record["sha256"])
+                self.assertRegex(meta["revision"], r"^[0-9a-f]{40}$")
+                self.assertIn(meta["revision"], dev_readme)
+                self.assertRegex(meta["flake_lock_sha256"], r"^[0-9a-f]{64}$")
+                self.assertRegex(meta["generation"], r"^/nix/store/[0-9a-z]{32}-nixos-system-[^/\s]+$")
+                self.assertIn(meta["generation"], dev_readme)
+        islands_prose = README.split("docs/images/islands-x86.png")[0].rsplit("</summary>", 1)[-1].split("![")[0]
+        self.assertIn("optional", islands_prose.casefold())
         for name, digest in record["sha256"].items():
             with self.subTest(name=name):
                 self.assertIn(f"](docs/images/{name})", README)

@@ -154,16 +154,23 @@ Measure the installed session separately.
 
 ## Desktop captures
 
-The [README](../README.md) shows the installed x86-64 desktop at
-[`a4dc5085a`](https://github.com/gluppler/dotfiles/commit/a4dc5085aaf90b17f58b62e935e5321f7ae6971b).
-The [capture record](../docs/images/captures.json) pins the source revision,
-the flake lock digest and the SHA-256 of each original PNG.
+The [README](../README.md) shows 11 base x86-64 desktop captures from
+[`a4dc5085a`](https://github.com/gluppler/dotfiles/commit/a4dc5085aaf90b17f58b62e935e5321f7ae6971b)
+and a supplemental `islands-x86.png` capture from
+[`b99aa012a`](https://github.com/gluppler/dotfiles/commit/b99aa012a8d43a3244fd6655ff174300b4b9ab13).
+All 12 gallery PNGs were losslessly re-encoded with ZopfliPNG at
+verified identical 2560 × 1440 RGB pixels. The
+[capture record](../docs/images/captures.json) pins each source revision,
+the flake lock digest and the SHA-256 of each PNG.
 
-Two boots used the same NixOS generation. The guest ran Niri on a single
-2560 × 1440 VirGL display at 100% scale. The pictures show the display
-output, including the curved edges and grain. Fastfetch shows the virtual
-machine model and memory use. The dashboard shows CPU load. Both boots
-ran offline.
+For the 11 base captures from `a4dc5085a`, two boots used the same NixOS
+generation and both ran offline. A third offline boot at `b99aa012a`
+captured `islands-x86.png` from
+`/nix/store/2hbrmg02pwrlivdrkxpzny0qlqgjv90w-nixos-system-nixos-27.05.20261201.c555305`.
+Each guest ran Niri on a single 2560 × 1440 VirGL display at 100% scale.
+The pictures show the display output, including the curved edges and grain.
+Fastfetch shows the virtual machine model and memory use. The dashboard
+shows CPU load.
 
 - **Fastfetch.** Run `fastfetch` in Foot and again inside an attached tmux
   session. The command stays above the title. The emblem spans five rows,
@@ -180,6 +187,11 @@ ran offline.
   present. After authentication, the service stopped and the marker disappeared.
 - **Browser.** `Super+J` opens the local Journal. The search capture shows
   the address bar before submission. The query never left the guest.
+- **Floating islands and optional artwork.** `islands-x86.png` captures the
+  live floating workspace, clock and status islands at `b99aa012a`.
+  Below them, two 1033 × 1350 `imv` windows show Detailed Destiny Islands
+  artwork and Minimal Paopu Fruit. That optional Re:Collection source
+  artwork is credited to Televo and is not stored in this repository.
 
 In a checkout with the capture commit, verify the lock file from that
 revision. A later dependency update can change the working copy.
@@ -189,8 +201,15 @@ record=docs/images/captures.json
 revision=$(jq -r .revision "$record")
 git show "${revision}:flake.lock" | sha256sum | cut -d ' ' -f 1 |
   grep -Fx "$(jq -r .flake_lock_sha256 "$record")"
+(
+  jq -r '(.supplemental_captures // {}) | to_entries[] | "\(.value.revision) \(.value.flake_lock_sha256)"' "$record" |
+    while read -r rev digest; do
+      git show "${rev}:flake.lock" | sha256sum | cut -d ' ' -f 1 | grep -Fx "$digest" || exit 1
+    done
+)
 ```
 
 When refreshing the gallery, capture the installed release at native
-resolution. Keep the PNGs unchanged, update the record and run
+resolution. Keep the captured pixels unchanged (lossless re-encoding is
+allowed only with verified identical RGB pixels), update the record and run
 `python3 -B -m unittest dev.tests.test_dotfiles_readme`.

@@ -33,7 +33,7 @@ Run `fastfetch` in Foot. The hardware and memory readings describe the capture s
 
 **Idle desktop**
 
-[![Desktop with the workspace bar and system dashboard](docs/images/idle-x86.png)](docs/images/idle-x86.png)
+[![Desktop with floating workspace, clock and status islands beside the system dashboard](docs/images/idle-x86.png)](docs/images/idle-x86.png)
 
 **Lock screen**
 
@@ -68,6 +68,17 @@ Run `fastfetch` in Foot. The hardware and memory readings describe the capture s
 **Web search · `Ctrl+L` in LibreWolf**
 
 [![LibreWolf offering a DuckDuckGo No-AI search from the address bar](docs/images/web-search-x86.png)](docs/images/web-search-x86.png)
+
+</details>
+
+<details>
+<summary>Floating islands and optional Destiny Islands artwork</summary>
+
+The top bar renders floating workspace, clock and status islands above tiled windows.
+The two `imv` windows show optional [Re:Collection](https://github.com/Televo/kingdom-hearts-recollection) artwork by Televo (Detailed Destiny Islands emblem and Minimal Paopu Fruit) staged locally.
+The source artwork files are not in this repository; see [Stage local theme assets](docs/guides/installation-and-provisioning.md#stage-local-theme-assets).
+
+[![Live floating workspace, clock and status islands above optional Detailed Destiny Islands and Minimal Paopu Fruit artwork in imv](docs/images/islands-x86.png)](docs/images/islands-x86.png)
 
 </details>
 
