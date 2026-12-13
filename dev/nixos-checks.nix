@@ -156,6 +156,8 @@ in {
         yaziPreset = "${profile.pkgs.yazi-unwrapped.srcs.code_src}/yazi-config/preset/theme-dark.toml";
         journalUrl = home.programs.librewolf.profiles.default.settings."browser.startup.homepage";
         journal = lib.removePrefix "file://" (lib.removeSuffix "/index.html" journalUrl);
+        archive = packageNamed profile.pkgs.file-roller.name home.home.packages;
+        archiveClosure = profile.pkgs.closureInfo { rootPaths = [ archive ]; };
         network = packageNamed "workstation-network-status" home.home.packages;
         stageAssets = packageNamed "kh-stage-assets" home.home.packages;
       in profile.pkgs.runCommand "desktop-config-size" {
@@ -171,13 +173,16 @@ in {
         ln -s ${stageAssets}/bin/kh-stage-assets settings/bin/kh-stage-assets
         ln -s ${home.programs.librewolf.finalPackage}/lib/librewolf/distribution/policies.json settings/policies.json
         ${profile.pkgs.python3}/bin/python3 -IB - ${yaziPreset} ${configFiles}/yazi/theme.toml <<'PYTHON'
-        import json, sys, tomllib
+        import ctypes, json, sys, tomllib
         from pathlib import Path
 
         stock, configured = (tomllib.loads(Path(p).read_text())["filetype"]["rules"] for p in sys.argv[1:])
         assert stock[-1] == {"url": "*/", "fg": "blue"}, "Pinned Yazi folder fallback changed"
         stock[-1]["bold"] = True
         assert configured == stock, "Yazi styles must preserve rule order and add bold only to ordinary folders"
+        archive_paths = Path("${archiveClosure}/store-paths").read_text().splitlines()
+        assert "${profile.pkgs.nautilus}" not in archive_paths, "File Roller must not install Nautilus"
+        ctypes.CDLL("${archive}/lib/nautilus/extensions-4/libnautilus-fileroller.so")
         policies = json.loads(Path("settings/policies.json").read_text())["policies"]
         assert policies["SearchEngines"]["Default"] == "DuckDuckGo", "Unexpected LibreWolf search engine"
         PYTHON

@@ -22,7 +22,7 @@
     libcanberra-gtk3
     keepassxc
     restic
-    file-roller
+    (callPackage ../pkgs/file-roller.nix { })
     ripgrep
     fd
     jq
