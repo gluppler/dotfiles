@@ -36,6 +36,32 @@ clears the parent display when it starts as a session. [Niri 26.04 session entry
 | Suspend | logind listed swayidle's sleep-delay inhibitor. The guest RTC rejected a wake alarm, so the suspend and resume test remains open. |
 | Audio | The configured `wpctl` executable connected to PipeWire. The guest had no audio devices, sinks, or sources. |
 
+### Direct x86-64 lock readiness
+
+At `56d3397ce`, the stock lock service returned success twice on the direct
+VirGL display. Both immediate checks found the unit inactive. A third start
+went straight from `start` to `stop-post` without reaching `running`.
+No locker process remained 400 ms later. Checking the start job alone missed
+the failure.
+
+A temporary unit override moved the Quickshell sampling marker from
+`ExecStartPre` to `ExecStartPost`. With that change alone, the unit stayed
+active, the wallpaper and ring appeared at 2560 × 1440 and PAM returned the
+user to the same desktop after authentication. The exact cause of the early
+service exit remains unconfirmed.
+
+The stock unit now follows that order. [swaylock 1.8.6](https://github.com/swaywm/swaylock/blob/v1.8.6/main.c#L1228-L1245)
+waits for compositor confirmation before daemonizing. For a forking service,
+[systemd](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html#ExecStartPost=)
+runs the post-start command after the parent exits successfully. Only the
+desktop sampler uses the marker. It cannot establish that the screen is locked.
+
+On an installed build, start the unit in the graphical session, check that
+it stays active and inspect the lock screen. Authenticate and verify both
+that the desktop returns and that the unit stops and removes the marker.
+Keep the four-second start timeout. A nested software-rendered run timed out
+on an earlier build. The direct guest result does not cover the ThinkPad.
+
 ### Volume and mute on an emulated x86-64 output
 
 The later installed replay at `894dfe4c0d03` added an emulated HDA device.

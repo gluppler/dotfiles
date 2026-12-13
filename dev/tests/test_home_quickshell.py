@@ -821,8 +821,12 @@ assert.deepEqual(inbox, ["second"], "Delete must leave a passive banner alone");
         self.assertIn("watchChanges: true", metrics)
         self.assertIn("root.locked = error !== FileViewError.FileNotFound", metrics)
         niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
-        self.assertRegex(niri, r'ExecStartPre = "-[^\n]*install[^\n]*/dev/null %t/workstation-screen-locked"')
-        self.assertRegex(niri, r'ExecStopPost = "-[^\n]*rm[^\n]*workstation-screen-locked"')
+        service = niri.split("systemd.user.services.swaylock = ", 1)[1].split("\n  };", 1)[0]
+        self.assertNotIn("ExecStartPre", service)
+        self.assertIn('Type = "forking";', service)
+        self.assertIn('ExecStart = "${lib.getExe pkgs.swaylock} --daemonize";', service)
+        self.assertRegex(service, r'ExecStartPost = "-[^\n]*install[^\n]*/dev/null %t/workstation-screen-locked"')
+        self.assertRegex(service, r'ExecStopPost = "-[^\n]*rm[^\n]*workstation-screen-locked"')
 
     @unittest.skipUnless(sys.platform == "linux", "requires GNU coreutils")
     def test_lock_unit_creates_and_removes_its_marker(self) -> None:
@@ -836,7 +840,7 @@ assert.deepEqual(inbox, ["second"], "Delete must leave a passive banner alone");
                 subprocess.run([command[1], *arguments], check=True)
 
             self.assertFalse(marker.exists())
-            run("ExecStartPre")
+            run("ExecStartPost")
             self.assertEqual(marker.read_bytes(), b"")
             self.assertEqual(marker.stat().st_mode & 0o777, 0o600)
             run("ExecStopPost")
@@ -845,7 +849,7 @@ assert.deepEqual(inbox, ["second"], "Delete must leave a passive banner alone");
             target = Path(runtime) / "other-file"
             target.write_bytes(b"keep")
             marker.symlink_to(target)
-            run("ExecStartPre")
+            run("ExecStartPost")
             self.assertFalse(marker.is_symlink())
             self.assertEqual(marker.read_bytes(), b"")
             self.assertEqual(target.read_bytes(), b"keep")

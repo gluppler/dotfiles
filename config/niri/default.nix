@@ -110,8 +110,8 @@ in
       Type = "forking";
       ExitType = "cgroup";
       GuessMainPID = false;
-      ExecStartPre = "-${lib.getExe' pkgs.coreutils "install"} -m 0600 -T -- /dev/null %t/workstation-screen-locked";
       ExecStart = "${lib.getExe pkgs.swaylock} --daemonize";
+      ExecStartPost = "-${lib.getExe' pkgs.coreutils "install"} -m 0600 -T -- /dev/null %t/workstation-screen-locked";
       ExecStopPost = "-${lib.getExe' pkgs.coreutils "rm"} -f -- %t/workstation-screen-locked";
       TimeoutStartSec = 4;
     };

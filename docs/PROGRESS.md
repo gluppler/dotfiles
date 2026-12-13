@@ -2,6 +2,8 @@
 
 ## Active work handoff
 
+[Direct x86-64 lock testing](engineering/phase-11-session-validation.md#direct-x86-64-lock-readiness) exposed a successful start job with no locker running at `56d3397ce`. Moving the desktop sampling marker to `ExecStartPost` kept the locker active through authentication in a guest trial. Repeat the test on every release image before accepting it.
+
 The x86-64 workstation now groups each Home Manager program under [config](../config/). The public flake keeps the workstation aliases and machine template. The guest configurations have retired. Development checkouts can [link their own harness instructions](../dev/README.md#local-agent-instructions).
 
 Updated by Codex on 2026-12-13.
