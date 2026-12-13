@@ -1,0 +1,572 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -148,7 +148,11 @@
+     // Load the config.
+     let config_path = config_path(cli.config);
+     env::remove_var("NIRI_CONFIG");
+-    let (config_created_at, config_load_result) = config_path.load_or_create();
++    let mut config_watches = watcher::WatchSet::new(&config_path, []);
++    let (config_created_at, mut config_load_result) = config_path.load_or_create_with(|| {
++        config_watches = watcher::WatchSet::new(&config_path, []);
++    });
++    config_watches.cover(&config_path, &mut config_load_result, |path| path.load());
+     let config_errored = config_load_result.config.is_err();
+     let mut config = config_load_result.config.unwrap_or_else(|err| {
+         warn!("{err:?}");
+@@ -245,7 +249,7 @@
+         }
+     }
+
+-    watcher::setup(&mut state, &config_path, config_includes);
++    watcher::setup(&mut state, &config_path, config_includes, config_watches);
+
+     // Spawn commands from cli and auto-start.
+     spawn(cli.command, None);
+--- a/src/utils/watcher.rs
++++ b/src/utils/watcher.rs
+@@ -1,8 +1,9 @@
+ //! File modification watcher.
+
+ use std::collections::HashMap;
++use std::os::fd::OwnedFd;
+ use std::path::{Path, PathBuf};
+-use std::sync::mpsc;
++use std::sync::{mpsc, Arc};
+ use std::time::{Duration, SystemTime};
+ use std::{io, thread};
+
+@@ -11,10 +12,14 @@
+
+ use crate::niri::State;
+
++#[cfg(target_os = "linux")]
++mod local;
++
+ const POLLING_INTERVAL: Duration = Duration::from_millis(500);
+
+ pub struct Watcher {
+-    load_config: mpsc::Sender<Option<String>>,
++    load_config: mpsc::Sender<Wake>,
++    notify: Option<Arc<OwnedFd>>,
+ }
+
+ struct WatcherInner {
+@@ -51,14 +56,124 @@
+     Changed,
+ }
+
++pub struct WatchSet {
++    #[cfg(target_os = "linux")]
++    includes: std::collections::HashSet<PathBuf>,
++    #[cfg(target_os = "linux")]
++    native: Option<local::Local>,
++}
++
++enum Wake {
++    Command(Option<String>),
++    Changed,
++    TimedOut,
++    Failed,
++    Closed,
++}
++
++impl WatchSet {
++    #[allow(unused_variables)]
++    pub fn new<'a>(path: &ConfigPath, includes: impl IntoIterator<Item = &'a PathBuf>) -> Self {
++        #[cfg(target_os = "linux")]
++        let includes = includes
++            .into_iter()
++            .cloned()
++            .collect::<std::collections::HashSet<_>>();
++        Self {
++            #[cfg(target_os = "linux")]
++            native: local::Local::new(path, &includes)
++                .map_err(|err| {
++                    if err.kind() == io::ErrorKind::Unsupported {
++                        debug!("using polling config watcher: {err}");
++                    } else {
++                        warn!("could not arm config watch, using polling: {err}");
++                    }
++                })
++                .ok(),
++            #[cfg(target_os = "linux")]
++            includes,
++        }
++    }
++
++    #[allow(unused_variables, unused_mut)]
++    pub fn cover<T, E>(
++        &mut self,
++        path: &ConfigPath,
++        result: &mut ConfigParseResult<T, E>,
++        mut read: impl FnMut(&ConfigPath) -> ConfigParseResult<T, E>,
++    ) {
++        #[cfg(target_os = "linux")]
++        for attempt in 0..=4 {
++            if result.includes.iter().all(|p| self.includes.contains(p))
++                && self.includes.iter().all(|p| result.includes.contains(p))
++            {
++                return;
++            }
++            if attempt == 4 {
++                warn!("config includes kept changing during enrollment, using polling");
++                self.native = None;
++                return;
++            }
++            *self = Self::new(path, &result.includes);
++            if self.native.is_none() {
++                return;
++            }
++            *result = read(path);
++        }
++    }
++
++    fn wait(&mut self, rx: &mpsc::Receiver<Wake>, control: Option<&OwnedFd>) -> Wake {
++        #[cfg(target_os = "linux")]
++        if let (Some(native), Some(control)) = (&self.native, control) {
++            loop {
++                match rx.try_recv() {
++                    Ok(command) => return command,
++                    Err(mpsc::TryRecvError::Disconnected) => return Wake::Closed,
++                    Err(mpsc::TryRecvError::Empty) => (),
++                }
++                match native.wait(control) {
++                    Ok(false) => continue,
++                    Ok(true) => return Wake::Changed,
++                    Err(err) => {
++                        warn!("config watch failed, using polling: {err}");
++                        self.native = None;
++                        return Wake::Failed;
++                    }
++                }
++            }
++        }
++        let _ = control;
++        match rx.recv_timeout(POLLING_INTERVAL) {
++            Ok(command) => command,
++            Err(mpsc::RecvTimeoutError::Disconnected) => Wake::Closed,
++            Err(mpsc::RecvTimeoutError::Timeout) => Wake::TimedOut,
++        }
++    }
++}
++
+ impl Watcher {
+     pub fn new(
+         path: ConfigPath,
+         includes: Vec<PathBuf>,
++        mut watches: WatchSet,
+         mut process: impl FnMut(&ConfigPath) -> ConfigParseResult<Config, ()> + Send + 'static,
+         changed: SyncSender<Result<Config, ()>>,
+     ) -> Self {
+         let (load_config, load_config_rx) = mpsc::channel();
++        #[cfg(target_os = "linux")]
++        let notify = {
++            use smithay::reexports::rustix::event::{eventfd, EventfdFlags};
++            eventfd(0, EventfdFlags::CLOEXEC | EventfdFlags::NONBLOCK)
++                .map(Arc::new)
++                .map_err(|err| {
++                    watches.native = None;
++                    warn!("config watcher eventfd unavailable, using polling: {err}");
++                })
++                .ok()
++        };
++        #[cfg(not(target_os = "linux"))]
++        let notify = None;
++        let control = notify.clone();
+
+         thread::Builder::new()
+             .name(format!("Filesystem Watcher for {path:?}"))
+@@ -66,55 +181,68 @@
+                 let mut inner = WatcherInner::new(path, includes);
+
+                 loop {
+-                    let mut should_load = match load_config_rx.recv_timeout(POLLING_INTERVAL) {
+-                        Ok(path) => {
+-                            if let Some(path) = path {
+-                                inner = WatcherInner::new(
+-                                    ConfigPath::Explicit(PathBuf::from(path)),
+-                                    Vec::new(),
+-                                );
+-                            }
++                    let wake = watches.wait(&load_config_rx, control.as_deref());
++                    let failed = matches!(wake, Wake::Failed);
++                    let forced = match wake {
++                        Wake::Command(Some(path)) => {
++                            inner =
++                                WatcherInner::new(ConfigPath::Explicit(path.into()), Vec::new());
+                             true
+                         }
+-                        Err(mpsc::RecvTimeoutError::Disconnected) => break,
+-                        Err(mpsc::RecvTimeoutError::Timeout) => false,
++                        Wake::Command(None) | Wake::Changed | Wake::Failed => true,
++                        Wake::TimedOut => false,
++                        Wake::Closed => break,
+                     };
+-
+-                    match inner.check() {
+-                        CheckResult::Missing => continue,
+-                        CheckResult::Unchanged => (),
+-                        CheckResult::Changed => {
+-                            trace!("config file changed");
+-                            should_load = true;
+-                        }
++                    if !forced && inner.check() != CheckResult::Changed {
++                        continue;
+                     }
+-
+-                    if should_load {
+-                        let res = process(&inner.path);
+-
+-                        if let Err(err) = changed.send(res.config) {
+-                            warn!("error sending change notification: {err:?}");
+-                            break;
+-                        }
+-
+-                        // There's a bit of time here between reading the config and reading
+-                        // properties of included files where an included file could change and
+-                        // remain unnoticed by the watcher. Not sure there's any good way around it
+-                        // though since we don't know the final set of includes until the config is
+-                        // parsed.
+-                        inner.set_includes(res.includes);
++                    if !failed && control.is_some() {
++                        watches = WatchSet::new(&inner.path, inner.includes.keys());
+                     }
++                    if inner.check() == CheckResult::Missing {
++                        continue;
++                    }
++                    let mut res = process(&inner.path);
++                    if !failed && control.is_some() {
++                        watches.cover(&inner.path, &mut res, &mut process);
++                    }
++
++                    if let Err(err) = changed.send(res.config) {
++                        warn!("error sending change notification: {err:?}");
++                        break;
++                    }
++
++                    inner.set_includes(res.includes);
+                 }
+
+                 debug!("exiting watcher thread for {:?}", inner.path);
+             })
+             .unwrap();
+
+-        Self { load_config }
++        Self {
++            load_config,
++            notify,
++        }
+     }
+
+     pub fn load_config(&self, path: Option<String>) {
+-        let _ = self.load_config.send(path);
++        self.send(Wake::Command(path));
++    }
++
++    fn send(&self, wake: Wake) {
++        if self.load_config.send(wake).is_ok() {
++            #[cfg(target_os = "linux")]
++            if let Some(fd) = self.notify.as_deref() {
++                use smithay::reexports::rustix::io::{write, Errno};
++                while write(fd, &1u64.to_ne_bytes()) == Err(Errno::INTR) {}
++            }
++        }
++    }
++}
++
++impl Drop for Watcher {
++    fn drop(&mut self) {
++        self.send(Wake::Closed);
+     }
+ }
+
+@@ -183,7 +311,12 @@
+     }
+ }
+
+-pub fn setup(state: &mut State, config_path: &ConfigPath, includes: Vec<PathBuf>) {
++pub fn setup(
++    state: &mut State,
++    config_path: &ConfigPath,
++    includes: Vec<PathBuf>,
++    watches: WatchSet,
++) {
+     // Parsing the config actually takes > 20 ms on my beefy machine, so let's do it on the
+     // watcher thread.
+     let process = |path: &ConfigPath| {
+@@ -211,7 +344,7 @@
+         )
+         .unwrap();
+
+-    let watcher = Watcher::new(config_path.clone(), includes, process, tx);
++    let watcher = Watcher::new(config_path.clone(), includes, watches, process, tx);
+     state.niri.config_file_watcher = Some(watcher);
+ }
+
+--- a/niri-config/src/lib.rs
++++ b/niri-config/src/lib.rs
+@@ -556,6 +556,13 @@
+     /// If the config was created, but for some reason could not be read afterwards,
+     /// this may return `(Some(_), Err(_))`.
+     pub fn load_or_create(&self) -> (Option<&Path>, ConfigParseResult<Config, miette::Report>) {
++        self.load_or_create_with(|| {})
++    }
++
++    pub fn load_or_create_with(
++        &self,
++        on_create: impl FnOnce(),
++    ) -> (Option<&Path>, ConfigParseResult<Config, miette::Report>) {
+         let _span = tracy_client::span!("ConfigPath::load_or_create");
+
+         let mut created_at = None;
+@@ -563,7 +570,10 @@
+         let result = self
+             .load_inner(|user_path, _| {
+                 Self::create(user_path, &mut created_at)
+-                    .map(|()| user_path)
++                    .map(|()| {
++                        on_create();
++                        user_path
++                    })
+                     .with_context(|| format!("error creating config at {user_path:?}"))
+             })
+             .map_config_res(|res| res.context("error loading config"));
+--- /dev/null
++++ b/src/utils/watcher/local.rs
+@@ -0,0 +1,236 @@
++use std::collections::{HashMap, HashSet};
++use std::ffi::{OsStr, OsString};
++use std::io;
++use std::mem::MaybeUninit;
++use std::os::fd::OwnedFd;
++use std::os::unix::ffi::OsStrExt;
++use std::path::{Component, Path, PathBuf};
++use std::time::{Duration, Instant};
++
++use niri_config::ConfigPath;
++use smithay::reexports::rustix::event::{poll, PollFd, PollFlags, Timespec};
++use smithay::reexports::rustix::fs::inotify::{CreateFlags, ReadFlags, WatchFlags};
++use smithay::reexports::rustix::fs::{inotify, statfs, FsWord};
++use smithay::reexports::rustix::io::Errno;
++
++pub(super) struct Local {
++    fd: OwnedFd,
++    entries: HashMap<i32, HashSet<OsString>>,
++}
++
++impl Local {
++    pub(super) fn new<'a>(
++        path: &ConfigPath,
++        includes: impl IntoIterator<Item = &'a PathBuf>,
++    ) -> io::Result<Self> {
++        let mut w = Self {
++            fd: inotify::init(CreateFlags::CLOEXEC | CreateFlags::NONBLOCK)?,
++            entries: HashMap::new(),
++        };
++        match path {
++            ConfigPath::Explicit(path) => {
++                w.watch_path(path)?;
++            }
++            ConfigPath::Regular {
++                user_path,
++                system_path,
++            } => {
++                w.watch_path(user_path)?;
++                if !user_path.exists() {
++                    w.watch_path(system_path)?;
++                }
++            }
++        }
++        for include in includes {
++            w.watch_path(include)?;
++        }
++        Ok(w)
++    }
++
++    fn register(&self, path: &Path, mask: WatchFlags) -> io::Result<i32> {
++        if statfs(path)?.f_type != libc::BTRFS_SUPER_MAGIC as FsWord {
++            return Err(io::Error::new(
++                io::ErrorKind::Unsupported,
++                "config path crosses a non-Btrfs filesystem",
++            ));
++        }
++        Ok(inotify::add_watch(&self.fd, path, mask)?)
++    }
++
++    fn watch_path(&mut self, path: &Path) -> io::Result<()> {
++        match self.follow(path) {
++            Err(err)
++                if matches!(
++                    err.kind(),
++                    io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
++                ) =>
++            {
++                Ok(())
++            }
++            result => result,
++        }
++    }
++
++    fn follow(&mut self, path: &Path) -> io::Result<()> {
++        let mut pending = std::path::absolute(path)?;
++        for _ in 0..=40 {
++            let mut parent = PathBuf::from("/");
++            let mut parts = pending.components();
++            let mut target = None;
++            while let Some(part) = parts.next() {
++                let name = match part {
++                    Component::ParentDir => {
++                        parent.pop();
++                        continue;
++                    }
++                    Component::Normal(name) => name,
++                    Component::RootDir | Component::CurDir => continue,
++                    Component::Prefix(_) => unreachable!(),
++                };
++                let entry = parent.join(name);
++                let new_file = if parts.as_path().as_os_str().is_empty()
++                    && !entry.is_symlink()
++                    && !entry.exists()
++                {
++                    WatchFlags::MODIFY | WatchFlags::CLOSE_WRITE
++                } else {
++                    WatchFlags::empty()
++                };
++                let wd = self.register(
++                    &parent,
++                    new_file
++                        | WatchFlags::MASK_ADD
++                        | WatchFlags::CREATE
++                        | WatchFlags::DELETE
++                        | WatchFlags::MOVED_FROM
++                        | WatchFlags::MOVED_TO
++                        | WatchFlags::ATTRIB
++                        | WatchFlags::MOVE_SELF
++                        | WatchFlags::DELETE_SELF
++                        | WatchFlags::ONLYDIR,
++                )?;
++                self.entries.entry(wd).or_default().insert(name.to_owned());
++                let meta = entry.symlink_metadata()?;
++                if meta.is_symlink() {
++                    let mut next = parent.join(std::fs::read_link(&entry)?);
++                    if !parts.as_path().as_os_str().is_empty() {
++                        next.push(parts.as_path());
++                    }
++                    target = Some(next);
++                    break;
++                }
++                if meta.is_dir() {
++                    parent = entry;
++                    continue;
++                }
++                if !parts.as_path().as_os_str().is_empty() {
++                    return Ok(());
++                }
++                if !meta.is_file() {
++                    return Err(io::Error::new(
++                        io::ErrorKind::Unsupported,
++                        "config is not a regular file",
++                    ));
++                }
++                return match self.register(
++                    &entry,
++                    WatchFlags::MODIFY
++                        | WatchFlags::CLOSE_WRITE
++                        | WatchFlags::ATTRIB
++                        | WatchFlags::MOVE_SELF
++                        | WatchFlags::DELETE_SELF,
++                ) {
++                    Ok(_) => Ok(()),
++                    Err(err) if err.kind() == io::ErrorKind::PermissionDenied => Ok(()),
++                    Err(err) => Err(err),
++                };
++            }
++            match target {
++                Some(next) => pending = next,
++                None => {
++                    return Err(io::Error::new(
++                        io::ErrorKind::Unsupported,
++                        "config path ends in a directory",
++                    ))
++                }
++            }
++        }
++        Ok(())
++    }
++
++    pub(super) fn wait(&self, control: &OwnedFd) -> io::Result<bool> {
++        let mut fds = [
++            PollFd::new(control, PollFlags::IN),
++            PollFd::new(&self.fd, PollFlags::IN),
++        ];
++        let mut created = None;
++        let mut deadline: Option<Instant> = None;
++        let mut modified: Option<Instant> = None;
++        loop {
++            let timeout = deadline.into_iter().chain(modified).min().map(|end| {
++                Timespec::try_from(end.saturating_duration_since(Instant::now())).unwrap()
++            });
++            match poll(&mut fds, timeout.as_ref()) {
++                Ok(0) => return Ok(true),
++                Ok(_) => (),
++                Err(Errno::INTR) => continue,
++                Err(err) => return Err(err.into()),
++            }
++            if !fds[0].revents().is_empty() {
++                let mut buf = [0u8; 8];
++                smithay::reexports::rustix::io::read(control, &mut buf[..])?;
++                return Ok(false);
++            }
++            let mut buf = [MaybeUninit::uninit(); 4096];
++            let mut reader = inotify::Reader::new(&self.fd, &mut buf);
++            loop {
++                let event = match reader.next() {
++                    Ok(event) => event,
++                    Err(Errno::AGAIN | Errno::INTR) => break,
++                    Err(err) => return Err(err.into()),
++                };
++                let Some(name) = event.file_name() else {
++                    match event.events() {
++                        ReadFlags::MODIFY => {
++                            modified = Some(Instant::now() + Duration::from_secs(1));
++                        }
++                        ReadFlags::CLOSE_WRITE if modified.is_none() => (),
++                        _ => return Ok(true),
++                    }
++                    if reader.is_buffer_empty() {
++                        break;
++                    }
++                    continue;
++                };
++                let name = OsStr::from_bytes(name.to_bytes());
++                if self
++                    .entries
++                    .get(&event.wd())
++                    .is_some_and(|names| names.contains(name))
++                {
++                    let pending = created
++                        .as_ref()
++                        .is_some_and(|(wd, file): &(i32, OsString)| {
++                            *wd == event.wd() && file == name
++                        });
++                    match event.events() {
++                        ReadFlags::CREATE => {
++                            created = Some((event.wd(), name.to_owned()));
++                            deadline = Some(Instant::now() + Duration::from_secs(2));
++                        }
++                        ReadFlags::MODIFY if pending => {
++                            deadline = Some(Instant::now() + Duration::from_secs(2));
++                        }
++                        ReadFlags::MODIFY => (),
++                        ReadFlags::CLOSE_WRITE if !pending => (),
++                        ReadFlags::ATTRIB if pending => (),
++                        _ => return Ok(true),
++                    }
++                }
++                if reader.is_buffer_empty() {
++                    break;
++                }
++            }
++        }
++    }
++}

@@ -120,6 +120,38 @@ and resource costs for both runs. Verify capture and input against the
 composited scene. Use the Intel ThinkPad for hardware DRM scanout, dock,
 power and input-latency measurements after owner authorization.
 
+## Niri configuration reload
+
+[Niri 26.04](https://github.com/niri-wm/niri/blob/v26.04/src/utils/watcher.rs)
+checks file properties every half second. The
+[local watcher](../pkgs/niri-v26.04-local-config-watch.patch) uses
+[inotify](https://man7.org/linux/man-pages/man7/inotify.7.html) for Btrfs
+files, parent directories and symlink targets. A rename can replace an
+inode without changing its timestamp. Closing a modified file triggers
+an immediate reload. When an editor keeps a file open, the watcher waits
+one second after the last write to an existing file or two seconds for
+a newly created file. This also catches truncation without a close event.
+An optional include can appear after login.
+The existing timed check stays available if a path crosses another
+filesystem or registration fails. IPC reload requests wake the same worker.
+
+Run this as an unprivileged user with Python 3.11 or newer and Weston
+on x86-64 Linux. The resolved home directory and every ancestor through
+`/` must be on Btrfs. The check opens a private headless Wayland display
+and removes the test configuration on exit.
+
+```sh
+package=$(nix build --no-link --print-out-paths .#niri-projection)
+python3 -IB dev/check-niri-config-watch.py "$package/bin/niri" "$(command -v weston)"
+```
+
+Check the running executable digest against the built package. Require
+zero voluntary context switches by the watcher in the quiet interval.
+The test verifies both the reload event and the resulting workspaces
+after a same-timestamp save, a slow first write, permission changes,
+truncation, a flushed update before close and a manual reload.
+Measure the installed session separately.
+
 ## Desktop captures
 
 The [README](../README.md) shows the installed x86-64 desktop at
@@ -129,8 +161,9 @@ the flake lock digest and the SHA-256 of each original PNG.
 
 Two boots used the same NixOS generation. The guest ran Niri on a single
 2560 × 1440 VirGL display at 100% scale. The pictures show the display
-output, including the curved edges and grain. Fastfetch reports the guest
-CPU and RAM. The guest had no network connection during capture.
+output, including the curved edges and grain. Fastfetch shows the virtual
+machine model and memory use. The dashboard shows CPU load. Both boots
+ran offline.
 
 - **Fastfetch.** Run `fastfetch` in Foot and again inside an attached tmux
   session. The command stays above the title. The emblem spans five rows,

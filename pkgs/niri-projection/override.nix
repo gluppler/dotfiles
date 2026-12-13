@@ -21,6 +21,7 @@ niri.overrideAttrs (old: {
     })
     ./niri-v26.04-image-copy.patch
     ./niri-v26.04-expand-single.patch
+    ../niri-v26.04-local-config-watch.patch
   ];
 
   postPatch = (old.postPatch or "") + ''

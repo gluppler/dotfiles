@@ -13,3 +13,14 @@ class NiriProjectionPackageTest(unittest.TestCase):
         hashes = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in files}
         self.assertEqual(hashes, inputs["sha256"])
         self.assertEqual(sum(path.stat().st_size for path in files), inputs["source_bytes"])
+
+    def test_local_config_watcher_is_in_the_installed_patch_list(self) -> None:
+        source = PACKAGE.parent / "niri-v26.04-local-config-watch.patch"
+        override = (PACKAGE / "override.nix").read_text()
+        self.assertEqual(override.split().count(f"../{source.name}"), 1)
+        watch = json.loads((PACKAGE / "inputs.json").read_text())["config_watcher"]
+        self.assertEqual(watch, {
+            "name": source.name,
+            "source_bytes": source.stat().st_size,
+            "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        })
