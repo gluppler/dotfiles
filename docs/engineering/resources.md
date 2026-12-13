@@ -60,16 +60,113 @@ from physical performance measurements. [ThinkPad hardware inventory](t14-hardwa
 
 ## Browser-free x86-64 measurement
 
-The stock system at `1fadaaba3` exceeded 524,288 KiB by 194,904 KiB at
-peak idle and 265,816 KiB at peak active core. Every sample failed the
-memory ceiling across all four boots. Idle CPU exceeded 1% on each boot.
-The installed guest used Linux 7.3.7, four virtual CPUs and a 2560 × 1440
-VirGL display at 100%. LibreWolf stayed closed. For each revision,
-the second boot set
-[`MALLOC_CONF=dirty_decay_ms:0`](https://jemalloc.net/jemalloc.3.html#opt.dirty_decay_ms)
-on the Quickshell launch. Child processes could inherit that setting.
+The installed VirGL guests used Linux 7.3.7, four virtual CPUs, and a
+2560 × 1440 display at 100%, with LibreWolf closed. Audit files live in
+`.git/daily-driver-state/validation/stock-x86-native-release/gemini-measured-tuning-20261214/`.
+Across all 30 browser-free samples from the three boots at `7716bbccb`
+and `b99aa012a`, every sample exceeded 524,288 KiB.
+
+### Installed revision `b99aa012a`
+
+This repeat run after adopting `pkgs/file-roller.nix` booted
+`/nix/store/2hbrmg02pwrlivdrkxpzny0qlqgjv90w-nixos-system-nixos-27.05.20261201.c555305`.
+From `7716bbccb`, stock medians shifted by −2,144 KiB idle and −14,996 KiB
+active core across one boot per revision. That sits within the +29,632 KiB
+idle and +19,588 KiB active-core stock-vs-trial boot spread seen at
+`1fadaaba3`. `MemTotal` was 6,055,592 KiB, differing by 8 KiB from
+`7716bbccb` (`6,055,600 KiB`). Running
+`tools/mem_kib_audit.py --memory-ceiling` wrote
+`audit-b99aa012a-pair-01-a.json` (`valid: true`, `passed: false`), with
+all ten samples above 524,288 KiB. This is neither a memory saving nor a
+ceiling pass.
+
+| Workload | Median used KiB | Peak used KiB | Median and peak swap KiB | Guest CPU | Median Quickshell PSS KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stock idle | 721,732 | 721,984 | 0 | 0.99% | 126,473 |
+| Stock active core | 776,616 | 776,616 | 0 | 1.22% | 131,080 |
+
+- Idle ranged from 721,520 to 721,984 KiB (`+197,696` KiB peak above
+  524,288 KiB). Quickshell `Pss_Anon` was 70,864 KiB, and Niri PSS was
+  66,691 KiB. In the 60.34 s idle-CPU window, full-interval CPU was
+  `0.986%`. Across four 15 s sub-windows, CPU ranged from `0.792%` to
+  `1.030%` (first sub-window at `1.030%`), so a clean repeat is still
+  owed.
+- Active core ranged from 775,988 to 776,616 KiB (`+252,328` KiB peak above
+  524,288 KiB), with `1.215%` full-interval CPU (`0.978%–1.219%` across
+  four 15 s sub-windows). Quickshell `Pss_Anon` was 76,128 KiB, and Niri
+  PSS was 78,135 KiB.
+- In the separate 60.98 s post-workload watcher window (without CPU
+  measurement), Niri’s `config_watcher` recorded 0 voluntary switches, 0
+  involuntary switches, and 0 ns runtime. Portal owners stayed distinct and
+  stable, and Niri established its `seatd` peer.
+
+### Installed revision `7716bbccb`
+
+In the 60.39 s idle-CPU window, full-interval idle CPU was `0.804%`
+(`0.657%–0.759%` across four 15 s sub-windows). The collector flagged that
+interval (`issues: ["persistent task ticks exceed outer guest execution ticks"]`),
+so a clean repeat is still owed. On the `MALLOC_CONF=dirty_decay_ms:0` trial
+boot, the active-core CPU interval (`1.035%`) was also collector-flagged. In the separate 61.1 s
+post-workload watcher window (without CPU measurement), Niri’s
+`config_watcher` recorded 0 switches and 0 ns runtime. Every sample on
+both boots exceeded 524,288 KiB (`audit-7716bbccb-pair-01-a.json` and
+`audit-7716bbccb-pair-01-b.json`).
+
+| Workload | Median used KiB | Peak used KiB | Median and peak swap KiB | Guest CPU | Median Quickshell PSS KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stock idle | 723,876 | 723,876 | 0 | 0.80% | 127,583 |
+| Stock active core | 791,612 | 791,688 | 0 | 1.16% | 130,747 |
+| Immediate decay idle | 723,596 | 723,596 | 0 | 0.84% | 122,856 |
+| Immediate decay active core | 784,992 | 786,000 | 0 | 1.04% | 127,163 |
+
+- **Allocator comparison rejected:** `MemTotal` differed by 12 KiB between
+  `audit-7716bbccb-pair-01-a.json` (`6,055,600 KiB`) and
+  `audit-7716bbccb-pair-01-b.json` (`6,055,588 KiB`), failing the pair
+  check. `MALLOC_CONF=dirty_decay_ms:0` shifted medians by −280 KiB idle
+  and −6,620 KiB active core. Stock medians at `7716bbccb` exceed 524,288 KiB
+  by 199,588 KiB idle and 267,324 KiB active core. Stock keeps
+  the default allocator.
+- **Observed baselines and post-active-core `/proc/allocinfo` sites (kept separate from PSS):**
+  Across the 20 stock samples on two boots at `7716bbccb` and `b99aa012a`,
+  idle medians were 723,876 KiB and 721,732 KiB (lowest sample 721,520
+  KiB). Active-core medians were 791,612 KiB at `7716bbccb` (peak
+  791,688 KiB) and 776,616 KiB at `b99aa012a` (lowest sample 775,988 KiB).
+  These figures describe observed baselines rather than an irreducible
+  minimum. Top kernel allocation sites after active core on `7716bbccb`
+  were `mm/readahead.c:200` (717.46 MiB, mostly reclaimable page cache)
+  and `mm/memory.c:1289+1291` (198.82 MiB). Next were `mm/shmem.c:1977`
+  (154.77 MiB), `mm/slub.c:3353` (66.02 MiB), `fs/btrfs/extent_io.c`
+  (47.23 MiB), `mm/execmem.c` (15.86 MiB), and `fs/btrfs/zstd.c` (9.00 MiB).
+  Separately, kernel allocation profiling (`mm/page_ext.c` `alloc_page_ext`
+  7,936 KiB, `accurate:no`, plus `alloc_slab_obj_exts` 3,435 KiB shared
+  with memcg `objcg` pointers) forms an 11,371 KiB upper bound. It is
+  rejected as a tuning lever because disabling it weakens observability.
+  Keep VM figures separate from physical ThinkPad T14 Gen 2 testing.
+- **Idle accounting breakdown (`7716bbccb` `/proc/meminfo` sample 1, minimum at `UsedEstimate` 722,968 KiB):**
+  Idle sample 1 reported `AnonPages` 174,572 KiB, `Shmem` 132,288 KiB,
+  `Unevictable` 122,472 KiB, and `SUnreclaim` 62,620 KiB. After sampling,
+  `user.slice` was charged 113,436 KiB of shmem while processes mapped
+  251 KiB (likely DRM buffers, unverified; check DRM `fdinfo`). The
+  measurement harness (`python3.14` 16,610 KiB PSS and 9,836 KiB anon,
+  growing ~96 KiB per sample) accounts for 9,836 KiB anon. Adding
+  `timeout` (1,653 KiB PSS and 732 KiB anon) totals 10,568 KiB anon.
+  Socket-activated `nix-daemon` started 2.4 s after `nix-daemon.socket` at
+  boot by an unidentified client (10,540 KiB anon, 11,192 KiB post-sample
+  cgroup charge). The harness and `nix-daemon` are included in
+  `UsedEstimate`. `MemFree + file LRU + SReclaimable`
+  totaled 5,559,452 KiB vs `MemAvailable` 5,332,632 KiB. That leaves an
+  inferred 226,820 KiB reserve and watermark deduction (inspect
+  `/proc/zoneinfo` and `vm` sysctls in follow-up runs).
 
 ### Installed revision `1fadaaba3`
+
+At `1fadaaba3`, stock exceeded 524,288 KiB by 194,904 KiB peak idle and
+265,816 KiB peak active core. Every sample on all four boots (two per
+revision across `1fadaaba3` and `8ad06a11b`) failed the memory ceiling.
+Idle CPU exceeded 1% on each boot.
+The second boot at `1fadaaba3` and `8ad06a11b` set
+[`MALLOC_CONF=dirty_decay_ms:0`](https://jemalloc.net/jemalloc.3.html#opt.dirty_decay_ms)
+on the Quickshell launch. Child processes could inherit that setting.
 
 | Workload | Median used KiB | Peak used KiB | Median and peak swap KiB | Guest CPU | Median Quickshell PSS KiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -104,14 +201,25 @@ idle activity together before accepting a watcher change.
 
 ## Installed package closure
 
-Both x86-64 revisions used Nixpkgs `c555305170f8`.
+All four x86-64 revisions used Nixpkgs `c555305170f8`.
 
 | Revision | Stock paths | Stock NAR bytes | Guest paths | Guest NAR bytes |
 | --- | ---: | ---: | ---: | ---: |
 | `8ad06a11b` | 1,475 | 7,040,090,232 | 1,476 | 7,040,770,480 |
 | `1fadaaba3` | 1,477 | 7,040,094,312 | 1,478 | 7,040,774,560 |
+| `7716bbccb` | 1,477 | 7,040,226,608 | 1,478 | 7,040,907,048 |
+| `b99aa012a` | 1,456 | 6,966,527,984 | 1,457 | 6,967,208,232 |
 
-The stock closure grew by 4,080 NAR bytes.
+From `7716bbccb` to `b99aa012a`, [the split File Roller derivation](../../pkgs/file-roller.nix)
+omits `nautilus-51.1` and 21 exclusive dependencies. That saves 21 paths and
+73,698,624 NAR bytes on stock (21 paths and 73,698,816 NAR bytes on guest).
+It retains `libnautilus-extension-51.1` (58,960 NAR bytes), `.desktop`,
+`ArchiveManager1`, and all 106 locale catalogs. Track closure size separately
+from live RAM.
+
+From `8ad06a11b` to `1fadaaba3` the stock closure grew by 4,080 NAR bytes. From
+`1fadaaba3` to `7716bbccb` it grew by 132,296 NAR bytes, and from `7716bbccb` to
+`b99aa012a` it fell by 73,698,624 NAR bytes.
 NAR bytes measure [serialized store sizes](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-path-info).
 Measure disk allocation and live memory separately.
 
