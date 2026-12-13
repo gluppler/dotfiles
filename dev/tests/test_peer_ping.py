@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -218,6 +219,63 @@ class PeerPingTests(unittest.TestCase):
         self.assertIn("1 peer message(s) from codex.", h.prompts[0][1])
         self.assertNotIn("OWNER", h.prompts[0][1])
 
+    def test_nonempty_inbox_without_a_readable_message_is_preserved(self) -> None:
+        box = pp._box(self.state_dir, "claude")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        for entry in ([], {"no": "id"}, {"id": "x", "from": "codex", "text": ["nested"]}):
+            with self.subTest(entry=entry):
+                h = self.herdr()
+                raw = json.dumps([entry])
+                box.write_text(raw)
+                self.assertEqual(pp.inbox(self.state_dir, "claude"), [])
+                with self.assertRaises(ValueError):
+                    pp.inbox(self.state_dir, "claude", ack=True)
+                with self.assertRaises(ValueError):
+                    self.send(h, sender="codex", to="claude")
+                self.assertEqual(box.read_text(), raw)
+                self.assertEqual(h.prompts, [])
+
+    def test_updates_preserve_extensions_and_unrecognized_inbox_rows(self) -> None:
+        box = pp._box(self.state_dir, "claude")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        first = {"id": "one", "from": "codex", "text": "hello"}
+        second = {"id": "two", "from": "gemini", "metadata": {"tags": ["review"]}}
+        unknown = {"id": "two", "future": True}
+        box.write_text(json.dumps([first, second, unknown]))
+        self.assertEqual(pp.inbox(self.state_dir, "claude", ack=True), [first, second])
+        self.send(self.herdr(), sender="codex", to="claude")
+        saved = json.loads(box.read_text())
+        self.assertEqual(saved[:3], [dict(first, read=True), dict(second, read=True), unknown])
+        self.assertEqual(saved[3]["live"], "delivered")
+
+    def test_metadata_counts_toward_the_inbox_depth_limit(self) -> None:
+        box = pp._box(self.state_dir, "claude")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        tags = "review"
+        for _ in range(31):
+            tags = {"label": [tags]}
+        row = {"id": "one", "from": "codex", "metadata": tags}
+        box.write_text(json.dumps([row]))
+        self.assertEqual(pp.inbox(self.state_dir, "claude", ack=True), [row])
+        self.assertEqual(json.loads(box.read_text()), [dict(row, read=True)])
+        raw = json.dumps([dict(row, metadata=[tags])])
+        box.write_text(raw)
+        with self.assertRaises(ValueError):
+            pp.inbox(self.state_dir, "claude", ack=True)
+        self.assertEqual(box.read_text(), raw)
+
+    def test_deep_sibling_blocks_ack_and_send_without_erasing_messages(self) -> None:
+        box = pp._box(self.state_dir, "claude")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        raw = '[{"id":"one","from":"codex"},' + "[" * 20000 + "]" * 20000 + "]"
+        box.write_text(raw)
+        self.assertEqual(pp.inbox(self.state_dir, "claude"), [])
+        with self.assertRaises(ValueError):
+            pp.inbox(self.state_dir, "claude", ack=True)
+        with self.assertRaises(ValueError):
+            self.send(self.herdr(), sender="codex", to="claude")
+        self.assertEqual(box.read_text(), raw)
+
     def test_deep_nesting_and_bad_pairs_never_lock_an_inbox(self) -> None:
         h = self.herdr()
         box = pp._box(self.state_dir, "claude")
@@ -290,6 +348,157 @@ class PeerPingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.send(self.herdr())
         self.assertGreater(box.stat().st_size, pp.MAX_FILE)
+
+    def test_ack_that_would_exceed_the_read_limit_keeps_the_original(self) -> None:
+        box = pp._box(self.state_dir, "gemini")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        raw = json.dumps([{"id": "one", "from": "codex", "text": "決定" * 20}], ensure_ascii=False)
+        box.write_text(raw)
+        with patch.object(pp, "MAX_FILE", box.stat().st_size):
+            self.assertEqual(len(pp.inbox(self.state_dir, "gemini")), 1)
+            with self.assertRaises(ValueError):
+                pp.inbox(self.state_dir, "gemini", ack=True)
+            self.assertEqual(box.read_text(), raw)
+
+    def test_send_reserves_delivery_space_before_waking(self) -> None:
+        box = pp._box(self.state_dir, "gemini")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        h = self.herdr()
+        with patch.object(pp, "wake", return_value="delivered"):
+            message = self.send(h)
+        row = {"id": "old", "from": "codex", "read": True, "live": "delivered", "text": ""}
+        empty_size = len(json.dumps([row, message], sort_keys=True, indent=2)) + 1
+        row["text"] = "x" * (pp.MAX_FILE - empty_size + 3)
+        raw = json.dumps([row])
+        box.write_text(raw)
+        with self.assertRaises(ValueError):
+            self.send(h)
+        self.assertEqual(h.prompts, [])
+        self.assertEqual(box.read_text(), raw)
+        row["text"] = row["text"][:-3]
+        box.write_text(json.dumps([row]))
+        self.assertEqual(self.send(h)["live"], "delivered")
+        self.assertEqual(box.stat().st_size, pp.MAX_FILE)
+        self.assertEqual(pp.deliver(self.state_dir, NOW + timedelta(minutes=5), h, self.trees, self.main), {})
+        self.assertEqual(len(h.prompts), 1)
+
+    def test_delivery_reserves_space_before_waking_a_legacy_inbox(self) -> None:
+        box = pp._box(self.state_dir, "gemini")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        row = {"id": "old", "from": "codex", "live": "queued"}
+        raw = json.dumps([row], sort_keys=True, indent=2) + "\n"
+        box.write_text(raw)
+        h = self.herdr()
+        with patch.object(pp, "MAX_FILE", len(raw)):
+            self.assertEqual(pp.deliver(self.state_dir, NOW, h, self.trees, self.main),
+                             {"gemini": "skipped: ValueError"})
+            self.assertEqual(h.prompts, [])
+            self.assertEqual(box.read_text(), raw)
+        self.assertEqual(pp.deliver(self.state_dir, NOW, h, self.trees, self.main),
+                         {"gemini": "delivered"})
+        self.assertEqual(len(h.prompts), 1)
+
+    def test_queue_reason_cannot_overflow_a_delivery_reservation(self) -> None:
+        h = self.herdr()
+        box = pp._box(self.state_dir, "gemini")
+        with patch.object(pp, "wake", return_value="delivered"):
+            self.send(h)
+        limit = box.stat().st_size
+        box.unlink()
+        reason = "queued: " + "待" * limit
+        with patch.object(pp, "MAX_FILE", limit):
+            with patch.object(pp, "wake", return_value=reason):
+                self.assertEqual(self.send(h)["live"], reason)
+            self.assertEqual(pp.inbox(self.state_dir, "gemini")[0]["live"], "queued")
+            self.assertEqual(pp.deliver(self.state_dir, NOW, h, self.trees, self.main),
+                             {"gemini": "delivered"})
+            self.assertEqual(box.stat().st_size, limit)
+            self.assertEqual(len(h.prompts), 1)
+
+    def test_full_inbox_can_acknowledge_a_queued_message(self) -> None:
+        box = pp._box(self.state_dir, "gemini")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        row = {"id": "one", "from": "codex", "read": False, "live": "queued", "text": ""}
+        row["text"] = "x" * (pp.MAX_FILE - len(coord._json_bytes([row])))
+        box.write_bytes(coord._json_bytes([row]))
+        self.assertEqual(pp.inbox(self.state_dir, "gemini", ack=True), [row])
+        self.assertEqual(box.stat().st_size, pp.MAX_FILE - 1)
+        pp._mark(self.state_dir, "gemini", {"one"}, "delivered")
+        self.assertEqual(pp.inbox(self.state_dir, "gemini"), [])
+        self.assertEqual(box.stat().st_size, pp.MAX_FILE - 1)
+
+    def test_send_checks_acknowledgement_of_earlier_unread_rows(self) -> None:
+        box = pp._box(self.state_dir, "gemini")
+        h = self.herdr()
+        with patch.object(pp, "wake", return_value="delivered"):
+            new = self.send(h)
+        old = {"id": "old", "from": "codex", "live": "delivered"}
+        raw = coord._json_bytes([old])
+        box.write_bytes(raw)
+        with patch.object(pp, "MAX_FILE", len(coord._json_bytes([old, new]))):
+            with self.assertRaises(ValueError):
+                self.send(h)
+        self.assertEqual(h.prompts, [])
+        self.assertEqual(box.read_bytes(), raw)
+
+    def test_legacy_delivery_reserves_space_for_the_prompted_ack(self) -> None:
+        box = pp._box(self.state_dir, "gemini")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        legacy = {"id": "one", "from": "codex", "live": "queued"}
+        extra = {"future": ["preserve"]}
+        delivered = dict(legacy, live="delivered")
+        for read_limit in (1, 2):
+            history = {"id": "old", "from": "claude", "read": True}
+            box.write_bytes(coord._json_bytes([history, legacy, extra]))
+            raw = box.read_bytes()
+            h = self.herdr()
+            limit = len(coord._json_bytes([history, delivered, extra]))
+            with self.subTest(read_limit=read_limit), patch.object(pp, "KEEP_READ", read_limit), \
+                    patch.object(pp, "MAX_FILE", limit):
+                now = NOW + timedelta(minutes=3 * read_limit)
+                result = pp.deliver(self.state_dir, now, h, self.trees, self.main)
+                if read_limit == 1:
+                    self.assertEqual(result, {"gemini": "delivered"})
+                    self.assertEqual(len(h.prompts), 1)
+                    self.assertEqual(pp.inbox(self.state_dir, "gemini", ack=True), [delivered])
+                    self.assertEqual(json.loads(box.read_bytes()), [dict(delivered, read=True), extra])
+                else:
+                    self.assertEqual(result, {"gemini": "skipped: ValueError"})
+                    self.assertEqual(h.prompts, [])
+                    self.assertEqual(box.read_bytes(), raw)
+
+    def test_delivery_stops_encoding_at_the_limit(self) -> None:
+        box = pp._box(self.state_dir, "gemini")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        raw = '[{"id":"one","from":"codex"},' + "[" * 62 + "0," * 1800 + "0" + "]" * 63
+        box.write_text(raw)
+        h = self.herdr()
+        with patch.object(pp, "MAX_FILE", 4096), patch.object(
+            coord, "_json_bytes", side_effect=AssertionError("allocated the full oversized encoding")
+        ):
+            self.assertEqual(len(pp.inbox(self.state_dir, "gemini")), 1)
+            self.assertEqual(pp.deliver(self.state_dir, NOW, h, self.trees, self.main),
+                             {"gemini": "skipped: ValueError"})
+        self.assertEqual(h.prompts, [])
+        self.assertEqual(box.read_text(), raw)
+
+    def test_only_retained_wakeable_rows_need_status_space(self) -> None:
+        box = pp._box(self.state_dir, "gemini")
+        box.parent.mkdir(parents=True, exist_ok=True)
+        history = {"id": "old", "from": "claude", "live": "queued", "read": True}
+        limited = {"id": "limit", "from": "claude", "live": "queued", "hops": pp.MAX_HOPS}
+        ready = {"id": "one", "from": "codex", "live": "queued"}
+        expected = [history, limited, dict(ready, live="delivered")]
+        for older in ([], [dict(history, text="prune me")]):
+            with self.subTest(older=older), patch.object(pp, "KEEP_READ", 1):
+                box.write_bytes(coord._json_bytes(older + [history, limited, ready]))
+                limit = max(box.stat().st_size, len(coord._json_bytes(expected)))
+                h = self.herdr()
+                with patch.object(pp, "MAX_FILE", limit), patch.object(pp, "_reserve", return_value=True):
+                    self.assertEqual(pp.deliver(self.state_dir, NOW, h, self.trees, self.main),
+                                     {"gemini": "delivered"})
+                    self.assertEqual(len(h.prompts), 1)
+                    self.assertEqual(json.loads(box.read_bytes()), expected)
 
     def test_a_future_wake_time_does_not_block_wakes(self) -> None:
         pp._wake_file(self.state_dir, "gemini").parent.mkdir(parents=True, exist_ok=True)

@@ -71,9 +71,52 @@ the menu, and the replay continued after restoring 100% scale.
 
 The nested capture shows two cursor images. It establishes menu layout
 and dismissal at 125%. The newer replay checks terminal focus restoration
-and 150% scale. Mixed-scale outputs and the physical lid cycle are still open.
+and 150% scale. The following test covers mixed scales.
 The screenshot and output report are in `post-21afb8ef33f8-replay-102517/`
 under the shared x86-64 validation directory. [Niri output scaling](https://niri-wm.github.io/niri/Configuration:-Outputs.html#scale)
+
+### Commands on two displays
+
+At `1fadaaba3`, the installed x86-64 guest drove a 2560 × 1440 primary
+at 100% and a 1920 × 1080 secondary at 125% through virtual DRM outputs.
+The [Commands check](acceptance.md#dashboard-and-multi-display-checks) opened
+the second display’s menu and moved focus to the primary. Activating
+**次の世界** once through AT-SPI advanced only the secondary, from
+`research` to `focus`. The primary stayed on `engineering`.
+
+The first probe stopped because Qt 6.12.0 listed two identical
+`Press` actions. The [menu item role](https://github.com/qt/qtdeclarative/blob/v6.12.0/src/quick/accessible/qaccessiblequickitem.cpp#L476-L508)
+and [attached handler](https://github.com/qt/qtdeclarative/blob/v6.12.0/src/quick/items/qquickaccessibleattached.cpp#L507-L510)
+can each add the action. [Qt dispatches by name](https://github.com/qt/qtbase/blob/v6.12.0/src/gui/accessible/linux/atspiadaptor.cpp#L1968-L1975).
+The successful probe sent one request after matching the name, description
+and key binding of both entries. Different descriptors still fail the check.
+
+After reconnecting the secondary at 150%, the test opened Commands
+there and disconnected the display. The menu moved to the primary.
+Pressing `3` then `2` advanced it to `presentation`. Both workspace
+transitions and the output scales are recorded in
+`parent-dual-action-20261213/post-1fadaaba3196-replay-231438/` under
+the shared `daily-driver-state/validation/stock-x86-native-release/`
+directory. The physical dock and lid cycle
+remain untested.
+
+### Installed application appearance
+
+The nested x86-64 session at `1fadaaba3` loaded the supplied wallpaper
+on first use. GTK 3.24.52 and 4.24.1 both reported a dark appearance,
+`KHData 10`, the size 32 glove cursor, the `kingdom-hearts` sound theme
+and disabled event sounds. The focused Foot terminal attached two
+Wayland buffers after BEL. The visual bell was enabled and the system bell,
+notifications and urgency were disabled.
+
+The browser test used two local pages in a fresh LibreWolf profile
+with the managed chrome and preferences. In the two 2560 × 1440 captures,
+the gold tab edge moved with selection. The active tab measured
+`#202d4a`, the inactive tab `#10182b` and the toolbar `#18233c`.
+The replay also logged two browser cache key diagnostics, a BlueZ
+lookup diagnostic and a portal registration diagnostic. Their impact
+on a normal login remains open. See `parent-exact-consumer-20261213/1fadaaba3-api.json`
+under `daily-driver-state/validation/stock-x86-native-release/`.
 
 ## Resource measurements
 

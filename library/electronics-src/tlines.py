@@ -2,6 +2,14 @@
 import cmath
 import math
 
+try:
+    from math import fma
+except ImportError:
+    from fractions import Fraction
+
+    def fma(a, b, c):
+        return float(Fraction(a) * Fraction(b) + Fraction(c))
+
 from books import AOE, BOGATIN, JOHNSON, LUDWIG, POZAR, sources
 from page import code_set, eq, fig, p, table, ul, views
 from solid import Model
@@ -122,6 +130,13 @@ def lines_3d():
     return m
 
 
+def _voltage_phasor(distance, reflection):
+    incident = cmath.exp(2j * math.pi * distance)
+    ratio = 1 + reflection * cmath.exp(-4j * math.pi * distance)
+    return complex(fma(incident.real, ratio.real, -incident.imag * ratio.imag),
+                   fma(incident.real, ratio.imag, incident.imag * ratio.real))
+
+
 def standing_3d():
     """The voltage along the line at ten instants through one cycle, stacked in depth, for four loads."""
     m = Model('Voltage along a line through one cycle, for four loads', 900, 400, azimuth=-8, elevation=28)
@@ -129,12 +144,13 @@ def standing_3d():
     floor = -2.1 * gain
     for (g, _), label in zip(STANDING_CASES, ('matched, Γ = 0', '2Z₀ load, Γ = 1/3', 'short, Γ = −1', 'open, Γ = +1')):
         m.frame(label)
+        voltages = [_voltage_phasor(i / 64, g) for i in range(65)]
         for n in range(slices):
             y, wt = depth * n / slices, 2 * math.pi * n / slices
+            phase = cmath.exp(1j * wt)
             m.line([(0, y, 0), (length, y, 0)], 'w faint')
-            m.line([(length * i / 64, y, gain * (cmath.exp(2j * math.pi * i / 64) *
-                                                 (1 + g * cmath.exp(-4j * math.pi * i / 64)) * cmath.exp(1j * wt)).real)
-                    for i in range(65)], 'w curve' if n == 0 else 'w')
+            m.line([(length * i / 64, y, gain * fma(v.real, phase.real, -v.imag * phase.imag))
+                    for i, v in enumerate(voltages)], 'w curve' if n == 0 else 'w')
     m.shared()
     m.line([(0, -0.25, floor), (length, -0.25, floor)], 'w thin')
     for k in range(5):

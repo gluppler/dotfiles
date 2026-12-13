@@ -91,25 +91,30 @@ def default_state_dir(repo_root: Path | None = None) -> Path:
     return common / "daily-driver-state"
 
 
+STATE_JSON = json.JSONEncoder(indent=2, sort_keys=True, ensure_ascii=True)
+
+
+def _json_bytes(data: Any) -> bytes:
+    return (STATE_JSON.encode(data) + "\n").encode()
+
+
 def _atomic_write_json(path: Path, data: Any) -> None:
+    payload = _json_bytes(data)
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(data, indent=2, sort_keys=True) + "\n"
-    fd, tmp_name = tempfile.mkstemp(prefix=".tmp-", dir=str(path.parent))
-    tmp_path = Path(tmp_name)
+    fd, tmp = tempfile.mkstemp(prefix=".tmp-", dir=path.parent)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        with os.fdopen(fd, "wb") as fh:
             fh.write(payload)
             fh.flush()
             os.fsync(fh.fileno())
-        os.replace(tmp_path, path)
-        dir_fd = os.open(str(path.parent), os.O_RDONLY)
+        os.replace(tmp, path)
+        dir_fd = os.open(path.parent, os.O_RDONLY)
         try:
             os.fsync(dir_fd)
         finally:
             os.close(dir_fd)
     except Exception:
-        if tmp_path.exists():
-            tmp_path.unlink(missing_ok=True)
+        Path(tmp).unlink(missing_ok=True)
         raise
 
 

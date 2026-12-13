@@ -71,22 +71,73 @@ def _read_json(path: Path) -> Any:
         os.close(fd)
 
 
-def _load(state_dir: Path, peer: str, writing: bool = False) -> list[dict[str, Any]]:
+def _within_depth(value: Any, remaining: int = 64) -> bool:
+    if not isinstance(value, (list, dict)):
+        return True
+    children = value.values() if isinstance(value, dict) else value
+    return remaining > 0 and all(_within_depth(child, remaining - 1) for child in children)
+
+
+def _is_message(row: Any) -> bool:
+    return (isinstance(row, dict) and isinstance(row.get("id"), str)
+            and isinstance(row.get("from"), str) and row["from"] in PEERS
+            and type(row.get("hops", 0)) is int and row.get("hops", 0) >= 0
+            and isinstance(row.get("live", ""), str)
+            and isinstance(row.get("text", ""), str))
+
+
+def _read_box(state_dir: Path, peer: str, writing: bool) -> tuple[list[Any], list[dict[str, Any]]]:
     path = _box(state_dir, peer)
     data = _read_json(path)
-    if not isinstance(data, list):
-        if writing and os.path.lexists(path):
-            raise ValueError(f"inbox {path} exists but cannot be read; refusing to overwrite it")
-        return []
-    return [m for m in data if isinstance(m, dict) and isinstance(m.get("id"), str)
-            and isinstance(m.get("from"), str) and m["from"] in PEERS
-            and type(m.get("hops", 0)) is int and m.get("hops", 0) >= 0]
+    if isinstance(data, list) and _within_depth(data):
+        messages = [row for row in data if _is_message(row)]
+        if not data or messages:
+            return data, messages
+    if writing and os.path.lexists(path):
+        raise ValueError(f"inbox {path} exists but cannot be read; refusing to overwrite it")
+    return [], []
 
 
-def _save(state_dir: Path, peer: str, box: list[dict[str, Any]]) -> None:
-    read = [m for m in box if m.get("read")]
-    drop = {m["id"] for m in read[:-KEEP_READ]} if len(read) > KEEP_READ else set()
-    coord._atomic_write_json(_box(state_dir, peer), [m for m in box if m["id"] not in drop])
+def _load(state_dir: Path, peer: str) -> list[dict[str, Any]]:
+    return _read_box(state_dir, peer, writing=False)[1]
+
+
+def _pending(message: dict[str, Any]) -> bool:
+    return (not message.get("read") and message.get("live") != "delivered"
+            and message.get("hops", 0) < MAX_HOPS)
+
+
+def _retain_history(box: list[Any]) -> list[Any]:
+    read = [i for i, row in enumerate(box) if _is_message(row) and row.get("read")]
+    drop = set(read[:-KEEP_READ])
+    return [row for i, row in enumerate(box) if i not in drop] if drop else box
+
+
+def _require_space(rows: list[Any]) -> None:
+    remaining = MAX_FILE - 1
+    for part in coord.STATE_JSON.iterencode(rows):
+        remaining -= len(part)
+        if remaining < 0:
+            raise ValueError("inbox lacks space for delivery or acknowledgement")
+
+
+def _prepare_box(box: list[Any]) -> list[Any]:
+    kept = _retain_history(box)
+    delivered_size = len(json.dumps("delivered"))
+    reserved = [
+        dict(row, live="delivered")
+        if _is_message(row) and _pending(row) and len(json.dumps(row.get("live", ""))) < delivered_size
+        else row for row in kept
+    ]
+    _require_space(reserved)
+    if any(_is_message(row) and not isinstance(row.get("read"), bool) for row in kept):
+        acknowledged = [dict(row, read=True) if _is_message(row) else row for row in reserved]
+        _require_space(_retain_history(acknowledged))
+    return kept
+
+
+def _save(state_dir: Path, peer: str, box: list[Any]) -> None:
+    coord._atomic_write_json(_box(state_dir, peer), _prepare_box(box))
 
 
 def _clean(text: str) -> str:
@@ -173,12 +224,15 @@ def wake(state_dir: Path, peer: str, text: str, hops: int, now: datetime,
 
 
 def _mark(state_dir: Path, peer: str, ids: set[str], status: str) -> None:
+    if status != "delivered":
+        return
     with coord._state_lock(state_dir):
-        box = _load(state_dir, peer, writing=True)
-        for m in box:
-            if m["id"] in ids and m.get("live") != "delivered":
-                m["live"] = status
-        _save(state_dir, peer, box)
+        box, messages = _read_box(state_dir, peer, writing=True)
+        pending = [m for m in messages if m["id"] in ids and _pending(m)]
+        if pending:
+            for m in pending:
+                m["live"] = "delivered"
+            _save(state_dir, peer, box)
 
 
 def _command(primary: Path, peer: str) -> str:
@@ -225,8 +279,8 @@ def send(state_dir: Path, sender: str, to: str, text: str, task: str = "", reply
            "reply_to": reply_to or None, "hops": _hops(state_dir, sender, to, reply_to),
            "at": _iso(now), "read": False, "live": "queued"}
     with coord._state_lock(state_dir):
-        box = _load(state_dir, to, writing=True)
-        if sum(1 for m in box if not m.get("read") and m["from"] == sender) >= MAX_UNREAD:
+        box, messages = _read_box(state_dir, to, writing=True)
+        if sum(1 for m in messages if not m.get("read") and m["from"] == sender) >= MAX_UNREAD:
             raise ValueError(f"{to} already holds {MAX_UNREAD} unread messages from {sender}")
         box.append(msg)
         _save(state_dir, to, box)
@@ -237,10 +291,10 @@ def send(state_dir: Path, sender: str, to: str, text: str, task: str = "", reply
 
 def inbox(state_dir: Path, peer: str, ack: bool = False) -> list[dict[str, Any]]:
     with coord._state_lock(state_dir):
-        box = _load(state_dir, peer, writing=ack)
-        unread = [dict(m) for m in box if not m.get("read")]
+        box, messages = _read_box(state_dir, peer, writing=ack)
+        unread = [dict(m) for m in messages if not m.get("read")]
         if ack and unread:
-            for m in box:
+            for m in messages:
                 m["read"] = True
             _save(state_dir, peer, box)
     return unread
@@ -254,10 +308,11 @@ def deliver(state_dir: Path, now: datetime | None = None, herdr: Herdr = run_her
     report = {}
     for peer in PEERS:
         try:
-            waiting = [m for m in _load(state_dir, peer)
-                       if not m.get("read") and m.get("live") != "delivered" and m.get("hops", 0) < MAX_HOPS]
+            box, messages = _read_box(state_dir, peer, writing=False)
+            waiting = [m for m in messages if _pending(m)]
             if not waiting:
                 continue
+            _prepare_box(box)
             senders = ", ".join(sorted({m["from"] for m in waiting}))
             report[peer] = wake(state_dir, peer, _prompt(primary, peer, len(waiting), senders), 0, now, herdr, trees)
             _mark(state_dir, peer, {m["id"] for m in waiting}, report[peer])

@@ -3,9 +3,17 @@
 The workstation installs through `.#niri` or `.#nixos`. Use this directory
 to verify the x86-64 configuration.
 
-From the repository root, run the source tests and policy checks.
+Run the source tests and policy checks from the repository root.
+On macOS put Bash 5 first on `PATH`. The VPN fixture relies on
+`BASHPID`, which the system Bash 3.2 lacks.
+Use Python 3.13–3.15 with fontTools and Brotli for the Japanese glyph
+check. It opens the same WOFF2 file as the
+[stock typography build](../pkgs/recollection-stock-typography/default.nix).
+Without fontTools the test skips. With fontTools alone the font cannot
+be decoded.
 
 ```sh
+python3 -B -c 'import brotli, fontTools'
 PYTHONWARNINGS=error::DeprecationWarning NODE_OPTIONS=--throw-deprecation \
   python3 -B -m unittest discover -s dev/tests
 python3 -B tools/check_policy.py
