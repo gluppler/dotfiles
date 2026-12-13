@@ -304,7 +304,7 @@ Adopt strict sizecoding engineering.
 
 64 KiB means exactly 65,536 bytes.
 
-Every meaningful first-party functional configuration or implementation module must remain within 65,536 uncompressed bytes.
+Every meaningful first-party functional configuration or implementation module that the flake installs or builds into a deployed system must remain within 65,536 uncompressed bytes.
 
 Apply this constraint to:
 
@@ -323,8 +323,8 @@ Apply this constraint to:
 - Compiled helpers.
 - Shaders.
 - Theme configuration.
-- Engineering coordination scripts.
-- Project-local validation tools.
+
+Repository tooling that runs only from the checkout is exempt from the per-module cap. This covers coordination scripts, validation tools, measurement harnesses and mockup builders. No Nix expression may reference it. The size gate verifies that no tracked `.nix` file references an exempt module's files. Anything a Nix expression pulls in stays under the cap.
 
 Measure actual authored source bytes.
 
