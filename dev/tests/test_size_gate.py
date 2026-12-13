@@ -360,6 +360,56 @@ class SizeGateTests(unittest.TestCase):
             self.assertFalse(res_asset["ok"])
             self.assertTrue(any("Asset category icons" in e for e in res_asset["errors"]))
 
+    def test_checkout_only_tool_may_exceed_cap_until_nix_references_it(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "tools").mkdir()
+            (root / "tools" / "big.py").write_bytes(b"x" * 65537)
+            (root / "host.nix").write_text("{ }\n")
+            for name in ("t.py", "th.py"):
+                (root / name).write_text("pass\n")
+            mods = [_mod("tool", ["tools/big.py"], ["t.py"]), _mod("host", ["host.nix"], ["th.py"])]
+            manifest = _write_manifest(root, mods)
+            res = check_size.check_size(root, manifest)
+            self.assertTrue(res["ok"], res.get("errors"))
+            self.assertTrue(res["modules"]["tool"]["checkout_only"])
+            self.assertFalse(res["modules"]["host"]["checkout_only"])
+
+            for ref in ("{ x = ${../tools/big.py}; }\n", "{ src = ./tools; }\n"):
+                with self.subTest(ref=ref):
+                    (root / "host.nix").write_text(ref)
+                    res = check_size.check_size(root, manifest)
+                    self.assertFalse(res["ok"])
+                    self.assertIn("Module tool authored source 65537 exceeds 65536 bytes", res["errors"])
+
+            (root / "host.nix").write_text("{ }\n")
+            (root / "lib.py").write_bytes(b"x" * 65537)
+            (root / "ti.py").write_text("pass\n")
+            mods.append(_mod("installed", ["lib.py"], ["ti.py"]))
+            res = check_size.check_size(root, _write_manifest(root, mods))
+            self.assertIn("Module installed authored source 65537 exceeds 65536 bytes", res["errors"])
+
+            mods[-1] = _mod("installed", ["lib.py"], ["ti.py"], deps=["tool"])
+            (root / "lib.py").write_text("pass\n")
+            res = check_size.check_size(root, _write_manifest(root, mods))
+            self.assertIn("Module installed depends on oversized module tool", res["errors"])
+
+            mods[-1] = _mod("installed", ["lib.py"], ["ti.py"])
+            (root / "tools" / "helper.py").write_text("pass\n")
+            (root / "th2.py").write_text("pass\n")
+            mods.append(_mod("helper", ["tools/helper.py"], ["th2.py"], deps=["tool"]))
+            res = check_size.check_size(root, _write_manifest(root, mods))
+            self.assertTrue(res["ok"], res.get("errors"))
+            self.assertTrue(res["modules"]["helper"]["checkout_only"])
+
+            (root / "a.nix").write_text("x")
+            (root / "b.nix").write_text("tools/big.py\n")
+            (root / "te.py").write_text("pass\n")
+            mods.append(_mod("extra-nix", ["a.nix", "b.nix"], ["te.py"]))
+            res = check_size.check_size(root, _write_manifest(root, mods))
+            self.assertFalse(res["ok"])
+            self.assertIn("Module tool authored source 65537 exceeds 65536 bytes", res["errors"])
+
 
 if __name__ == "__main__":
     unittest.main()

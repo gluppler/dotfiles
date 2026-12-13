@@ -330,3 +330,12 @@ The owner directed Claude Code, Codex, and Antigravity to keep working while pee
 3. Every integration check still runs on the rebased tree. The approved report must still name the approved SHA and match its recorded digest.
 4. The task records `approval_carried_from` and `carried_change_id`. `review_approved_sha` keeps the reviewed SHA.
 5. Anything else needs a fresh independent review at the exact SHA, including conflict resolutions and rebases over changes to the same files.
+
+## 0030 — The 64 KiB module cap binds only code that Nix installs (owner directive, 2026-12-14)
+
+The owner ruled on 2026-12-14: "if the scripts are gonna be installed when i run whatever nix command that installs the dotfiles ... then 100% keep it within the constraints if not you can exceed it." The owner then authorized the matching [Constitution](CONSTITUTION.md) §9 amendment in the same session. The amendment lands as its own owner commit. `tools/check_policy.py` rejects any candidate whose Constitution differs from `main`, and the registry pins the specification SHA-256.
+
+1. The 65,536-byte per-module cap applies to code that the flake installs or builds into a deployed system. That includes NixOS and Home Manager modules, `config/`, `pkgs/`, and any script that a `.nix` file references, such as `modules/system/removable-boot.py`.
+2. Repository tooling that runs only from the checkout may exceed the cap. Examples are `tools/coord.py`, `tools/peer_ping.py`, the `tools/check_*.py` gates, `tools/qemu_eval.py` and `tools/mem_kib_audit.py`.
+3. `tools/check_size.py` decides which modules are exempt, so no agent decides it by hand. A module is `checkout_only` only when every source file is under `tools/`, no tracked `.nix` file contains one of those file names, and no tracked `.nix` file refers to `tools`. An installed module that depends on an oversized tool still fails.
+4. Oversized tools still need real functional boundaries and tests. The exemption removes the cap, not the maintainability review.

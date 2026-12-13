@@ -9,12 +9,20 @@ straightforward, readable configuration. Treat 65,536 bytes as a ceiling.
 ## Module boundary
 
 Each module needs a meaningful responsibility, documented interfaces, explicit
-dependencies and suitable tests. The limit applies to NixOS and Home Manager
-modules, QML and Quickshell components and services, Kingdom Hearts mechanics,
-compositor IPC, command registries, scripts and utilities, compiled helpers,
-provisioning, maintenance and recovery, theme configuration and shaders, and
-engineering coordination code. Include associated source files, embedded scripts,
-build logic and required generated implementation.
+dependencies and suitable tests. The limit applies to code that the flake
+installs or builds into a deployed system: NixOS and Home Manager modules, QML
+and Quickshell components and services, Kingdom Hearts mechanics, compositor
+IPC, command registries, scripts and utilities, compiled helpers, provisioning,
+maintenance and recovery, and theme configuration and shaders. Include
+associated source files, embedded scripts, build logic and required generated
+implementation.
+
+Repository tooling under `tools/` runs only from the checkout and is exempt
+([Decision 0030](../decisions.md#0030--the-64-kib-module-cap-binds-only-code-that-nix-installs-owner-directive-2026-12-14)).
+`tools/check_size.py` reports such a module as `checkout_only` only when every
+source file is under `tools/`, no tracked `.nix` file names one of those files,
+and no tracked `.nix` file refers to `tools` at all. Any such reference puts the
+module back under the cap.
 
 Sum raw authored source bytes by module. Independently sum uncompressed
 first-party output by module for each supported deployment variant, including

@@ -539,6 +539,19 @@ def check_size(
 
         errors.append(f"Unclassified file in checkout: {rel}")
 
+    nix_text = "\n".join(
+        (_git_cat_file(root, files[rel]["oid"]) if mode == "head" else (root / rel).read_bytes()).decode(
+            "utf-8", errors="replace"
+        )
+        for rel in sorted(f for f in files if f.endswith(".nix"))
+    )
+    nix_uses_tools = re.search(r"(?<![\w.-])tools\b", nix_text) is not None
+
+    def checkout_only(mod: dict[str, Any]) -> bool:
+        return not nix_uses_tools and all(
+            p.startswith("tools/") and Path(p).name not in nix_text for p in mod["source"]
+        )
+
     module_results: dict[str, dict[str, Any]] = {}
     for mod in modules:
         mid = mod["id"]
@@ -556,9 +569,11 @@ def check_size(
                     test_bytes += _resolve_payload_size(root, p, mode, files)
                 except (OSError, ValueError) as exc:
                     errors.append(str(exc))
-        if src_bytes > MAX_BYTES:
+        exempt = checkout_only(mod)
+        if src_bytes > MAX_BYTES and not exempt:
             errors.append(f"Module {mid} authored source {src_bytes} exceeds {MAX_BYTES} bytes")
         module_results[mid] = {
+            "checkout_only": exempt,
             "source_bytes": src_bytes,
             "test_bytes": test_bytes,
             "source_files": len(mod["source"]),
@@ -577,7 +592,12 @@ def check_size(
         module_results[mid]["transitive_closure_bytes"] = closure_bytes
         module_results[mid]["transitive_modules"] = sorted(visited)
         for dep in visited:
-            if dep != mid and dep in module_results and module_results[dep]["source_bytes"] > MAX_BYTES:
+            if (
+                dep != mid
+                and dep in module_results
+                and module_results[dep]["source_bytes"] > MAX_BYTES
+                and not (module_results[mid]["checkout_only"] and module_results[dep]["checkout_only"])
+            ):
                 errors.append(f"Module {mid} depends on oversized module {dep}")
 
     for ab in asset_budgets:
