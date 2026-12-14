@@ -94,38 +94,85 @@ Switching workspaces also displays a brief non-blocking arrival banner below the
 
 ## Install
 
-Start with an installed x86-64 UEFI NixOS system. The
-[installation guide](docs/guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos)
-covers a minimal system, including how to get Git and enable flakes.
-With those tools available, create a separate configuration from the
-[workstation template](templates/workstation/).
+These steps start from a laptop with only a minimal x86-64 UEFI NixOS
+installed: no Git, no flakes and no desktop. You need the root password or
+a `wheel` account, and an Ethernet cable or a Wi-Fi connection your
+installed NixOS already uses. Back up anything in your home directory
+first. The desktop replaces your boot menu with Limine.
 
-```sh
-nix flake new ./workstation --template github:gluppler/dotfiles#workstation
-cd workstation
-cp /etc/nixos/hardware-configuration.nix .
-```
+1. **Open a root shell with temporary tools.** Log in on the text console
+   and run `sudo -i`. The commands below fetch Git and `efibootmgr` for this
+   shell only and enable flakes for it. Nothing is installed permanently.
+   Keep this shell open until step 6.
 
-In `flake.nix`, set `login` to your username and `systemStateVersion` to
-your installed `system.stateVersion`. If you already use Home Manager,
-keep your existing `home.stateVersion` as `homeStateVersion`. Preserve
-any extra boot, storage and account settings your machine needs.
+   ```sh
+   export NIX_CONFIG='extra-experimental-features = nix-command flakes'
+   packages=github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c
+   nix shell "$packages#git" "$packages#efibootmgr" --command bash
+   ```
 
-```sh
-nix flake lock
-nix build --no-link --no-update-lock-file .#nixosConfigurations.workstation.config.system.build.toplevel
-```
+2. **Create your machine configuration.** This downloads the
+   [workstation template](templates/workstation/) into a new directory and
+   copies your hardware settings. `/etc/nixos` stays untouched, so you can
+   always boot back to it.
 
-This builds the desktop without activating it. Keep the machine flake
-and its lock file. Review the [EFI, backup and test activation steps](docs/guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos)
-before switching. One rebuild applies the system and user configuration
-together.
+   ```sh
+   nix flake new /etc/nixos-workstation --template github:gluppler/dotfiles#workstation
+   cd /etc/nixos-workstation
+   cp /etc/nixos/hardware-configuration.nix .
+   grep stateVersion /etc/nixos/configuration.nix
+   ```
 
-The repository’s `niri` and `nixos` aliases use the
-[recorded ThinkPad disk layout](hosts/nixos/hardware.nix).
-Use the [matching host instructions](docs/guides/installation-and-provisioning.md#apply-to-an-existing-nixos-installation)
-only on that machine. For a new disk, start with the
+3. **Fill in two values.** Run `nano flake.nix` and replace both
+   `throw "..."` lines with quoted values:
+   - `systemStateVersion`: the version the `grep` printed, such as `"24.11"`.
+   - `login`: your username, such as `"alex"`. A name that does not exist yet
+     creates a new account.
+
+   If `/etc/nixos/configuration.nix` holds disk encryption, extra boot
+   modules or other accounts, carry them over with a `machine.nix` file as the
+   [installation guide](docs/guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos)
+   describes.
+
+4. **Build without changing anything.** This pins every input in
+   `flake.lock` and builds the whole system. Keep the directory and its lock
+   file for later rebuilds.
+
+   ```sh
+   nix flake lock
+   nix build --no-link --no-update-lock-file .#nixosConfigurations.workstation.config.system.build.toplevel
+   ```
+
+5. **Try it.** `test` activates the desktop until the next reboot and does not
+   change the boot default. Home Manager renames clashing files in your home
+   with a `.hm-bak` suffix.
+
+   ```sh
+   nixos-rebuild test --no-update-lock-file --flake .#workstation
+   passwd alex
+   ```
+
+   Run `passwd` with your login if the account is new. Keep the root shell
+   open, check that a second console (`Ctrl+Alt+F2`) accepts your login, then
+   sign in at the graphical greeter and choose Niri. The desktop uses iwd
+   instead of NetworkManager, so Wi-Fi drops until you reconnect it with
+   `Super+Alt+W`, which opens `iwctl`.
+
+6. **Keep it.** Make the desktop the boot default. To back out instead,
+   reboot without running this.
+
+   ```sh
+   nixos-rebuild switch --no-update-lock-file --flake /etc/nixos-workstation#workstation
+   ```
+
+Later updates run the same `switch` command from `/etc/nixos-workstation`.
+The [installation guide](docs/guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos)
+covers LVM, existing Home Manager setups, another system's Limine entry and
+restoring a backup. For a blank disk, start with the
 [live USB guide](docs/guides/installation-and-provisioning.md#install-from-a-live-usb).
+The repository's own `niri` and `nixos` hosts match one ThinkPad's
+[recorded disk layout](hosts/nixos/hardware.nix); use them only on
+[that machine](docs/guides/installation-and-provisioning.md#apply-to-an-existing-nixos-installation).
 
 ## Keyboard shortcuts
 
