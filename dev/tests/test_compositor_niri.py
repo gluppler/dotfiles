@@ -123,6 +123,55 @@ class CompositorNiriTests(unittest.TestCase):
             with self.subTest(chord=binding.split()[0]):
                 self.assertEqual("repeat=false" in binding.split(), not repeat)
 
+    def test_every_shell_command_has_a_key_or_a_documented_route(self) -> None:
+        reached_without_a_key = {
+            ("worldTravel", "banner"): "shown automatically on every world switch",
+            ("lockOn", "focus"): "Command Menu 窓 → 対象へ",
+            ("situation", "push"): "scripting entry point that takes arguments",
+            ("motion", "toggle"): "Pause → Reduced Motion",
+            ("driveForm", "setForm"): "Super+D, then 1 to 4",
+        }
+        niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        bound = set(re.findall(r'"ipc" "call" "(\w+)" "(\w+)"', niri))
+        exposed = set()
+        for qml in (ROOT / "config/quickshell").glob("*.qml"):
+            text = qml.read_text("utf-8")
+            for match in re.finditer(r"IpcHandler\s*\{", text):
+                depth, end = 1, match.end()
+                while depth:
+                    depth += {"{": 1, "}": -1}.get(text[end], 0)
+                    end += 1
+                body = text[match.end():end]
+                target = re.search(r'target:\s*"(\w+)"', body)[1]
+                exposed.update((target, name) for name in re.findall(r"\bfunction\s+(\w+)\s*\(", body))
+        self.assertEqual(exposed - bound, set(reached_without_a_key))
+
+    def test_columns_floating_windows_and_keepassxc_have_keys(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        for number in range(1, 10):
+            self.assertIn(f"Mod+Shift+{number} {{ move-column-to-workspace {number}; }}", config)
+        for binding in (
+            "Mod+C repeat=false { center-column; }",
+            "Mod+V repeat=false { toggle-window-floating; }",
+            "Mod+Shift+V repeat=false { switch-focus-between-floating-and-tiling; }",
+            "Mod+Home { focus-column-first; }",
+            "Mod+End { focus-column-last; }",
+            'Mod+Alt+K repeat=false { spawn "keepassxc"; }',
+        ):
+            self.assertIn(binding, config)
+        menu = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        guide = (ROOT / "docs/guides/keyboard.md").read_text("utf-8")
+        for menu_key, guide_key in (
+            ("Mod+Shift+1..9", "`Super+Shift+1` through `Super+Shift+9`"),
+            ("Mod+C", "`Super+C`"),
+            ("Mod+V", "`Super+V`"),
+            ("Mod+Shift+V", "`Super+Shift+V`"),
+            ("Mod+Home / End", "`Super+Home` / `Super+End`"),
+            ("Mod+Alt+K", "`Super+Alt+K`"),
+        ):
+            self.assertIn(f'["{menu_key}", ', menu)
+            self.assertIn(f"| {guide_key} |", guide)
+
     def test_configured_key_chords_are_unique_regardless_of_modifier_order(self) -> None:
         config = (ROOT / "config/niri/default.nix").read_text("utf-8")
         self.assertIn('mod-key-nested "Super"', config)

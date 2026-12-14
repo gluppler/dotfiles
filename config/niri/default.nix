@@ -272,6 +272,7 @@ in
       Mod+Alt+V repeat=false { spawn "foot" "--hold" "-e" "vpn-switch" "menu"; }
       Mod+Alt+L allow-inhibiting=false repeat=false { spawn-sh "${lockSession}"; }
       Mod+Alt+U repeat=false { spawn "foot" "--hold" "-e" "kh-boot-usb"; }
+      Mod+Alt+K repeat=false { spawn "keepassxc"; }
       Mod+Alt+Left { focus-monitor-left; }
       Mod+Alt+Right { focus-monitor-right; }
       Mod+Alt+Up { focus-monitor-up; }
@@ -322,6 +323,11 @@ in
       Mod+Ctrl+Shift+Minus repeat=false { set-window-height "-10%"; }
       Mod+Ctrl+Shift+Equal repeat=false { set-window-height "+10%"; }
       Mod+F repeat=false { maximize-column; }
+      Mod+C repeat=false { center-column; }
+      Mod+V repeat=false { toggle-window-floating; }
+      Mod+Shift+V repeat=false { switch-focus-between-floating-and-tiling; }
+      Mod+Home { focus-column-first; }
+      Mod+End { focus-column-last; }
       Mod+Ctrl+F repeat=false { fullscreen-window; }
       Mod+WheelScrollLeft { focus-column-left; }
       Mod+WheelScrollRight { focus-column-right; }
@@ -338,6 +344,15 @@ in
       Mod+7 { focus-workspace 7; }
       Mod+8 { focus-workspace 8; }
       Mod+9 { focus-workspace 9; }
+      Mod+Shift+1 { move-column-to-workspace 1; }
+      Mod+Shift+2 { move-column-to-workspace 2; }
+      Mod+Shift+3 { move-column-to-workspace 3; }
+      Mod+Shift+4 { move-column-to-workspace 4; }
+      Mod+Shift+5 { move-column-to-workspace 5; }
+      Mod+Shift+6 { move-column-to-workspace 6; }
+      Mod+Shift+7 { move-column-to-workspace 7; }
+      Mod+Shift+8 { move-column-to-workspace 8; }
+      Mod+Shift+9 { move-column-to-workspace 9; }
       Mod+Q repeat=false { close-window; }
     }
   '';

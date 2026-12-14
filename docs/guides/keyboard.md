@@ -20,6 +20,7 @@ topics and `Esc` to return to your previous view.
 | `Super+Alt+Space` | Show or hide the shortcut strip on the focused display. |
 | Hold `Tab` in the Command Menu | See the shortcut strip above the menu. Release `Tab` or press `Esc`, `h` or `←` to hide it without leaving the menu. |
 | `Super+Alt+E` / `Super+Alt+T` | Open Neovim or attach to the workstation tmux session. |
+| `Super+Alt+K` | Open KeePassXC. |
 | `Super+Alt+A` | List audio devices and streams. |
 | `Super+Alt+-` / `Super+Alt+=` | Lower or raise output volume by 5%. The media keys also work. |
 | `Super+Alt+M` or the microphone mute key | Toggle the selected microphone. Only the hardware key works while locked. |
@@ -45,6 +46,10 @@ scroll through more columns.
 | `Super+Ctrl+-` / `Super+Ctrl+=` | Narrow or widen the column. Hold `Shift` as well to shorten or lengthen a window. |
 | `Super+F` | Toggle the current column between its width and the available workspace width. |
 | `Super+Ctrl+F` | Enter or leave fullscreen on the current monitor, including the space reserved for the bar and dashboard. |
+| `Super+C` | Center the current column. |
+| `Super+Home` / `Super+End` | Focus the first or last column. |
+| `Super+V` | Float the focused window, or return a floating window to the columns. Dialogs open floating. |
+| `Super+Shift+V` | Move focus between floating windows and the columns. |
 | `Super+Q` | Close the focused window. |
 | `Super` + horizontal wheel or `Super+Shift` + vertical wheel | Scroll through columns. |
 | `Super` + vertical wheel | Switch workspaces. |
@@ -52,6 +57,7 @@ scroll through more columns.
 | `Super+Ctrl+↑` / `Super+Ctrl+↓` | Focus the workspace above or below. |
 | `Super+Ctrl+Shift+↑` / `Super+Ctrl+Shift+↓` | Move the focused window to the workspace above or below. |
 | `Super+1` through `Super+9` | Focus a numbered workspace. |
+| `Super+Shift+1` through `Super+Shift+9` | Move the current column to a numbered workspace. |
 
 ## Command states and notifications
 
