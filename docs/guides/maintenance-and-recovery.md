@@ -15,6 +15,15 @@ sudo nixos-rebuild test --no-update-lock-file --flake .#workstation
 sudo nixos-rebuild switch --no-update-lock-file --flake .#workstation
 ```
 
+This updates the desktop configuration and the built-in Journal (`Super+J`),
+both of which are built from the revision pinned in `/etc/nixos-workstation/flake.lock`
+rather than from a local clone.
+
+The [offline reference library](../../library/README.md) (`library/`) is not
+installed by Nix; its prebuilt HTML pages are committed in the repository. To
+update the offline library, run `git pull` in your local checkout and reload the
+page in LibreWolf—no `nixos-rebuild` is required.
+
 For repository-checkout updates (`.#niri`), work on an isolated branch, never directly on `main` without validation:
 
 1. Update lockfile inputs:

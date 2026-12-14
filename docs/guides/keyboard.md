@@ -134,9 +134,12 @@ in LibreWolf, type your query and press `Enter`. The [browser configuration](../
 sets DuckDuckGo as the default search engine.
 
 The Journal opens with its local search field focused. Type to filter the guides,
-then use the arrow keys and `Enter`. From a result, press `/` or `Esc` to return to search. To add the
-full offline library to your browser, open `library/index.html` from your
-local checkout with `Ctrl+O` and bookmark it with `Ctrl+D`.
+then use the arrow keys and `Enter`. From a result, press `/` or `Esc` to return to search.
+The Journal is built into the Nix store with the desktop, so it updates when you
+update and rebuild `/etc/nixos-workstation`. To read the full offline library,
+open `library/index.html` from a local checkout with `Ctrl+O` and bookmark it
+with `Ctrl+D`; its prebuilt HTML pages update with `git pull` and a page reload,
+with no NixOS rebuild.
 
 ## System controls
 
