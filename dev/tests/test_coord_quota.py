@@ -1162,6 +1162,33 @@ class IntegrationLibraryFloorTests(unittest.TestCase):
             checks = coord._validate_integration_tree(repo, base, extended)
             self.assertIn(["tools/check_library.py", "--base", base], checks)
 
+    def test_integration_skips_mockup_check_when_candidate_removes_builder(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td) / "repo"
+            git = ["git", "-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
+            subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True)
+            for script in ("tools/check_policy.py", "tools/check_size.py", "tools/build_kh_mockups.py",
+                           "library/electronics-src/build.py", "library/notes-src/build.py"):
+                (repo / script).parent.mkdir(parents=True, exist_ok=True)
+                (repo / script).write_text("")
+            (repo / "tests").mkdir()
+            (repo / "tests/test_fixture.py").write_text(
+                "import unittest\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n"
+            )
+            subprocess.run([*git, "add", "."], check=True)
+            subprocess.run([*git, "commit", "-q", "-m", "base"], check=True)
+            base = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+
+            base_checks = coord._validate_integration_tree(repo, base, base)
+            self.assertIn(["tools/build_kh_mockups.py", "--check"], base_checks)
+
+            subprocess.run([*git, "rm", "-q", "tools/build_kh_mockups.py"], check=True)
+            subprocess.run([*git, "commit", "-q", "-m", "retire mockups"], check=True)
+            retired = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+            retired_checks = coord._validate_integration_tree(repo, base, retired)
+            self.assertNotIn(["tools/build_kh_mockups.py", "--check"], retired_checks)
+            self.assertIn(["tools/check_size.py", "--mode", "head"], retired_checks)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1065,10 +1065,11 @@ def _validate_integration_tree(main_wt: Path, main_head: str, candidate_sha: str
             unit_tests,
             ["tools/check_policy.py", "--allow-missing-local-assets"],
             ["tools/check_size.py", "--mode", "head"],
-            ["tools/build_kh_mockups.py", "--check"],
             ["library/electronics-src/build.py", "--check"],
             ["library/notes-src/build.py", "--check"],
         ]
+        if git_output("ls-tree", candidate_sha, "--", "tools/build_kh_mockups.py"):
+            checks.append(["tools/build_kh_mockups.py", "--check"])
         for gate in (["tools/check_design.py"], ["tools/check_library.py", "--base", main_head]):
             if any(
                 git_output("ls-tree", commit, "--", gate[0])
