@@ -70,6 +70,12 @@ else
     keepManager=1
     settings+=("networking.networkmanager.enable = true;" "networking.wireless.iwd.enable = false;")
   fi
+  if systemctl is-active --quiet sshd; then
+    say "" "SSH is running now. The desktop turns it off unless you keep it."
+  fi
+  if confirm "Allow SSH logins on this network?" N; then
+    settings+=("services.openssh.enable = true;")
+  fi
   kept=()
   for name in $(cat "$root/var/lib/nixos/declarative-users" 2>/dev/null || true); do
     [[ $name == "$login" || ! $name =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] && continue

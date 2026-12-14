@@ -339,3 +339,11 @@ The owner ruled on 2026-12-14: "if the scripts are gonna be installed when i run
 2. Repository tooling that runs only from the checkout may exceed the cap. Examples are `tools/coord.py`, `tools/peer_ping.py`, the `tools/check_*.py` gates, `tools/qemu_eval.py` and `tools/mem_kib_audit.py`.
 3. `tools/check_size.py` decides which modules are exempt, so no agent decides it by hand. A module is `checkout_only` only when it has a source file under `tools/`, every other source file is under `docs/`, no tracked `.nix` file contains one of those file names, no tracked `.nix` file refers to `tools`, and no tracked `.nix` file names a `docs` path such as `./docs` or `"${self}/docs"`. An installed module that depends on an oversized tool still fails.
 4. Oversized tools still need real functional boundaries and tests. The exemption removes the cap, not the maintainability review.
+
+## 0031 — The installer always asks whether to allow SSH (owner decision, 2026-12-14)
+
+[Decision 0017](#0017--mib-range-idle--active-ram-budgets-exact-kingdom-hearts-visual-fidelity-openmono-nerd-font-terminal-typography-and-design-before-build-gate-accepted-by-owner-2026-12-04) keeps SSH "off by default (opt-in over WireGuard/Tailscale only)". A minimal NixOS install often enables `services.openssh`, so adopting the desktop turned SSH off without warning. Asked how the installer should treat a running `sshd`, the owner chose "Ask during install" on 2026-12-14. The owner then added: "it should definitely still ask if the user wants it or not."
+
+1. `workstation-install` always asks "Allow SSH logins on this network?" with no as the default.
+2. When `sshd` is active, it first says that the desktop turns SSH off unless you keep it.
+3. Only a yes writes `services.openssh.enable = true;` to `/etc/nixos-workstation/machine.nix`, with the NixOS defaults that a minimal install uses. Answering no, or pressing `Enter`, keeps SSH off as Decision 0017 requires.

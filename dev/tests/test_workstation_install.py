@@ -15,7 +15,7 @@ printf '%s\\n' "$(basename "$0") $*" >> "$TRACE"
 case "$(basename "$0") $1" in
   "id -u") echo "$ID_U" ;;
   "uname -m") echo "$ARCH" ;;
-  "systemctl is-active") [ "$MANAGER" = 1 ] ;;
+  "systemctl is-active") case "$*" in *NetworkManager*) [ "$MANAGER" = 1 ] ;; *sshd*) [ "$SSHD" = 1 ] ;; *) exit 1 ;; esac ;;
 esac
 """
 
@@ -78,7 +78,7 @@ class WorkstationInstallTests(unittest.TestCase):
         settings = {
             "PATH": f"{self.stubs}:/usr/bin:/bin", "TRACE": str(self.trace), "INSTALL_ROOT": str(self.root),
             "TEMPLATE": str(TEMPLATE), "WORKSTATION_REV": "0123abcd", "SUDO_USER": "alex",
-            "ID_U": "0", "ARCH": "x86_64", "MANAGER": "1",
+            "ID_U": "0", "ARCH": "x86_64", "MANAGER": "1", "SSHD": "0",
         }
         settings.update(env)
         return subprocess.run([self.bash, "-euo", "pipefail", str(SCRIPT)], input=answers, env=settings,
@@ -91,7 +91,7 @@ class WorkstationInstallTests(unittest.TestCase):
         return (self.root / "etc/nixos-workstation" / name).read_text()
 
     def test_fresh_amd_laptop_keeps_network_manager_and_stops_before_switch(self) -> None:
-        result = self.install("\n\n\n")
+        result = self.install("\n\n\n\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         flake = self.target("flake.nix")
         for line in ('systemStateVersion = "24.11";', 'login = "alex";', 'hostName = "nixos";', "extraModules = [ ./machine.nix ];"):
@@ -118,7 +118,7 @@ class WorkstationInstallTests(unittest.TestCase):
     def test_intel_machine_with_nvidia_switches_when_asked(self) -> None:
         self.cpu("GenuineIntel")
         self.gpu("0x030000", "0x10de")
-        result = self.install("lab\n\ny\n", MANAGER="0")
+        result = self.install("lab\n\n\ny\n", MANAGER="0")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('hostName = "lab";', self.target("flake.nix"))
         machine = self.target("machine.nix")
@@ -145,7 +145,7 @@ class WorkstationInstallTests(unittest.TestCase):
     def test_bad_answers_and_a_declined_summary_write_nothing(self) -> None:
         for answers, user, message in (("", "ghost", "account ghost does not exist"), ("", "root", "with sudo from the account"),
                                        ("", "Bad User", "login 'Bad User' is not valid"),
-                                       ("bad_host!\n", "alex", "host name 'bad_host!' is not valid"), ("\nn\n", "alex", "stopped before writing")):
+                                       ("bad_host!\n", "alex", "host name 'bad_host!' is not valid"), ("\n\nn\n", "alex", "stopped before writing")):
             with self.subTest(user=user, answers=answers):
                 result = self.install(answers, SUDO_USER=user)
                 self.assertNotEqual(result.returncode, 0)
@@ -153,14 +153,14 @@ class WorkstationInstallTests(unittest.TestCase):
                 self.assertFalse((self.root / "etc/nixos-workstation").exists())
 
     def test_a_local_checkout_or_fork_can_replace_the_pinned_source(self) -> None:
-        result = self.install("\n\n\n", WORKSTATION_SOURCE="path:/mnt/candidate")
+        result = self.install("\n\n\n\n", WORKSTATION_SOURCE="path:/mnt/candidate")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls()[0], "nix flake lock --override-input workstation path:/mnt/candidate")
-        result = self.install("\n\n\n", WORKSTATION_REV="")
+        result = self.install("\n\n\n\n", WORKSTATION_REV="")
         self.assertIn("nix flake lock", self.calls())
 
     def test_the_account_that_ran_sudo_is_used_with_its_home(self) -> None:
-        result = self.install("\n\n\n", SUDO_USER="sam")
+        result = self.install("\n\n\n\n", SUDO_USER="sam")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('login = "sam";', self.target("flake.nix"))
         self.assertIn('users.users.sam.home = "/srv/home/sam";', self.target("machine.nix"))
@@ -169,13 +169,13 @@ class WorkstationInstallTests(unittest.TestCase):
     def test_a_root_shell_uses_the_only_regular_account(self) -> None:
         (self.root / "etc/passwd").write_text("root:x:0:0::/root:/bin/sh\nalex:x:1000:100::/home/alex:/bin/zsh\n"
             "svc:x:1001:100::/var/svc:/run/current-system/sw/bin/nologin\nnixbld1:x:30001:30000::/var/empty:/bin/false\n")
-        result = self.install("\n\n\n", SUDO_USER="")
+        result = self.install("\n\n\n\n", SUDO_USER="")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('login = "alex";', self.target("flake.nix"))
 
     def test_other_declared_accounts_survive_the_switch(self) -> None:
         self.accounts("alex:$y$hash", "root alex sam kim nixbld1 Bad")
-        result = self.install("\n\n\n")
+        result = self.install("\n\n\n\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         machine = self.target("machine.nix")
         self.assertIn('users.users.sam = { isNormalUser = true; home = "/srv/home/sam"; extraGroups = [ "wheel" ]; };', machine)
@@ -189,26 +189,41 @@ class WorkstationInstallTests(unittest.TestCase):
             with self.subTest(shadow=shadow):
                 shutil.rmtree(self.root / "etc/nixos-workstation", ignore_errors=True)
                 self.accounts(shadow)
-                result = self.install("\n\n\n")
+                result = self.install("\n\n\n\n")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(self.calls()[-1], "passwd alex")
 
     def test_a_callers_nix_config_is_kept(self) -> None:
-        result = self.install("\n\n\n", NIX_CONFIG="substituters = https://cache.example")
+        result = self.install("\n\n\n\n", NIX_CONFIG="substituters = https://cache.example")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(Path(f"{self.trace}.nix-config").read_text(),
             "substituters = https://cache.example\nextra-experimental-features = nix-command flakes")
-        self.install("\n\n\n")
+        self.install("\n\n\n\n")
         self.assertEqual(Path(f"{self.trace}.nix-config").read_text(), "extra-experimental-features = nix-command flakes")
+
+    def test_ssh_is_always_asked_and_off_by_default(self) -> None:
+        result = self.install("\nY\ny\n\n", SSHD="1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("SSH is running now. The desktop turns it off unless you keep it.", result.stdout)
+        self.assertIn("services.openssh.enable = true;", self.target("machine.nix"))
+        self.assertEqual(self.calls()[-1], "nixos-rebuild test --no-update-lock-file --flake .#workstation", "the Y answered SSH, not the switch")
+        for answers in ("\nY\ny\n\n", "\n\n\n\n"):
+            with self.subTest(answers=answers):
+                shutil.rmtree(self.root / "etc/nixos-workstation")
+                result = self.install(answers)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn("SSH is running now", result.stdout)
+                self.assertEqual("services.openssh.enable = true;" in self.target("machine.nix"), answers.startswith("\nY"))
+                self.assertEqual(self.calls()[-1], "nixos-rebuild test --no-update-lock-file --flake .#workstation")
 
     def test_missing_state_version_is_asked_for(self) -> None:
         (self.root / "etc/nixos/configuration.nix").write_text("{ }\n")
-        result = self.install("25.05\n\n\nn\n")
+        result = self.install("25.05\n\n\n\nn\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('systemStateVersion = "25.05";', self.target("flake.nix"))
 
     def test_rerun_reuses_the_configuration_and_its_lock(self) -> None:
-        self.assertEqual(self.install("\n\nn\n").returncode, 0)
+        self.assertEqual(self.install("\n\n\nn\n").returncode, 0)
         (self.root / "etc/nixos-workstation/flake.lock").write_text("{}\n")
         result = self.install("n\n")
         self.assertEqual(result.returncode, 0, result.stderr)

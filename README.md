@@ -130,7 +130,9 @@ its summary, and it changes the boot default only if you say so.
 3. It detects your hardware. Intel and AMD CPUs get microcode updates. If
    NetworkManager runs now, the desktop keeps it, so your connection stays
    up. An NVIDIA GPU gets a warning instead of drivers, because NVIDIA is
-   untested.
+   untested. It asks whether to allow SSH logins on this network, and the
+   default is no. If `sshd` runs now, it warns that the desktop turns SSH off
+   unless you answer yes.
 4. It shows a summary. When you confirm, it creates `/etc/nixos-workstation`
    from the [workstation template](templates/workstation/) with your
    `hardware-configuration.nix` and a `machine.nix` for the detected
