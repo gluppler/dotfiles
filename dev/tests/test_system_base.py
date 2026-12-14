@@ -28,6 +28,26 @@ class SystemBaseTests(unittest.TestCase):
         ):
             self.assertIn(token, src)
 
+    def test_networkd_defaults_off_when_networkmanager_enabled(self) -> None:
+        base_src = (ROOT / "modules/system/base.nix").read_text("utf-8")
+        checks_src = (ROOT / "dev/nixos-checks.nix").read_text("utf-8")
+        self.assertIn(
+            "networking.useNetworkd = lib.mkDefault (!config.networking.networkmanager.enable);",
+            base_src,
+        )
+        self.assertIn(
+            "systemd.network.enable = lib.mkDefault (!config.networking.networkmanager.enable);",
+            base_src,
+        )
+        self.assertIn(
+            "assert !amdCfg.networking.useNetworkd && !amdCfg.systemd.network.enable;",
+            checks_src,
+        )
+        self.assertIn(
+            "assert cfg.networking.useNetworkd && cfg.systemd.network.enable;",
+            checks_src,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

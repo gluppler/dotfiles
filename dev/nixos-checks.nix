@@ -137,6 +137,8 @@ in {
       assert amdCfg.hardware.enableRedistributableFirmware;
       assert amdCfg.boot.loader.systemd-boot.enable && !amdCfg.boot.loader.limine.enable;
       assert amdCfg.networking.networkmanager.enable && !amdCfg.networking.wireless.iwd.enable;
+      assert !amdCfg.networking.useNetworkd && !amdCfg.systemd.network.enable;
+      assert cfg.networking.useNetworkd && cfg.systemd.network.enable;
       assert
         let
           wifi = home: (lib.findFirst (package: (package.name or "") == "wifi-setup") { text = ""; } home.home.packages).text;

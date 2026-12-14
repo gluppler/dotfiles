@@ -1,4 +1,4 @@
-{ lib, pkgs, khPalette, ... }:
+{ config, lib, pkgs, khPalette, ... }:
 
 {
   imports = [
@@ -19,8 +19,8 @@
 
   networking.networkmanager.enable = lib.mkDefault false;
   networking.wireless.iwd.enable = lib.mkDefault true;
-  networking.useNetworkd = lib.mkDefault true;
-  systemd.network.enable = lib.mkDefault true;
+  networking.useNetworkd = lib.mkDefault (!config.networking.networkmanager.enable);
+  systemd.network.enable = lib.mkDefault (!config.networking.networkmanager.enable);
   services.resolved.enable = lib.mkDefault true;
   hardware.bluetooth.enable = lib.mkDefault true;
   hardware.enableRedistributableFirmware = lib.mkDefault true;
