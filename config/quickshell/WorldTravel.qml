@@ -302,16 +302,16 @@ Scope {
                     anchors.fill: parent; anchors.margins: root.px(12); spacing: root.px(4)
                     RowLayout {
                       Layout.fillWidth: true
-                      Label { text: worldCard.modelData.number; color: worldCard.selected ? root.theme.lightCanvas : root.theme.accentGold; font.pixelSize: root.px(18); font.bold: true }
-                      Item { Layout.fillWidth: true }
-                      Image { visible: worldCard.selected; Layout.preferredWidth: root.px(22); Layout.preferredHeight: root.px(18); fillMode: Image.PreserveAspectFit; source: root.theme.menuGlove }
+                      Image { visible: worldCard.selected; Layout.preferredWidth: root.px(24); Layout.preferredHeight: root.px(18); fillMode: Image.PreserveAspectFit; mipmap: true; sourceSize.width: Math.ceil(width * 2); source: root.theme.menuGlove ?? "" }
                       Label { visible: worldCard.modelData.isActive && !worldCard.selected; text: "現在"; color: root.theme.accentInfo; font.family: root.theme.fontUi; font.pixelSize: root.px(11) }
+                      Item { Layout.fillWidth: true }
+                      Label { text: worldCard.modelData.number; color: worldCard.selected ? root.theme.lightCanvas : root.theme.accentGold; font.pixelSize: root.px(18); font.bold: true }
                     }
-                    Label { Layout.fillWidth: true; text: worldCard.modelData.jp; color: worldCard.selected ? root.theme.lightCanvas : root.theme.textPrimary; font.pixelSize: root.px(16); font.bold: true }
-                    Label { Layout.fillWidth: true; text: worldCard.modelData.en; color: root.theme.lightWatermark; font.pixelSize: root.px(10) }
+                    Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; text: worldCard.modelData.jp; color: worldCard.selected ? root.theme.lightCanvas : root.theme.textPrimary; font.pixelSize: root.px(16); font.bold: true }
+                    Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; text: worldCard.modelData.en; color: worldCard.selected ? root.theme.lightDescStrip : root.theme.lightWatermark; font.pixelSize: root.px(10) }
                     Item { Layout.fillHeight: true }
                     Label {
-                      Layout.fillWidth: true
+                      Layout.fillWidth: true; horizontalAlignment: Text.AlignRight
                       text: worldCard.modelData.windowCount > 0 ? worldCard.modelData.windowCount + " 窓 · " + worldCard.modelData.preview.join(", ") : "空き"
                       color: worldCard.selected ? root.theme.lightCanvas : root.theme.lightDescStrip; font.family: root.theme.fontUi; font.pixelSize: root.px(11)
                     }

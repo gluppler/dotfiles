@@ -281,6 +281,9 @@ assert.deepEqual(calls,[-1,0,1])
         self.assertNotIn("Animation.Infinite", wt)
         self.assertIn("Loader {", wt)
         self.assertIn('target: "worldTravel"', wt)
+        card = wt.split("id: worldCard", 1)[1]
+        self.assertLess(card.index("root.theme.menuGlove"), card.index("worldCard.modelData.number"))
+        self.assertGreaterEqual(card.count("horizontalAlignment: Text.AlignRight"), 3)
         meta_fn = re.search(r"    function worldMeta\(ws\) \{.*?\n    \}", wt, re.S)[0]
         worlds_fn = re.search(r"    function outputWorlds\(\) \{.*?\n    \}", wt, re.S)[0]
         script = f"""
