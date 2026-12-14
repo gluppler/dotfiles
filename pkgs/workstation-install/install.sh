@@ -2,7 +2,8 @@ root=${INSTALL_ROOT:-}
 target=$root/etc/nixos-workstation
 legacy=$root/etc/nixos
 command="sudo nix --extra-experimental-features 'nix-command flakes' run github:gluppler/dotfiles#install"
-export NIX_CONFIG="extra-experimental-features = nix-command flakes"
+export NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG
+}extra-experimental-features = nix-command flakes"
 
 fail() {
   printf 'install: %s\n' "$1" >&2

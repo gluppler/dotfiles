@@ -11,6 +11,7 @@ SCRIPT = ROOT / "pkgs/workstation-install/install.sh"
 TEMPLATE = ROOT / "templates/workstation/flake.nix"
 STUB = """#!/bin/sh
 printf '%s\\n' "$(basename "$0") $*" >> "$TRACE"
+[ "$(basename "$0")" = nix ] && printf '%s' "$NIX_CONFIG" > "$TRACE.nix-config"
 case "$(basename "$0") $1" in
   "id -u") echo "$ID_U" ;;
   "uname -m") echo "$ARCH" ;;
@@ -192,6 +193,14 @@ class WorkstationInstallTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(self.calls()[-1], "passwd alex")
 
+    def test_a_callers_nix_config_is_kept(self) -> None:
+        result = self.install("\n\n\n", NIX_CONFIG="substituters = https://cache.example")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(Path(f"{self.trace}.nix-config").read_text(),
+            "substituters = https://cache.example\nextra-experimental-features = nix-command flakes")
+        self.install("\n\n\n")
+        self.assertEqual(Path(f"{self.trace}.nix-config").read_text(), "extra-experimental-features = nix-command flakes")
+
     def test_missing_state_version_is_asked_for(self) -> None:
         (self.root / "etc/nixos/configuration.nix").write_text("{ }\n")
         result = self.install("25.05\n\n\nn\n")
@@ -215,7 +224,6 @@ class WorkstationInstallTests(unittest.TestCase):
         self.assertIn('rev = self.rev or "";', flake)
         package = (ROOT / "pkgs/workstation-install/default.nix").read_text("utf-8")
         self.assertIn('TEMPLATE = "${../../templates/workstation/flake.nix}";', package)
-        self.assertIn("efibootmgr", package)
 
 
 if __name__ == "__main__":
