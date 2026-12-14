@@ -29,6 +29,7 @@ QtObject {
     property bool tracked: false
     property bool isTransient: false
     property int expireTimeout: 0
+    property int urgency: 1
     property string appName: "Fixture"
     property string summary
     property string body: ""
@@ -60,6 +61,7 @@ def adapt(source):
     source = re.sub(r"^import Quickshell(?:\.(?:Services\.Notifications|Wayland))?\n",
                     "", source, flags=re.MULTILINE)
     source = re.sub(r"\.transient\b", ".isTransient", source)
+    source = source.replace("NotificationUrgency.Critical", "2").replace("NotificationUrgency.Low", "0")
     return re.sub(
         r"^        (?:screen: root\.screen|anchors \{[^\n]*\}|margins \{[^\n]*\}"
         r"|exclusionMode: ExclusionMode\.Ignore|mask: Region \{\}|WlrLayershell\.[^\n]*)\n",

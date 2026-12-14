@@ -12,7 +12,11 @@ Item {
         surface0: "black", surface1: "black", accentGold: "white",
         gaugeHpEmerald: "white", textHighlight: "white", accentInfo: "white",
         textPrimary: "white", textMuted: "white", fontUi: Qt.fontFamilies()[0],
-        radius: 0, borderWidth: 0
+        radius: 0, borderWidth: 0, accentMutedGold: "white", stateDanger: "red",
+        gaugeMpCobalt: "blue", lightCanvas: "white", lightDescStrip: "white", lightWatermark: "white",
+        lightSelectBarStart: "white", lightCursorGlow: "white", lightTextActive: "black", workspaceCardFill: "black",
+        workspaceGlassTop: "black", workspaceGlassMiddle: "black", workspaceGlassBottom: "black",
+        workspaceEmblem: ""
     })
     readonly property var server: Array.from(banners.objects).find(object => object.publish)
 
@@ -38,7 +42,7 @@ Item {
     SituationCommand {
         id: prompt
         palette: fixture.colors
-        ready: banners.ready && !banners.menuOpen && !banners.open && !banners.dnd
+        ready: banners.ready && !banners.menuOpen && !banners.open && (!banners.dnd || banners.critical)
         screen: output
         viewportScale: 1
         reducedMotion: true
@@ -48,6 +52,7 @@ Item {
 
     Notification { id: earlier; summary: "Earlier" }
     Notification { id: latest; summary: "Latest" }
+    Notification { id: alarm; summary: "Battery low"; urgency: 2 }
 
     TestCase {
         name: "NotificationCountdowns"
@@ -71,7 +76,7 @@ Item {
             failOnWarning(/\.qml:\d+:/)
             fixture.invoked = []
             fixture.spawned = []
-            for (const notification of [earlier, latest]) {
+            for (const notification of [earlier, latest, alarm]) {
                 notification.tracked = false
                 notification.actions = [action(notification, "other"), action(notification, "default")]
             }
@@ -156,6 +161,30 @@ Item {
                 verify(!banners.wanted && !prompt.active)
                 fixture.server.trackedNotifications.clear()
             }
+        }
+
+        function test_critical_banner_waits_for_dismissal() {
+            banners.dnd = true
+            fixture.server.publish(alarm)
+            verify(banners.wanted, "A critical notice should break through DND")
+            compare(banners.ttlLeft, 1)
+            fixture.server.publish(latest)
+            compare(banners.current, alarm, "A routine notice must not replace the critical banner")
+            wait(5200)
+            verify(banners.wanted, "A critical banner must not time out")
+            verify(prompt.active, "The critical notice's default action stays available")
+            prompt.dismiss()
+            verify(!banners.wanted && !prompt.active, "Super+Shift+R dismisses the critical banner")
+            banners.open = true
+            compare(banners.inbox, [latest, alarm], "Both notices stay in the inbox")
+        }
+
+        function test_critical_banner_without_an_action_still_dismisses() {
+            fixture.server.publish(alarm)
+            alarm.actions = []
+            verify(banners.wanted && !prompt.active, "No action means no Situation Command")
+            prompt.dismiss()
+            verify(!banners.wanted, "Super+Shift+R must clear a critical banner that has no action")
         }
     }
 }

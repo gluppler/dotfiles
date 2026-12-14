@@ -69,7 +69,7 @@ scroll through more columns.
 | `Super+D` | Choose a Drive Form. Use `1` for Engineering, `2` for Research, `3` for Focus or `4` for Presentation. |
 | `Super+Shift+D` / `Super+Shift+F` | Restore Base / cycle Drive Forms. |
 | `Super+N` | Open notifications. Use `↑`/`↓` to select, `Delete` to dismiss the selected notice, and `Escape` to close. |
-| `Super+Shift+N` | Toggle Do Not Disturb. |
+| `Super+Shift+N` | Toggle Do Not Disturb. Critical notices still show. |
 | `Super+R` / `Super+Shift+R` | Run or dismiss the Situation Command. A notification with a default action offers it while the banner is visible. |
 | `Super+T` | Lock onto the focused window or release the current target. |
 | `Super+Shift+T` | Gather windows into the current workspace. Navigate with `↑` and `↓`, mark at least two with `Space`, and press `Enter` twice to confirm. Press `Escape` before confirming to cancel. |
@@ -81,9 +81,14 @@ scroll through more columns.
 | `Super+W` | Open the overview. Use the arrow keys to move between columns, windows and workspaces. Press `Enter` or `Esc` to leave with the current selection. |
 | Brightness keys | Adjust the built-in display brightness by 5%. |
 
+Notification banners appear in the top-right corner of the workspace and
+hide after five seconds. A critical notice, such as a low battery, turns
+the banner red and stays until you press `Super+Shift+R` or open the
+inbox with `Super+N`. Low-priority notices arrive without a sound.
+
 Drive Forms take you to their named workspace. Focus and Presentation
-silence interface sounds and notification banners. Focus also reduces
-motion. Return to Base to restore your own preferences.
+silence interface sounds and routine notification banners. Focus also
+reduces motion. Return to Base to restore your own preferences.
 
 A remote desktop app can request shortcut control. Keep `Super+Alt+L`
 for the local screen and use `Super+Shift+Esc` to change which desktop

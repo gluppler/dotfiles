@@ -67,7 +67,7 @@ Scope {
     }
 
     function dismiss() {
-        if (bannerAction) banners.clearBanner()
+        if (bannerAction || !ttlCountdown.running && banners.critical) banners.clearBanner()
         ttlCountdown.stop()
     }
 

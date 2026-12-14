@@ -276,13 +276,11 @@
     },
     {
       "id": "home-quickshell",
-      "responsibility": "Shared Kingdom Hearts Quickshell shell, menus, target model, gauges, notifications, and palette-based wallpaper.",
+      "responsibility": "Shared Kingdom Hearts Quickshell shell, menus, target model, gauges, and palette-based wallpaper.",
       "interface": "Home Manager module consuming khPalette and compositor Adapter.qml.",
       "tests": [
         "dev/tests/WorkspaceChecks.qml",
-        "dev/tests/notification-countdowns.py",
-        "dev/tests/test_home_quickshell.py",
-        "dev/tests/tst_NotificationCountdowns.qml"
+        "dev/tests/test_home_quickshell.py"
       ],
       "source": [
         "config/quickshell/default.nix",
@@ -291,7 +289,6 @@
         "config/quickshell/TargetModel.qml",
         "config/quickshell/CommandMenu.qml",
         "config/quickshell/HudGauges.qml",
-        "config/quickshell/Notifications.qml",
         "config/quickshell/SoundCue.qml",
         "config/quickshell/SituationCommand.qml"
       ],
@@ -300,7 +297,8 @@
           "theme-kingdom-hearts",
           "quickshell-workspace-chrome",
           "quickshell-pause",
-          "quickshell-shotlock"
+          "quickshell-shotlock",
+          "quickshell-notifications"
         ],
         "upstream": [
           "home-manager",
@@ -351,6 +349,28 @@
           "iwd",
           "systemd",
           "coreutils"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "quickshell-notifications",
+      "responsibility": "Receive desktop notifications and show them as Kingdom Hearts banners and an inbox, with critical notices held until dismissed.",
+      "interface": "Notifications QML item parameterized by the shell palette, screen, lock state, menu state, Do Not Disturb, reduced motion and SoundCue; exposes latest, wanted, ttlLeft, open and clearBanner() to SituationCommand.",
+      "tests": [
+        "dev/tests/notification-countdowns.py",
+        "dev/tests/test_notifications.py",
+        "dev/tests/tst_NotificationCountdowns.qml"
+      ],
+      "source": [
+        "config/quickshell/Notifications.qml"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts"
+        ],
+        "upstream": [
+          "quickshell"
         ]
       },
       "outputs": []

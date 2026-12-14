@@ -87,7 +87,7 @@ ShellRoot {
         screen: root.interactionScreen
         viewportScale: root.interactionScale
         palette: root.palette
-        ready: notifications.ready && !notifications.menuOpen && !notifications.open && !root.dnd
+        ready: notifications.ready && !notifications.menuOpen && !notifications.open && (!root.dnd || notifications.critical)
         reducedMotion: root.reducedMotion
         adapter: compositorAdapter
         soundCue: soundCue
