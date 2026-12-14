@@ -27,6 +27,8 @@ skip review, merge unverified candidates or deploy unfinished changes.
 | Transfer | Next executable actions, work owner, integration owner, reservation or transfer state |
 
 When a task is transferred or claimed again, keep the returned `claim_id`.
+An integrated task cannot be claimed or transferred again. File follow-up
+work under a new task ID.
 Include it in subsequent checkpoint JSON alongside `agent_identity` and
 `baseline_sha`. A checkpoint outside the current claim stays on disk for
 recovery and cannot replace the task candidate or the peer's current checkpoint.

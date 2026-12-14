@@ -143,8 +143,8 @@ Use the [handoff protocol](../engineering/handoff.md) for the exact fields
 and safety rules. The Git ledger summarizes tasks and decisions. Dynamic
 ownership uses the shared registry so worktree copies of the ledger cannot
 race each other. An integrated task ID is closed to new claims. File a follow-up
-under a new ID so the original candidate, review and integration record remain
-available to the queue and subsequent peers.
+under a new ID so the original candidate, review and integration record stay
+intact for later peers.
 
 ## Alternatives for review
 
