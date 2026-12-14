@@ -66,8 +66,17 @@
         path = ./templates/workstation;
         description = "Niri workstation for an existing x86-64 UEFI NixOS installation";
       };
-      packages.x86_64-linux.niri-projection =
-        nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/niri-projection/override.nix { };
+      packages.x86_64-linux = {
+        niri-projection = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/niri-projection/override.nix { };
+        workstation-install = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/workstation-install {
+          rev = self.rev or "";
+        };
+      };
+      apps.x86_64-linux.install = {
+        type = "app";
+        program = "${self.packages.x86_64-linux.workstation-install}/bin/workstation-install";
+        meta.description = "Install the workstation on an existing x86-64 UEFI NixOS system";
+      };
       devShells.x86_64-linux = import ./dev/shells.nix nixpkgs.legacyPackages.x86_64-linux;
       checks = import ./dev/nixos-checks.nix {
         inherit self desktopUser mkWorkstation nixosConfigurations;

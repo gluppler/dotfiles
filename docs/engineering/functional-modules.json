@@ -103,12 +103,40 @@
           "theme-kingdom-hearts",
           "host-nixos",
           "home-shell",
-          "niri-workspace-projection"
+          "niri-workspace-projection",
+          "workstation-install"
         ],
         "upstream": [
           "nixpkgs",
           "home-manager",
           "quickshell"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "workstation-install",
+      "responsibility": "Install the workstation on an existing x86-64 UEFI NixOS system with one command, without changing disks or the old /etc/nixos configuration.",
+      "interface": "Flake app apps.x86_64-linux.install. It reads /etc/nixos, /proc and /sys, fills templates/workstation/flake.nix into /etc/nixos-workstation, then runs nix flake lock, nix build and nixos-rebuild test, and asks before switch.",
+      "tests": [
+        "dev/tests/test_workstation_install.py"
+      ],
+      "source": [
+        "pkgs/workstation-install/default.nix",
+        "pkgs/workstation-install/install.sh"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "nixpkgs",
+          "nix",
+          "nixos-rebuild",
+          "coreutils",
+          "gnugrep",
+          "gnused",
+          "efibootmgr",
+          "systemd",
+          "shadow"
         ]
       },
       "outputs": []

@@ -104,18 +104,66 @@ Press `Super+N` to open the notification inbox and `Super+Shift+N` to toggle Do 
 
 ## Install
 
-The [workstation template](templates/workstation/) adapts this desktop to
-other x86-64 NixOS laptops and desktops using your own
-`hardware-configuration.nix`, `login`, `hostName`, disk layout and
-`extraModules`. Intel and QEMU x86-64 builds are tested in the VM, an AMD +
-`systemd-boot` + NetworkManager profile is evaluated in Nix checks, and
-NVIDIA configurations are untested.
+Start from a minimal x86-64 UEFI NixOS install: no Git, no flakes and no
+desktop. You need a `wheel` account, and an Ethernet cable or a Wi-Fi
+connection your installed NixOS already uses. Back up anything in your home
+directory first.
 
-These steps start from a minimal x86-64 UEFI NixOS install: no Git, no
-flakes and no desktop. You need the root password or a `wheel` account, and
-an Ethernet cable or a Wi-Fi connection your installed NixOS already uses.
-Back up anything in your home directory first. Limine is the default
-bootloader unless you override it in `extraModules`.
+Log in to your own account on the text console and run the installer:
+
+```sh
+sudo nix --extra-experimental-features 'nix-command flakes' run github:gluppler/dotfiles#install
+```
+
+The installer works through these steps and asks before each change:
+
+1. It checks that the machine runs x86-64 NixOS in UEFI mode.
+2. It sets up the desktop for the account that ran `sudo`, and keeps that
+   account's home directory and password. It never creates an account. From
+   a root shell, it uses the only regular account and stops if there are
+   several. It asks for the host name, with the current one as the default,
+   and reads the NixOS state version from `/etc/nixos/configuration.nix`.
+3. It detects your hardware. Intel and AMD CPUs get microcode updates. If
+   NetworkManager runs now, the desktop keeps it, so your connection stays
+   up. An NVIDIA GPU gets a warning instead of drivers, because NVIDIA is
+   untested. Other user accounts that `/etc/nixos` declares are kept, with
+   their home directories and `wheel` membership. Without this, NixOS would
+   remove them when the new configuration starts.
+4. It shows a summary. When you confirm, it creates `/etc/nixos-workstation`
+   from the [workstation template](templates/workstation/) with your
+   `hardware-configuration.nix` and a `machine.nix` for the detected
+   settings. `/etc/nixos` stays untouched, and no disk or partition changes.
+5. It pins every input in `flake.lock` to the installer's revision, builds
+   the system and starts it with `nixos-rebuild test`. The first build
+   downloads several gigabytes. Home Manager renames clashing files in your
+   home with a `.hm-bak` suffix.
+6. It asks for a password only if your account has none the greeter can
+   check, such as an account that only signs in with an SSH key.
+7. It asks whether to make the desktop the boot default. Before you answer,
+   check that a second console (`Ctrl+Alt+F2`) accepts your login, then sign
+   in at the greeter and choose Niri. Type `y` to run `nixos-rebuild switch`,
+   which also replaces your boot menu with Limine. Press `Enter` to stop
+   instead. A reboot then returns you to your previous system.
+
+If the desktop does not keep NetworkManager, it uses `iwd`. Reconnect Wi-Fi
+with `Super+Alt+W`. Run the same command again to resume after an
+interrupted build. It reuses `/etc/nixos-workstation` and its lock file.
+Update later with:
+
+```sh
+cd /etc/nixos-workstation
+sudo nix flake update
+sudo nixos-rebuild switch --no-update-lock-file --flake .#workstation
+```
+
+Intel and QEMU x86-64 builds are tested in the VM. An AMD + `systemd-boot`
++ NetworkManager profile is evaluated in Nix checks. NVIDIA configurations
+are untested.
+
+<details>
+<summary>Install by hand</summary>
+
+These steps do the same as the installer.
 
 1. **Open a root shell with temporary tools.** Log in on the text console
    and run `sudo -i`. The commands below fetch Git and `efibootmgr` for this
@@ -187,10 +235,15 @@ bootloader unless you override it in `extraModules`.
    nixos-rebuild switch --no-update-lock-file --flake /etc/nixos-workstation#workstation
    ```
 
+</details>
+
 ### Hardware options (`extraModules`)
 
-Add any machine-specific NixOS settings to `extraModules` in
-`/etc/nixos-workstation/flake.nix` (for example, as an inline module `{ pkgs, ... }: { ... }`):
+Add machine-specific NixOS settings to `/etc/nixos-workstation/machine.nix`,
+which the installer creates, then rebuild with the update commands above. If
+you installed by hand, add them to `extraModules` in
+`/etc/nixos-workstation/flake.nix`, for example as an inline module
+`{ pkgs, ... }: { ... }`:
 
 - **Intel GPU / CPU:** `hardware.cpu.intel.updateMicrocode = true;`,
   `services.thermald.enable = true;`, and
@@ -205,7 +258,6 @@ Add any machine-specific NixOS settings to `extraModules` in
 - **Keep `systemd-boot` (or GRUB):** `boot.loader.limine.enable = false; boot.loader.systemd-boot.enable = true;`
 - **Keep NetworkManager:** `networking.networkmanager.enable = true; networking.wireless.iwd.enable = false;`
 
-Later updates run `nixos-rebuild switch --no-update-lock-file --flake /etc/nixos-workstation#workstation`.
 The [installation guide](docs/guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos)
 covers LVM, LUKS, existing Home Manager setups, dual-boot Limine entries and
 restoring a backup. For a blank disk, start with the

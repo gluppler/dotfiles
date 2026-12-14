@@ -96,7 +96,9 @@ in {
       in
       assert builtins.attrNames self.nixosConfigurations == [ "niri" "nixos" ];
       assert lib.all (outputs: builtins.attrNames outputs == [ "x86_64-linux" ])
-        [ self.checks self.devShells self.packages ];
+        [ self.apps self.checks self.devShells self.packages ];
+      assert self.apps.x86_64-linux.install.program
+        == "${self.packages.x86_64-linux.workstation-install}/bin/workstation-install";
       assert host.pkgs.stdenv.hostPlatform.system == "x86_64-linux";
       assert !(builtins.tryEval settings.login).success;
       assert !(builtins.tryEval settings.systemStateVersion).success;
@@ -119,8 +121,9 @@ in {
       assert amdCfg.hardware.enableRedistributableFirmware;
       assert amdCfg.boot.loader.systemd-boot.enable && !amdCfg.boot.loader.limine.enable;
       assert amdCfg.networking.networkmanager.enable && !amdCfg.networking.wireless.iwd.enable;
-      builtins.seq cfg.system.build.toplevel.drvPath
-        (builtins.seq amdCfg.system.build.toplevel.drvPath (host.pkgs.writeText "consumer-install" "ok"));
+      builtins.seq self.packages.x86_64-linux.workstation-install.drvPath
+      (builtins.seq cfg.system.build.toplevel.drvPath
+        (builtins.seq amdCfg.system.build.toplevel.drvPath (host.pkgs.writeText "consumer-install" "ok")));
     editor-workflows =
       let
         profile = nixosConfigurations.niri;

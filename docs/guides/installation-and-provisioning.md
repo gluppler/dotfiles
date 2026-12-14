@@ -104,6 +104,11 @@ PCI IDs and both drivers for the PRIME offload evaluation.
 
 ## Adopt the desktop on minimal NixOS
 
+The [README installer](../../README.md#install) runs this procedure with one
+command: `sudo nix --extra-experimental-features 'nix-command flakes' run github:gluppler/dotfiles#install`.
+Follow the steps below when you need LVM, LUKS or another setting the
+installer does not detect.
+
 Use this procedure on an installed x86-64 UEFI system with a working
 administrator login, Nix 2.18 or newer, network access, and a mounted FAT
 EFI system partition. The desktop uses Limine. Confirm the EFI mount (normally
