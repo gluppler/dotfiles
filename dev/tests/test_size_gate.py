@@ -410,6 +410,44 @@ class SizeGateTests(unittest.TestCase):
             self.assertFalse(res["ok"])
             self.assertIn("Module tool authored source 65537 exceeds 65536 bytes", res["errors"])
 
+    def test_checkout_only_tool_may_ship_an_unreferenced_docs_companion(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "tools").mkdir()
+            (root / "docs").mkdir()
+            (root / "tools" / "big.py").write_bytes(b"x" * 65537)
+            (root / "tools" / "status.py").write_text("pass\n")
+            (root / "docs" / "settings.example.json").write_text("{}\n")
+            (root / "host.nix").write_text("{ }\n")
+            for name in ("t.py", "ts.py", "th.py"):
+                (root / name).write_text("pass\n")
+            mods = [
+                _mod("tool", ["tools/big.py"], ["t.py"]),
+                _mod("status", ["tools/status.py", "docs/settings.example.json"], ["ts.py"], deps=["tool"]),
+                _mod("host", ["host.nix"], ["th.py"]),
+            ]
+            manifest = _write_manifest(root, mods)
+            for unrelated in ("{ }\n", '{ excludes = [ "docs/*" ]; }\n'):
+                with self.subTest(unrelated=unrelated):
+                    (root / "host.nix").write_text(unrelated)
+                    res = check_size.check_size(root, manifest)
+                    self.assertTrue(res["ok"], res.get("errors"))
+                    self.assertTrue(res["modules"]["status"]["checkout_only"])
+
+            for ref in (
+                "{ x = ./docs; }\n",
+                "{ x = ${../docs/other.json}; }\n",
+                '{ x = "${self}/docs"; }\n',
+                '{ x = self + "/docs"; }\n',
+                "{ x = settings.example.json; }\n",
+            ):
+                with self.subTest(ref=ref):
+                    (root / "host.nix").write_text(ref)
+                    res = check_size.check_size(root, manifest)
+                    self.assertFalse(res["ok"])
+                    self.assertFalse(res["modules"]["status"]["checkout_only"])
+                    self.assertIn("Module status depends on oversized module tool", res["errors"])
+
 
 if __name__ == "__main__":
     unittest.main()

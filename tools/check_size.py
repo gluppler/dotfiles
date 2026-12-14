@@ -545,11 +545,15 @@ def check_size(
         )
         for rel in sorted(f for f in files if f.endswith(".nix"))
     )
-    nix_uses_tools = re.search(r"(?<![\w.-])tools\b", nix_text) is not None
+    root_reference = {
+        "tools": r"(?<![\w.-])tools\b",
+        "docs": r'(?:(?<![\w.-])\.{1,2}|\}|")/docs\b',
+    }
+    unreferenced_roots = {top for top, pattern in root_reference.items() if re.search(pattern, nix_text) is None}
 
     def checkout_only(mod: dict[str, Any]) -> bool:
-        return not nix_uses_tools and all(
-            p.startswith("tools/") and Path(p).name not in nix_text for p in mod["source"]
+        return any(p.startswith("tools/") for p in mod["source"]) and all(
+            p.split("/", 1)[0] in unreferenced_roots and Path(p).name not in nix_text for p in mod["source"]
         )
 
     module_results: dict[str, dict[str, Any]] = {}
