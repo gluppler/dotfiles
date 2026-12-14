@@ -152,13 +152,21 @@ its summary, and it changes the boot default only if you say so.
 If the desktop does not keep NetworkManager, it uses `iwd`. Reconnect Wi-Fi
 with `Super+Alt+W`. Run the same command again to resume after an
 interrupted build. It reuses `/etc/nixos-workstation` and its lock file.
-Update later with:
+
+The desktop builds from the GitHub revision pinned in
+`/etc/nixos-workstation/flake.lock`, not from a local clone. To take newer
+desktop changes, including the Journal on `Super+J`, update that pin and
+rebuild:
 
 ```sh
 cd /etc/nixos-workstation
 sudo nix flake update
 sudo nixos-rebuild switch --no-update-lock-file --flake .#workstation
 ```
+
+The [offline library](library/README.md) is not part of the system. Its pages
+are prebuilt and committed, so `git pull` in a clone updates it without a
+rebuild.
 
 Intel and QEMU x86-64 builds are tested in the VM. An AMD + `systemd-boot`
 + NetworkManager profile is evaluated in Nix checks. NVIDIA configurations

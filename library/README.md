@@ -11,6 +11,12 @@ The [library home page](index.html) also opens the electronics guide, Arm
 reference and The Book of Secret Knowledge. These pages work offline and can
 be read independently of the system configuration.
 
+The system does not install the library, so a rebuild never changes it. Read
+it from a clone of this repository. In LibreWolf, press `Ctrl+O`, open
+`library/index.html` and bookmark it with `Ctrl+D`. The HTML pages are
+generated and committed with their sources, so nothing needs to be built.
+To update the library, run `git pull` in the clone and reload the page.
+
 * [Requirements](REQUIREMENTS.md) records the owner's requests.
 * [Inventory](INVENTORY.md) records the sources, checks and remaining gaps.
 
