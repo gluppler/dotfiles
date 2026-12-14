@@ -13,6 +13,7 @@
     ./media
     ./btop
     ./librewolf
+    ./language
   ];
 
   fonts.fontconfig.enable = true;

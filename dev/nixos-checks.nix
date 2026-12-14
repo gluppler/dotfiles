@@ -208,12 +208,12 @@ in {
         target = lib.removePrefix "${home.home.homeDirectory}/" home.xdg.configHome;
         configFiles = lib.escapeShellArg "${home.home-files}/${target}";
         yaziPreset = "${profile.pkgs.yazi-unwrapped.srcs.code_src}/yazi-config/preset/theme-dark.toml";
-        journalUrl = home.programs.librewolf.profiles.default.settings."browser.startup.homepage";
-        journal = lib.removePrefix "file://" (lib.removeSuffix "/index.html" journalUrl);
+        journal = toString home.workstation.journal.ja;
         archive = packageNamed profile.pkgs.file-roller.name home.home.packages;
         archiveClosure = profile.pkgs.closureInfo { rootPaths = [ archive ]; };
         network = packageNamed "workstation-network-status" home.home.packages;
         stageAssets = packageNamed "kh-stage-assets" home.home.packages;
+        language = packageNamed "workstation-language" home.home.packages;
       in profile.pkgs.runCommand "desktop-config-size" {
         dconfSettings = home.home.activation.dconfSettings.data;
       } ''
@@ -225,6 +225,7 @@ in {
         ln -s ${home.programs.fastfetch.package}/bin/fastfetch settings/bin/fastfetch
         ln -s ${network}/bin/workstation-network-status settings/bin/workstation-network-status
         ln -s ${stageAssets}/bin/kh-stage-assets settings/bin/kh-stage-assets
+        ln -s ${language}/bin/workstation-language settings/bin/workstation-language
         ln -s ${home.programs.librewolf.finalPackage}/lib/librewolf/distribution/policies.json settings/policies.json
         ${profile.pkgs.python3}/bin/python3 -IB - ${yaziPreset} ${configFiles}/yazi/theme.toml <<'PYTHON'
         import ctypes, json, sys, tomllib

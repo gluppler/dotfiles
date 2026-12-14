@@ -257,7 +257,7 @@ Scope {
                                 Text {
                                     id: tag
                                     anchors.centerIn: parent
-                                    text: card.alert ? "警告" : "情報"
+                                    text: card.alert ? Lang.t("警告") : Lang.t("情報")
                                     color: root.palette.lightCanvas
                                     font.family: root.palette.fontUi
                                     font.pixelSize: root.px(12)
@@ -268,7 +268,7 @@ Scope {
                             MessageText {
                                 width: parent.width - x
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: root.current?.appName.slice(0, 128) || "通知"
+                                text: root.current?.appName.slice(0, 128) || Lang.t("通知")
                                 color: root.palette.accentGold
                                 font.pixelSize: root.px(12)
                             }
@@ -314,7 +314,7 @@ Scope {
                         visible: card.alert
                         anchors.bottom: parent.bottom
                         horizontalAlignment: Text.AlignRight
-                        text: "Super+N 一覧   Super+Shift+R 閉じる"
+                        text: Lang.t("Super+N 一覧   Super+Shift+R 閉じる")
                         color: root.palette.textMuted
                         font.pixelSize: root.px(11)
                     }
@@ -341,7 +341,7 @@ Scope {
                         MessageText {
                             width: implicitWidth
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "通知一覧"
+                            text: Lang.t("通知一覧")
                             font.pixelSize: root.px(16)
                             font.bold: true
                         }
@@ -410,7 +410,7 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
 
                                 MessageText {
-                                    text: modelData.appName.slice(0, 128) || "通知"
+                                    text: modelData.appName.slice(0, 128) || Lang.t("通知")
                                     color: row.chosen ? root.palette.lightTextActive : root.palette.accentGold
                                     font.pixelSize: root.px(11)
                                 }
@@ -435,7 +435,7 @@ Scope {
                             x: root.px(12)
                             width: parent.width - 2 * x
                             anchors.verticalCenter: parent.verticalCenter
-                            text: root.current ? root.current.body.slice(0, 1024) : "通知なし"
+                            text: root.current ? root.current.body.slice(0, 1024) : Lang.t("通知なし")
                             color: root.palette.lightDescStrip
                             wrapMode: Text.Wrap
                             maximumLineCount: 3
@@ -444,7 +444,7 @@ Scope {
                     }
 
                     MessageText {
-                        text: (root.inbox.length ? (root.index + 1) + "/" + root.inbox.length + "   " : "") + "上下 切替   Del 消去   Esc 閉じる"
+                        text: (root.inbox.length ? (root.index + 1) + "/" + root.inbox.length + "   " : "") + Lang.t("上下 切替   Del 消去   Esc 閉じる")
                         color: root.palette.textMuted
                         horizontalAlignment: Text.AlignHCenter
                         font.pixelSize: root.px(12)

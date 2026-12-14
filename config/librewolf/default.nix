@@ -1,4 +1,4 @@
-{ pkgs, khPalette, ... }:
+{ config, lib, pkgs, khPalette, ... }:
 
 let
   source = ./journal;
@@ -13,11 +13,11 @@ let
     url = "${japaneseFontSource}/OFL.txt";
     hash = "sha256-HPw3Ut3Qdrx9RhtmgOQqNF8lefkTGfoEGSt1SzuZP2U=";
   };
-  journal = pkgs.runCommand "librewolf-journal" {
+  journal = language: pages: pkgs.runCommand "librewolf-journal-${language}" {
     nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.brotli p.fonttools ])) ];
   } ''
     mkdir "$out"
-    cp ${source}/{index.html,reference.html,journal.css,journal.js} "$out/"
+    cp ${pages}/{index.html,reference.html} ${source}/{journal.css,journal.js} "$out/"
     cp --reflink=auto ${emblem} "$out/emblem.png"
     cp --reflink=auto ${fonts}/share/fonts/opentype/KHData.otf "$out/KHData.otf"
     cp --reflink=auto ${../../theme/kingdom-hearts/fonts/datascape-jp.woff2} "$out/DatascapeJP.woff2"
@@ -111,7 +111,19 @@ let
   '';
 in
 {
-  programs.librewolf = {
+  options.workstation.journal = lib.mkOption {
+    type = lib.types.attrsOf lib.types.package;
+    internal = true;
+    readOnly = true;
+    description = "The Journal built in each desktop language. workstation-language links the chosen one at the homepage path.";
+  };
+
+  config.workstation.journal = {
+    en = journal "en" "${source}/en";
+    ja = journal "ja" source;
+  };
+
+  config.programs.librewolf = {
     enable = true;
     policies.SearchEngines = {
       Default = "DuckDuckGo";
@@ -123,7 +135,7 @@ in
     profiles.default.settings = {
       "accessibility.typeaheadfind.manual" = true;
       "browser.ctrlTab.sortByRecentlyUsed" = false;
-      "browser.startup.homepage" = "file://${journal}/index.html";
+      "browser.startup.homepage" = "file://${config.xdg.stateHome}/workstation/journal/index.html";
       "browser.startup.page" = 1;
     };
   };

@@ -7,12 +7,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from qml_text import qml_source
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class HomePauseMenuTests(unittest.TestCase):
     def test_pause_control_center_has_actionable_sections_and_an_on_demand_inspector(self) -> None:
-        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         sections = re.findall(r'label: "([^"]+)", title: "[^"]+", slots:', pause)
         self.assertEqual(sections, ["Status", "Audio", "Network", "Bluetooth", "Display", "Save Point", "Power"])
         for feature in ("Qt.Key_Tab", "Qt.Key_Backtab", "Qt.Key_PageDown", "Pipewire.defaultAudioSink",
@@ -25,7 +27,7 @@ class HomePauseMenuTests(unittest.TestCase):
                         '["foot", "--hold", "-e", "kh-boot-usb"]',
                         '["niri", "msg", "outputs"]'):
             self.assertIn(command, pause)
-        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         panel = shell.split('WlrLayershell.namespace: "workstation-pause"', 1)[1].split("    PanelWindow {", 1)[0]
         loader = panel.split("Loader {", 1)[1]
         self.assertIn("anchors.fill: parent", loader)
@@ -35,13 +37,13 @@ class HomePauseMenuTests(unittest.TestCase):
         config = (ROOT / "config/niri/default.nix").read_text("utf-8")
         fullscreen = re.search(r"^[ \t]*(\S+) [^\n]*\{\s*fullscreen-window;", config, re.MULTILINE)
         self.assertIsNotNone(fullscreen, "Niri fullscreen needs a keyboard binding")
-        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         key_map = pause.split("readonly property var keyPages: ", 1)[1]
         self.assertRegex(key_map, rf'\["{re.escape(fullscreen[1])}", "[^"]+"\]')
 
     def test_direct_key_map_cycles_topics_without_moving_the_pause_selection(self) -> None:
         niri = (ROOT / "config/niri/default.nix").read_text()
-        shell = (ROOT / "config/quickshell/shell.qml").read_text()
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         self.assertIn('Mod+F1 repeat=false { spawn "quickshell" "ipc" "call" "pauseMenu" "keyMap"; }', niri)
         self.assertIn('function keyMap(): void', shell)
         code = r"""
@@ -113,7 +115,7 @@ for (const back of [state.Qt.Key_Escape, state.Qt.Key_H]) {
     assert.deepEqual([state.keyMapOpen,state.keyPage], [true,0])
 }
 """
-        subprocess.run(["node", "-e", code], input=(ROOT / "config/quickshell/PauseMenu.qml").read_text(),
+        subprocess.run(["node", "-e", code], input=qml_source(ROOT / "config/quickshell/PauseMenu.qml"),
                        text=True, check=True)
 
     def test_long_mode_lists_preserve_all_display_scales(self) -> None:
@@ -157,12 +159,12 @@ assert.equal(query(panel, 1), "Output unavailable");
 """
         result = subprocess.run(
             ["node", "-e", code], text=True, capture_output=True,
-            input=(ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8"),
+            input=qml_source(ROOT / "config/quickshell/PauseMenu.qml"),
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_pause_details_use_the_same_display_font_as_the_clock(self) -> None:
-        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         details = pause.split("id: details", 1)[1].split("font.pixelSize:", 1)[0]
         shortcuts = pause.split("id: shortcuts", 1)[1].split("id: details", 1)[0]
         self.assertIn("font: details.font", shortcuts)
@@ -182,7 +184,7 @@ assert.equal(query(panel, 1), "Output unavailable");
         self.assertNotIn("font.family:", details)
 
     def test_save_point_reuses_bounded_read_only_inspection(self) -> None:
-        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         save = pause.split('label: "Save Point"', 1)[1].split('label: "Power"', 1)[0]
         self.assertIn('["nixos-version", "--json"]', save)
         self.assertIn('restic snapshots --no-lock --json latest', save)
@@ -193,13 +195,13 @@ assert.equal(query(panel, 1), "Output unavailable");
         self.assertRegex(pause, r"onOpenChanged: \{\s+pendingConfirmIndex = -1\s+if \(open\) \{\s+openRequestedSection\(\)")
         niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
         self.assertIn('Mod+S repeat=false { spawn "quickshell" "ipc" "call" "pauseMenu" "savePoint"; }', niri)
-        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         self.assertIn('function savePoint(): void', shell)
         self.assertIn('root.togglePauseMenu(null, "Save Point")', shell)
 
     @unittest.skipUnless(shutil.which("restic") and shutil.which("jq"), "requires Restic and jq")
     def test_save_point_selects_latest_instant_across_hosts(self) -> None:
-        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         entry = pause.split('label: "Last backup"', 1)[1].split("} ]", 1)[0]
         query = json.loads('["' + entry.split('command: ["', 1)[1].split('"] }', 1)[0] + '"]')
         with tempfile.TemporaryDirectory() as scratch:
@@ -298,7 +300,7 @@ state.usbSelected = false;
 readMonitor("UDEV  [101.000000] add /devices/virtual/block/sdb (block)");
 assert.equal(probe.running, false);
 """],
-            input=(ROOT / "config/quickshell/PauseMenu.qml").read_text(),
+            input=qml_source(ROOT / "config/quickshell/PauseMenu.qml"),
             text=True,
             capture_output=True,
         )
@@ -627,7 +629,7 @@ for (const command of [["systemctl", "reboot"], ["systemctl", "poweroff"]]) {
     assert.equal(spawn.at(-1), command);
 }
 """],
-            input=(ROOT / "config/quickshell/PauseMenu.qml").read_text(),
+            input=qml_source(ROOT / "config/quickshell/PauseMenu.qml"),
             text=True,
             capture_output=True,
         )

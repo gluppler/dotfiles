@@ -39,6 +39,7 @@ in
     xdg.configFile = lib.genAttrs' [
       ./CommandMenu.qml
       ./HudGauges.qml
+      ./Lang.qml
       ./Notifications.qml
       ./PauseMenu.qml
       ./Shotlock.qml
@@ -48,9 +49,11 @@ in
       ./WorkspaceBar.qml
       ./shell.qml
     ] (source: lib.nameValuePair "quickshell/${builtins.baseNameOf source}" { inherit source; }) // {
+      "quickshell/strings-en.json".source = ../language/en.json;
       "quickshell/palette.json".text = builtins.toJSON (khPalette // {
         inherit (cfg) reducedMotion;
         networkManager = osConfig.networking.networkmanager.enable;
+        language = osConfig.workstation.language;
         defaultWallpaper = "file://${defaultWallpaper}";
         workspaceEmblem = "file://${workspaceEmblem}";
         workspaceOverviewIcon = "file://${workspaceArt}/overview.png";

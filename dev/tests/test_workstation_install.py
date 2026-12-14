@@ -104,6 +104,8 @@ class WorkstationInstallTests(unittest.TestCase):
         self.assertIn("networking.wireless.iwd.enable = false;", machine)
         self.assertNotIn("intel", machine)
         self.assertNotIn("users.users.alex", machine)
+        self.assertIn('workstation.language = "en";', machine)
+        self.assertNotIn("time.timeZone", machine)
         self.assertEqual(self.target("hardware-configuration.nix"),
             (self.root / "etc/nixos/hardware-configuration.nix").read_text())
         self.assertEqual(self.calls(), [
@@ -118,7 +120,7 @@ class WorkstationInstallTests(unittest.TestCase):
     def test_intel_machine_with_nvidia_switches_when_asked(self) -> None:
         self.cpu("GenuineIntel")
         self.gpu("0x030000", "0x10de")
-        result = self.install("lab\n\n\ny\n", MANAGER="0")
+        result = self.install("lab\n\n\n\ny\n", MANAGER="0")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('hostName = "lab";', self.target("flake.nix"))
         machine = self.target("machine.nix")
@@ -145,7 +147,7 @@ class WorkstationInstallTests(unittest.TestCase):
     def test_bad_answers_and_a_declined_summary_write_nothing(self) -> None:
         for answers, user, message in (("", "ghost", "account ghost does not exist"), ("", "root", "with sudo from the account"),
                                        ("", "Bad User", "login 'Bad User' is not valid"),
-                                       ("bad_host!\n", "alex", "host name 'bad_host!' is not valid"), ("\n\nn\n", "alex", "stopped before writing")):
+                                       ("bad_host!\n", "alex", "host name 'bad_host!' is not valid"), ("\n\n\nn\n", "alex", "stopped before writing"), ("\nfr\n", "alex", "language 'fr' is not valid")):
             with self.subTest(user=user, answers=answers):
                 result = self.install(answers, SUDO_USER=user)
                 self.assertNotEqual(result.returncode, 0)
@@ -202,28 +204,37 @@ class WorkstationInstallTests(unittest.TestCase):
         self.assertEqual(Path(f"{self.trace}.nix-config").read_text(), "extra-experimental-features = nix-command flakes")
 
     def test_ssh_is_always_asked_and_off_by_default(self) -> None:
-        result = self.install("\nY\ny\n\n", SSHD="1")
+        result = self.install("\n\nY\ny\n\n", SSHD="1")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("SSH is running now. The desktop turns it off unless you keep it.", result.stdout)
         self.assertIn("services.openssh.enable = true;", self.target("machine.nix"))
         self.assertEqual(self.calls()[-1], "nixos-rebuild test --no-update-lock-file --flake .#workstation", "the Y answered SSH, not the switch")
-        for answers in ("\nY\ny\n\n", "\n\n\n\n"):
+        for answers in ("\n\nY\ny\n\n", "\n\n\n\n"):
             with self.subTest(answers=answers):
                 shutil.rmtree(self.root / "etc/nixos-workstation")
                 result = self.install(answers)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertNotIn("SSH is running now", result.stdout)
-                self.assertEqual("services.openssh.enable = true;" in self.target("machine.nix"), answers.startswith("\nY"))
+                self.assertEqual("services.openssh.enable = true;" in self.target("machine.nix"), answers.startswith("\n\nY"))
                 self.assertEqual(self.calls()[-1], "nixos-rebuild test --no-update-lock-file --flake .#workstation")
+
+    def test_language_choice_and_time_zone_reach_machine_nix(self) -> None:
+        (self.root / "etc/nixos/configuration.nix").write_text(
+            '{\n  system.stateVersion = "24.11";\n  time.timeZone = "Asia/Kuala_Lumpur";\n}\n')
+        result = self.install("\nja\n\n\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        machine = self.target("machine.nix")
+        self.assertIn('workstation.language = "ja";', machine)
+        self.assertIn('time.timeZone = "Asia/Kuala_Lumpur";', machine)
 
     def test_missing_state_version_is_asked_for(self) -> None:
         (self.root / "etc/nixos/configuration.nix").write_text("{ }\n")
-        result = self.install("25.05\n\n\n\nn\n")
+        result = self.install("25.05\n\n\n\n\nn\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('systemStateVersion = "25.05";', self.target("flake.nix"))
 
     def test_rerun_reuses_the_configuration_and_its_lock(self) -> None:
-        self.assertEqual(self.install("\n\n\nn\n").returncode, 0)
+        self.assertEqual(self.install("\n\n\n\nn\n").returncode, 0)
         (self.root / "etc/nixos-workstation/flake.lock").write_text("{}\n")
         result = self.install("n\n")
         self.assertEqual(result.returncode, 0, result.stderr)

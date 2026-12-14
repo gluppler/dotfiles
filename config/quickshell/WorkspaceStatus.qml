@@ -126,7 +126,7 @@ Item {
 
         Label {
             x: 8 * root.unit
-            text: "稼働状況"
+            text: Lang.t("稼働状況")
             height: 32 * root.unit
             font.pixelSize: Math.round(18 * root.unit)
             color: root.theme.lightCanvas
@@ -134,7 +134,7 @@ Item {
 
         Card {
             height: 210 * root.unit
-            Heading { text: "処理装置" }
+            Heading { text: Lang.t("処理装置") }
 
             Canvas {
                 id: dial
@@ -179,33 +179,33 @@ Item {
                     fontSizeMode: Text.Fit
                     minimumPixelSize: Math.round(18 * root.unit)
                 }
-                Label { text: "全核負荷" }
+                Label { text: Lang.t("全核負荷") }
             }
         }
 
         Card {
             height: 189 * root.unit
-            Heading { text: "記憶・保存" }
+            Heading { text: Lang.t("記憶・保存") }
             MeterReading {
                 y: 63 * root.unit
-                label: "空き容量"
+                label: Lang.t("空き容量")
                 value: root.metrics.availableGiB < 0 ? "—" : root.metrics.availableGiB.toFixed(1) + " GiB"
                 fraction: root.metrics.memoryRatio
             }
             MeterReading {
                 y: 124 * root.unit
-                label: root.metrics.fileSystem === "btrfs" ? "Btrfs" : root.metrics.fileSystem || "保存領域"
-                value: root.metrics.diskUsed < 0 ? "—" : "使用" + root.percent(root.metrics.diskUsed)
+                label: root.metrics.fileSystem === "btrfs" ? "Btrfs" : root.metrics.fileSystem || Lang.t("保存領域")
+                value: root.metrics.diskUsed < 0 ? "—" : Lang.t("使用") + root.percent(root.metrics.diskUsed)
                 fraction: root.metrics.diskUsed
             }
         }
 
         Card {
             height: 173 * root.unit
-            Heading { text: root.metrics.gpuPath ? "描画 · 実測値" : "描画" }
+            Heading { text: root.metrics.gpuPath ? Lang.t("描画 · 実測値") : Lang.t("描画") }
             MeterReading {
                 y: 63 * root.unit
-                label: root.metrics.gpu || "描画装置"
+                label: root.metrics.gpu || Lang.t("描画装置")
                 value: root.metrics.gpuReading
                 meterVisible: root.metrics.gpuRatio >= 0
                 fraction: root.metrics.gpuRatio
@@ -214,25 +214,25 @@ Item {
 
         Card {
             height: 162 * root.unit
-            Heading { text: "通信" }
+            Heading { text: Lang.t("通信") }
             Reading {
                 y: 63 * root.unit
-                label: root.metrics.networkType === "無線" ? "無線" : root.metrics.interfaceName || "回線"
-                value: root.metrics.interfaceName ? "接続済" : root.metrics.networkType || "—"
+                label: root.metrics.networkType === "wireless" ? Lang.t("無線") : root.metrics.interfaceName || Lang.t("回線")
+                value: root.metrics.interfaceName ? Lang.t("接続済") : root.metrics.networkLabel || "—"
             }
             Reading {
                 y: 108 * root.unit
-                label: "受信 " + root.speed(root.metrics.rxKiBps)
-                value: "送信 " + root.speed(root.metrics.txKiBps)
+                label: Lang.t("受信 ") + root.speed(root.metrics.rxKiBps)
+                value: Lang.t("送信 ") + root.speed(root.metrics.txKiBps)
             }
         }
 
         Card {
             height: 128 * root.unit
-            Heading { text: "電源" }
+            Heading { text: Lang.t("電源") }
             MeterReading {
                 y: 63 * root.unit
-                label: root.metrics.powerSource || "電源状態"
+                label: root.metrics.powerSource || Lang.t("電源状態")
                 value: root.percent(root.metrics.battery)
                 fraction: root.metrics.battery
             }

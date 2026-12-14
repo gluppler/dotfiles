@@ -22,24 +22,24 @@ Rectangle {
     signal driveFormRequested()
 
     readonly property var categories: [
-        { label: "起動", desc: "起動先を選択", entries: [
-            { label: "端末", desc: "Foot を起動", command: ["foot"] },
-            { label: "書類", desc: "Yazi を起動", command: ["foot", "-e", "yazi"] },
-            { label: "閲覧", desc: "LibreWolf を起動", command: ["librewolf"] },
-            { label: "tmux", desc: "作業を再開", command: ["foot", "-e", "tmux", "new-session", "-A", "-s", "workstation"] }
+        { label: Lang.t("起動"), desc: Lang.t("起動先を選択"), entries: [
+            { label: Lang.t("端末"), desc: Lang.t("Foot を起動"), command: ["foot"] },
+            { label: Lang.t("書類"), desc: Lang.t("Yazi を起動"), command: ["foot", "-e", "yazi"] },
+            { label: Lang.t("閲覧"), desc: Lang.t("LibreWolf を起動"), command: ["librewolf"] },
+            { label: "tmux", desc: Lang.t("作業を再開"), command: ["foot", "-e", "tmux", "new-session", "-A", "-s", "workstation"] }
         ] },
-        { label: "窓", desc: "操作対象を選択", entries: [
-            { label: "次の対象", desc: "次の窓へ移動", run: () => adapter.cycleTarget(1) },
-            { label: "前の対象", desc: "前の窓へ移動", run: () => adapter.cycleTarget(-1) },
-            { label: "対象へ", desc: "選択対象に移動", run: () => adapter.focusTarget() }
+        { label: Lang.t("窓"), desc: Lang.t("操作対象を選択"), entries: [
+            { label: Lang.t("次の対象"), desc: Lang.t("次の窓へ移動"), run: () => adapter.cycleTarget(1) },
+            { label: Lang.t("前の対象"), desc: Lang.t("前の窓へ移動"), run: () => adapter.cycleTarget(-1) },
+            { label: Lang.t("対象へ"), desc: Lang.t("選択対象に移動"), run: () => adapter.focusTarget() }
         ] },
-        { label: "世界", desc: "移動先を選択", entries: [
-            { label: "世界地図", desc: "作業環境の一覧", run: () => adapter.openOverview() },
-            { label: "次の世界", desc: "下の世界へ移動", run: () => nextWorld() }
+        { label: Lang.t("世界"), desc: Lang.t("移動先を選択"), entries: [
+            { label: Lang.t("世界地図"), desc: Lang.t("作業環境の一覧"), run: () => adapter.openOverview() },
+            { label: Lang.t("次の世界"), desc: Lang.t("下の世界へ移動"), run: () => nextWorld() }
         ] },
-        { label: "設定", desc: "操作を選択", entries: [
-            { label: "一時停止", desc: "設定を開く", run: () => pauseRequested() },
-            { label: "形態切替", desc: "作業環境を変更", run: () => driveFormRequested() }
+        { label: Lang.t("設定"), desc: Lang.t("操作を選択"), entries: [
+            { label: Lang.t("一時停止"), desc: Lang.t("設定を開く"), run: () => pauseRequested() },
+            { label: Lang.t("形態切替"), desc: Lang.t("作業環境を変更"), run: () => driveFormRequested() }
         ] }
     ]
     readonly property var slots: category < 0 ? categories : categories[category].entries
@@ -124,12 +124,12 @@ Rectangle {
         selectedIndex = index
         const item = slots[index]
         if (category !== 3 && !adapter.workspaceSnapshotReady) {
-            errorText = "接続なし"
+            errorText = Lang.t("接続なし")
             return
         }
         const outcome = item.run ? item.run() : adapter.spawnCommand(item.command)
         if (outcome === false) {
-            errorText = ["起動失敗", "対象なし", "移動先なし", "操作失敗"][category]
+            errorText = [Lang.t("起動失敗"), Lang.t("対象なし"), Lang.t("移動先なし"), Lang.t("操作失敗")][category]
         } else if (open) {
             adapter.toggleCommandMenu()
         }
@@ -180,7 +180,7 @@ Rectangle {
 
         Text {
             Layout.fillWidth: true
-            text: root.category < 0 ? "指令" : root.categories[root.category].label
+            text: root.category < 0 ? Lang.t("指令") : root.categories[root.category].label
             color: root.theme.accentGold
             font.family: root.theme.fontData || root.theme.fontUi
             font.pixelSize: 12 * root.unit

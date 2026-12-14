@@ -2,6 +2,7 @@
 
 let
   hex = c: lib.removePrefix "#" c;
+  say = japanese: builtins.toJSON (import ../../config/language/text.nix config.workstation.language japanese);
   cursorPackage = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove-cursor.nix { };
   stockFonts = pkgs.callPackage ../../pkgs/recollection-stock-typography { };
   titleWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
@@ -200,11 +201,11 @@ let
         readonly property color blue: "${khPalette.lightSelectBarStart}"
         readonly property color sky: "${khPalette.lightSelectBarMid}"
         property bool failed: false
-        readonly property string statusMessage: failed ? "認証に失敗しました。認証情報を再入力してください" :
-            userInput.activeFocus ? "Enter で認証情報へ" :
-            sessionBox.activeFocus ? "上・下で環境を選択" :
-            rebootBtn.activeFocus ? "Enter で再起動" :
-            powerOffBtn.activeFocus ? "Enter で電源を切る" : "Enter で認証"
+        readonly property string statusMessage: failed ? ${say "認証に失敗しました。認証情報を再入力してください"} :
+            userInput.activeFocus ? ${say "Enter で認証情報へ"} :
+            sessionBox.activeFocus ? ${say "上・下で環境を選択"} :
+            rebootBtn.activeFocus ? ${say "Enter で再起動"} :
+            powerOffBtn.activeFocus ? ${say "Enter で電源を切る"} : ${say "Enter で認証"}
 
         function submit() {
             failed = false
@@ -395,14 +396,14 @@ let
                     Layout.bottomMargin: Math.round(10 * root.u)
                     spacing: 12 * root.u
                     InkText {
-                        text: "利用者認証"
+                        text: ${say "利用者認証"}
                         font.pixelSize: Math.max(12, Math.round(15 * root.u))
                         font.letterSpacing: 1.8 * root.u
                     }
                     Rectangle { Layout.fillWidth: true; implicitHeight: root.edge; color: root.rule }
                 }
                 FormRow {
-                    label: "利用者"
+                    label: ${say "利用者"}
                     selected: userInput.activeFocus
                     LoginInput {
                         id: userInput
@@ -415,7 +416,7 @@ let
                     TapHandler { onTapped: userInput.forceActiveFocus() }
                 }
                 FormRow {
-                    label: "認証情報"
+                    label: ${say "認証情報"}
                     selected: passwordInput.activeFocus
                     LoginInput {
                         id: passwordInput
@@ -430,7 +431,7 @@ let
                     TapHandler { onTapped: passwordInput.forceActiveFocus() }
                 }
                 FormRow {
-                    label: "環境"
+                    label: ${say "環境"}
                     visible: sessionModel.count > 1
                     selected: sessionBox.activeFocus
                     Controls.ComboBox {
@@ -458,7 +459,7 @@ let
                     spacing: Math.round(7 * root.u)
                     TitleAction {
                         id: loadBtn
-                        label: "認証"
+                        label: ${say "認証"}
                         Layout.fillWidth: true
                         KeyNavigation.tab: rebootBtn
                         KeyNavigation.backtab: sessionBox.visible ? sessionBox : passwordInput
@@ -467,7 +468,7 @@ let
                     TitleAction {
                         id: rebootBtn
                         visible: sddm.canReboot
-                        label: "再起動"
+                        label: ${say "再起動"}
                         KeyNavigation.tab: powerOffBtn
                         KeyNavigation.backtab: loadBtn
                         onActivated: sddm.reboot()
@@ -475,7 +476,7 @@ let
                     TitleAction {
                         id: powerOffBtn
                         visible: sddm.canPowerOff
-                        label: "電源を切る"
+                        label: ${say "電源を切る"}
                         KeyNavigation.tab: userInput
                         KeyNavigation.backtab: rebootBtn
                         onActivated: sddm.powerOff()
@@ -500,7 +501,7 @@ let
             Row {
                 anchors.centerIn: parent
                 spacing: 15 * root.u
-                InkText { text: "Tab  移動"; font.pixelSize: Math.max(12, Math.round(14 * root.u)) }
+                InkText { text: ${say "Tab  移動"}; font.pixelSize: Math.max(12, Math.round(14 * root.u)) }
                 Rectangle { anchors.verticalCenter: parent.verticalCenter; width: root.edge; height: 13 * root.u; color: root.ink; opacity: 0.35 }
                 InkText { text: root.statusMessage; font.pixelSize: Math.max(12, Math.round(14 * root.u)) }
             }

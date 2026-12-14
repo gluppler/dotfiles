@@ -3,6 +3,8 @@ import re
 import unittest
 from pathlib import Path
 
+from qml_text import qml_source
+
 ROOT = Path(__file__).resolve().parents[2]
 
 REQUIRED_MODULES = {
@@ -68,11 +70,11 @@ class PrototypeModulesTests(unittest.TestCase):
 
         hex_re = re.compile(r"#[0-9a-fA-F]{6}\b")
         for qml in (ROOT / "config").rglob("*.qml"):
-            self.assertIsNone(hex_re.search(qml.read_text("utf-8")), f"hardcoded hex in {qml}")
+            self.assertIsNone(hex_re.search(qml_source(qml)), f"hardcoded hex in {qml}")
 
     def test_compositor_adapters_match_contract(self) -> None:
         for comp in ("niri",):
-            src = (ROOT / f"config/{comp}/Adapter.qml").read_text("utf-8")
+            src = qml_source(ROOT / f"config/{comp}/Adapter.qml")
             self.assertIn(f'compositorName: "{comp}"', src)
             for prop in ADAPTER_PROPERTIES:
                 self.assertRegex(src, rf"\bproperty\s+\S+\s+{prop}:")
@@ -80,7 +82,7 @@ class PrototypeModulesTests(unittest.TestCase):
                 self.assertRegex(src, rf"\bfunction\s+{method}\s*\(")
 
     def test_quickshell_ipc_and_flake_configurations(self) -> None:
-        shell_src = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell_src = qml_source(ROOT / "config/quickshell/shell.qml")
         self.assertIn("IpcHandler", shell_src)
         self.assertIn('target: "commandMenu"', shell_src)
         self.assertIn("function toggle", shell_src)

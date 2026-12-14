@@ -7,7 +7,7 @@ Item {
     required property var metrics
     required property var mediaPlayer
     required property int workspaceIndex
-    property string driveForm: "基本"
+    property string driveForm: Lang.t("基本")
     property bool dnd: false
     property bool reducedMotion: false
     readonly property real designScale: Math.min(width / 360, height / 320)
@@ -77,7 +77,7 @@ Item {
     }
 
     Label {
-        text: "試聴"
+        text: Lang.t("試聴")
         font.pixelSize: Math.round(root.designScale * 16)
     }
     Label {
@@ -85,7 +85,7 @@ Item {
         width: parent.width * 0.84
         horizontalAlignment: Text.AlignRight
         font.pixelSize: Math.round(root.designScale * 16)
-        text: root.track || root.mediaPlayer?.identity || "音源なし"
+        text: root.track || root.mediaPlayer?.identity || Lang.t("音源なし")
     }
 
     onAnimatedHpChanged: hudCanvas.requestPaint()
@@ -182,26 +182,26 @@ Item {
         width: parent.width * 0.63
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: Math.round(root.designScale * 14)
-        text: "照準 " + (root.adapter?.lockOnTarget?.app_id?.split(".").pop() || root.adapter?.lockOnTarget?.title || "窓")
+        text: Lang.t("照準 ") + (root.adapter?.lockOnTarget?.app_id?.split(".").pop() || root.adapter?.lockOnTarget?.title || Lang.t("窓"))
         color: root.theme.lightCursorGlow
     }
     Label {
         visible: root.dnd
         y: 72 * root.designScale
-        text: "通知停止"
+        text: Lang.t("通知停止")
         color: root.theme.lightSelectBarMid
     }
 
     Column {
         y: root.designScale * 163
         width: parent.width
-        Entry { label: "HP"; value: root.hpRatio < 0 ? root.metrics.powerSource || "—" : Math.round(root.hpRatio * 100) + "% · 電池" }
-        Entry { label: "MP"; value: root.metrics.availableGiB < 0 ? "—" : root.metrics.availableGiB.toFixed(1) + " GiB 空き" }
-        Entry { label: "集中"; value: root.focusRatio < 0 ? "—" : Math.round(root.focusRatio * 100) + "% CPU" }
+        Entry { label: "HP"; value: root.hpRatio < 0 ? root.metrics.powerSource || "—" : Math.round(root.hpRatio * 100) + Lang.t("% · 電池") }
+        Entry { label: "MP"; value: root.metrics.availableGiB < 0 ? "—" : root.metrics.availableGiB.toFixed(1) + Lang.t(" GiB 空き") }
+        Entry { label: Lang.t("集中"); value: root.focusRatio < 0 ? "—" : Math.round(root.focusRatio * 100) + "% CPU" }
         Entry {
-            label: "形態"
+            label: Lang.t("形態")
             value: root.driveForm
-            Accessible.name: "世界 " + root.workspaceIndex + " · 形態 " + value
+            Accessible.name: Lang.t("世界 ") + root.workspaceIndex + Lang.t(" · 形態 ") + value
         }
     }
 
@@ -248,19 +248,19 @@ Item {
         spacing: root.designScale * 8
         Control {
             glyph: "‹"
-            action: "前の音源"
+            action: Lang.t("前の音源")
             enabled: !!root.mediaPlayer?.canGoPrevious
             onInvoked: root.metrics.media("previous")
         }
         Control {
-            glyph: root.mediaPlayer?.isPlaying ? "止" : "再"
-            action: root.mediaPlayer?.isPlaying ? "一時停止" : "再生"
+            glyph: root.mediaPlayer?.isPlaying ? Lang.t("止") : Lang.t("再")
+            action: root.mediaPlayer?.isPlaying ? Lang.t("一時停止") : Lang.t("再生")
             enabled: !!root.mediaPlayer?.canTogglePlaying
             onInvoked: root.metrics.media("toggle")
         }
         Control {
             glyph: "›"
-            action: "次の音源"
+            action: Lang.t("次の音源")
             enabled: !!root.mediaPlayer?.canGoNext
             onInvoked: root.metrics.media("next")
         }

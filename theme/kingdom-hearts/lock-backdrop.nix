@@ -1,4 +1,4 @@
-{ fetchurl, python3, runCommand, khPalette, wallpaper, stockFonts }:
+{ fetchurl, python3, runCommand, khPalette, wallpaper, stockFonts, language ? "ja" }:
 
 let
   recodedHeart = fetchurl {
@@ -13,11 +13,12 @@ let
   };
   lockPython = python3.withPackages (p: [ p.pillow ]);
 in
-runCommand "kh-lock-backdrop.png" { nativeBuildInputs = [ lockPython ]; } ''
+runCommand "kh-lock-backdrop-${language}.png" { nativeBuildInputs = [ lockPython ]; LOCK_LANGUAGE = language; } ''
   python3 - ${wallpaper} ${recodedHeart} ${keyblade} ${stockFonts} "$out" \
     "${khPalette.surface0}" "${khPalette.surface1}" "${khPalette.border}" \
     "${khPalette.accentGold}" "${khPalette.accentMutedGold}" \
     "${khPalette.textPrimary}" "${khPalette.textHighlight}" "${khPalette.textMuted}" <<'PY'
+  import os
   import sys
   from PIL import Image, ImageDraw, ImageFont
 
@@ -130,27 +131,31 @@ runCommand "kh-lock-backdrop.png" { nativeBuildInputs = [ lockPython ]; } ''
       ew = int(round(emb.width * (eh / emb.height)))
       emb = emb.resize((ew, eh), Image.Resampling.LANCZOS)
 
-  jp_w = jp_21.getlength("画面施錠")
+  english = os.environ["LOCK_LANGUAGE"] == "en"
+  jp_w = 0 if english else jp_21.getlength("画面施錠") + 18 + 2 + 18
   en_w = data_17.getlength("LOCKED")
-  total_w = ew + 16 + jp_w + 18 + 2 + 18 + en_w
+  total_w = ew + 16 + jp_w + en_w
   sx = cx - total_w / 2.0
   py_mid = pill_y0 + pill_h // 2
   overlay.alpha_composite(emb, (int(round(sx)), py_mid - eh // 2))
   sx += ew + 16
-  draw.text((sx, py_mid), "画面施錠", font=jp_21, fill=(*rgb(text_primary), 255), anchor="lm")
-  sx += jp_w + 18
-  draw.line((int(round(sx)), pill_y0 + 14, int(round(sx)), pill_y0 + pill_h - 14), fill=(*b_rgb, 190), width=2)
-  sx += 20
+  if not english:
+      draw.text((sx, py_mid), "画面施錠", font=jp_21, fill=(*rgb(text_primary), 255), anchor="lm")
+      sx += jp_21.getlength("画面施錠") + 18
+      draw.line((int(round(sx)), pill_y0 + 14, int(round(sx)), pill_y0 + pill_h - 14), fill=(*b_rgb, 190), width=2)
+      sx += 20
   draw.text((sx, py_mid), "LOCKED", font=data_17, fill=(*g_rgb, 255), anchor="lm")
 
+  words = ("TYPE PASSWORD", "UNLOCK", "CLEAR") if english else ("暗証入力", "解除", "消去")
+  word_font = data_14 if english else jp_15
   hint_parts = [
-      ("暗証入力", jp_15, rgb(text_primary)),
+      (words[0], word_font, rgb(text_primary)),
       ("  ·  ", data_14, rgb(text_muted)),
       ("ENTER ", data_14, g_rgb),
-      ("解除", jp_15, rgb(text_hi)),
+      (words[1], word_font, rgb(text_hi)),
       ("  ·  ", data_14, rgb(text_muted)),
       ("ESC ", data_14, g_rgb),
-      ("消去", jp_15, rgb(text_hi)),
+      (words[2], word_font, rgb(text_hi)),
   ]
   hint_w = sum(f.getlength(t) for t, f, _ in hint_parts)
   hx = cx - hint_w / 2.0

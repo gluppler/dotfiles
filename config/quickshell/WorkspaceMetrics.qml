@@ -25,6 +25,7 @@ Scope {
     property var network: null
     property bool retryUsed: false
     readonly property string networkType: network?.type ?? ""
+    readonly property string networkLabel: ({ wireless: Lang.t("無線"), connected: Lang.t("接続"), disconnected: Lang.t("切断") })[networkType] ?? ""
     readonly property string interfaceName: network?.interfaceName ?? ""
     property var traffic: null
     readonly property real rxKiBps: traffic?.rxKiBps ?? -1
@@ -42,10 +43,10 @@ Scope {
         : (gpuMaxMHz > 0 && gpuMHz >= 0 ? gpuMHz / gpuMaxMHz : -1)
     readonly property var power: UPower.displayDevice
     readonly property real battery: power?.ready && power?.isLaptopBattery ? power.percentage : -1
-    readonly property string powerSource: !power?.ready ? "" : UPower.onBattery ? "電池駆動" : "電源接続"
+    readonly property string powerSource: !power?.ready ? "" : UPower.onBattery ? Lang.t("電池駆動") : Lang.t("電源接続")
     readonly property var radio: unlocked ? Bluetooth.defaultAdapter : null
     readonly property string bluetoothStatus: !radio ? "" : radio.state === BluetoothAdapterState.Enabled
-        ? "有効" : radio.state === BluetoothAdapterState.Disabled ? "無効" : "切替中"
+        ? Lang.t("有効") : radio.state === BluetoothAdapterState.Disabled ? Lang.t("無効") : Lang.t("切替中")
     readonly property var players: unlocked ? Array.from(Mpris.players.values) : []
     readonly property var playingPlayer: players.find(player => player.isPlaying) ?? null
     property var lastPlayingPlayer: null
@@ -176,9 +177,9 @@ Scope {
                 if (!root.unlocked) return
                 const [status, interfaceName = ""] = line.split("\t", 2)
                 switch (status) {
-                    case "wireless": root.network = { type: "無線", interfaceName }; break
-                    case "connected": root.network = { type: "接続", interfaceName }; break
-                    case "disconnected": root.network = { type: "切断" }; break
+                    case "wireless": root.network = { type: "wireless", interfaceName }; break
+                    case "connected": root.network = { type: "connected", interfaceName }; break
+                    case "disconnected": root.network = { type: "disconnected" }; break
                 }
             }
         }

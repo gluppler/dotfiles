@@ -54,7 +54,7 @@ class SystemKhBootTests(unittest.TestCase):
 
     def test_sddm_uses_stock_typography_for_the_session_selector(self) -> None:
         theme = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
-        selector = re.search(r"FormRow \{[^{}]*Controls\.ComboBox \{.*?\n                \}", theme, re.DOTALL)
+        selector = re.search(r"FormRow \{(?:[^{}]|\$\{[^{}]*\})*Controls\.ComboBox \{.*?\n                \}", theme, re.DOTALL)
         self.assertIsNotNone(selector)
         self.assertIn('font.family: "${khPalette.fontData}"', selector.group())
         self.assertIn("visible: sessionModel.count > 1", selector.group())

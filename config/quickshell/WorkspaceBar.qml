@@ -69,7 +69,7 @@ Item {
         Label {
             x: parent.width * 0.23
             height: parent.height
-            text: "世界"
+            text: Lang.t("世界")
             color: worldTriggerHover.hovered ? root.theme.accentGold : root.theme.textPrimary
         }
 
@@ -128,7 +128,7 @@ Item {
                         text: String(number).padStart(2, "0")
                         opacity: enabled ? 1 : 0.73
                         Accessible.role: Accessible.Button
-                        Accessible.name: "世界 " + number
+                        Accessible.name: Lang.t("世界 ") + number
 
                         Accessible.onPressAction: if (enabled) root.adapter.focusWorkspaceOn(root.outputName, number)
                         TapHandler { onTapped: root.adapter.focusWorkspaceOn(root.outputName, workspaceKey.number) }
@@ -145,7 +145,7 @@ Item {
         Label {
             anchors.fill: parent
             horizontalAlignment: Text.AlignHCenter
-            text: root.now.toLocaleString(Qt.locale("ja_JP"), "hh:mm M月d日(ddd)")
+            text: root.now.toLocaleString(Qt.locale(Lang.code === "ja" ? "ja_JP" : "en_GB"), Lang.t("hh:mm M月d日(ddd)"))
             font.pixelSize: Math.round(root.unit * 0.375)
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Math.round(root.unit * 0.30)
@@ -208,25 +208,25 @@ Item {
         Row {
             id: status
             anchors.centerIn: parent
-            Status { text: "通信 " + (root.metrics.interfaceName || root.metrics.networkType || "—") }
-            Status { text: "近接 " + (root.metrics.bluetoothStatus || "—") }
-            Status { text: "音量 " + (!root.audio ? "—" : root.audio.muted ? 0 : Math.round(root.audio.volume * 100)) }
-            Status { text: "残量 " + (root.metrics.battery < 0 ? "—" : Math.round(root.metrics.battery * 100) + "%") }
+            Status { text: Lang.t("通信 ") + (root.metrics.interfaceName || root.metrics.networkLabel || "—") }
+            Status { text: Lang.t("近接 ") + (root.metrics.bluetoothStatus || "—") }
+            Status { text: Lang.t("音量 ") + (!root.audio ? "—" : root.audio.muted ? 0 : Math.round(root.audio.volume * 100)) }
+            Status { text: Lang.t("残量 ") + (root.metrics.battery < 0 ? "—" : Math.round(root.metrics.battery * 100) + "%") }
             Status { text: root.driveForm; color: root.theme.accentGold; rightPadding: root.unit * 0.29 }
             Row {
                 spacing: root.unit * 0.33
                 Action {
-                    label: "窓を表示"
+                    label: Lang.t("窓を表示")
                     icon: root.theme.workspaceOverviewIcon || ""
                     onInvoked: root.overviewRequested()
                 }
                 Action {
-                    label: "指令"
+                    label: Lang.t("指令")
                     icon: root.theme.workspaceCommandIcon || ""
                     onInvoked: root.commandRequested()
                 }
                 Action {
-                    label: "一時停止"
+                    label: Lang.t("一時停止")
                     onInvoked: root.pauseRequested()
                 }
             }

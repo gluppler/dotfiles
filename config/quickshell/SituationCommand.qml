@@ -50,7 +50,7 @@ Scope {
 
     function push(label, detailText, commandArgv) {
         banners.clearBanner()
-        title = label || "状況指令"
+        title = label || Lang.t("状況指令")
         detail = detailText
         actionCommand = commandArgv
         ttlCountdown.restart()
@@ -140,7 +140,7 @@ Scope {
                         spacing: 2 * root.viewportScale
                         Text {
                             width: parent.width
-                            text: root.bannerAction ? root.banners.latest?.summary.slice(0, 128) || "通知" : root.title
+                            text: root.bannerAction ? root.banners.latest?.summary.slice(0, 128) || Lang.t("通知") : root.title
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: root.palette.textHighlight
@@ -150,7 +150,7 @@ Scope {
                         }
                         Text {
                             width: parent.width
-                            text: (!root.bannerAction && root.detail) || "Super+R 決定 · Shift+Super+R 閉じる"
+                            text: (!root.bannerAction && root.detail) || Lang.t("Super+R 決定 · Shift+Super+R 閉じる")
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: root.palette.accentInfo

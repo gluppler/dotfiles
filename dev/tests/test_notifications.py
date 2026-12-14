@@ -2,6 +2,8 @@ import subprocess
 import unittest
 from pathlib import Path
 
+from qml_text import qml_source
+
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "config/quickshell/Notifications.qml"
@@ -183,7 +185,7 @@ assert.equal(expires(0, 1, true), true, "transient notices always expire");
         source = SOURCE.read_text("utf-8")
         self.assertIn("anchors { top: true; right: true }", source)
         self.assertIn("right: Math.round(root.edge * 0.1925)", source, "the banner must clear the right dashboard")
-        world = (ROOT / "config/quickshell/WorldTravel.qml").read_text("utf-8")
+        world = qml_source(ROOT / "config/quickshell/WorldTravel.qml")
         self.assertIn("(1 - 0.009 - 0.1925)", world, "the dashboard width changed; move the banner with it")
         self.assertIn("top: Math.round(root.edge * 0.035)", source)
         self.assertIn("topMargin: Math.round((screen?.width ?? 2560) * 0.035)", world)
@@ -208,15 +210,15 @@ context.dismiss();
 assert.equal(banners.cleared, 1, "a routine banner without an action is left to its countdown");
 """
         result = subprocess.run(["node", "-e", code], text=True, capture_output=True,
-            input=(ROOT / "config/quickshell/SituationCommand.qml").read_text("utf-8"))
+            input=qml_source(ROOT / "config/quickshell/SituationCommand.qml"))
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
     def test_situation_command_stays_ready_for_a_critical_notice_under_dnd(self) -> None:
-        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         self.assertIn("!notifications.open && (!root.dnd || notifications.critical)", shell,
             "Super+R must run a critical notice's action while Do Not Disturb is on")
-        fixture = (ROOT / "dev/tests/tst_NotificationCountdowns.qml").read_text("utf-8")
+        fixture = qml_source(ROOT / "dev/tests/tst_NotificationCountdowns.qml")
         self.assertIn("(!banners.dnd || banners.critical)", fixture, "the QML fixture must mirror the shell gate")
 
 

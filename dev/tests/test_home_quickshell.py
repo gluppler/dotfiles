@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from qml_text import qml_source
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -40,12 +42,12 @@ assert.equal(calls.length, 3);
         directory = ROOT / "config/quickshell"
         for name in ("CommandMenu", "WorkspaceBar", "WorkspaceStatus", "HudGauges"):
             with self.subTest(name=name):
-                item = (directory / f"{name}.qml").read_text()
+                item = qml_source(directory / f"{name}.qml")
                 self.assertNotIn("property var palette", item)
                 self.assertIn("required property var theme", item)
 
     def test_workspace_chrome_waits_for_the_palette(self) -> None:
-        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         model = re.search(r"Variants \{\s+model: ([^\n]+)\s+Scope \{", shell)[1]
         code = r"""
 const assert = require("node:assert/strict");
@@ -65,7 +67,7 @@ assert.equal(evaluate()[0].name, "DP-1");
     def test_change_handlers_name_properties_or_framework_signals(self) -> None:
         builtin = {"running", "visible", "width", "height", "opacity", "text", "x", "y", "enabled", "focus", "status"}
         for qml in sorted((ROOT / "config/quickshell").glob("*.qml")):
-            src = qml.read_text("utf-8")
+            src = qml_source(qml)
             declared = set(re.findall(r"\bproperty\s+[\w.<>]+\s+(\w+)", src)) | builtin
             if "import Quickshell.Io" in src and "FileView {" in src:
                 declared.add("file")
@@ -83,12 +85,12 @@ assert.equal(evaluate()[0].name, "DP-1");
         self.assertIn("image = toString lockBackdrop", niri)
         stock_name = re.search(r'/Wallpapers/([^"]+\.jpg)"', artwork)[1]
         self.assertEqual(unquote(stock_name), "KH2FM Title Wallpaper.jpg")
-        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         self.assertIn("onStatusChanged: if (status === Image.Error) useDefaultWallpaper = true", shell)
         self.assertIn("root.palette.defaultWallpaper", shell)
 
     def test_missing_personal_wallpaper_uses_packaged_image_on_first_load(self) -> None:
-        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         wallpaper = shell.split("id: wallpaper\n", 1)[1].split("fillMode:", 1)[0]
         self.assertIn('StandardPaths.locate(StandardPaths.GenericDataLocation, "backgrounds/kingdom-hearts/active.jpg")', shell)
         self.assertIn('property bool useDefaultWallpaper: root.customWallpaper.toString() === ""', wallpaper)
@@ -112,7 +114,7 @@ assert.equal(decode(960, 540, 2, false), 0);
 """
         result = subprocess.run(
             ["node", "-e", code], text=True, capture_output=True,
-            input=(ROOT / "config/quickshell/shell.qml").read_text("utf-8"),
+            input=qml_source(ROOT / "config/quickshell/shell.qml"),
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -121,7 +123,7 @@ assert.equal(decode(960, 540, 2, false), 0);
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const fs = require("node:fs");
-const [menu, adapter, shell] = process.argv.slice(1).map(path => fs.readFileSync(path, "utf8"));
+const [menu, adapter, shell] = process.argv.slice(1).map(path => fs.readFileSync(path, "utf8").replace(/Lang\.t\(("(?:[^"\\\n]|\\.)*")\)/g, "$1"));
 const calls = [];
 const id = "18446744073709551615";
 const state = {
@@ -247,7 +249,7 @@ assert.match(shell, /onDriveFormRequested: root\.togglePauseMenu\(root\.commandS
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const fs = require("node:fs");
-const [shell, pause, niri] = process.argv.slice(1).map(path => fs.readFileSync(path, "utf8"));
+const [shell, pause, niri] = process.argv.slice(1).map(path => fs.readFileSync(path, "utf8").replace(/Lang\.t\(("(?:[^"\\\n]|\\.)*")\)/g, "$1"));
 const actions = [];
 let dismissedTargets = 0;
 const adapter = {
@@ -400,7 +402,7 @@ assert.equal(menu.sections[menu.sectionIndex].label, "Power");
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_shortcut_menu_labels_match_direct_niri_bindings(self) -> None:
-        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
         deck = shell.split("id: shortcutWindow", 1)[1].split("    PanelWindow {", 1)[0]
         labels = json.loads(re.search(r"model: (\[[^]]+\])", deck)[1])
@@ -428,7 +430,7 @@ assert.equal(menu.sections[menu.sectionIndex].label, "Power");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const fs = require("node:fs");
-const [menu, shell] = process.argv.slice(1).map(path => fs.readFileSync(path, "utf8"));
+const [menu, shell] = process.argv.slice(1).map(path => fs.readFileSync(path, "utf8").replace(/Lang\.t\(("(?:[^"\\\n]|\\.)*")\)/g, "$1"));
 const panel = shell.split("id: shortcutWindow")[1].split("    PanelWindow {")[0];
 const Qt = {KeypadModifier: 1, Key_Tab: 9, Key_Backtab: 16777218, Key_Escape: 27};
 const state = {
@@ -539,13 +541,13 @@ if (process.argv[1] === "dock") {
             with self.subTest(event=event):
                 result = subprocess.run(
                     ["node", "-e", code, event], text=True, capture_output=True,
-                    input=(ROOT / "config/quickshell/shell.qml").read_text("utf-8"),
+                    input=qml_source(ROOT / "config/quickshell/shell.qml"),
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_situation_offers_only_the_visible_default_notification_action(self) -> None:
         directory = ROOT / "config/quickshell"
-        notifications = (directory / "Notifications.qml").read_text()
+        notifications = qml_source(directory / "Notifications.qml")
         self.assertRegex(notifications, r"actionsSupported:\s*true")
         code = r"""
 const assert = require("node:assert/strict");
@@ -614,11 +616,11 @@ context.trigger();
 assert.deepEqual(events, [3, ["explicit"]]);
 """
         result = subprocess.run(["node", "-e", code], text=True, capture_output=True,
-            input=(directory / "SituationCommand.qml").read_text())
+            input=qml_source(directory / "SituationCommand.qml"))
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_pause_menu_suspend_requires_successful_lock(self) -> None:
-        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         command = json.loads(re.search(r'label: "Suspend".*?command: (\[[^]]+\])', pause, re.S)[1])
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -642,7 +644,7 @@ assert.deepEqual(events, [3, ["explicit"]]);
                     self.assertEqual(result.returncode, status)
 
     def test_quickshell_loader_components_focus_and_no_hex(self) -> None:
-        shell_src = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell_src = qml_source(ROOT / "config/quickshell/shell.qml")
         for component in ("pauseMenuComp", "cmdMenuComp"):
             loader = shell_src.split(f"sourceComponent: {component}", 1)[0].rsplit("Loader {", 1)[1]
             self.assertIn("focus: true", loader, component)
@@ -669,19 +671,19 @@ assert.deepEqual(events, [3, ["explicit"]]);
         ):
             self.assertIn(token, shell_src)
 
-        notif_src = (ROOT / "config/quickshell/Notifications.qml").read_text("utf-8")
+        notif_src = qml_source(ROOT / "config/quickshell/Notifications.qml")
         for token in ("NotificationServer", "workstation-notifications", "trackedNotifications", "dnd", "soundCue"):
             self.assertIn(token, notif_src)
 
-        sound_src = (ROOT / "config/quickshell/SoundCue.qml").read_text("utf-8")
+        sound_src = qml_source(ROOT / "config/quickshell/SoundCue.qml")
         for token in ("canberra-gtk-play", "muted", "function play"):
             self.assertIn(token, sound_src)
 
-        sit_src = (ROOT / "config/quickshell/SituationCommand.qml").read_text("utf-8")
+        sit_src = qml_source(ROOT / "config/quickshell/SituationCommand.qml")
         for token in ("workstation-situation", "Loader {", "function trigger()", "function dismiss()", "function push("):
             self.assertIn(token, sit_src)
 
-        menu_src = (ROOT / "config/quickshell/CommandMenu.qml").read_text("utf-8")
+        menu_src = qml_source(ROOT / "config/quickshell/CommandMenu.qml")
         for token in (
             '["foot", "-e", "yazi"]',
             '["foot", "-e", "tmux", "new-session", "-A", "-s", "workstation"]',
@@ -697,7 +699,7 @@ assert.deepEqual(events, [3, ["explicit"]]);
         ):
             self.assertIn(token, menu_src)
 
-        hud_src = (ROOT / "config/quickshell/HudGauges.qml").read_text("utf-8")
+        hud_src = qml_source(ROOT / "config/quickshell/HudGauges.qml")
         for token in (
             "readonly property real hpRatio: metrics.battery",
             "readonly property real mpRatio: metrics.memoryRatio",
@@ -723,7 +725,7 @@ assert.deepEqual(events, [3, ["explicit"]]);
         self.assertNotIn("Timer {", hud_src)
         self.assertNotIn("Timer {", shell_src)
 
-        pause_src = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        pause_src = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         for token in ("pendingConfirmIndex", "swaylock", "systemctl", "forceActiveFocus()", "Key Map", "keyMapOpen", "pauseGloveCursor"):
             self.assertIn(token, pause_src)
 
@@ -733,11 +735,11 @@ assert.deepEqual(events, [3, ["explicit"]]);
 
         hex_re = re.compile(r"#[0-9a-fA-F]{6}\b")
         for qml in (ROOT / "config/quickshell").glob("*.qml"):
-            self.assertIsNone(hex_re.search(qml.read_text("utf-8")), f"hardcoded hex in {qml}")
+            self.assertIsNone(hex_re.search(qml_source(qml)), f"hardcoded hex in {qml}")
 
 
     def test_resource_reads_follow_wayland_activity_and_the_stock_lock(self) -> None:
-        metrics = (ROOT / "config/quickshell/WorkspaceMetrics.qml").read_text("utf-8")
+        metrics = qml_source(ROOT / "config/quickshell/WorkspaceMetrics.qml")
         self.assertRegex(metrics, r"IdleMonitor \{\s*id: activity\s*enabled: root\.enabled\s+timeout: 10")
         self.assertIn("respectInhibitors: false", metrics)
         self.assertIn("sampling: unlocked && activity.enabled && !activity.isIdle", metrics)
@@ -757,7 +759,8 @@ assert.deepEqual(events, [3, ["explicit"]]);
         service = niri.split("systemd.user.services.swaylock = ", 1)[1].split("\n  };", 1)[0]
         self.assertNotIn("ExecStartPre", service)
         self.assertIn('Type = "forking";', service)
-        self.assertIn('ExecStart = "${lib.getExe config.programs.swaylock.package} --daemonize";', service)
+        self.assertIn('ExecStart = "${lockScreen}";', service)
+        self.assertIn('exec ${lib.getExe config.programs.swaylock.package} --daemonize --image "$image"', niri)
         self.assertRegex(service, r'ExecStartPost = "-[^\n]*install[^\n]*/dev/null %t/workstation-screen-locked"')
         self.assertRegex(service, r'ExecStopPost = "-[^\n]*rm[^\n]*workstation-screen-locked"')
 
@@ -817,9 +820,9 @@ assert.equal(metrics.memoryRatio, 0.25);
         sys.path.insert(0, str(ROOT / "tools"))
         import check_design
         for name in ("shell", "CommandMenu", "HudGauges", "Notifications", "PauseMenu", "SituationCommand", "WorldTravel"):
-            qml = (ROOT / f"config/quickshell/{name}.qml").read_text("utf-8")
+            qml = qml_source(ROOT / f"config/quickshell/{name}.qml")
             self.assertEqual(check_design.qml_violations(name, qml), [], name)
-        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         self.assertEqual(shell.count("reducedMotion: root.reducedMotion"), 9)
         self.assertIn("root.preferredReducedMotion = root.palette.reducedMotion === true", shell)
         self.assertIn('target: "motion"', shell)
@@ -828,20 +831,20 @@ assert.equal(metrics.memoryRatio, 0.25);
         self.assertIn("inherit (cfg) reducedMotion", nix)
 
     def test_panels_outlive_their_exit_and_exit_faster(self) -> None:
-        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         self.assertRegex(shell, r"onHidden: \{\s*root\.cmdShowing = false\s*root\.requestedCommandScreen = null")
         self.assertRegex(shell, r"onHidden: \{\s*root\.pauseShowing = false")
         for name in ("CommandMenu", "PauseMenu", "Notifications", "SituationCommand", "WorldTravel"):
-            qml = (ROOT / f"config/quickshell/{name}.qml").read_text("utf-8")
+            qml = qml_source(ROOT / f"config/quickshell/{name}.qml")
             entry, exit_ = re.search(r"\? \(root\.reducedMotion \? 120 : (\d+)\) : \(root\.reducedMotion \? 90 : (\d+)\)", qml).groups()
             self.assertLess(int(exit_), int(entry), name)
         for name in ("CommandMenu", "PauseMenu"):
-            qml = (ROOT / f"config/quickshell/{name}.qml").read_text("utf-8")
+            qml = qml_source(ROOT / f"config/quickshell/{name}.qml")
             self.assertIn("onShownChanged: if (shown === 0 && !open) hidden()", qml)
             self.assertIn("Behavior on y", qml)
 
     def test_overlay_visibility_uses_the_requested_screen(self) -> None:
-        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         for screen, condition in (
             ("commandScreen", "root.paletteReady && root.cmdShowing"),
             ("pauseScreen", "root.paletteReady && root.pauseShowing"),
@@ -854,7 +857,7 @@ assert.equal(metrics.memoryRatio, 0.25);
             )
 
     def test_commands_follow_the_pressed_bar_until_its_output_is_removed(self) -> None:
-        shell = (ROOT / "config/quickshell/shell.qml").read_text()
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         self.assertIn("function toggle(): void { root.toggleCommandMenu() }", shell)
         self.assertIn("commandScreen: availableScreen(requestedCommandScreen)", shell)
         self.assertIn("implicitWidth: Math.round(268 * root.commandScale)", shell)
@@ -887,8 +890,8 @@ assert.equal(display(), interactionScreen)
         subprocess.run(["node", "-e", "\n".join(handlers) + code], check=True)
 
     def test_fullscreen_keeps_command_menu_and_inbox_keyboard_reachable(self) -> None:
-        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
-        notifications = (ROOT / "config/quickshell/Notifications.qml").read_text("utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        notifications = qml_source(ROOT / "config/quickshell/Notifications.qml")
         for text, anchor, layer, opened in (
             (shell, "id: commandMenuLoader", "WlrLayer.Overlay", "compositorAdapter.commandMenuOpen"),
             (notifications, "active: notificationWindow.visible", "root.open ? WlrLayer.Overlay : WlrLayer.Top", "root.open"),
@@ -899,13 +902,13 @@ assert.equal(display(), interactionScreen)
                 self.assertIn(f"WlrLayershell.keyboardFocus: {opened} ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None", panel)
 
     def test_hp_drains_with_a_trailing_damage_segment(self) -> None:
-        hud = (ROOT / "config/quickshell/HudGauges.qml").read_text("utf-8")
+        hud = qml_source(ROOT / "config/quickshell/HudGauges.qml")
         self.assertRegex(hud, r"Behavior on hpTrail \{\s*SequentialAnimation \{\s*PauseAnimation \{ duration: root\.reducedMotion \? 0 : 450 \}")
         self.assertIn("if (trailClamp > hpClamp)", hud)
         self.assertIn("running: root.visible && root.lowHp && !root.reducedMotion", hud)
 
     def test_power_confirmation_expires(self) -> None:
-        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         self.assertRegex(pause, r"id: confirmCountdown[^}]*duration: 3000\s*onFinished: root\.pendingConfirmIndex = -1")
         self.assertIn('action: "motion"', pause)
 

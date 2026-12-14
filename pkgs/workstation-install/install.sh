@@ -57,8 +57,20 @@ else
   current=$(cat "$root/proc/sys/kernel/hostname" 2>/dev/null || true)
   host=$(ask "Host name" "${current:-workstation}")
   valid "host name" "$host" '^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$'
+  language=$(ask "Desktop language, en (English) or ja (Japanese)" en)
+  valid "language" "$language" '^(en|ja)$'
+  zone=$(sed -n 's/^ *time\.timeZone *= *"\([^"]*\)".*/\1/p' "$legacy/configuration.nix" 2>/dev/null | head -n 1)
+  if [[ -z $zone ]]; then
+    zone=$(readlink "$root/etc/localtime" 2>/dev/null || true)
+    zone=${zone##*/zoneinfo/}
+    [[ $zone == */* && $zone != Etc/* ]] || zone=""
+  fi
 
-  settings=()
+  settings=("workstation.language = \"$language\";")
+  if [[ -n $zone ]]; then
+    valid "time zone" "$zone" '^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*$'
+    settings+=("time.timeZone = \"$zone\";")
+  fi
   if [[ $home != "/home/$login" ]]; then
     [[ $home =~ ^/[A-Za-z0-9._/-]+$ ]] || fail "the home directory of $login is not supported: $home"
     settings+=("users.users.$login.home = \"$home\";")

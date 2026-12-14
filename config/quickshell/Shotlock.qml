@@ -14,11 +14,11 @@ Rectangle {
     readonly property bool choosing: targets.ready && targets.phase === "selecting"
     readonly property real rowHeight: Math.round(42 * unit)
     readonly property var messages: ({
-        minimum: "対象を2つ以上選択",
-        lost: "対象が閉じました。選択を確認",
-        workspace: "移動先変更。再確認",
-        unavailable: "接続なし。再接続後に選択",
-        failed: "移動失敗。対象の位置を確認"
+        minimum: Lang.t("対象を2つ以上選択"),
+        lost: Lang.t("対象が閉じました。選択を確認"),
+        workspace: Lang.t("移動先変更。再確認"),
+        unavailable: Lang.t("接続なし。再接続後に選択"),
+        failed: Lang.t("移動失敗。対象の位置を確認")
     })
 
     implicitHeight: body.implicitHeight + 24 * unit
@@ -47,7 +47,7 @@ Rectangle {
 
     function workspaceLabel(workspace) {
         const form = driveForms.find(profile => profile.name.toLowerCase() === workspace.name)
-        return form?.title ?? (workspace.name || "世界 " + workspace.idx)
+        return form?.title ?? (workspace.name || Lang.t("世界 ") + workspace.idx)
     }
 
     Keys.onPressed: event => {
@@ -77,7 +77,7 @@ Rectangle {
         spacing: 7 * root.unit
 
         Label {
-            text: "対象選択"
+            text: Lang.t("対象選択")
             color: root.theme.accentGold
             font.pixelSize: Math.max(15, 20 * root.unit)
         }
@@ -96,7 +96,7 @@ Rectangle {
                 required property var modelData
                 required property int index
                 readonly property int mark: root.targets.selectedIds.indexOf(modelData.id)
-                readonly property string title: modelData.title || modelData.app_id || "無題"
+                readonly property string title: modelData.title || modelData.app_id || Lang.t("無題")
                 width: list.width
                 height: root.rowHeight
                 color: index === root.cursor ? root.theme.surface3 : root.theme.surface1
@@ -149,12 +149,12 @@ Rectangle {
             text: {
                 if (!root.targets.ready) return root.messages.unavailable
                 if (root.targets.feedback) return root.messages[root.targets.feedback]
-                if (root.targets.phase === "executing") return "移動中"
+                if (root.targets.phase === "executing") return Lang.t("移動中")
                 if (root.targets.destination) {
                     const place = root.targets.destination
-                    return "移動先 " + root.workspaceLabel(place) + "  ·  " + root.targets.selectedIds.length + " 選択"
+                    return Lang.t("移動先 ") + root.workspaceLabel(place) + "  ·  " + root.targets.selectedIds.length + Lang.t(" 選択")
                 }
-                return root.targets.windows.length ? root.targets.selectedIds.length + " 選択" : "対象なし"
+                return root.targets.windows.length ? root.targets.selectedIds.length + Lang.t(" 選択") : Lang.t("対象なし")
             }
         }
 
@@ -162,9 +162,9 @@ Rectangle {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             color: root.theme.textMuted
-            text: root.targets.phase === "executing" ? "Esc 残りの移動を停止"
-                : root.choosing ? "上・下 移動   Space 選択   Enter 確認   Esc 取消"
-                : root.targets.phase === "confirming" ? "Enter 決定   Esc 取消" : "Esc 取消"
+            text: root.targets.phase === "executing" ? Lang.t("Esc 残りの移動を停止")
+                : root.choosing ? Lang.t("上・下 移動   Space 選択   Enter 確認   Esc 取消")
+                : root.targets.phase === "confirming" ? Lang.t("Enter 決定   Esc 取消") : Lang.t("Esc 取消")
         }
     }
 }

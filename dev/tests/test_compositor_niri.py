@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from qml_text import qml_source
+
 ROOT = Path(__file__).resolve().parents[2]
 
 ADAPTER_PROPERTIES = (
@@ -100,7 +102,7 @@ class CompositorNiriTests(unittest.TestCase):
         lock = [line.strip() for line in bindings.splitlines() if "allow-inhibiting=false" in line]
         self.assertEqual(lock, ['Mod+Alt+L allow-inhibiting=false repeat=false { spawn-sh "${lockSession}"; }'])
         self.assertIn("Mod+Shift+Escape repeat=false { toggle-keyboard-shortcuts-inhibit; }", bindings)
-        menu = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        menu = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         self.assertIn('["Mod+Shift+Esc", "キー入力先を切替"]', menu)
 
     def test_microphone_keys_use_the_same_capture_only_action(self) -> None:
@@ -130,12 +132,13 @@ class CompositorNiriTests(unittest.TestCase):
             ("situation", "push"): "scripting entry point that takes arguments",
             ("motion", "toggle"): "Pause → Reduced Motion",
             ("driveForm", "setForm"): "Super+D, then 1 to 4",
+            ("language", "set"): "workstation-language and Pause → Display → Language",
         }
         niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
         bound = set(re.findall(r'"ipc" "call" "(\w+)" "(\w+)"', niri))
         exposed = set()
         for qml in (ROOT / "config/quickshell").glob("*.qml"):
-            text = qml.read_text("utf-8")
+            text = qml_source(qml)
             for match in re.finditer(r"IpcHandler\s*\{", text):
                 depth, end = 1, match.end()
                 while depth:
@@ -159,7 +162,7 @@ class CompositorNiriTests(unittest.TestCase):
             'Mod+Alt+K repeat=false { spawn "keepassxc"; }',
         ):
             self.assertIn(binding, config)
-        menu = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        menu = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         guide = (ROOT / "docs/guides/keyboard.md").read_text("utf-8")
         for menu_key, guide_key in (
             ("Mod+Shift+1..9", "`Super+Shift+1` through `Super+Shift+9`"),
@@ -491,7 +494,7 @@ assert.equal(picker.phase, "selecting");
 assert.equal(picker.selectedIds.length, 0, "new snapshots cannot revive stale selections");
 assert.deepEqual(requests.slice(1), [action(ids[0])], "disconnect stops the rest of the batch");
 """],
-            input=json.dumps([source.read_text("utf-8"), (ROOT / "config/quickshell/TargetModel.qml").read_text("utf-8")]),
+            input=json.dumps([source.read_text("utf-8"), qml_source(ROOT / "config/quickshell/TargetModel.qml")]),
             text=True,
             capture_output=True,
         )
@@ -499,7 +502,7 @@ assert.deepEqual(requests.slice(1), [action(ids[0])], "disconnect stops the rest
 
     def test_lock_on_keys_reach_the_shell_handler(self) -> None:
         niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
-        shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         handler = shell.split('target: "lockOn"', 1)[1].split("IpcHandler", 1)[0]
         for key, verb, action in (
             ("T", "toggle", "toggleTarget()"),
@@ -515,7 +518,7 @@ assert.deepEqual(requests.slice(1), [action(ids[0])], "disconnect stops the rest
         self.assertIn("function focus(): void { compositorAdapter.focusTarget() }", handler)
 
     def test_niri_adapter_matches_contract_events_queue_and_no_hex(self) -> None:
-        src = (ROOT / "config/niri/Adapter.qml").read_text("utf-8")
+        src = qml_source(ROOT / "config/niri/Adapter.qml")
         self.assertIn('compositorName: "niri"', src)
         for prop in ADAPTER_PROPERTIES:
             self.assertRegex(src, rf"\bproperty\s+\S+\s+{prop}:")

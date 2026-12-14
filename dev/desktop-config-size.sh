@@ -7,7 +7,7 @@ cursor_index="$home_files/.local/share/icons/default/index.theme"
 export LC_ALL=C
 
 modules=(home-quickshell quickshell-shotlock quickshell-pause quickshell-notifications quickshell-workspace-chrome compositor-niri
-  home-shell home-kh-theme home-kh-assets librewolf-journal)
+  home-shell home-kh-theme home-kh-assets librewolf-journal desktop-language)
 niri_units=(systemd/user/{polkit-agent,swayidle,swaylock}.service)
 rendering=fontconfig/conf.d/10-hm-rendering.conf
 optional=()
@@ -16,6 +16,8 @@ declare -A owners totals
 for entry in \
   home-quickshell:quickshell/{CommandMenu,HudGauges,SituationCommand,SoundCue,TargetModel,shell}.qml \
   home-quickshell:quickshell/palette.json \
+  desktop-language:quickshell/{Lang.qml,strings-en.json} \
+  desktop-language:"$settings/bin/workstation-language" \
   quickshell-shotlock:quickshell/Shotlock.qml \
   quickshell-pause:quickshell/PauseMenu.qml \
   quickshell-notifications:quickshell/Notifications.qml \

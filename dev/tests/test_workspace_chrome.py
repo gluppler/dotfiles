@@ -3,15 +3,17 @@ import subprocess
 import unittest
 from pathlib import Path
 
+from qml_text import qml_source
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class WorkspaceChromeTests(unittest.TestCase):
     def test_live_status_uses_shared_services_and_routes(self):
         path = ROOT / "config/quickshell"
-        shell = (path / "shell.qml").read_text()
-        metrics = (path / "WorkspaceMetrics.qml").read_text()
-        pause = (path / "PauseMenu.qml").read_text()
+        shell = qml_source(path / "shell.qml")
+        metrics = qml_source(path / "WorkspaceMetrics.qml")
+        pause = qml_source(path / "PauseMenu.qml")
         for binding in ("onOverviewRequested: compositorAdapter.openOverview()",
                         "onCommandRequested: root.toggleCommandMenu(modelData)", "mediaPlayer: workspaceMetrics.mediaPlayer"):
             self.assertIn(binding, shell)
@@ -42,7 +44,7 @@ assert.deepEqual(tracked(), []);
         self.assertIn('path: root.sampling ? root.gpuPath : ""', metrics)
 
     def test_route_listener_retries_once_until_unlocked_or_refreshed(self):
-        metrics = (ROOT / "config/quickshell/WorkspaceMetrics.qml").read_text()
+        metrics = qml_source(ROOT / "config/quickshell/WorkspaceMetrics.qml")
         self.assertIn("onExited: root.routeExited()", metrics)
         handlers = re.findall(r"    function (?:refresh|routeExited)\(\) \{.*?\n    \}", metrics, re.S)
         self.assertEqual(len(handlers), 2)
@@ -118,10 +120,10 @@ assert.equal(readClock("450\n"), 450)
 assert.equal(cpuName("model name : 11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz\n"), "Intel Core i5-1135G7")
 assert.equal(cpuName("processor : 0\n"), "")
 """
-        subprocess.run(["node", "-e", source.read_text() + assertions], check=True)
+        subprocess.run(["node", "-e", source.read_text("utf-8") + assertions], check=True)
 
     def test_scrolling_windows_are_covered_by_the_status_rail(self):
-        panel = (ROOT / "config/quickshell/WorkspaceStatus.qml").read_text(encoding="utf-8")
+        panel = qml_source(ROOT / "config/quickshell/WorkspaceStatus.qml")
         palette = (ROOT / "config/quickshell/default.nix").read_text(encoding="utf-8")
         stops = re.findall(r"GradientStop \{ position: [\d.]+; color: root\.theme\.(workspaceRail\w+) \}", panel)
         self.assertEqual(stops, ["workspaceRailTop", "workspaceRailMiddle", "workspaceRailBottom"])
@@ -150,7 +152,7 @@ assert.equal(cpuName("processor : 0\n"), "")
                 self.assertIn(f"{key} {{ {action}; }}", niri)
 
     def test_native_status_rail_uses_the_reference_viewport_width(self):
-        shell = (ROOT / "config/quickshell/shell.qml").read_text(encoding="utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         native_width = float(re.search(
             r'implicitWidth: Math\.round\(modelData\.width \* ([0-9.]+)\)'
             r'[^}]*"workstation-status-rail"', shell
@@ -161,9 +163,9 @@ assert.equal(cpuName("processor : 0\n"), "")
                 self.assertEqual(round(width * native_width), expected)
 
     def test_multiple_outputs_share_the_metrics_object(self):
-        shell = (ROOT / "config/quickshell/shell.qml").read_text(encoding="utf-8")
-        panel = (ROOT / "config/quickshell/WorkspaceStatus.qml").read_text(encoding="utf-8")
-        metrics = (ROOT / "config/quickshell/WorkspaceMetrics.qml").read_text(encoding="utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        panel = qml_source(ROOT / "config/quickshell/WorkspaceStatus.qml")
+        metrics = qml_source(ROOT / "config/quickshell/WorkspaceMetrics.qml")
         self.assertEqual(shell.count("WorkspaceMetrics {"), 1)
         self.assertIn("metrics: workspaceMetrics", shell)
         self.assertNotIn("FileView {", panel)
@@ -172,7 +174,7 @@ assert.equal(cpuName("processor : 0\n"), "")
         self.assertIn('target: "workspaceStatus"', shell)
 
     def test_visible_panels_use_output_geometry_and_reserve_edges_separately(self):
-        shell = (ROOT / "config/quickshell/shell.qml").read_text(encoding="utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         for panel in ("workstation-top-bar", "workstation-status-rail"):
             visible = re.search(
                 r'PanelWindow \{(?:(?!PanelWindow).)*WlrLayershell.namespace: "' + panel + '"',
@@ -187,28 +189,28 @@ assert.equal(cpuName("processor : 0\n"), "")
         self.assertIn("mask: Region {}", shell)
 
     def test_workspace_bar_follows_the_output_owning_it(self):
-        shell = (ROOT / "config/quickshell/shell.qml").read_text(encoding="utf-8")
-        bar = (ROOT / "config/quickshell/WorkspaceBar.qml").read_text(encoding="utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        bar = qml_source(ROOT / "config/quickshell/WorkspaceBar.qml")
         self.assertIn("outputName: modelData.name", shell)
         self.assertIn("activeWorkspaceOn(outputName)", bar)
         self.assertIn("focusWorkspaceOn(root.outputName, workspaceKey.number)", bar)
 
     def test_status_gauges_follow_their_own_output(self):
-        shell = (ROOT / "config/quickshell/shell.qml").read_text(encoding="utf-8")
-        hud = (ROOT / "config/quickshell/HudGauges.qml").read_text(encoding="utf-8")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        hud = qml_source(ROOT / "config/quickshell/HudGauges.qml")
         self.assertIn("workspaceIndex: compositorAdapter.activeWorkspaceOn(modelData.name)", shell)
         self.assertIn("root.workspaceIndex", hud)
         self.assertNotIn("adapter.activeWorkspace", hud)
 
     def test_rail_exposes_the_desktop_reference_readings(self):
-        panel = (ROOT / "config/quickshell/WorkspaceStatus.qml").read_text(encoding="utf-8")
+        panel = qml_source(ROOT / "config/quickshell/WorkspaceStatus.qml")
         for label in ("全核負荷", "空き容量", "使用", "受信", "送信", "接続済"):
             self.assertIn(label, panel)
         for field in ("cpuModel", "memoryRatio", "diskUsed", "gpuReading", "rxKiBps", "txKiBps", "powerSource"):
             self.assertIn("metrics." + field, panel)
 
     def test_hud_has_live_controls_and_no_idle_animation(self):
-        hud = (ROOT / "config/quickshell/HudGauges.qml").read_text(encoding="utf-8")
+        hud = qml_source(ROOT / "config/quickshell/HudGauges.qml")
         for label in ("試聴", "集中", "形態", "前の音源", "次の音源", "音源なし"):
             self.assertIn(label, hud)
         for action in ("previous", "next", "toggle"):
@@ -219,7 +221,7 @@ assert.equal(cpuName("processor : 0\n"), "")
         self.assertNotIn("Timer {", hud)
 
     def test_empty_gauges_and_memory_warning_have_distinct_paint_triggers(self):
-        hud = (ROOT / "config/quickshell/HudGauges.qml").read_text()
+        hud = qml_source(ROOT / "config/quickshell/HudGauges.qml")
         bindings = dict(re.findall(r"property (?:bool|real) (\w+): ([^\n]+)", hud))
         script = f"""
 const assert = require("node:assert/strict")
@@ -239,9 +241,9 @@ assert.equal(warning(-1), false)
         self.assertIn("onLockedChanged: if (animatedFocus > 0) hudCanvas.requestPaint()", hud)
 
     def test_media_actions_ignore_missing_and_disabled_players(self):
-        shell = (ROOT / "config/quickshell/shell.qml").read_text()
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
         self.assertIn("function media(action: string): void { workspaceMetrics.media(action) }", shell)
-        source = (ROOT / "config/quickshell/WorkspaceMetrics.qml").read_text()
+        source = qml_source(ROOT / "config/quickshell/WorkspaceMetrics.qml")
         program = r"""
 const assert = require("node:assert/strict")
 const vm = require("node:vm")
@@ -261,7 +263,7 @@ assert.deepEqual(calls,[-1,0,1])
         subprocess.run(["node", "-e", program], input=source, text=True, check=True)
 
     def test_pause_footer_centers_confirmation_even_with_unequal_hint_lengths(self):
-        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text(encoding="utf-8")
+        pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         footer = pause.rsplit("RowLayout {", 1)[1].split("readonly property string keyMapText:", 1)[0]
         self.assertIn("uniformCellSizes: true", footer)
         self.assertEqual(footer.count("FooterLabel {"), 3)
@@ -270,9 +272,9 @@ assert.deepEqual(calls,[-1,0,1])
 
     def test_world_travel_arrival_banner_and_switcher_follow_design(self):
         path = ROOT / "config/quickshell"
-        wt = (path / "WorldTravel.qml").read_text(encoding="utf-8")
-        shell = (path / "shell.qml").read_text(encoding="utf-8")
-        bar = (path / "WorkspaceBar.qml").read_text(encoding="utf-8")
+        wt = qml_source(path / "WorldTravel.qml")
+        shell = qml_source(path / "shell.qml")
+        bar = qml_source(path / "WorkspaceBar.qml")
         nix = (path / "workspace-status.nix").read_text(encoding="utf-8")
         niri = (ROOT / "config/niri/default.nix").read_text(encoding="utf-8")
         self.assertIn('xdg.configFile."quickshell/WorldTravel.qml".source = ./WorldTravel.qml;', nix)
@@ -280,7 +282,7 @@ assert.deepEqual(calls,[-1,0,1])
         self.assertIn("onWorldTravelRequested: worldTravel.toggle()", shell)
         self.assertIn("signal worldTravelRequested()", bar)
         self.assertIn('Mod+Shift+W repeat=false { spawn "quickshell" "ipc" "call" "worldTravel" "toggle"; }', niri)
-        pause = (path / "PauseMenu.qml").read_text(encoding="utf-8")
+        pause = qml_source(path / "PauseMenu.qml")
         self.assertIn('["Mod+Shift+W", "世界選択"]', pause)
         self.assertIn("required property var theme", wt)
         self.assertNotIn("property var palette", wt)

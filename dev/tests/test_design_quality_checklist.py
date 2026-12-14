@@ -4,6 +4,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from qml_text import qml_source
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import check_design
@@ -50,26 +52,26 @@ class DesignQualityChecklistTests(unittest.TestCase):
             self.assertIn("script-src 'sha256-", html_text, f"missing CSP script hash in {name}")
 
     def test_mockups_and_quickshell_enforce_motion_and_wallpapers(self) -> None:
-        hud = (ROOT / "config/quickshell/HudGauges.qml").read_text("utf-8")
+        hud = qml_source(ROOT / "config/quickshell/HudGauges.qml")
         for token in ("animatedHp", "animatedMp", "animatedFocus", "Behavior on", "NumberAnimation"):
             self.assertIn(token, hud)
         self.assertNotIn("Timer {", hud)
 
-        cmd = (ROOT / "config/quickshell/CommandMenu.qml").read_text("utf-8")
+        cmd = qml_source(ROOT / "config/quickshell/CommandMenu.qml")
         self.assertIn("SequentialAnimation", cmd)
         self.assertNotIn("Timer {", cmd)
 
-        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         self.assertIn("SequentialAnimation", pause)
         self.assertNotIn("Timer {", pause)
 
-        sit = (ROOT / "config/quickshell/SituationCommand.qml").read_text("utf-8")
+        sit = qml_source(ROOT / "config/quickshell/SituationCommand.qml")
         for token in ("gaugeHpEmerald", "NumberAnimation", "SequentialAnimation"):
             self.assertIn(token, sit)
 
         hex_re = re.compile(r"#[0-9a-fA-F]{6}\b")
         for qml in (ROOT / "config/quickshell").glob("*.qml"):
-            self.assertIsNone(hex_re.search(qml.read_text("utf-8")), f"hardcoded hex in {qml}")
+            self.assertIsNone(hex_re.search(qml_source(qml)), f"hardcoded hex in {qml}")
 
     def test_chapters_13_to_20_meet_animated_figure_gate(self) -> None:
         manifest = json.loads((ROOT / "docs/engineering/design-quality.json").read_text("utf-8"))

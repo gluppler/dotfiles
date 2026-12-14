@@ -267,7 +267,9 @@
         "config/librewolf/journal/index.html",
         "config/librewolf/journal/reference.html",
         "config/librewolf/journal/journal.css",
-        "config/librewolf/journal/journal.js"
+        "config/librewolf/journal/journal.js",
+        "config/librewolf/journal/en/index.html",
+        "config/librewolf/journal/en/reference.html"
       ],
       "dependencies": {
         "first_party": [
@@ -328,7 +330,8 @@
           "quickshell-workspace-chrome",
           "quickshell-pause",
           "quickshell-shotlock",
-          "quickshell-notifications"
+          "quickshell-notifications",
+          "desktop-language"
         ],
         "upstream": [
           "home-manager",
@@ -349,7 +352,8 @@
       ],
       "dependencies": {
         "first_party": [
-          "theme-kingdom-hearts"
+          "theme-kingdom-hearts",
+          "desktop-language"
         ],
         "upstream": [
           "qt"
@@ -369,7 +373,8 @@
       ],
       "dependencies": {
         "first_party": [
-          "theme-kingdom-hearts"
+          "theme-kingdom-hearts",
+          "desktop-language"
         ],
         "upstream": [
           "quickshell",
@@ -397,7 +402,8 @@
       ],
       "dependencies": {
         "first_party": [
-          "theme-kingdom-hearts"
+          "theme-kingdom-hearts",
+          "desktop-language"
         ],
         "upstream": [
           "quickshell"
@@ -423,7 +429,8 @@
           "theme-kingdom-hearts",
           "recollection-stock-typography",
           "home-quickshell",
-          "librewolf-journal"
+          "librewolf-journal",
+          "desktop-language"
         ],
         "upstream": [
           "fuzzel",
@@ -592,6 +599,34 @@
       "outputs": []
     },
     {
+      "id": "desktop-language",
+      "responsibility": "Switch the desktop between English and Japanese: the system default and locale, the per-user choice, and the English text for every Japanese string.",
+      "interface": "workstation.language (en or ja, default en) sets the system locale and each user's default. workstation-language [en|ja|toggle|status|refresh] stores the user's choice, sets LANG for the next sign-in, links the matching Journal, and updates the running shell over Quickshell IPC (language set). Lang.t(japanese) returns the English entry from strings-en.json when the language is en.",
+      "tests": [
+        "dev/tests/test_desktop_language.py",
+        "dev/tests/qml_text.py"
+      ],
+      "source": [
+        "modules/system/language.nix",
+        "config/language/default.nix",
+        "config/language/workstation-language.sh",
+        "config/language/text.nix",
+        "config/language/en.json",
+        "config/quickshell/Lang.qml"
+      ],
+      "dependencies": {
+        "first_party": [
+          "librewolf-journal"
+        ],
+        "upstream": [
+          "nixpkgs",
+          "home-manager",
+          "quickshell"
+        ]
+      },
+      "outputs": []
+    },
+    {
       "id": "host-nixos",
       "responsibility": "Default NixOS hardware host profile (16 GB RAM, Intel microcode/graphics, TLP, thermald, Limine, Btrfs root/home/nix, swap, linuxPackages_latest, recovery specialisation).",
       "interface": "NixOS host module hosts/nixos/default.nix.",
@@ -650,7 +685,8 @@
       "dependencies": {
         "first_party": [
           "theme-kingdom-hearts",
-          "recollection-stock-typography"
+          "recollection-stock-typography",
+          "desktop-language"
         ],
         "upstream": [
           "nixpkgs"
@@ -1432,7 +1468,8 @@
       ],
       "dependencies": {
         "first_party": [
-          "theme-kingdom-hearts"
+          "theme-kingdom-hearts",
+          "desktop-language"
         ],
         "upstream": [
           "quickshell",

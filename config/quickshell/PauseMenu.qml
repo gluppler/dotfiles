@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Services.Pipewire
@@ -106,61 +107,62 @@ Rectangle {
         ? pairedDevices.find(device => device.dbusPath === selectedDeviceKey) : pairedDevices[0]
     readonly property string selectionKey: sectionIndex + ":" + selectedIndex
     readonly property var sections: [
-        { label: "Status", title: "状態", slots: [
-            { label: "Key Map", title: "キー配置", desc: "キー操作を表示", action: "keymap" },
-            { label: "User services", title: "稼働状態", desc: "稼働中の機能を表示", action: "inspect",
+        { label: "Status", title: Lang.t("状態"), slots: [
+            { label: "Key Map", title: Lang.t("キー配置"), desc: Lang.t("キー操作を表示"), action: "keymap" },
+            { label: "User services", title: Lang.t("稼働状態"), desc: Lang.t("稼働中の機能を表示"), action: "inspect",
               command: ["systemctl", "--user", "list-units", "--type=service", "--state=running", "--no-pager", "--legend=no"] }
         ] },
-        { label: "Audio", title: "音声", slots: [
-            { label: "Output device", title: "出力先", desc: "左・右で出力先を選択、Enterで決定", action: "audio-device" },
-            { label: "Output volume", title: "音量", desc: "左・右またはH・Lで音量を変更", action: "volume" },
-            { label: "Mute output", title: "消音", desc: "出力の消音を切替", action: "mute" },
-            { label: "Input device", title: "入力元", desc: "左・右で入力元を選択、Enterで決定", action: "audio-device", input: true },
-            { label: "Input volume", title: "入力音量", desc: "左・右またはH・Lで入力音量を変更", action: "volume", input: true },
-            { label: "Mute input", title: "入力消音", desc: "入力の消音を切替", action: "mute", input: true }
+        { label: "Audio", title: Lang.t("音声"), slots: [
+            { label: "Output device", title: Lang.t("出力先"), desc: Lang.t("左・右で出力先を選択、Enterで決定"), action: "audio-device" },
+            { label: "Output volume", title: Lang.t("音量"), desc: Lang.t("左・右またはH・Lで音量を変更"), action: "volume" },
+            { label: "Mute output", title: Lang.t("消音"), desc: Lang.t("出力の消音を切替"), action: "mute" },
+            { label: "Input device", title: Lang.t("入力元"), desc: Lang.t("左・右で入力元を選択、Enterで決定"), action: "audio-device", input: true },
+            { label: "Input volume", title: Lang.t("入力音量"), desc: Lang.t("左・右またはH・Lで入力音量を変更"), action: "volume", input: true },
+            { label: "Mute input", title: Lang.t("入力消音"), desc: Lang.t("入力の消音を切替"), action: "mute", input: true }
         ] },
-        { label: "Network", title: "通信", slots: [
-            { label: "Network links", title: "接続状態", desc: "接続状態を表示", action: "inspect",
+        { label: "Network", title: Lang.t("通信"), slots: [
+            { label: "Network links", title: Lang.t("接続状態"), desc: Lang.t("接続状態を表示"), action: "inspect",
               command: ["networkctl", "list", "--no-pager"] },
-            { label: "Saved Wi-Fi", title: "保存済み Wi-Fi", desc: "Enterで保存済み無線を表示。左・右で選択、Enterで接続、Rで再読込", action: "wifi" },
-            { label: "Wireless setup", title: "無線設定", desc: "端末で無線を検索・接続",
+            { label: "Saved Wi-Fi", title: Lang.t("保存済み Wi-Fi"), desc: Lang.t("Enterで保存済み無線を表示。左・右で選択、Enterで接続、Rで再読込"), action: "wifi" },
+            { label: "Wireless setup", title: Lang.t("無線設定"), desc: Lang.t("端末で無線を検索・接続"),
               command: ["foot", "-e", "wifi-setup"] },
-            { label: "VPN status", title: "VPN 状態", desc: "VPNサービスの稼働状態を表示", action: "inspect",
+            { label: "VPN status", title: Lang.t("VPN 状態"), desc: Lang.t("VPNサービスの稼働状態を表示"), action: "inspect",
               command: ["vpn-switch", "status"] },
-            { label: "VPN menu", title: "VPN 接続・切断", desc: "Tailscaleの接続・切断を選択",
+            { label: "VPN menu", title: Lang.t("VPN 接続・切断"), desc: Lang.t("Tailscaleの接続・切断を選択"),
               command: ["foot", "--hold", "-e", "vpn-switch", "menu"] }
         ] },
-        { label: "Bluetooth", title: "機器", slots: [
-            { label: "Adapter power", title: "Bluetooth 電源", desc: "Bluetoothの電源を切替。停止すると機器が切断", action: "bluetooth-power", confirm: true },
-            { label: "Paired devices", title: "登録機器", desc: "左・右で機器を選択、Enterで接続・切断", action: "bluetooth-device" },
-            { label: "Pair a device", title: "機器登録", desc: "端末で機器を登録",
+        { label: "Bluetooth", title: Lang.t("機器"), slots: [
+            { label: "Adapter power", title: Lang.t("Bluetooth 電源"), desc: Lang.t("Bluetoothの電源を切替。停止すると機器が切断"), action: "bluetooth-power", confirm: true },
+            { label: "Paired devices", title: Lang.t("登録機器"), desc: Lang.t("左・右で機器を選択、Enterで接続・切断"), action: "bluetooth-device" },
+            { label: "Pair a device", title: Lang.t("機器登録"), desc: Lang.t("端末で機器を登録"),
               command: ["foot", "--hold", "-e", "bluetoothctl"] }
         ] },
-        { label: "Display", title: "表示", slots: [
-            { label: "Reduced Motion", title: "動作軽減", desc: "画面移動を軽減し、色と状態の変化を表示", action: "motion" },
-            { label: "Outputs", title: "画面情報", desc: "接続画面と設定を確認。Mod+Alt+左・右で画面を選択", action: "outputs",
+        { label: "Display", title: Lang.t("表示"), slots: [
+            { label: "Reduced Motion", title: Lang.t("動作軽減"), desc: Lang.t("画面移動を軽減し、色と状態の変化を表示"), action: "motion" },
+            { label: "Language", title: Lang.t("言語"), desc: Lang.t("表示言語を切替"), action: "language" },
+            { label: "Outputs", title: Lang.t("画面情報"), desc: Lang.t("接続画面と設定を確認。Mod+Alt+左・右で画面を選択"), action: "outputs",
               command: ["niri", "msg", "outputs"] }
         ] },
-        { label: "Save Point", title: "保存", slots: [
-            { label: "Booted system", title: "起動状態", desc: "起動中のNixOSと変更番号を表示", action: "inspect",
+        { label: "Save Point", title: Lang.t("保存"), slots: [
+            { label: "Booted system", title: Lang.t("起動状態"), desc: Lang.t("起動中のNixOSと変更番号を表示"), action: "inspect",
               command: ["nixos-version", "--json"] },
-            { label: "Last backup", title: "保存日", desc: "最後の保存日時を表示",
+            { label: "Last backup", title: Lang.t("保存日"), desc: Lang.t("最後の保存日時を表示"),
               action: "inspect", timeout: "15s",
               command: ["bash", "-o", "pipefail", "-c", "restic snapshots --no-lock --json latest | jq -er '.[0].time'"] }
         ] },
-        { label: "Power", title: "電源", slots: [
-            { label: "Lock", title: "施錠", desc: "作業環境を施錠", command: ["systemctl", "--user", "start", "swaylock.service"] },
-            { label: "Log Out", title: "作業終了", desc: "作業を終了して認証画面に戻る", confirm: true,
+        { label: "Power", title: Lang.t("電源"), slots: [
+            { label: "Lock", title: Lang.t("施錠"), desc: Lang.t("作業環境を施錠"), command: ["systemctl", "--user", "start", "swaylock.service"] },
+            { label: "Log Out", title: Lang.t("作業終了"), desc: Lang.t("作業を終了して認証画面に戻る"), confirm: true,
               command: ["niri", "msg", "action", "quit", "--skip-confirmation"] },
-            { label: "Suspend", title: "待機", desc: "施錠して待機",
+            { label: "Suspend", title: Lang.t("待機"), desc: Lang.t("施錠して待機"),
               command: ["sh", "-c", "systemctl --user start swaylock.service && systemctl suspend"] },
-            { label: "Reboot", title: "再起動", desc: "機器を再起動", confirm: true, command: ["systemctl", "reboot"] },
-            { label: "Power Off", title: "終了", desc: "機器の電源を切る", confirm: true, command: ["systemctl", "poweroff"] },
-            { label: "USB Boot", title: "USB 起動", desc: "USBの起動先を選択", action: "usb-boot",
+            { label: "Reboot", title: Lang.t("再起動"), desc: Lang.t("機器を再起動"), confirm: true, command: ["systemctl", "reboot"] },
+            { label: "Power Off", title: Lang.t("終了"), desc: Lang.t("機器の電源を切る"), confirm: true, command: ["systemctl", "poweroff"] },
+            { label: "USB Boot", title: Lang.t("USB 起動"), desc: Lang.t("USBの起動先を選択"), action: "usb-boot",
               command: ["foot", "--hold", "-e", "kh-boot-usb"] }
         ] }
     ]
-    readonly property var section: driveSelecting ? ({ title: "形態選択", slots: driveForms }) : sections[sectionIndex]
+    readonly property var section: driveSelecting ? ({ title: Lang.t("形態選択"), slots: driveForms }) : sections[sectionIndex]
     readonly property var slots: section.slots
     readonly property var action: slots[selectedIndex] ?? slots[0]
     signal closeRequested()
@@ -246,13 +248,13 @@ Rectangle {
             }
             if (operation === "wifi-refresh" || (code === 0 && operation === "wifi-list")) {
                 if (code !== 0 || !root.readWifiNetworks(stdout.text))
-                    root.result = (operation === "wifi-refresh" ? "接続完了。" : "") + "無線一覧の読込失敗。Rで再読込"
+                    root.result = (operation === "wifi-refresh" ? Lang.t("接続完了。") : "") + Lang.t("無線一覧の読込失敗。Rで再読込")
                 if (!root.selectedWifi) root.selectedDeviceKey = ""
             } else {
                 let message = (code === 0 ? stdout.text : stderr.text || stdout.text).trim()
                 if (code === 0 && operation === "outputs" && message.length > 4096)
                     message = message.replace(/^  Available modes:(?:\n    .*)*/gm, "  Available modes: niri msg outputs")
-                root.result = message.slice(0, 4096) || (code === 0 ? "項目なし" : "対象の機能を利用できません")
+                root.result = message.slice(0, 4096) || (code === 0 ? Lang.t("項目なし") : Lang.t("対象の機能を利用できません"))
             }
         }
     }
@@ -341,25 +343,25 @@ Rectangle {
     }
 
     function deviceSummary() {
-        if (!Pipewire.ready) return "PipeWireに接続中"
-        const unavailable = inputMode ? "音声入力なし" : "音声出力なし"
+        if (!Pipewire.ready) return Lang.t("PipeWireに接続中")
+        const unavailable = inputMode ? Lang.t("音声入力なし") : Lang.t("音声出力なし")
         if (action.action !== "audio-device") {
-            if (sharedInput) return "入出力共通。別の入力元を選択"
+            if (sharedInput) return Lang.t("入出力共通。別の入力元を選択")
             if (!audioNode) return unavailable
-            if (!audio) return "PipeWireに接続中"
+            if (!audio) return Lang.t("PipeWireに接続中")
             return (audioNode.description || audioNode.name) + "\n"
-                + Math.round(audio.volume * 100) + "% · " + (audio.muted ? "消音中" : "消音なし")
+                + Math.round(audio.volume * 100) + "% · " + (audio.muted ? Lang.t("消音中") : Lang.t("消音なし"))
         }
         if (!audioDevices.length && !audioChoice) return unavailable
         const preferred = inputMode ? Pipewire.preferredDefaultAudioSource : Pipewire.preferredDefaultAudioSink
         const labels = audioDevices.map(node => node.description || node.nickname || node.name)
         const rows = audioDevices.map((node, index) => {
-            const status = node === audioNode ? " · 使用中" : node === preferred ? " · 選択済み" : ""
+            const status = node === audioNode ? Lang.t(" · 使用中") : node === preferred ? Lang.t(" · 選択済み") : ""
             const label = labels[index]
             const suffix = labels.indexOf(label) === labels.lastIndexOf(label) ? "" : " [" + node.id + "]"
             return (node === selectedAudioDevice ? "> " : "  ") + label + suffix + status
         })
-        if (audioChoice && !selectedAudioDevice) rows.unshift(action.title + "が切断。再選択")
+        if (audioChoice && !selectedAudioDevice) rows.unshift(action.title + Lang.t("が切断。再選択"))
         return rows.join("\n")
     }
 
@@ -382,7 +384,7 @@ Rectangle {
         wifiNetworks = []
         if (theme.networkManager) {
             wifiNetworks = nmWifiNetworks(payload)
-            result = wifiNetworks.length ? "表示中の保存済み無線を選択" : "表示中の保存済み無線なし"
+            result = wifiNetworks.length ? Lang.t("表示中の保存済み無線を選択") : Lang.t("表示中の保存済み無線なし")
             return true
         }
         try {
@@ -400,7 +402,7 @@ Rectangle {
                 networks.push({ path, name: properties.Name.data, connected: properties.Connected?.data === true })
             }
             wifiNetworks = networks
-            result = wifiNetworks.length ? "表示中の保存済み無線を選択" : "表示中の保存済み無線なし"
+            result = wifiNetworks.length ? Lang.t("表示中の保存済み無線を選択") : Lang.t("表示中の保存済み無線なし")
             return true
         } catch (error) {
             return false
@@ -424,18 +426,18 @@ Rectangle {
             ? ["nmcli", "-t", "-e", "yes", "-f", "NAME,UUID,TYPE,ACTIVE", "connection", "show"]
             : ["busctl", "--system", "--json=short", "call", "net.connman.iwd", "/",
                 "org.freedesktop.DBus.ObjectManager", "GetManagedObjects"],
-            afterConnect ? "wifi-refresh" : "wifi-list", "保存済み無線を読込中", "4s")
+            afterConnect ? "wifi-refresh" : "wifi-list", Lang.t("保存済み無線を読込中"), "4s")
     }
 
     function bluetoothSummary() {
-        if (!bluetoothAdapter) return "Bluetooth機器なし"
+        if (!bluetoothAdapter) return Lang.t("Bluetooth機器なし")
         if (action.action === "bluetooth-power")
             return bluetoothAdapter.name + " · " + BluetoothAdapterState.toString(bluetoothAdapter.state)
-        if (!bluetoothAdapter.enabled) return "Bluetoothは無効"
-        if (!pairedDevices.length) return "登録機器なし"
+        if (!bluetoothAdapter.enabled) return Lang.t("Bluetoothは無効")
+        if (!pairedDevices.length) return Lang.t("登録機器なし")
         const rows = pairedDevices.map(device => (device === selectedBluetoothDevice ? "> " : "  ")
             + device.name + " · " + BluetoothDeviceState.toString(device.state))
-        if (!selectedBluetoothDevice) rows.unshift("機器が切断。再選択")
+        if (!selectedBluetoothDevice) rows.unshift(Lang.t("機器が切断。再選択"))
         return rows.join("\n")
     }
 
@@ -463,6 +465,10 @@ Rectangle {
         switch (item.action) {
         case "keymap": keyMapOpen = !keyMapOpen; break
         case "motion": motionToggled(); break
+        case "language":
+            Lang.chosen = Lang.code === "ja" ? "en" : "ja"
+            Quickshell.execDetached(["workstation-language", Lang.chosen])
+            break
         case "audio-device":
             if (inputMode) Pipewire.preferredDefaultAudioSource = selectedAudioDevice
             else Pipewire.preferredDefaultAudioSink = selectedAudioDevice
@@ -483,7 +489,7 @@ Rectangle {
                 runInspection(theme.networkManager
                     ? ["nmcli", "connection", "up", "uuid", selectedWifi.path]
                     : ["busctl", "--system", "call", "net.connman.iwd", selectedWifi.path,
-                        "net.connman.iwd.Network", "Connect"], "wifi-connect", selectedWifi.name + "に接続中", "25s")
+                        "net.connman.iwd.Network", "Connect"], "wifi-connect", selectedWifi.name + Lang.t("に接続中"), "25s")
             } else listWifiNetworks()
             break
         case "mute": if (audio) audio.muted = !audio.muted; break
@@ -494,7 +500,7 @@ Rectangle {
             break
         case "outputs":
         case "inspect":
-            runInspection(item.command, item.action, "読込中", item.timeout || "4s")
+            runInspection(item.command, item.action, Lang.t("読込中"), item.timeout || "4s")
             break
         default:
             if (adapter) adapter.spawnCommand(item.command)
@@ -628,7 +634,7 @@ Rectangle {
                     anchors.left: parent.left
                     anchors.leftMargin: root.unit * 1.3
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.driveSelecting ? "作業形態" : "一時停止"
+                    text: root.driveSelecting ? Lang.t("作業形態") : Lang.t("一時停止")
                     color: root.theme.textHighlight
                     font.pixelSize: Math.max(16, root.unit * 1.26)
                 }
@@ -725,7 +731,7 @@ Rectangle {
                 MenuLabel {
                     Layout.fillWidth: true
                     Layout.bottomMargin: root.unit * 0.7
-                    text: root.keyMapOpen ? "左・右 / Tab · 項目切替    上・下 · 表示を移動" : "上・下 · 項目選択"
+                    text: root.keyMapOpen ? Lang.t("左・右 / Tab · 項目切替    上・下 · 表示を移動") : Lang.t("上・下 · 項目選択")
                     font.pixelSize: Math.max(12, root.unit)
                 }
 
@@ -911,19 +917,20 @@ Rectangle {
                                     y: root.unit * 0.65
                                     width: Math.max(0, work.width - 2 * x)
                                     text: {
-                                        if (root.driveSelecting) return root.currentDriveForm === root.selectedIndex ? "使用中" : "Enter · 決定"
-                                        if (root.pendingConfirmIndex >= 0) return "3秒以内にEnterまたはLで決定、Escで取消"
+                                        if (root.driveSelecting) return root.currentDriveForm === root.selectedIndex ? Lang.t("使用中") : Lang.t("Enter · 決定")
+                                        if (root.pendingConfirmIndex >= 0) return Lang.t("3秒以内にEnterまたはLで決定、Escで取消")
                                         if (root.action.action === "usb-boot")
-                                            return root.usbMedia?.name || (usbProbe.running ? "読込中" : "USB 起動先なし\nEnterで再読込")
+                                            return root.usbMedia?.name || (usbProbe.running ? Lang.t("読込中") : Lang.t("USB 起動先なし\nEnterで再読込"))
                                         if (root.section.label === "Audio") return root.deviceSummary()
                                         if (root.action.action === "bluetooth-device" || root.action.action === "bluetooth-power")
                                             return root.bluetoothSummary()
                                         if (root.action.action === "wifi" && root.wifiNetworks.length) {
                                             return root.result + "\n\n" + root.wifiNetworks.map(network =>
-                                                (network === root.selectedWifi ? "> " : "  ") + network.name + (network.connected ? " · 接続済み" : "")).join("\n")
+                                                (network === root.selectedWifi ? "> " : "  ") + network.name + (network.connected ? Lang.t(" · 接続済み") : "")).join("\n")
                                         }
-                                        if (root.action.action === "motion") return root.preferredReducedMotion ? "動作軽減設定 · 有効" : "動作軽減設定 · 無効"
-                                        return root.result || "Enter · 決定"
+                                        if (root.action.action === "language") return Lang.t("言語") + " · " + (Lang.code === "ja" ? "日本語" : "English")
+                                        if (root.action.action === "motion") return root.preferredReducedMotion ? Lang.t("動作軽減設定 · 有効") : Lang.t("動作軽減設定 · 無効")
+                                        return root.result || Lang.t("Enter · 決定")
                                     }
                                     wrapMode: Text.Wrap
                                     textFormat: Text.PlainText
@@ -960,15 +967,15 @@ Rectangle {
                     uniformCellSizes: true
 
                     FooterLabel {
-                        text: root.driveSelecting ? "1–4 · 直接選択" : root.keyMapOpen ? "PgUp / PgDn · 移動" : "Tab / 1–7 · 項目切替"
+                        text: root.driveSelecting ? Lang.t("1–4 · 直接選択") : root.keyMapOpen ? Lang.t("PgUp / PgDn · 移動") : Lang.t("Tab / 1–7 · 項目切替")
                     }
                     FooterLabel {
                         horizontalAlignment: Text.AlignHCenter
-                        text: root.keyMapOpen ? "左 · " + (root.keyPage + 1) + " / " + root.keyPages.length + " · 右" : "Enter · 決定"
+                        text: root.keyMapOpen ? Lang.t("左 · ") + (root.keyPage + 1) + " / " + root.keyPages.length + Lang.t(" · 右") : Lang.t("Enter · 決定")
                     }
                     FooterLabel {
                         horizontalAlignment: Text.AlignRight
-                        text: root.driveSelecting ? "取消 · Esc" : root.keyMapOpen ? "戻る · Esc" : "復帰 · Esc"
+                        text: root.driveSelecting ? Lang.t("取消 · Esc") : root.keyMapOpen ? Lang.t("戻る · Esc") : Lang.t("復帰 · Esc")
                         TapHandler { onTapped: root.dismiss() }
                     }
                 }
@@ -980,148 +987,148 @@ Rectangle {
     readonly property string keyMapText: currentKeyPage.slice(1).map(row => row.join("   ")).join("\n")
     readonly property var keyPages: !keyMapOpen ? [] : [
         [
-            "世界・指令   ·   Mod = Super",
-            ["Mod+F1", "キー配置"],
-            ["Mod+Space", "指令"],
-            ["Mod+Esc", "一時停止"],
-            ["Mod+Shift+Esc", "キー入力先を切替"],
-            ["Mod+Enter", "端末"],
-            ["Mod+Alt+Space", "ショートカット"],
-            ["Mod+Alt+1..3", "端末・書類・閲覧"],
+            Lang.t("世界・指令   ·   Mod = Super"),
+            ["Mod+F1", Lang.t("キー配置")],
+            ["Mod+Space", Lang.t("指令")],
+            ["Mod+Esc", Lang.t("一時停止")],
+            ["Mod+Shift+Esc", Lang.t("キー入力先を切替")],
+            ["Mod+Enter", Lang.t("端末")],
+            ["Mod+Alt+Space", Lang.t("ショートカット")],
+            ["Mod+Alt+1..3", Lang.t("端末・書類・閲覧")],
             ["Mod+Alt+E", "Neovim"],
             ["Mod+Alt+T", "tmux"],
             ["Mod+Alt+K", "KeePassXC"],
-            ["Mod+J", "資料目録"],
-            ["Mod+S", "保存"],
-            ["Mod+Q", "窓を閉じる"]
+            ["Mod+J", Lang.t("資料目録")],
+            ["Mod+S", Lang.t("保存")],
+            ["Mod+Q", Lang.t("窓を閉じる")]
         ],
         [
-            "窓・世界の移動",
-            ["Mod+W", "世界地図"],
-            ["Mod+Shift+W", "世界選択"],
-            ["Mod+左・右", "列を選択"],
-            ["Mod+Shift+左・右", "列を移動"],
-            ["Mod+Shift+上・下", "列内で窓を移動"],
-            ["Mod+Shift+[/]", "窓を列に入れる・出す"],
-            ["Mod+=", "列の広さを切替"],
-            ["Mod+F", "列を広げる・戻す"],
-            ["Mod+Ctrl+F", "全画面切替"],
-            ["Mod+C", "列を画面の中へ"],
-            ["Mod+Home / End", "最初・最後の列"],
-            ["Mod+V", "独立窓に切替・戻す"],
-            ["Mod+Shift+V", "独立窓と列の間を移動"],
-            ["Mod+上・下", "窓または世界を選択"],
-            ["Mod+Ctrl+上・下", "世界を選択"],
-            ["Mod+Ctrl+Shift+上・下", "窓を世界へ移動"],
-            ["Mod+1..9", "世界"],
-            ["Mod+Shift+1..9", "列を世界へ移動"]
+            Lang.t("窓・世界の移動"),
+            ["Mod+W", Lang.t("世界地図")],
+            ["Mod+Shift+W", Lang.t("世界選択")],
+            [Lang.t("Mod+左・右"), Lang.t("列を選択")],
+            [Lang.t("Mod+Shift+左・右"), Lang.t("列を移動")],
+            [Lang.t("Mod+Shift+上・下"), Lang.t("列内で窓を移動")],
+            ["Mod+Shift+[/]", Lang.t("窓を列に入れる・出す")],
+            ["Mod+=", Lang.t("列の広さを切替")],
+            ["Mod+F", Lang.t("列を広げる・戻す")],
+            ["Mod+Ctrl+F", Lang.t("全画面切替")],
+            ["Mod+C", Lang.t("列を画面の中へ")],
+            ["Mod+Home / End", Lang.t("最初・最後の列")],
+            ["Mod+V", Lang.t("独立窓に切替・戻す")],
+            ["Mod+Shift+V", Lang.t("独立窓と列の間を移動")],
+            [Lang.t("Mod+上・下"), Lang.t("窓または世界を選択")],
+            [Lang.t("Mod+Ctrl+上・下"), Lang.t("世界を選択")],
+            [Lang.t("Mod+Ctrl+Shift+上・下"), Lang.t("窓を世界へ移動")],
+            ["Mod+1..9", Lang.t("世界")],
+            ["Mod+Shift+1..9", Lang.t("列を世界へ移動")]
         ],
         [
-            "対象・形態・通知",
-            ["Mod+T", "対象を固定・解除"],
-            ["Mod+]/[", "次・前の対象"],
-            ["Mod+Shift+T", "選択した窓を現在の世界へ移動"],
-            ["Space", "対象を追加・解除"],
-            ["Enter × 2", "実行"],
-            ["Mod+R", "状況指令"],
-            ["Mod+Shift+R", "状況指令を取消"],
-            ["Mod+D", "形態選択"],
-            ["Mod+Shift+D", "基本形態"],
-            ["Mod+Shift+F", "形態切替"],
-            ["Mod+N", "通知   ·   Delete   削除"],
-            ["Mod+Shift+N", "通知を一時停止"]
+            Lang.t("対象・形態・通知"),
+            ["Mod+T", Lang.t("対象を固定・解除")],
+            ["Mod+]/[", Lang.t("次・前の対象")],
+            ["Mod+Shift+T", Lang.t("選択した窓を現在の世界へ移動")],
+            ["Space", Lang.t("対象を追加・解除")],
+            ["Enter × 2", Lang.t("実行")],
+            ["Mod+R", Lang.t("状況指令")],
+            ["Mod+Shift+R", Lang.t("状況指令を取消")],
+            ["Mod+D", Lang.t("形態選択")],
+            ["Mod+Shift+D", Lang.t("基本形態")],
+            ["Mod+Shift+F", Lang.t("形態切替")],
+            ["Mod+N", Lang.t("通知   ·   Delete   削除")],
+            ["Mod+Shift+N", Lang.t("通知を一時停止")]
         ],
         [
-            "画面・画像保存",
-            ["Mod+Alt+矢印", "画面選択"],
-            ["Mod+Alt+Shift+矢印", "窓を画面へ移動"],
-            ["Print", "領域を選択"],
-            ["Mod+Shift+矢印", "領域を移動"],
-            ["Mod+Ctrl+- / =", "広さを変更"],
-            ["Mod+Ctrl+Shift+- / =", "高さを変更"],
-            ["p", "矢印の表示・非表示"],
-            ["Enter", "保存   ·   Ctrl+c   コピー"],
-            ["Esc", "取消"],
-            ["Ctrl+Print", "全画面"],
-            ["Alt+Print", "選択中の窓"]
+            Lang.t("画面・画像保存"),
+            [Lang.t("Mod+Alt+矢印"), Lang.t("画面選択")],
+            [Lang.t("Mod+Alt+Shift+矢印"), Lang.t("窓を画面へ移動")],
+            ["Print", Lang.t("領域を選択")],
+            [Lang.t("Mod+Shift+矢印"), Lang.t("領域を移動")],
+            ["Mod+Ctrl+- / =", Lang.t("広さを変更")],
+            ["Mod+Ctrl+Shift+- / =", Lang.t("高さを変更")],
+            ["p", Lang.t("矢印の表示・非表示")],
+            ["Enter", Lang.t("保存   ·   Ctrl+c   コピー")],
+            ["Esc", Lang.t("取消")],
+            ["Ctrl+Print", Lang.t("全画面")],
+            ["Alt+Print", Lang.t("選択中の窓")]
         ],
         [
-            "音声・接続・電源",
-            ["Mod+Alt+A", "音声の状態"],
-            ["Mod+Alt+- / =", "音量変更"],
-            ["Mod+Alt+4", "消音切替"],
-            ["Mod+Alt+M", "マイク消音"],
-            ["Mod+Alt+P", "再生・一時停止"],
-            ["Mod+Alt+[/]", "前・次の音源"],
-            ["Mod+Alt+B", "Bluetooth 設定"],
-            ["Mod+Alt+W", "Wi-Fi 設定"],
-            ["Mod+Alt+V", "VPN 設定"],
-            ["Mod+Alt+U", "USB 起動"],
-            ["Mod+Alt+L", "施錠"],
-            ["Mod+Alt+I", "稼働状況を再取得"]
+            Lang.t("音声・接続・電源"),
+            ["Mod+Alt+A", Lang.t("音声の状態")],
+            ["Mod+Alt+- / =", Lang.t("音量変更")],
+            ["Mod+Alt+4", Lang.t("消音切替")],
+            ["Mod+Alt+M", Lang.t("マイク消音")],
+            ["Mod+Alt+P", Lang.t("再生・一時停止")],
+            ["Mod+Alt+[/]", Lang.t("前・次の音源")],
+            ["Mod+Alt+B", Lang.t("Bluetooth 設定")],
+            ["Mod+Alt+W", Lang.t("Wi-Fi 設定")],
+            ["Mod+Alt+V", Lang.t("VPN 設定")],
+            ["Mod+Alt+U", Lang.t("USB 起動")],
+            ["Mod+Alt+L", Lang.t("施錠")],
+            ["Mod+Alt+I", Lang.t("稼働状況を再取得")]
         ],
         [
-            "端末   ·   Foot / Zsh",
-            ["Ctrl+Shift+c / v", "コピー・貼り付け"],
-            ["Shift+PgUp / PgDn", "履歴を移動"],
-            ["Ctrl+a / e", "行頭・行末"],
-            ["Tab", "入力補完"],
-            ["Ctrl+r", "履歴を検索"],
-            ["Ctrl+t", "パス入力"],
-            ["Alt+c", "移動先を選択"],
-            ["z", "移動履歴から選択"],
-            ["y", "Yazi を開く"]
+            Lang.t("端末   ·   Foot / Zsh"),
+            ["Ctrl+Shift+c / v", Lang.t("コピー・貼り付け")],
+            ["Shift+PgUp / PgDn", Lang.t("履歴を移動")],
+            ["Ctrl+a / e", Lang.t("行頭・行末")],
+            ["Tab", Lang.t("入力補完")],
+            ["Ctrl+r", Lang.t("履歴を検索")],
+            ["Ctrl+t", Lang.t("パス入力")],
+            ["Alt+c", Lang.t("移動先を選択")],
+            ["z", Lang.t("移動履歴から選択")],
+            ["y", Lang.t("Yazi を開く")]
         ],
         [
-            "書類   ·   Yazi",
-            ["h / j / k / l", "移動"],
-            ["Space", "選択"],
-            ["y / x / p", "コピー・切り取り・貼り付け"],
-            ["r", "名前変更"],
-            ["s", "名前検索   ·   f   一覧内を検索"],
-            ["Ctrl+t", "現在の位置を別タブで開く"],
-            ["Ctrl+w", "タブを閉じる"],
-            ["Ctrl+PgUp / PgDn", "前・次のタブ"],
-            ["F1", "キー配置"]
+            Lang.t("書類   ·   Yazi"),
+            ["h / j / k / l", Lang.t("移動")],
+            ["Space", Lang.t("選択")],
+            ["y / x / p", Lang.t("コピー・切り取り・貼り付け")],
+            ["r", Lang.t("名前変更")],
+            ["s", Lang.t("名前検索   ·   f   一覧内を検索")],
+            ["Ctrl+t", Lang.t("現在の位置を別タブで開く")],
+            ["Ctrl+w", Lang.t("タブを閉じる")],
+            ["Ctrl+PgUp / PgDn", Lang.t("前・次のタブ")],
+            ["F1", Lang.t("キー配置")]
         ],
         [
-            "書類と検索   ·   Neovim",
-            ["Space", "の後に入力"],
-            ["w / q", "保存・閉じる"],
-            ["e / f", "書類一覧・パス指定"],
-            ["b / n / p / x", "一覧・次・前・閉じる"],
-            ["s / v", "上下・左右に分ける"],
-            ["h / j / k / l", "窓を選択"],
-            ["g / c", "検索・結果一覧"],
-            ["[ / ]", "前・次の結果"],
-            ["d", "診断情報"],
-            ["LSP · gd", "定義   ·   grr   参照"],
-            ["grn", "名前変更   ·   gra   操作一覧"]
+            Lang.t("書類と検索   ·   Neovim"),
+            ["Space", Lang.t("の後に入力")],
+            ["w / q", Lang.t("保存・閉じる")],
+            ["e / f", Lang.t("書類一覧・パス指定")],
+            ["b / n / p / x", Lang.t("一覧・次・前・閉じる")],
+            ["s / v", Lang.t("上下・左右に分ける")],
+            ["h / j / k / l", Lang.t("窓を選択")],
+            ["g / c", Lang.t("検索・結果一覧")],
+            ["[ / ]", Lang.t("前・次の結果")],
+            ["d", Lang.t("診断情報")],
+            ["LSP · gd", Lang.t("定義   ·   grr   参照")],
+            ["grn", Lang.t("名前変更   ·   gra   操作一覧")]
         ],
         [
-            "閲覧   ·   LibreWolf",
-            ["Ctrl+l", "アドレス入力"],
-            ["Alt+左 / 右", "戻る・進む"],
-            ["Ctrl+t / w", "タブを開く・閉じる"],
-            ["Ctrl+Shift+t", "閉じたタブを復元"],
-            ["Ctrl+Tab", "次   ·   Shift で前へ"],
-            ["Alt+1..8", "タブを選択   ·   Alt+9   最後"],
-            ["Ctrl+f", "検索   ·   '   リンク検索"],
-            ["Tab / Shift+Tab", "次・前の項目"],
-            ["F6", "領域を切替   ·   Shift+F10   操作"]
+            Lang.t("閲覧   ·   LibreWolf"),
+            ["Ctrl+l", Lang.t("アドレス入力")],
+            [Lang.t("Alt+左 / 右"), Lang.t("戻る・進む")],
+            ["Ctrl+t / w", Lang.t("タブを開く・閉じる")],
+            ["Ctrl+Shift+t", Lang.t("閉じたタブを復元")],
+            ["Ctrl+Tab", Lang.t("次   ·   Shift で前へ")],
+            ["Alt+1..8", Lang.t("タブを選択   ·   Alt+9   最後")],
+            ["Ctrl+f", Lang.t("検索   ·   '   リンク検索")],
+            ["Tab / Shift+Tab", Lang.t("次・前の項目")],
+            ["F6", Lang.t("領域を切替   ·   Shift+F10   操作")]
         ],
         [
-            "窓と領域   ·   tmux",
-            ["Ctrl+Space", "の後に入力"],
-            ["c / n / p", "窓を開く・次・前"],
-            ["w / s", "窓・接続先を選択"],
-            ["Alt+h / l", "窓を左右に移動"],
-            ["| / -", "左右・上下に分ける"],
-            ["h / j / k / l", "領域を選択"],
-            ["H / J / K / L", "広さを変更"],
-            ["z", "全面表示・復帰"],
-            ["[", "履歴   ·   v   選択   ·   y   コピー"],
-            ["]", "貼り付け   ·   d   接続を切る"]
+            Lang.t("窓と領域   ·   tmux"),
+            ["Ctrl+Space", Lang.t("の後に入力")],
+            ["c / n / p", Lang.t("窓を開く・次・前")],
+            ["w / s", Lang.t("窓・接続先を選択")],
+            ["Alt+h / l", Lang.t("窓を左右に移動")],
+            ["| / -", Lang.t("左右・上下に分ける")],
+            ["h / j / k / l", Lang.t("領域を選択")],
+            ["H / J / K / L", Lang.t("広さを変更")],
+            ["z", Lang.t("全面表示・復帰")],
+            ["[", Lang.t("履歴   ·   v   選択   ·   y   コピー")],
+            ["]", Lang.t("貼り付け   ·   d   接続を切る")]
         ]
     ]
 }

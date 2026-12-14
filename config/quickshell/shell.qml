@@ -34,12 +34,12 @@ ShellRoot {
     property int driveFormIndex: -1
     readonly property var driveForm: driveFormProfiles[driveFormIndex]
     readonly property var driveFormProfiles: [
-        { name: "ENGINEERING", title: "開発", desc: "開発領域へ移動" },
-        { name: "RESEARCH", title: "調査", desc: "調査領域へ移動" },
-        { name: "FOCUS", title: "集中", dnd: true, motion: true,
-          desc: "集中領域へ移動。通知表示と操作音を停止し、動きを減らす" },
-        { name: "PRESENTATION", title: "発表", dnd: true,
-          desc: "発表領域へ移動。通知表示と操作音を停止する" }
+        { name: "ENGINEERING", title: Lang.t("開発"), desc: Lang.t("開発領域へ移動") },
+        { name: "RESEARCH", title: Lang.t("調査"), desc: Lang.t("調査領域へ移動") },
+        { name: "FOCUS", title: Lang.t("集中"), dnd: true, motion: true,
+          desc: Lang.t("集中領域へ移動。通知表示と操作音を停止し、動きを減らす") },
+        { name: "PRESENTATION", title: Lang.t("発表"), dnd: true,
+          desc: Lang.t("発表領域へ移動。通知表示と操作音を停止する") }
     ]
 
     function applyDriveForm(index) {
@@ -384,7 +384,7 @@ ShellRoot {
                     adapter: compositorAdapter
                     metrics: workspaceMetrics
                     now: workspaceClock.date
-                    driveForm: root.driveForm?.title ?? "基本"
+                    driveForm: root.driveForm?.title ?? Lang.t("基本")
                     reducedMotion: root.reducedMotion
                     outputName: modelData.name
                     onOverviewRequested: compositorAdapter.openOverview()
@@ -402,7 +402,7 @@ ShellRoot {
                     metrics: workspaceMetrics
                     mediaPlayer: workspaceMetrics.mediaPlayer
                     workspaceIndex: compositorAdapter.activeWorkspaceOn(modelData.name)
-                    driveForm: root.driveForm?.title ?? "基本"
+                    driveForm: root.driveForm?.title ?? Lang.t("基本")
                     dnd: root.dnd
                     reducedMotion: root.reducedMotion
                 }
@@ -523,7 +523,7 @@ ShellRoot {
                     spacing: 4 * shortcutDeck.unit
 
                     Text {
-                        text: "ショートカット"
+                        text: Lang.t("ショートカット")
                         color: root.palette.accentGold
                         font.family: root.palette.fontData || root.palette.fontUi
                         font.pixelSize: 15 * shortcutDeck.unit
@@ -531,7 +531,7 @@ ShellRoot {
                     }
 
                     Repeater {
-                        model: ["端末", "書類", "閲覧", "消音切替"]
+                        model: [Lang.t("端末"), Lang.t("書類"), Lang.t("閲覧"), Lang.t("消音切替")]
 
                         delegate: Row {
                             id: slot

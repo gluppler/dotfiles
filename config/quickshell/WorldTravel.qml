@@ -77,12 +77,12 @@ Scope {
         const pad = String(idx).padStart(2, "0")
         const key = String(ws?.name || "").toLowerCase()
         const known = {
-            engineering: { jp: "開発", en: "ENGINEERING", desc: "開発領域" },
-            research: { jp: "調査", en: "RESEARCH", desc: "調査領域" },
-            focus: { jp: "集中", en: "FOCUS", desc: "集中領域" },
-            presentation: { jp: "発表", en: "PRESENTATION", desc: "発表領域" }
+            engineering: { jp: Lang.t("開発"), en: "ENGINEERING", desc: Lang.t("開発領域") },
+            research: { jp: Lang.t("調査"), en: "RESEARCH", desc: Lang.t("調査領域") },
+            focus: { jp: Lang.t("集中"), en: "FOCUS", desc: Lang.t("集中領域") },
+            presentation: { jp: Lang.t("発表"), en: "PRESENTATION", desc: Lang.t("発表領域") }
         }
-        return known[key] || { jp: "世界 " + pad, en: "WORLD " + pad, desc: "作業領域" }
+        return known[key] || { jp: Lang.t("世界 ") + pad, en: "WORLD " + pad, desc: Lang.t("作業領域") }
     }
 
     function outputWorlds() {
@@ -206,7 +206,7 @@ Scope {
           }
           Column {
             Layout.fillWidth: true; spacing: root.px(2)
-            Label { width: parent.width; text: bannerPlate.world?.jp ?? "世界"; font.pixelSize: root.px(18); font.bold: true }
+            Label { width: parent.width; text: bannerPlate.world?.jp ?? Lang.t("世界"); font.pixelSize: root.px(18); font.bold: true }
             Label { width: parent.width; text: bannerPlate.world?.en ?? "WORLD"; color: root.theme.lightWatermark; font.pixelSize: root.px(11) }
           }
           Rectangle {
@@ -214,7 +214,7 @@ Scope {
             color: root.theme.workspaceCardFill; border.width: 1; border.color: root.theme.workspaceGlassBorder
             Label {
               anchors.centerIn: parent
-              text: (bannerPlate.world?.windowCount ?? 0) > 0 ? bannerPlate.world.windowCount + " 窓" : "空き"
+              text: (bannerPlate.world?.windowCount ?? 0) > 0 ? bannerPlate.world.windowCount + Lang.t(" 窓") : Lang.t("空き")
               color: root.theme.lightDescStrip; font.family: root.theme.fontUi; font.pixelSize: root.px(13)
             }
           }
@@ -265,7 +265,7 @@ Scope {
                 Layout.preferredWidth: root.px(26); Layout.preferredHeight: root.px(26)
                 sourceSize.width: Math.ceil(width * Screen.devicePixelRatio); fillMode: Image.PreserveAspectFit; source: root.theme.workspaceEmblem
               }
-              Label { text: "世界選択"; font.pixelSize: root.px(18); font.bold: true }
+              Label { text: Lang.t("世界選択"); font.pixelSize: root.px(18); font.bold: true }
               Label { Layout.fillWidth: true; text: "WORLD TRAVEL"; color: root.theme.lightWatermark; font.pixelSize: root.px(12) }
               Rectangle {
                 Layout.preferredWidth: root.px(104); Layout.preferredHeight: root.px(30); radius: height / 2
@@ -276,7 +276,7 @@ Scope {
                 }
                 HoverHandler { id: mapHover }
                 TapHandler { onTapped: { root.open = false; root.overviewRequested() } }
-                Label { anchors.centerIn: parent; text: "世界地図"; font.family: root.theme.fontUi; font.pixelSize: root.px(13) }
+                Label { anchors.centerIn: parent; text: Lang.t("世界地図"); font.family: root.theme.fontUi; font.pixelSize: root.px(13) }
               }
             }
 
@@ -303,7 +303,7 @@ Scope {
                     RowLayout {
                       Layout.fillWidth: true
                       Image { visible: worldCard.selected; Layout.preferredWidth: root.px(24); Layout.preferredHeight: root.px(18); fillMode: Image.PreserveAspectFit; mipmap: true; sourceSize.width: Math.ceil(width * 2); source: root.theme.menuGlove ?? "" }
-                      Label { visible: worldCard.modelData.isActive && !worldCard.selected; text: "現在"; color: root.theme.accentInfo; font.family: root.theme.fontUi; font.pixelSize: root.px(11) }
+                      Label { visible: worldCard.modelData.isActive && !worldCard.selected; text: Lang.t("現在"); color: root.theme.accentInfo; font.family: root.theme.fontUi; font.pixelSize: root.px(11) }
                       Item { Layout.fillWidth: true }
                       Label { text: worldCard.modelData.number; color: worldCard.selected ? root.theme.lightCanvas : root.theme.accentGold; font.pixelSize: root.px(18); font.bold: true }
                     }
@@ -312,7 +312,7 @@ Scope {
                     Item { Layout.fillHeight: true }
                     Label {
                       Layout.fillWidth: true; horizontalAlignment: Text.AlignRight
-                      text: worldCard.modelData.windowCount > 0 ? worldCard.modelData.windowCount + " 窓 · " + worldCard.modelData.preview.join(", ") : "空き"
+                      text: worldCard.modelData.windowCount > 0 ? worldCard.modelData.windowCount + Lang.t(" 窓 · ") + worldCard.modelData.preview.join(", ") : Lang.t("空き")
                       color: worldCard.selected ? root.theme.lightCanvas : root.theme.lightDescStrip; font.family: root.theme.fontUi; font.pixelSize: root.px(11)
                     }
                   }
@@ -322,7 +322,7 @@ Scope {
 
             Label {
               Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-              text: "左/右 選択  ·  Enter 移動  ·  1–9 直接移動  ·  O 世界地図  ·  Esc 閉じる"
+              text: Lang.t("左/右 選択  ·  Enter 移動  ·  1–9 直接移動  ·  O 世界地図  ·  Esc 閉じる")
               color: root.theme.lightDescStrip; font.family: root.theme.fontUi; font.pixelSize: root.px(12)
             }
           }

@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+
+from qml_text import qml_source
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,25 +80,36 @@ assert.ok(!query.focused && !event.canceled, 'Slash should type normally in form
                 self.assertFalse(accepted())
 
     def test_references_and_assets_are_local_and_present(self) -> None:
-        pages = {path.name: Page(path) for path in JOURNAL.glob("*.html")}
-        self.assertEqual(set(pages), {"index.html", "reference.html"})
-        for name, page in pages.items():
-            for link in page.links:
-                with self.subTest(page=name, link=link):
-                    url = urlsplit(link)
-                    self.assertFalse(url.scheme or url.netloc)
-                    target = url.path or name
-                    self.assertTrue(target in PACKAGED or (JOURNAL / target).is_file())
-                    if url.fragment:
-                        self.assertIn(url.fragment, pages[target].ids)
+        for pages_dir in (JOURNAL, JOURNAL / "en"):
+            pages = {path.name: Page(path) for path in pages_dir.glob("*.html")}
+            self.assertEqual(set(pages), {"index.html", "reference.html"})
+            for name, page in pages.items():
+                for link in page.links:
+                    with self.subTest(language=pages_dir.name, page=name, link=link):
+                        url = urlsplit(link)
+                        self.assertFalse(url.scheme or url.netloc)
+                        target = url.path or name
+                        self.assertTrue(target in PACKAGED or (pages_dir / target).is_file() or (JOURNAL / target).is_file())
+                        if url.fragment:
+                            self.assertIn(url.fragment, pages[target].ids)
+
+    def test_english_pages_mirror_the_japanese_structure(self) -> None:
+        for name in ("index.html", "reference.html"):
+            ja, en = Page(JOURNAL / name), Page(JOURNAL / "en" / name)
+            with self.subTest(page=name):
+                self.assertEqual(en.ids, ja.ids)
+                self.assertEqual(en.links, ja.links)
+                self.assertNotRegex((JOURNAL / "en" / name).read_text("utf-8"), r"[\u3040-\u30ff\u4e00-\u9fff]")
 
     def test_niri_binding_uses_the_configured_homepage(self) -> None:
         browser = (ROOT / "config/librewolf/default.nix").read_text("utf-8")
         niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
-        self.assertIn('"browser.startup.homepage" = "file://${journal}/index.html";', browser)
+        self.assertIn('"browser.startup.homepage" = "file://${config.xdg.stateHome}/workstation/journal/index.html";', browser)
+        self.assertIn('en = journal "en" "${source}/en";', browser)
+        self.assertIn('ja = journal "ja" source;', browser)
         self.assertIn('journal = config.programs.librewolf.profiles.default.settings."browser.startup.homepage";', niri)
         self.assertIn('Mod+J repeat=false { spawn "librewolf" ${builtins.toJSON journal}; }', niri)
-        pause = (ROOT / "config/quickshell/PauseMenu.qml").read_text("utf-8")
+        pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         self.assertIn('["Mod+J", "資料目録"]', pause.split("readonly property var keyPages:", 1)[1])
 
     def test_shutdown_storage_uses_the_current_preference(self) -> None:

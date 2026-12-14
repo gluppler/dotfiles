@@ -8,6 +8,7 @@
     ./kh-boot.nix
     ./removable-boot.nix
     ./development.nix
+    ./language.nix
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];

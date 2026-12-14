@@ -1,6 +1,7 @@
 { config, lib, pkgs, osConfig, khPalette, ... }:
 
 let
+  say = import ../language/text.nix osConfig.workstation.language;
   wpctl = "${pkgs.wireplumber}/bin/wpctl";
   micMute = ''"${pkgs.coreutils}/bin/timeout" "5" "${pkgs.wireplumber}/bin/wpexec" "${./mic-mute.lua}"'';
   backlight = lib.getExe pkgs.brightnessctl;
@@ -8,9 +9,17 @@ let
   picker = config.xdg.configFile."xdg-desktop-portal-wlr/picker.ini".source;
   wallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
   stockFonts = pkgs.callPackage ../../pkgs/recollection-stock-typography { };
-  lockBackdrop = pkgs.callPackage ../../theme/kingdom-hearts/lock-backdrop.nix {
-    inherit khPalette wallpaper stockFonts;
-  };
+  lockBackdrops = lib.genAttrs [ "en" "ja" ] (language: pkgs.callPackage ../../theme/kingdom-hearts/lock-backdrop.nix {
+    inherit khPalette wallpaper stockFonts language;
+  });
+  lockScreen = pkgs.writeShellScript "kh-swaylock" ''
+    case "$(cat "''${XDG_STATE_HOME:-$HOME/.local/state}/workstation/language" 2> /dev/null)" in
+      en) image=${lockBackdrops.en} ;;
+      ja) image=${lockBackdrops.ja} ;;
+      *) image=${lockBackdrops.${osConfig.workstation.language}} ;;
+    esac
+    exec ${lib.getExe config.programs.swaylock.package} --daemonize --image "$image"
+  '';
   lockHex = lib.removePrefix "#";
   journal = config.programs.librewolf.profiles.default.settings."browser.startup.homepage";
   lockSession = "${pkgs.systemd}/bin/systemctl --user start swaylock.service";
@@ -42,8 +51,8 @@ in
     width=64
     dpi-aware=no
     font=${khPalette.fontUi}:size=13
-    prompt="画面共有  "
-    placeholder=Enter 決定    Esc 取消
+    prompt=${builtins.toJSON (say "画面共有  ")}
+    placeholder=${say "Enter 決定    Esc 取消"}
     [colors]
     background=${lockHex khPalette.surface1}ff
     text=${lockHex khPalette.textPrimary}ff
@@ -109,7 +118,7 @@ in
       '';
     });
     settings = {
-      image = toString lockBackdrop;
+      image = toString lockBackdrops.${osConfig.workstation.language};
       scaling = "fill";
       color = lockHex khPalette.surface0;
       clock = true;
@@ -176,7 +185,7 @@ in
         "XCURSOR_THEME=${config.home.pointerCursor.name}"
         "XCURSOR_SIZE=${toString config.home.pointerCursor.size}"
       ];
-      ExecStart = "${lib.getExe config.programs.swaylock.package} --daemonize";
+      ExecStart = "${lockScreen}";
       ExecStartPost = "-${lib.getExe' pkgs.coreutils "install"} -m 0600 -T -- /dev/null %t/workstation-screen-locked";
       ExecStopPost = "-${lib.getExe' pkgs.coreutils "rm"} -f -- %t/workstation-screen-locked";
       TimeoutStartSec = 4;

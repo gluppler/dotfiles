@@ -82,6 +82,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
             "quickshell/Adapter.qml",
             "quickshell/WorkspaceReadings.js",
             "quickshell/palette.json",
+            "quickshell/strings-en.json",
             "niri/config.kdl",
             "niri/mic-mute.lua",
             "swaylock/config",
@@ -104,6 +105,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
 
         self.link(self.settings / "bin/workstation-network-status")
         self.link(self.settings / "bin/kh-stage-assets")
+        self.link(self.settings / "bin/workstation-language")
 
         cursor_alias = self.home / ".icons/default/index.theme"
         cursor_alias.parent.mkdir(parents=True)

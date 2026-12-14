@@ -125,8 +125,10 @@ its summary, and it changes the boot default only if you say so.
    several. Other accounts that `/etc/nixos` declares are kept, with their
    home directories and `wheel` membership. Without this, NixOS would remove
    them when the new configuration starts. It asks for the host name, with
-   the current one as the default, and reads the NixOS state version from
-   `/etc/nixos/configuration.nix`.
+   the current one as the default, and for the desktop language, English
+   (`en`, the default) or Japanese (`ja`). It reads the NixOS state version
+   and `time.timeZone` from `/etc/nixos/configuration.nix`. If no time zone
+   is set there, it keeps the system's current zone unless that zone is UTC.
 3. It detects your hardware. Intel and AMD CPUs get microcode updates. If
    NetworkManager runs now, the desktop keeps it, so your connection stays
    up. An NVIDIA GPU gets a warning instead of drivers, because NVIDIA is
@@ -270,6 +272,70 @@ you installed by hand, add them to `extraModules` in
 - **Keep `systemd-boot` (or GRUB):** `boot.loader.limine.enable = false; boot.loader.systemd-boot.enable = true;`
 - **Keep NetworkManager:** `networking.networkmanager.enable = true; networking.wireless.iwd.enable = false;`
 - **Allow SSH logins:** `services.openssh.enable = true;` (the desktop keeps SSH off otherwise)
+
+### Install more packages
+
+Find a package's attribute name with `nix search nixpkgs <name>` or on
+[search.nixos.org](https://search.nixos.org/packages). The name you need is
+the part after `legacyPackages.x86_64-linux.`, such as `ripgrep`.
+
+To try a program once without installing it, run it from a temporary shell.
+It disappears when you close the shell:
+
+```sh
+nix shell nixpkgs#ripgrep
+nix run nixpkgs#cowsay -- hello
+```
+
+To install a program for every account, list it in
+`/etc/nixos-workstation/machine.nix`. Change the first line to `{ pkgs, ... }:`
+so the file can name packages:
+
+```nix
+{ pkgs, ... }:
+{
+  # ...the settings the installer wrote...
+  environment.systemPackages = with pkgs; [ ripgrep gimp ];
+}
+```
+
+To install it for one account only, use Home Manager in the same file and
+replace `gluppler` with your login:
+
+```nix
+  home-manager.users.gluppler.home.packages = with pkgs; [ ripgrep gimp ];
+```
+
+Then rebuild. Installed packages come from the nixpkgs revision in
+`flake.lock`, so they update together with the desktop:
+
+```sh
+cd /etc/nixos-workstation
+sudo nixos-rebuild switch --no-update-lock-file --flake .#workstation
+```
+
+Remove a package by deleting it from the list and rebuilding. For compilers
+and libraries that belong to one project, prefer a
+[development shell](docs/guides/development.md) over a global install.
+Unfree packages such as Steam or Discord also need
+`nixpkgs.config.allowUnfree = true;` in `machine.nix`.
+
+### Time zone and language
+
+The desktop reads `/etc/nixos-workstation`, not `/etc/nixos/configuration.nix`,
+so set both in `machine.nix` and rebuild. Without `time.timeZone` the clock
+shows UTC:
+
+```nix
+  time.timeZone = "Asia/Kuala_Lumpur";
+  workstation.language = "en";   # or "ja"
+```
+
+`workstation.language` sets the system locale, the sign-in screen and each
+account's default. Each account can switch the desktop between English and
+Japanese at any time from **Pause → Display → Language** or with
+`workstation-language toggle`. The shell, lock screen and Journal switch at
+once. Other apps pick up the new language at the next sign-in.
 
 The [installation guide](docs/guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos)
 covers LVM, LUKS, existing Home Manager setups, dual-boot Limine entries and

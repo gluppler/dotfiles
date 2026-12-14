@@ -66,13 +66,20 @@ let
     case "$cmd" in
       menu)
         "$0" status
-        printf '\n1  Tailscale 接続\n2  切断\nEnter  閉じる\n'
-        read -r -p 'VPN 選択: ' selection || exit 0
+        language=$(cat "''${XDG_STATE_HOME:-$HOME/.local/state}/workstation/language" 2>/dev/null || echo ${config.workstation.language})
+        if [ "$language" = ja ]; then
+          printf '\n1  Tailscale 接続\n2  切断\nEnter  閉じる\n'
+          prompt='VPN 選択: ' invalid='1、2、または Enter を選択してください。'
+        else
+          printf '\n1  Connect Tailscale\n2  Disconnect\nEnter  Close\n'
+          prompt='VPN choice: ' invalid='Choose 1, 2 or Enter.'
+        fi
+        read -r -p "$prompt" selection || exit 0
         case "$selection" in
           1) exec "$0" on ;;
           2) exec "$0" off ;;
           "") exit 0 ;;
-          *) printf '1、2、または Enter を選択してください。\n' >&2; exit 2 ;;
+          *) printf '%s\n' "$invalid" >&2; exit 2 ;;
         esac
         ;;
       status)
