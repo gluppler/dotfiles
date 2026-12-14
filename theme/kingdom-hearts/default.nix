@@ -107,6 +107,11 @@ let
 in
 {
   dconf.settings."org/gnome/desktop/sound" = sound;
+  home.activation.reloadSessionBus = lib.hm.dag.entryBetween [ "dconfSettings" ] [ "writeBoundary" ] ''
+    if [[ -v DBUS_SESSION_BUS_ADDRESS ]]; then
+      run ${pkgs.dbus}/bin/dbus-send --session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus.ReloadConfig > /dev/null || true
+    fi
+  '';
 
   gtk = {
     enable = true;

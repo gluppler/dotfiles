@@ -44,6 +44,12 @@ let
       && !lib.hasInfix "@define-color" files."gtk-4.0/gtk.css".text
     ) "Use current GTK 4 color preferences and CSS custom properties.";
     assert lib.assertMsg (
+      let reload = home.home.activation.reloadSessionBus;
+      in lib.elem "dconfSettings" reload.before
+      && lib.elem "writeBoundary" reload.after
+      && lib.hasInfix "org.freedesktop.DBus.ReloadConfig" reload.data
+    ) "Reload a logged-in session bus before Home Manager loads dconf, so a first install from minimal NixOS finds the new dconf service.";
+    assert lib.assertMsg (
       home.dconf.enable
       && (sound.event-sounds or true) == false
       && (sound.theme-name or null) == "kingdom-hearts"
