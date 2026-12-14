@@ -297,6 +297,7 @@ Rectangle {
         }
         clearSelectionFeedback()
         selectedIndex = (selectedIndex + step + slots.length) % slots.length
+        if (soundCue) soundCue.play("menu-move")
     }
 
     function nextDevice(items, current, step) {
@@ -513,7 +514,10 @@ Rectangle {
         case Qt.Key_Backtab:
             const step = event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1
             if (keyMapOpen) changeKeyPage(step)
-            else if (!driveSelecting) selectSection((sectionIndex + step + sections.length) % sections.length)
+            else if (!driveSelecting) {
+                selectSection((sectionIndex + step + sections.length) % sections.length)
+                if (soundCue) soundCue.play("menu-move")
+            }
             break
         case Qt.Key_Escape: if (!event.isAutoRepeat) dismiss(); break
         case Qt.Key_Left: adjustSelection(-1); break

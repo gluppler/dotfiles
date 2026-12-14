@@ -12,6 +12,30 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class HomeQuickshellTests(unittest.TestCase):
+    def test_sound_cues_overlap_and_ignore_key_repeat(self) -> None:
+        result = subprocess.run(["node", "-e", r"""
+const vm = require("vm"), assert = require("assert");
+const source = require("fs").readFileSync(0, "utf8");
+const calls = [];
+let now = 1000;
+const context = vm.createContext({ muted: false, _lastPlayed: {}, String,
+    Date: { now: () => now }, Quickshell: { execDetached: command => calls.push(command) } });
+vm.runInContext(source.match(/function play\(eventId\) \{[\s\S]+?\n    \}/)[0], context);
+context.play("menu-move");
+context.play("button-pressed");
+now += 50;
+context.play("menu-move");
+now += 60;
+context.play("menu-move");
+assert.deepEqual(calls.map(command => command[2]), ["menu-move", "button-pressed", "menu-move"]);
+assert.deepEqual(calls[0], ["canberra-gtk-play", "-i", "menu-move", "-t", "kingdom-hearts"]);
+context.muted = true;
+now += 500;
+context.play("button-pressed");
+assert.equal(calls.length, 3);
+"""], input=(ROOT / "config/quickshell/SoundCue.qml").read_text("utf-8"), text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_items_do_not_override_the_qt_palette(self) -> None:
         directory = ROOT / "config/quickshell"
         for name in ("CommandMenu", "WorkspaceBar", "WorkspaceStatus", "HudGauges"):

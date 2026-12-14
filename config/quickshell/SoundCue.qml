@@ -1,18 +1,14 @@
 import QtQuick
-import Quickshell.Io
+import Quickshell
 
 QtObject {
-    id: root
     property bool muted: false
-
-    property var _proc: Process {
-        running: false
-    }
+    property var _lastPlayed: ({})
 
     function play(eventId) {
-        if (!muted && eventId && !_proc.running) {
-            _proc.command = ["canberra-gtk-play", "-i", String(eventId), "-t", "kingdom-hearts"]
-            _proc.running = true
-        }
+        const now = Date.now()
+        if (muted || !eventId || now - (_lastPlayed[eventId] || 0) < 100) return
+        _lastPlayed[eventId] = now
+        Quickshell.execDetached(["canberra-gtk-play", "-i", String(eventId), "-t", "kingdom-hearts"])
     }
 }

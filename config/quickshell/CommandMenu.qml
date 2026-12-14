@@ -98,6 +98,7 @@ Rectangle {
 
     function move(step) {
         selectedIndex = (selectedIndex + step + slots.length) % slots.length
+        if (soundCue) soundCue.play("menu-move")
         errorText = ""
     }
 

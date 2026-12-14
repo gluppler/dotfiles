@@ -22,6 +22,7 @@ let
     cp ${sound "Menu Select" "sha256-yS1WZR29yPPoScUfgxglG5X8cf7Jg4244fRDvjeH64E="} "$dir/stereo/button-pressed.wav"
     cp ${sound "Menu Open" "sha256-5y0M32Q0xXSndPXrje5BAHlPlGzwEsgA1Hc8wJQIFUM="} "$dir/stereo/window-attention.wav"
     cp ${sound "Menu Denied" "sha256-D7Aoyb8RBOcaecou7c5S1tdH0Zaq6mL5kZt8O3TO5OM="} "$dir/stereo/bell-window-system.wav"
+    cp ${sound "Menu Move" "sha256-qmp5b9bugebtbgsvmmZZ8BvbhEtMGnBQoui+W1AJZqg="} "$dir/stereo/menu-move.wav"
   '';
   stageScript = pkgs.writeShellApplication {
     name = "kh-stage-assets";
@@ -61,6 +62,7 @@ let
         cp -f "$sounds/Menu Select.wav" "$data_home/sounds/kingdom-hearts/stereo/button-pressed.wav" || true
         cp -f "$sounds/Menu Open.wav" "$data_home/sounds/kingdom-hearts/stereo/window-attention.wav" || true
         cp -f "$sounds/Menu Denied.wav" "$data_home/sounds/kingdom-hearts/stereo/bell-window-system.wav" || true
+        cp -f "$sounds/Menu Move.wav" "$data_home/sounds/kingdom-hearts/stereo/menu-move.wav" || true
       fi
       cat > "$data_home/sounds/kingdom-hearts/index.theme" <<'EOF'
 ${soundTheme}EOF
@@ -116,6 +118,7 @@ in
             "sounds/kingdom-hearts/stereo/button-pressed.wav".source = "${pack}/Sound Effects/Menu/Menu Select.wav";
             "sounds/kingdom-hearts/stereo/window-attention.wav".source = "${pack}/Sound Effects/Menu/Menu Open.wav";
             "sounds/kingdom-hearts/stereo/bell-window-system.wav".source = "${pack}/Sound Effects/Menu/Menu Denied.wav";
+            "sounds/kingdom-hearts/stereo/menu-move.wav".source = "${pack}/Sound Effects/Menu/Menu Move.wav";
           })
         ];
       }

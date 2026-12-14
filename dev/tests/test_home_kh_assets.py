@@ -24,7 +24,7 @@ class HomeKhAssetsTests(unittest.TestCase):
     def test_menu_sounds_install_without_staging(self) -> None:
         src = (ROOT / "theme/kingdom-hearts/assets.nix").read_text("utf-8")
         self.assertIn('home.packages = [ stageScript ] ++ lib.optional cfg.enableSounds soundPackage;', src)
-        for event in ("dialog-information", "button-pressed", "window-attention", "bell-window-system"):
+        for event in ("dialog-information", "button-pressed", "window-attention", "bell-window-system", "menu-move"):
             self.assertIn(f'"$dir/stereo/{event}.wav"', src)
         self.assertIn('[ -d "$sounds" ] || sounds="$pack/Sound Effects/User Interface"', src)
 
