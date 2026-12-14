@@ -1,6 +1,8 @@
 { khPalette, pkgs, ... }:
 
 {
+  xdg.configFile."nvim/lua/workstation/start.lua".source = ./start.lua;
+
   programs.neovim = {
     enable = true;
     defaultEditor = true;
@@ -85,6 +87,11 @@
       hi(0, "DiagnosticError", { fg = "${khPalette.stateDanger}" })
       hi(0, "DiagnosticWarn", { fg = "${khPalette.accentGold}" })
       hi(0, "DiagnosticInfo", { fg = "${khPalette.accentInfo}" })
+      hi(0, "WorkstationStartTitle", { fg = "${khPalette.accentGold}", bold = true })
+      hi(0, "WorkstationStartKey", { fg = "${khPalette.accentInfo}", bold = true })
+      hi(0, "WorkstationStartLabel", { fg = "${khPalette.textPrimary}" })
+      hi(0, "WorkstationStartHint", { fg = "${khPalette.textMuted}" })
+      require("workstation.start").setup()
 
       local group = vim.api.nvim_create_augroup("Workstation", { clear = true })
       vim.api.nvim_create_autocmd("FileType", {

@@ -1,0 +1,113 @@
+local M = {}
+
+local title = {
+  "K I N G D O M   H E A R T S",
+  "",
+  "─────────  ◆  ─────────",
+  "",
+}
+
+local items = {
+  { key = "e", label = "新規作成", hint = "New file", run = function() vim.cmd.enew() end },
+  { key = "r", label = "履歴", hint = "Recent files", run = function()
+    local files = vim.tbl_filter(function(file) return vim.fn.filereadable(file) == 1 end, vim.v.oldfiles)
+    vim.ui.select(files, { prompt = "履歴" }, function(file) if file then vim.cmd.edit(vim.fn.fnameescape(file)) end end)
+  end },
+  { key = "f", label = "検索", hint = "Find file", run = function() vim.api.nvim_feedkeys(":find ", "n", false) end },
+  { key = "b", label = "閲覧", hint = "Browse files", run = function() vim.cmd.Explore() end },
+  { key = "q", label = "終了", hint = "Quit", run = function() vim.cmd.quit() end },
+}
+
+local function cue(event)
+  if vim.fn.executable("canberra-gtk-play") == 1 then
+    vim.fn.jobstart({ "canberra-gtk-play", "-i", event, "-t", "kingdom-hearts" }, { detach = true })
+  end
+end
+
+function M.open()
+  local buf = vim.api.nvim_get_current_buf()
+  local width = vim.api.nvim_win_get_width(0)
+  local lines, rows = {}, {}
+  local top = math.max(0, math.floor((vim.api.nvim_win_get_height(0) - #title - #items * 2) / 2))
+  for _ = 1, top do lines[#lines + 1] = "" end
+  local function center(text)
+    return string.rep(" ", math.max(0, math.floor((width - vim.fn.strdisplaywidth(text)) / 2))) .. text
+  end
+  for _, text in ipairs(title) do lines[#lines + 1] = center(text) end
+  local column = math.max(0, math.floor((width - 30) / 2))
+  for index, item in ipairs(items) do
+    item.pad = string.rep(" ", 10 - vim.fn.strdisplaywidth(item.label))
+    local text = string.rep(" ", column) .. item.key .. "   " .. item.label .. item.pad .. item.hint
+    lines[#lines + 1] = text
+    rows[#lines] = index
+    if index < #items then lines[#lines + 1] = "" end
+  end
+
+  vim.bo[buf].modifiable = true
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+  vim.bo[buf].modifiable = false
+  vim.bo[buf].buftype = "nofile"
+  vim.bo[buf].bufhidden = "wipe"
+  vim.bo[buf].swapfile = false
+  vim.bo[buf].filetype = "workstation-start"
+  for _, option in ipairs({ "number", "relativenumber", "cursorline", "list" }) do vim.wo[option] = false end
+  vim.wo.signcolumn = "no"
+
+  local ns = vim.api.nvim_create_namespace("workstation-start")
+  local function paint(row, first, last, group)
+    vim.api.nvim_buf_set_extmark(buf, ns, row - 1, first, { end_col = last or #lines[row], hl_group = group })
+  end
+  for row = top + 1, top + #title do paint(row, 0, nil, "WorkstationStartTitle") end
+  for row, index in pairs(rows) do
+    local item = items[index]
+    paint(row, column, column + 1, "WorkstationStartKey")
+    paint(row, column + 4, column + 4 + #item.label, "WorkstationStartLabel")
+    paint(row, column + 4 + #item.label + #item.pad, nil, "WorkstationStartHint")
+  end
+
+  local marker = vim.api.nvim_create_namespace("workstation-start-marker")
+  local menuRows = vim.tbl_keys(rows)
+  table.sort(menuRows)
+  local current = menuRows[1]
+  local function select(row)
+    current = row
+    vim.api.nvim_buf_clear_namespace(buf, marker, 0, -1)
+    vim.api.nvim_buf_set_extmark(buf, marker, row - 1, math.max(0, column - 3),
+      { virt_text = { { "▶", "WorkstationStartKey" } }, virt_text_pos = "overlay" })
+    vim.api.nvim_win_set_cursor(0, { row, column })
+  end
+  local function step(delta)
+    for position, row in ipairs(menuRows) do
+      if row == current then
+        select(menuRows[(position - 1 + delta) % #menuRows + 1])
+        cue("menu-move")
+        return
+      end
+    end
+  end
+  local function run(item)
+    cue("button-pressed")
+    item.run()
+  end
+  local map = function(lhs, rhs) vim.keymap.set("n", lhs, rhs, { buffer = buf, nowait = true, silent = true }) end
+  for _, lhs in ipairs({ "j", "<Down>", "<Tab>" }) do map(lhs, function() step(1) end) end
+  for _, lhs in ipairs({ "k", "<Up>", "<S-Tab>" }) do map(lhs, function() step(-1) end) end
+  map("<CR>", function() run(items[rows[current]]) end)
+  for _, item in ipairs(items) do map(item.key, function() run(item) end) end
+  select(current)
+end
+
+function M.setup()
+  vim.api.nvim_create_autocmd("VimEnter", {
+    group = vim.api.nvim_create_augroup("WorkstationStart", { clear = true }),
+    once = true,
+    callback = function()
+      if vim.fn.argc() == 0 and vim.api.nvim_buf_line_count(0) == 1
+        and vim.api.nvim_buf_get_lines(0, 0, 1, false)[1] == "" and vim.bo.buftype == "" then
+        M.open()
+      end
+    end,
+  })
+end
+
+return M

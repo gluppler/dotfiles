@@ -116,6 +116,7 @@ the XDG Pictures folder and its working directory.
 | --- | --- |
 | Foot | `Ctrl+Shift+c` and `Ctrl+Shift+v` copy and paste. `Shift+PageUp`/`Shift+PageDown` scroll the terminal history. |
 | Zsh | `Ctrl+a` and `Ctrl+e` move to the start and end of the line. `Tab` completes commands and paths. `Ctrl+r` searches history, `Ctrl+t` inserts a path, and `Alt+c` jumps to a directory through fzf. Use `z` followed by part of a known directory name to jump with zoxide. |
+| Neovim | Opened without a file, Neovim shows a title menu. Move with `j`/`k` or the arrows and press `Enter`, or press `e` for a new file, `r` for recent files, `f` to find a file, `b` to browse, or `q` to quit. |
 | Neovim | In Normal mode, press `Space` then `w` to save, `q` to close the current window or quit from the last window, `e` to browse files, or `f` to open a path with `Tab` completion. Use `b` for the buffer list, `n`/`p` to switch buffers, and `x` to close the buffer. |
 | Neovim | After `Space`, use `s`/`v` to split, `h/j/k/l` to focus a split, `g` to enter a grep pattern, `c` for the quickfix list, `[`/`]` for the previous or next result, and `d` for diagnostic details. |
 | Neovim | In a [project shell](development.md), use `gd` for a definition, `grr` for references, `grn` to rename, `gra` for code actions and `K` for documentation when the language server supports it. |
