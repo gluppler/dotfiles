@@ -519,9 +519,9 @@ let
 in
 {
   options.workstation.khBoot.splashSeconds = lib.mkOption {
-    type = lib.types.ints.between 0 30;
+    type = lib.types.ints.between 0 15;
     default = 6;
-    description = "Keep the boot splash on screen for at least this many seconds. 0 hides it as soon as boot finishes.";
+    description = "Keep the boot splash on screen for at least this many seconds, up to 15, which stays inside plymouth-quit's 20-second start timeout. 0 hides it as soon as boot finishes.";
   };
   options.workstation.khBoot.enableIllustrationReveal = lib.mkOption {
     type = lib.types.bool;
