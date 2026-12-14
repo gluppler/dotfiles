@@ -11,12 +11,21 @@ local items = {
   { key = "e", label = "新規作成", hint = "New file", run = function() vim.cmd.enew() end },
   { key = "r", label = "履歴", hint = "Recent files", run = function()
     local files = vim.tbl_filter(function(file) return vim.fn.filereadable(file) == 1 end, vim.v.oldfiles)
-    vim.ui.select(files, { prompt = "履歴" }, function(file) if file then vim.cmd.edit(vim.fn.fnameescape(file)) end end)
+    vim.ui.select(files, { prompt = M.english and "Recent files" or "履歴" }, function(file) if file then vim.cmd.edit(vim.fn.fnameescape(file)) end end)
   end },
   { key = "f", label = "検索", hint = "Find file", run = function() vim.api.nvim_feedkeys(":find ", "n", false) end },
   { key = "b", label = "閲覧", hint = "Browse files", run = function() vim.cmd.Explore() end },
   { key = "q", label = "終了", hint = "Quit", run = function() vim.cmd.quit() end },
 }
+
+local function english()
+  local state = (os.getenv("XDG_STATE_HOME") or ((os.getenv("HOME") or "") .. "/.local/state")) .. "/workstation/language"
+  local file = io.open(state)
+  local code = file and file:read("*l")
+  if file then file:close() end
+  if code == "en" or code == "ja" then return code == "en" end
+  return not (os.getenv("LANG") or ""):match("^ja")
+end
 
 local function cue(event)
   if vim.fn.executable("canberra-gtk-play") == 1 then
@@ -26,6 +35,7 @@ end
 
 function M.open()
   local buf = vim.api.nvim_get_current_buf()
+  M.english = english()
   local width = vim.api.nvim_win_get_width(0)
   local lines, rows = {}, {}
   local top = math.max(0, math.floor((vim.api.nvim_win_get_height(0) - #title - #items * 2) / 2))
@@ -36,8 +46,10 @@ function M.open()
   for _, text in ipairs(title) do lines[#lines + 1] = center(text) end
   local column = math.max(0, math.floor((width - 30) / 2))
   for index, item in ipairs(items) do
-    item.pad = string.rep(" ", 10 - vim.fn.strdisplaywidth(item.label))
-    local text = string.rep(" ", column) .. item.key .. "   " .. item.label .. item.pad .. item.hint
+    item.text = M.english and item.hint or item.label
+    item.note = M.english and "" or item.hint
+    item.pad = M.english and "" or string.rep(" ", 10 - vim.fn.strdisplaywidth(item.label))
+    local text = string.rep(" ", column) .. item.key .. "   " .. item.text .. item.pad .. item.note
     lines[#lines + 1] = text
     rows[#lines] = index
     if index < #items then lines[#lines + 1] = "" end
@@ -61,8 +73,8 @@ function M.open()
   for row, index in pairs(rows) do
     local item = items[index]
     paint(row, column, column + 1, "WorkstationStartKey")
-    paint(row, column + 4, column + 4 + #item.label, "WorkstationStartLabel")
-    paint(row, column + 4 + #item.label + #item.pad, nil, "WorkstationStartHint")
+    paint(row, column + 4, column + 4 + #item.text, "WorkstationStartLabel")
+    if item.note ~= "" then paint(row, column + 4 + #item.text + #item.pad, nil, "WorkstationStartHint") end
   end
 
   local marker = vim.api.nvim_create_namespace("workstation-start-marker")

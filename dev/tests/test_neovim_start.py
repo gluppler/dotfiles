@@ -33,8 +33,12 @@ vim.cmd("qa!")
 
 @unittest.skipUnless(shutil.which("nvim"), "requires Neovim")
 class NeovimStartTests(unittest.TestCase):
-    def run_nvim(self, *files: str) -> list[str]:
+    def run_nvim(self, *files: str, language: str | None = None, lang: str = "") -> list[str]:
         with tempfile.TemporaryDirectory() as directory:
+            if language:
+                state = Path(directory) / ".local/state/workstation"
+                state.mkdir(parents=True)
+                (state / "language").write_text(language + "\n")
             rtp = Path(directory) / "rtp/lua/workstation"
             rtp.mkdir(parents=True)
             shutil.copy(ROOT / "config/neovim/start.lua", rtp / "start.lua")
@@ -47,11 +51,11 @@ class NeovimStartTests(unittest.TestCase):
                  "-c", 'lua require("workstation.start").setup()',
                  "-c", f"lua vim.schedule(function() dofile('{check}') end)", *files],
                 env={"OUT": str(out), "PATH": "/usr/bin:/bin:" + str(Path(shutil.which("nvim")).parent),
-                     "HOME": directory}, capture_output=True, text=True, timeout=30, check=False)
+                     "HOME": directory, "LANG": lang}, capture_output=True, text=True, timeout=30, check=False)
             return out.read_text("utf-8").splitlines()
 
-    def test_empty_start_shows_the_title_menu(self) -> None:
-        out = self.run_nvim()
+    def test_japanese_start_shows_the_title_menu(self) -> None:
+        out = self.run_nvim(language="ja", lang="en_US.UTF-8")
         self.assertEqual(out[0], "workstation-start")
         menu = [line.removeprefix("menu:") for line in out if line.startswith("menu:")]
         self.assertIn("K I N G D O M   H E A R T S", menu[0])
@@ -67,6 +71,19 @@ class NeovimStartTests(unittest.TestCase):
         self.assertEqual(wrapped, marker, "the marker follows the selection after wrapping")
         self.assertGreater(wrapped, second)
         self.assertEqual(out[-1], "|1", "e opens an empty buffer")
+
+    def test_english_menu_drops_the_japanese_labels(self) -> None:
+        for kwargs in ({}, {"language": "en", "lang": "ja_JP.UTF-8"}):
+            out = self.run_nvim(**kwargs)
+            menu = [line.removeprefix("menu:").strip() for line in out if line.startswith("menu:")]
+            rows = [line.split(maxsplit=1) for line in menu if line.split()[0] in "erfbq"]
+            self.assertEqual(rows, [["e", "New file"], ["r", "Recent files"], ["f", "Find file"],
+                                    ["b", "Browse files"], ["q", "Quit"]], kwargs)
+            self.assertEqual(out[-1], "|1")
+
+    def test_lang_picks_japanese_without_a_saved_choice(self) -> None:
+        out = self.run_nvim(lang="ja_JP.UTF-8")
+        self.assertIn("e   新規作成", "\n".join(out))
 
     def test_a_file_argument_skips_the_menu(self) -> None:
         self.assertEqual(self.run_nvim(str(ROOT / "flake.nix")), ["|flake.nix"])
