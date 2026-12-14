@@ -37,7 +37,7 @@ Run `fastfetch` in Foot. The hardware and memory readings describe the capture s
 
 **Lock screen**
 
-[![Lock screen with a gold ring over the wallpaper](docs/images/lock-x86.png)](docs/images/lock-x86.png)
+[![Lock screen with Re:coded heart crest, Keyblade lock badge and live clock ring over the wallpaper](docs/images/lock-x86.png)](docs/images/lock-x86.png)
 
 </details>
 

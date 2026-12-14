@@ -154,23 +154,21 @@ Measure the installed session separately.
 
 ## Desktop captures
 
-The [README](../README.md) shows 11 base x86-64 desktop captures from
-[`a4dc5085a`](https://github.com/gluppler/dotfiles/commit/a4dc5085aaf90b17f58b62e935e5321f7ae6971b),
-supplemental `islands-x86.png` from
-[`b99aa012a`](https://github.com/gluppler/dotfiles/commit/b99aa012a8d43a3244fd6655ff174300b4b9ab13)
-and `world-travel-x86.png` from
-[`7675b1430`](https://github.com/gluppler/dotfiles/commit/7675b1430b19551942718b114d58467b3a8caf89).
+The [README](../README.md) shows 12 refreshed x86-64 desktop captures from
+[`83b75ccb7`](https://github.com/gluppler/dotfiles/commit/83b75ccb79c8000e8824d370647ee68c42668caf)
+(including `islands-x86.png` and `world-travel-x86.png`) and the unchanged
+Plymouth `splash-x86.png` from
+[`a4dc5085a`](https://github.com/gluppler/dotfiles/commit/a4dc5085aaf90b17f58b62e935e5321f7ae6971b).
 All 13 gallery PNGs were losslessly re-encoded with ZopfliPNG at
 verified identical 2560 × 1440 RGB pixels. The
 [capture record](../docs/images/captures.json) pins each source revision,
 the flake lock digest and the SHA-256 of each PNG.
 
-For the 11 base captures from `a4dc5085a`, two boots used the same NixOS
-generation and both ran offline. Supplemental offline boots captured
-`islands-x86.png` from
-`/nix/store/2hbrmg02pwrlivdrkxpzny0qlqgjv90w-nixos-system-nixos-27.05.20261201.c555305`
-and `world-travel-x86.png` from
-`/nix/store/n7i4hyxqi9n1a54asjvcx27qf97fdqgs-nixos-system-nixos-27.05.20261201.c555305`.
+For the 12 refreshed captures from `83b75ccb7`, two offline boots ran from
+`/nix/store/d5bxnz1idg2yp7k0sx1sb405chd7gaw4-nixos-system-nixos-27.05.20261201.c555305`.
+`splash-x86.png` was captured from
+`/nix/store/azrj3iwipk7gbm3ybkqifyqnpa2swasl-nixos-system-nixos-27.05.20261201.c555305`
+at `a4dc5085a` (Plymouth uses `KHTitle` and `KHData` only and was unchanged).
 Each guest ran Niri on a single 2560 × 1440 VirGL display at 100% scale.
 The pictures show the display output, including the curved edges and grain.
 Fastfetch shows the virtual machine model and memory use. The dashboard
@@ -187,17 +185,20 @@ shows CPU load.
   progresses. The guest used `plymouth.ignore-serial-consoles` so its serial
   test console would leave the graphical splash visible. The sign-in image
   shows SDDM before password entry.
-- **Lock.** The installed swaylock service stayed active with its marker
-  present. After authentication, the service stopped and the marker disappeared.
+- **Lock.** The pre-rendered backdrop carries the Re:coded heart crest and
+  the Keyblade `画面施錠 | LOCKED` badge. `swaylock-effects` draws the live
+  `KHData` clock ring over it. The installed swaylock service stayed active
+  with its marker present. After authentication, the service stopped and the
+  marker disappeared.
 - **Browser.** `Super+J` opens the local Journal. The search capture shows
   the address bar before submission. The query never left the guest.
 - **Floating islands and optional artwork.** `islands-x86.png` captures the
-  live floating workspace, clock and status islands at `b99aa012a`.
+  live floating workspace, clock and status islands at `83b75ccb7`.
   Below them, two 1033 × 1350 `imv` windows show Detailed Destiny Islands
   artwork and Minimal Paopu Fruit. That optional Re:Collection source
   artwork is credited to Televo and is not stored in this repository.
 - **World switcher.** `world-travel-x86.png` captures the interactive
-  world switcher (`Super+Shift+W` or clicking `世界`) at `7675b1430` above a
+  world switcher (`Super+Shift+W` or clicking `世界`) at `83b75ccb7` above a
   tiled `foot` window. Switching worlds also shows a brief arrival banner.
 
 In a checkout with the capture commit, verify the lock file from that
