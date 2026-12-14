@@ -101,7 +101,7 @@ the running application.
 ### Dashboard and multi-display checks
 
 Start the installed session with the Pause Menu closed. Compare the two
-outputs with [the reference dashboard](../mockups/curved-desktop.jpg) at
+outputs with [the installed workspace capture](../images/workspace-x86.png) at
 100%, 125% and 150%. Check that a scrolling window stays behind the opaque
 rail, the workspace numbers follow their own output, and the three top
 actions open Overview, Commands and Pause. Verify the same actions by key.

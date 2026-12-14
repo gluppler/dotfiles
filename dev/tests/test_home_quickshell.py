@@ -51,16 +51,14 @@ assert.equal(evaluate()[0].name, "DP-1");
     def test_fresh_workspace_loads_the_wallpaper_from_the_approved_preview(self) -> None:
         from urllib.parse import unquote
 
-        preview = (ROOT / "docs/mockups/system-b-desktop.html").read_text("utf-8")
         settings = (ROOT / "config/quickshell/default.nix").read_text("utf-8")
         niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
         artwork = (ROOT / "theme/kingdom-hearts/workspace-wallpaper.nix").read_text("utf-8")
         self.assertIn("workspace-wallpaper.nix", settings)
         self.assertIn("workspace-wallpaper.nix", niri)
         self.assertIn("image = toString lockBackdrop", niri)
-        preview_name = re.search(r'/Wallpapers/([^"]+\.jpg)"', preview)[1]
         stock_name = re.search(r'/Wallpapers/([^"]+\.jpg)"', artwork)[1]
-        self.assertEqual(unquote(preview_name), unquote(stock_name))
+        self.assertEqual(unquote(stock_name), "KH2FM Title Wallpaper.jpg")
         shell = (ROOT / "config/quickshell/shell.qml").read_text("utf-8")
         self.assertIn("onStatusChanged: if (status === Image.Error) useDefaultWallpaper = true", shell)
         self.assertIn("root.palette.defaultWallpaper", shell)

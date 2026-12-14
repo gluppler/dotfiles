@@ -131,10 +131,9 @@ with fontTools and Brotli. It verifies the same source pinned for LibreWolf,
 retains all existing characters and writes the `KHData`-proportioned `Datascape JP`
 subset only if it fits. Keep the accompanying OFL notice.
 
-The three original design studies in `docs/mockups/` share a 5 MiB budget.
-The separate [installed gallery](../images/captures.json) has a 25 MiB
-budget for lossless x86-64 screen captures. At `a4dc5085a` the eleven
-2560 × 1440 PNGs total 25,592,214 bytes. These files document the desktop
+The [installed gallery](../images/captures.json) has a 28 MiB
+budget for lossless x86-64 screen captures. At `83b75ccb7` and `a4dc5085a` the thirteen
+2560 × 1440 PNGs total 27,803,981 bytes. These files document the desktop
 and stay outside its runtime theme.
 
 The workspace uses a single tile of static grain and two Re:Collection

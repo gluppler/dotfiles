@@ -9,8 +9,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE_SHELL_DIR = ROOT / "dev/experiments/kh-native-shell"
-sys.path.insert(0, str(ROOT / "tools"))
-import build_kh_mockups
 
 
 class KhNativeShellTests(unittest.TestCase):
@@ -18,7 +16,9 @@ class KhNativeShellTests(unittest.TestCase):
         cc = shutil.which("cc")
         if not cc:
             self.skipTest("C compiler not installed")
-        palette = build_kh_mockups.parse_palette(ROOT / "theme/kingdom-hearts/palette.nix")
+        palette = dict(
+            re.findall(r'^\s*(\w+)\s*=\s*"([^"]+)";', (ROOT / "theme/kingdom-hearts/palette.nix").read_text("utf-8"), re.M)
+        )
         with tempfile.TemporaryDirectory() as td:
             td_path = Path(td)
             pal_json = td_path / "palette.json"

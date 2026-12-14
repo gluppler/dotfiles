@@ -50,13 +50,6 @@ class DesignQualityChecklistTests(unittest.TestCase):
             self.assertIn("script-src 'sha256-", html_text, f"missing CSP script hash in {name}")
 
     def test_mockups_and_quickshell_enforce_motion_and_wallpapers(self) -> None:
-        for name in ("system-a-title.html", "system-b-desktop.html"):
-            html_text = (ROOT / "docs/mockups" / name).read_text("utf-8")
-            self.assertIn('class="kh-wallpaper"', html_text, name)
-            self.assertIn("khGloveBob", html_text, name)
-            self.assertIn("prefers-reduced-motion", html_text, name)
-            self.assertIn("L 42,11 C 46,11 46,16 42,16", html_text, name)
-
         hud = (ROOT / "config/quickshell/HudGauges.qml").read_text("utf-8")
         for token in ("animatedHp", "animatedMp", "animatedFocus", "Behavior on", "NumberAnimation"):
             self.assertIn(token, hud)

@@ -141,16 +141,15 @@ assert.equal(cpuName("processor : 0\n"), "")
                 self.assertIn(f"{key} {{ {action}; }}", niri)
 
     def test_native_status_rail_uses_the_reference_viewport_width(self):
-        preview = (ROOT / "docs/mockups/system-b-desktop.html").read_text(encoding="utf-8")
         shell = (ROOT / "config/quickshell/shell.qml").read_text(encoding="utf-8")
-        css_width = float(re.search(r"\.telemetry\{[^}]*width:([0-9.]+)cqw", preview)[1])
         native_width = float(re.search(
             r'implicitWidth: Math\.round\(modelData\.width \* ([0-9.]+)\)'
             r'[^}]*"workstation-status-rail"', shell
         )[1])
-        for width in (2560, 2048, 1707):
+        self.assertEqual(native_width, 0.1745)
+        for width, expected in ((2560, 447), (2048, 357), (1707, 298)):
             with self.subTest(width=width):
-                self.assertEqual(round(width * css_width / 100), round(width * native_width))
+                self.assertEqual(round(width * native_width), expected)
 
     def test_multiple_outputs_share_the_metrics_object(self):
         shell = (ROOT / "config/quickshell/shell.qml").read_text(encoding="utf-8")
@@ -194,9 +193,7 @@ assert.equal(cpuName("processor : 0\n"), "")
 
     def test_rail_exposes_the_desktop_reference_readings(self):
         panel = (ROOT / "config/quickshell/WorkspaceStatus.qml").read_text(encoding="utf-8")
-        preview = (ROOT / "docs/mockups/system-b-desktop.html").read_text(encoding="utf-8")
         for label in ("全核負荷", "空き容量", "使用", "受信", "送信", "接続済"):
-            self.assertIn(label, preview)
             self.assertIn(label, panel)
         for field in ("cpuModel", "memoryRatio", "diskUsed", "gpuReading", "rxKiBps", "txKiBps", "powerSource"):
             self.assertIn("metrics." + field, panel)
