@@ -17,6 +17,8 @@
       mkWorkstation = {
         hardwareModule, systemStateVersion, login,
         homeStateVersion ? defaultHomeStateVersion,
+        hostName ? "nixos",
+        extraModules ? [ ],
       }: nixpkgs.lib.nixosSystem {
         specialArgs = {
           inherit inputs khPalette hardwareModule systemStateVersion;
@@ -24,7 +26,8 @@
         };
         modules = [
           {
-            nixpkgs.hostPlatform = "x86_64-linux";
+            nixpkgs.hostPlatform = nixpkgs.lib.mkDefault "x86_64-linux";
+            networking.hostName = nixpkgs.lib.mkDefault hostName;
             system.configurationRevision = self.rev or self.dirtyRev or "dirty";
           }
           ./hosts/nixos/default.nix
@@ -45,7 +48,7 @@
               home.stateVersion = homeStateVersion;
             };
           }
-        ];
+        ] ++ extraModules;
       };
       niriSystem = mkWorkstation {
         hardwareModule = ./hosts/nixos/hardware.nix;

@@ -37,7 +37,7 @@ def choose_media(devices):
     image = next((v for v in volumes if v.get("fstype") in {"iso9660", "udf"}), None)
     fat = [v for v in disk.get("children", []) if v.get("type") == "part" and v.get("fstype") == "vfat"]
     if image is None or len(fat) != 1:
-        raise ValueError("USB detected, but a unique FAT boot partition could not be identified. Use F12.")
+        raise ValueError("USB detected, but a unique FAT boot partition could not be identified. Use your firmware boot menu.")
     title = " ".join(filter(None, [image.get("label"), disk.get("model")]))
     safe_title = "".join(c for c in title if c.isprintable()).strip() or "USB live image"
     identity = json.dumps(disk, sort_keys=True).encode()
@@ -103,7 +103,7 @@ def verify_efi_loader(partition):
     if name.parent != Path("/dev") or not stat.S_ISBLK(name.stat().st_mode):
         raise ValueError("The selected EFI partition is no longer a block device.")
     if not has_x86_efi_header(read_efi_header(name)):
-        raise ValueError("The expected x86-64 EFI startup file was not found. Use F12.")
+        raise ValueError("The expected x86-64 EFI startup file was not found. Use your firmware boot menu.")
 
 def boot_variable(name):
     return EFIVARS / f"{name}-{GLOBAL_GUID}"
@@ -128,7 +128,7 @@ def usb_boot_entry():
         if title == "USB HDD" and path_size == len(USB_HDD_PATH) and path == USB_HDD_PATH:
             entries.append((entry, data))
     if len(entries) != 1:
-        raise ValueError("A unique ThinkPad USB HDD firmware entry was not found. Use F12.")
+        raise ValueError("A unique removable USB firmware entry was not found. Use your firmware boot menu.")
     return entries[0]
 
 def read_boot_next():
@@ -137,7 +137,7 @@ def read_boot_next():
     except FileNotFoundError:
         return None
     if len(data) != 6:
-        raise ValueError("Unexpected BootNext state. Use F12.")
+        raise ValueError("Unexpected BootNext state. Use your firmware boot menu.")
     return f"{struct.unpack_from('<H', data, 4)[0]:04X}"
 
 def entry_fingerprint(entry):

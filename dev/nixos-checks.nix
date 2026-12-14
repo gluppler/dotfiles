@@ -74,6 +74,25 @@ in {
         });
         cfg = host.config;
         home = cfg.home-manager.users.alex;
+        amdHost = mkWorkstation (settings // {
+          login = "sam";
+          hostName = "workstation-amd";
+          systemStateVersion = "24.11";
+          extraModules = [
+            {
+              hardware.cpu.amd.updateMicrocode = true;
+              boot.loader.limine.enable = false;
+              boot.loader.systemd-boot.enable = true;
+              networking.networkmanager.enable = true;
+              networking.wireless.iwd.enable = false;
+            }
+          ];
+          hardwareModule = {
+            fileSystems."/" = { device = "/dev/disk/by-label/nixos"; fsType = "ext4"; };
+            fileSystems."/boot" = { device = "/dev/disk/by-label/ESP"; fsType = "vfat"; };
+          };
+        });
+        amdCfg = amdHost.config;
       in
       assert builtins.attrNames self.nixosConfigurations == [ "niri" "nixos" ];
       assert lib.all (outputs: builtins.attrNames outputs == [ "x86_64-linux" ])
@@ -81,6 +100,8 @@ in {
       assert host.pkgs.stdenv.hostPlatform.system == "x86_64-linux";
       assert !(builtins.tryEval settings.login).success;
       assert !(builtins.tryEval settings.systemStateVersion).success;
+      assert settings.hostName == "workstation" && settings.extraModules == [ ];
+      assert cfg.networking.hostName == "workstation";
       assert cfg.fileSystems."/".fsType == "ext4" && cfg.fileSystems."/".device == "/dev/disk/by-label/consumer-root";
       assert cfg.fileSystems."/boot".device == "/dev/disk/by-label/consumer-esp";
       assert !(cfg.fileSystems ? "/home") && !(cfg.fileSystems ? "/nix");
@@ -93,7 +114,13 @@ in {
       assert cfg.users.mutableUsers && cfg.services.displayManager.sddm.enable;
       assert cfg.systemd.services ? "home-manager-alex";
       assert home.xdg.configFile ? "niri/config.kdl";
-      builtins.seq cfg.system.build.toplevel.drvPath (host.pkgs.writeText "consumer-install" "ok");
+      assert amdCfg.networking.hostName == "workstation-amd";
+      assert amdCfg.hardware.cpu.amd.updateMicrocode;
+      assert amdCfg.hardware.enableRedistributableFirmware;
+      assert amdCfg.boot.loader.systemd-boot.enable && !amdCfg.boot.loader.limine.enable;
+      assert amdCfg.networking.networkmanager.enable && !amdCfg.networking.wireless.iwd.enable;
+      builtins.seq cfg.system.build.toplevel.drvPath
+        (builtins.seq amdCfg.system.build.toplevel.drvPath (host.pkgs.writeText "consumer-install" "ok"));
     editor-workflows =
       let
         profile = nixosConfigurations.niri;

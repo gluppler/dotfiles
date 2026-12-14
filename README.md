@@ -94,11 +94,18 @@ Switching workspaces also displays a brief non-blocking arrival banner below the
 
 ## Install
 
-These steps start from a laptop with only a minimal x86-64 UEFI NixOS
-installed: no Git, no flakes and no desktop. You need the root password or
-a `wheel` account, and an Ethernet cable or a Wi-Fi connection your
-installed NixOS already uses. Back up anything in your home directory
-first. The desktop replaces your boot menu with Limine.
+The [workstation template](templates/workstation/) adapts this desktop to
+other x86-64 NixOS laptops and desktops using your own
+`hardware-configuration.nix`, `login`, `hostName`, disk layout and
+`extraModules`. Intel and QEMU x86-64 builds are tested in the VM, an AMD +
+`systemd-boot` + NetworkManager profile is evaluated in Nix checks, and
+NVIDIA configurations are untested.
+
+These steps start from a minimal x86-64 UEFI NixOS install: no Git, no
+flakes and no desktop. You need the root password or a `wheel` account, and
+an Ethernet cable or a Wi-Fi connection your installed NixOS already uses.
+Back up anything in your home directory first. Limine is the default
+bootloader unless you override it in `extraModules`.
 
 1. **Open a root shell with temporary tools.** Log in on the text console
    and run `sudo -i`. The commands below fetch Git and `efibootmgr` for this
@@ -123,11 +130,16 @@ first. The desktop replaces your boot menu with Limine.
    grep stateVersion /etc/nixos/configuration.nix
    ```
 
-3. **Fill in two values.** Run `nano flake.nix` and replace both
-   `throw "..."` lines with quoted values:
+3. **Fill in the two required values.** Run `nano flake.nix` and replace
+   both `throw "..."` lines with quoted values:
    - `systemStateVersion`: the version the `grep` printed, such as `"24.11"`.
    - `login`: your username, such as `"alex"`. A name that does not exist yet
      creates a new account.
+
+   Optionally adjust:
+   - `hostName`: defaults to `"workstation"`.
+   - `extraModules`: add hardware drivers, keep `systemd-boot` or GRUB, or
+     keep NetworkManager (see **Hardware options** below).
 
    If `/etc/nixos/configuration.nix` holds disk encryption, extra boot
    modules or other accounts, carry them over with a `machine.nix` file as the
@@ -154,9 +166,9 @@ first. The desktop replaces your boot menu with Limine.
 
    Run `passwd` with your login if the account is new. Keep the root shell
    open, check that a second console (`Ctrl+Alt+F2`) accepts your login, then
-   sign in at the graphical greeter and choose Niri. The desktop uses iwd
-   instead of NetworkManager, so Wi-Fi drops until you reconnect it with
-   `Super+Alt+W`, which opens `iwctl`.
+   sign in at the graphical greeter and choose Niri. By default the desktop uses
+   `iwd` instead of NetworkManager, so Wi-Fi drops until you reconnect it with
+   `Super+Alt+W` (`iwctl`), unless you keep NetworkManager in `extraModules`.
 
 6. **Keep it.** Make the desktop the boot default. To back out instead,
    reboot without running this.
@@ -165,14 +177,30 @@ first. The desktop replaces your boot menu with Limine.
    nixos-rebuild switch --no-update-lock-file --flake /etc/nixos-workstation#workstation
    ```
 
-Later updates run the same `switch` command from `/etc/nixos-workstation`.
+### Hardware options (`extraModules`)
+
+Add any machine-specific NixOS settings to `extraModules` in
+`/etc/nixos-workstation/flake.nix` (for example, as an inline module `{ pkgs, ... }: { ... }`):
+
+- **Intel GPU / CPU:** `hardware.cpu.intel.updateMicrocode = true;`,
+  `services.thermald.enable = true;`, and
+  `hardware.graphics.extraPackages = with pkgs; [ intel-media-driver vpl-gpu-rt ];`
+- **AMD CPU / GPU (eval-checked):** `hardware.cpu.amd.updateMicrocode = true;`
+  (`amdgpu` VA-API is included by `hardware.graphics.enable = true`)
+- **NVIDIA GPU (untested):** `services.xserver.videoDrivers = [ "nvidia" ];`,
+  `hardware.nvidia = { modesetting.enable = true; open = true; };`
+  (`open = true` requires Turing / RTX 20 / GTX 16 or newer; use `open = false` on older GPUs)
+- **Keep `systemd-boot` (or GRUB):** `boot.loader.limine.enable = false; boot.loader.systemd-boot.enable = true;`
+- **Keep NetworkManager:** `networking.networkmanager.enable = true; networking.wireless.iwd.enable = false;`
+
+Later updates run `nixos-rebuild switch --no-update-lock-file --flake /etc/nixos-workstation#workstation`.
 The [installation guide](docs/guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos)
-covers LVM, existing Home Manager setups, another system's Limine entry and
+covers LVM, LUKS, existing Home Manager setups, dual-boot Limine entries and
 restoring a backup. For a blank disk, start with the
 [live USB guide](docs/guides/installation-and-provisioning.md#install-from-a-live-usb).
-The repository's own `niri` and `nixos` hosts match one ThinkPad's
-[recorded disk layout](hosts/nixos/hardware.nix); use them only on
-[that machine](docs/guides/installation-and-provisioning.md#apply-to-an-existing-nixos-installation).
+The flake's own `niri` and `nixos` aliases target the maintainer's
+[ThinkPad T14 Gen 2 reference profile](hosts/nixos/hardware.nix); use them
+only on [that machine](docs/guides/installation-and-provisioning.md#apply-to-an-existing-nixos-installation).
 
 ## Keyboard shortcuts
 

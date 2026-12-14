@@ -32,10 +32,14 @@ Scope {
     property string card: ""
     property string gpu: ""
     property string gpuPath: ""
+    property string gpuMaxPath: ""
+    property string gpuUnit: " MHz"
     property real gpuMHz: -1
     property real gpuMaxMHz: -1
-    readonly property string gpuReading: gpuMHz < 0 ? "—" : gpuMHz + " MHz"
-    readonly property real gpuRatio: gpuMaxMHz > 0 && gpuMHz >= 0 ? gpuMHz / gpuMaxMHz : -1
+    readonly property string gpuReading: gpuMHz < 0 ? "—" : gpuMHz + gpuUnit
+    readonly property real gpuRatio: gpuUnit === "%"
+        ? (gpuMHz >= 0 ? Math.min(1, gpuMHz / 100) : -1)
+        : (gpuMaxMHz > 0 && gpuMHz >= 0 ? gpuMHz / gpuMaxMHz : -1)
     readonly property var power: UPower.displayDevice
     readonly property real battery: power?.ready && power?.isLaptopBattery ? power.percentage : -1
     readonly property string powerSource: !power?.ready ? "" : UPower.onBattery ? "電池駆動" : "電源接続"
@@ -193,7 +197,7 @@ Scope {
     }
 
     Process {
-        command: ["sh", "-c", "cd /sys/class/drm && printf '%s\\n' card[0-9]*/gt/gt0/rps_act_freq_mhz card[0-9]*"]
+        command: ["sh", "-c", "cd /sys/class/drm && printf '%s\\n' card[0-9]*/gt/gt0/rps_act_freq_mhz card[0-9]*/device/tile0/gt0/freq0/act_freq card[0-9]*/device/gpu_busy_percent card[0-9]*"]
         running: root.enabled
         stdout: StdioCollector {
             onStreamFinished: root.card = Readings.primaryCard(text)
@@ -205,13 +209,17 @@ Scope {
         printErrors: false
         onLoaded: {
             const info = text()
+            const telemetry = Readings.gpuTelemetry(root.card, info)
             root.gpu = Readings.gpuName(info)
-            root.gpuPath = /^DRIVER=i915$/m.test(info) ? root.card + "/gt/gt0/rps_act_freq_mhz" : ""
+            root.gpuPath = telemetry.path
+            root.gpuMaxPath = telemetry.maxPath
+            root.gpuUnit = telemetry.unit
+            root.gpuMaxMHz = -1
         }
     }
 
     FileView {
-        path: root.gpuPath ? root.card + "/gt/gt0/rps_RP0_freq_mhz" : ""
+        path: root.gpuMaxPath
         printErrors: false
         onLoaded: root.gpuMaxMHz = Readings.readClock(text())
         onLoadFailed: root.gpuMaxMHz = -1

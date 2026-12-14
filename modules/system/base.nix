@@ -15,12 +15,18 @@
   boot.loader.limine.enableNg = lib.mkDefault true;
   boot.loader.grub.enable = lib.mkDefault false;
 
-  networking.networkmanager.enable = false;
+  networking.networkmanager.enable = lib.mkDefault false;
   networking.wireless.iwd.enable = lib.mkDefault true;
   networking.useNetworkd = lib.mkDefault true;
   systemd.network.enable = lib.mkDefault true;
   services.resolved.enable = lib.mkDefault true;
   hardware.bluetooth.enable = lib.mkDefault true;
+  hardware.enableRedistributableFirmware = lib.mkDefault true;
+  services.fwupd.enable = lib.mkDefault true;
+  services.logind.settings.Login = {
+    HandleLidSwitch = lib.mkDefault "suspend";
+    HandleLidSwitchDocked = lib.mkDefault "ignore";
+  };
 
   services.seatd.enable = true;
   programs.dconf.enable = lib.mkDefault true;

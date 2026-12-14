@@ -520,7 +520,7 @@ in
   options.workstation.khBoot.enableGreeter = lib.mkEnableOption "Wayland SDDM Light KH Title-Screen greeter";
 
   config = lib.mkMerge [
-    {
+    (lib.mkIf config.boot.loader.limine.enable {
       boot.loader.limine.style = {
         interface.branding = lib.mkDefault "Kingdom Hearts NixOS";
         backdrop = lib.mkDefault (hex khPalette.lightCanvas);
@@ -533,7 +533,9 @@ in
           brightPalette = lib.mkDefault "${hex khPalette.lightTextMuted};${hex khPalette.stateDanger};${hex khPalette.gaugeHpEmerald};${hex khPalette.lightCursorGlow};${hex khPalette.lightSelectBarStart};${hex khPalette.accentMutedGold};${hex khPalette.gaugeDriveCyan};${hex khPalette.lightCanvas}";
         };
       };
+    })
 
+    {
       boot.plymouth = {
         enable = lib.mkDefault true;
         theme = lib.mkDefault "kingdom-hearts";

@@ -16,8 +16,6 @@
   ];
   systemd.user.services.niri.environment.NIRI_WORKSPACE_PROJECTION = "1";
 
-  networking.hostName = lib.mkDefault "nixos";
-
   boot.loader.systemd-boot.enable = lib.mkDefault false;
   boot.loader.limine = {
     efiSupport = lib.mkDefault true;

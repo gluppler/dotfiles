@@ -8,6 +8,8 @@
       systemStateVersion = throw "Enter the installed system.stateVersion from your NixOS configuration";
       login = throw "Enter the desktop login for this machine";
       homeStateVersion = "24.11";
+      hostName = "workstation";
+      extraModules = [ ];
     };
   };
 }

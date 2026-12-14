@@ -8,10 +8,21 @@ ROOT = Path(__file__).resolve().parents[2]
 class HostNixosTests(unittest.TestCase):
     def test_new_workstation_requires_its_own_login_and_system_version(self) -> None:
         template = (ROOT / "templates/workstation/flake.nix").read_text("utf-8")
+        flake = (ROOT / "flake.nix").read_text("utf-8")
+        base = (ROOT / "modules/system/base.nix").read_text("utf-8")
+        kh_boot = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
         self.assertIn("workstation.lib.mkWorkstation", template)
         self.assertIn("hardwareModule = ./hardware-configuration.nix;", template)
+        self.assertIn('hostName = "workstation";', template)
+        self.assertIn("extraModules = [ ];", template)
         for name in ("login", "systemStateVersion"):
             self.assertRegex(template, rf'(?m)^ +{name} = throw "[^"]+";')
+        for token in ('hostName ? "nixos"', "extraModules ? [ ]", "++ extraModules;"):
+            self.assertIn(token, flake)
+        self.assertIn("networking.networkmanager.enable = lib.mkDefault false;", base)
+        self.assertIn("hardware.enableRedistributableFirmware = lib.mkDefault true;", base)
+        self.assertIn("lib.mkIf config.boot.loader.limine.enable", kh_boot)
+        self.assertNotIn("networking.hostName", (ROOT / "hosts/nixos/default.nix").read_text("utf-8"))
 
     def test_thinkpad_allows_hardware_energy_preferences_on_ac_and_battery(self) -> None:
         hardware = (ROOT / "hosts/nixos/hardware.nix").read_text("utf-8")

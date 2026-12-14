@@ -1,9 +1,16 @@
 # Install and activate the NixOS workstation
 
-The `niri` and `nixos` flake outputs use the same x86-64 ThinkPad T14
-Gen 2 profile. Review the [host configuration](../../hosts/nixos/default.nix)
-and [hardware settings](../../hosts/nixos/hardware.nix) against the recorded
-[hardware inventory](../engineering/t14-hardware-discovery.md) before applying it.
+For **any x86-64 NixOS laptop or desktop**, start with the
+[workstation template](../../templates/workstation/) and the
+[Adopt the desktop on minimal NixOS](#adopt-the-desktop-on-minimal-nixos)
+procedure below. It uses your machine's own `hardware-configuration.nix`,
+`login`, `hostName`, `systemStateVersion`, and optional `extraModules`
+(Intel/AMD/NVIDIA drivers, `systemd-boot`/GRUB, or NetworkManager).
+
+The repository's `niri` and `nixos` flake aliases are only a reference
+profile for one ThinkPad T14 Gen 2 ([host configuration](../../hosts/nixos/default.nix),
+[ThinkPad hardware settings](../../hosts/nixos/hardware.nix), and
+[hardware inventory](../engineering/t14-hardware-discovery.md)).
 
 > [!CAUTION]
 > Never partition, format, encrypt, change boot entries, or activate NixOS configurations on physical machines without explicit human authorization.
@@ -366,8 +373,11 @@ through [efivarfs](https://docs.kernel.org/filesystems/efivarfs.html).
 It leaves an existing selection and the ordinary boot order alone.
 Leave the drive connected until firmware takes over.
 
-If the firmware entry or the media layout is ambiguous, use the
-ThinkPad's temporary **F12** boot menu. Retry with the USB connected
+If the firmware entry or the media layout is ambiguous, use your machine's
+temporary firmware boot menu (for example **F12** on ThinkPad). Because
+`kh-boot-usb` (`Super+Alt+U`) matches a firmware entry titled `USB HDD` with the
+ThinkPad USB device path, other machines stop safely and prompt you to use
+their firmware boot menu. Retry with the USB connected
 directly if the hub's preboot path is unavailable.
 [Lenovo one-time boot menu](https://download.lenovo.com/pccbbs/pubs/t14_p14s_t15_p15s_gen2/ug/html_en/en/Change_the_startup_sequence.html)
 
