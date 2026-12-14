@@ -188,7 +188,9 @@ class CompositorNiriTests(unittest.TestCase):
     def test_lock_screen_uses_swaylock_effects_and_kh_backdrop(self) -> None:
         config = (ROOT / "config/niri/default.nix").read_text("utf-8")
         self.assertIn("lock-backdrop.nix", config)
-        self.assertIn("package = pkgs.swaylock-effects;", config)
+        self.assertIn("package = pkgs.swaylock-effects.overrideAttrs", config)
+        self.assertIn("wl_pointer_set_cursor(wl_pointer, serial, glove, image->hotspot_x, image->hotspot_y);", config)
+        self.assertIn('"XCURSOR_THEME=${config.home.pointerCursor.name}"', config)
         self.assertIn("clock = true;", config)
         self.assertIn('datestr = "%Y.%m.%d";', config)
         self.assertIn('"indicator-radius" = 116;', config)

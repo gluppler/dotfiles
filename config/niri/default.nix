@@ -72,7 +72,37 @@ in
 
   programs.swaylock = {
     enable = true;
-    package = pkgs.swaylock-effects;
+    package = pkgs.swaylock-effects.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        substituteInPlace meson.build --replace-fail \
+          "wayland_client = dependency('wayland-client', version: '>=1.20.0')" \
+          "wayland_client = [dependency('wayland-client', version: '>=1.20.0'), dependency('wayland-cursor')]"
+        substituteInPlace seat.c \
+          --replace-fail '#include "seat.h"' '#include "seat.h"
+        #include <wayland-cursor.h>' \
+          --replace-fail '	wl_pointer_set_cursor(wl_pointer, serial, NULL, 0, 0);
+        }' '	struct swaylock_state *state = data;
+        	static struct wl_cursor_image *image;
+        	static struct wl_surface *glove;
+        	if (!glove) {
+        		const char *size = getenv("XCURSOR_SIZE");
+        		struct wl_cursor_theme *theme = wl_cursor_theme_load(getenv("XCURSOR_THEME"),
+        			size && atoi(size) > 0 ? atoi(size) : 24, state->shm);
+        		struct wl_cursor *cursor = theme ? wl_cursor_theme_get_cursor(theme, "default") : NULL;
+        		if (theme && !cursor) cursor = wl_cursor_theme_get_cursor(theme, "left_ptr");
+        		if (cursor) {
+        			image = cursor->images[0];
+        			glove = wl_compositor_create_surface(state->compositor);
+        			wl_surface_attach(glove, wl_cursor_image_get_buffer(image), 0, 0);
+        			wl_surface_damage(glove, 0, 0, image->width, image->height);
+        			wl_surface_commit(glove);
+        		}
+        	}
+        	if (glove) wl_pointer_set_cursor(wl_pointer, serial, glove, image->hotspot_x, image->hotspot_y);
+        	else wl_pointer_set_cursor(wl_pointer, serial, NULL, 0, 0);
+        }'
+      '';
+    });
     settings = {
       image = toString lockBackdrop;
       scaling = "fill";
@@ -137,6 +167,10 @@ in
       Type = "forking";
       ExitType = "cgroup";
       GuessMainPID = false;
+      Environment = [
+        "XCURSOR_THEME=${config.home.pointerCursor.name}"
+        "XCURSOR_SIZE=${toString config.home.pointerCursor.size}"
+      ];
       ExecStart = "${lib.getExe config.programs.swaylock.package} --daemonize";
       ExecStartPost = "-${lib.getExe' pkgs.coreutils "install"} -m 0600 -T -- /dev/null %t/workstation-screen-locked";
       ExecStopPost = "-${lib.getExe' pkgs.coreutils "rm"} -f -- %t/workstation-screen-locked";
