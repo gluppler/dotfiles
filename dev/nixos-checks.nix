@@ -137,7 +137,8 @@ in {
       assert
         let
           wifi = home: (lib.findFirst (package: (package.name or "") == "wifi-setup") { text = ""; } home.home.packages).text;
-          backend = home: (builtins.fromJSON home.xdg.configFile."quickshell/palette.json".text).networkManager;
+          backend = home: (builtins.fromJSON
+            (builtins.unsafeDiscardStringContext home.xdg.configFile."quickshell/palette.json".text)).networkManager;
           amdHome = amdCfg.home-manager.users.sam;
         in lib.hasInfix "iwctl" (wifi home) && lib.hasInfix "nmtui" (wifi amdHome)
           && !(backend home) && backend amdHome;
