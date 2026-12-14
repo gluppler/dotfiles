@@ -6,7 +6,7 @@ settings=$4
 cursor_index="$home_files/.local/share/icons/default/index.theme"
 export LC_ALL=C
 
-modules=(home-quickshell quickshell-shotlock quickshell-pause quickshell-workspace-chrome compositor-niri
+modules=(home-quickshell quickshell-shotlock quickshell-pause quickshell-notifications quickshell-workspace-chrome compositor-niri
   home-shell home-kh-theme home-kh-assets librewolf-journal)
 niri_units=(systemd/user/{polkit-agent,swayidle,swaylock}.service)
 rendering=fontconfig/conf.d/10-hm-rendering.conf
@@ -14,10 +14,11 @@ optional=()
 if [[ -e "$rendering" || -L "$rendering" ]]; then optional+=("home-shell:$rendering"); fi
 declare -A owners totals
 for entry in \
-  home-quickshell:quickshell/{CommandMenu,HudGauges,Notifications,SituationCommand,SoundCue,TargetModel,shell}.qml \
+  home-quickshell:quickshell/{CommandMenu,HudGauges,SituationCommand,SoundCue,TargetModel,shell}.qml \
   home-quickshell:quickshell/palette.json \
   quickshell-shotlock:quickshell/Shotlock.qml \
   quickshell-pause:quickshell/PauseMenu.qml \
+  quickshell-notifications:quickshell/Notifications.qml \
   quickshell-workspace-chrome:quickshell/Workspace{Bar,Metrics,Status}.qml \
   quickshell-workspace-chrome:quickshell/WorldTravel.qml \
   quickshell-workspace-chrome:quickshell/WorkspaceReadings.js \

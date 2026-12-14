@@ -130,6 +130,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
         self.assertIn("compositor-niri\t1\txdg-desktop-portal-wlr/picker.ini\n", result.stdout)
         self.assertIn("compositor-niri\t1\tniri/mic-mute.lua\n", result.stdout)
         self.assertIn("quickshell-shotlock\t1\ttotal\n", result.stdout)
+        self.assertIn("quickshell-notifications\t1\ttotal\n", result.stdout)
 
         workspace.write_bytes(b"x" * 65532)
         result = self.run_check()
