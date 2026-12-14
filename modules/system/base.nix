@@ -31,7 +31,7 @@
 
   fonts.packages = [ (pkgs.callPackage ../../pkgs/recollection-stock-typography { }) ];
   fonts.fontconfig.aliases = lib.genAttrs (with khPalette; [ fontMenu fontGummi fontData fontTitle ])
-    (_: { accept = [ "M PLUS 1 Code" ]; });
+    (_: { accept = [ "Datascape JP" ]; });
 
   services.displayManager.sessionPackages = [ pkgs.niri ];
   systemd.packages = [ pkgs.niri ];

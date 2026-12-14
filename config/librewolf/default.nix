@@ -4,14 +4,14 @@ let
   source = ./journal;
   emblem = pkgs.callPackage ../../theme/kingdom-hearts/workspace-emblem.nix { };
   fonts = pkgs.callPackage ../../pkgs/recollection-stock-typography { };
-  japaneseFontSource = "https://raw.githubusercontent.com/google/fonts/007020cbb623b2369ec0606f3970178b4209ba29/ofl/mplus1code";
+  japaneseFontSource = "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lineseedjp";
   japaneseFont = pkgs.fetchurl {
-    url = "${japaneseFontSource}/MPLUS1Code%5Bwght%5D.ttf";
-    hash = "sha256-/2hnjFvX6dnWq21X5DVaq+MPa4+L/5vVm69qeAfc/TY=";
+    url = "${japaneseFontSource}/LINESeedJP-ExtraBold.ttf";
+    hash = "sha256-ZJhJ6eaIG+Jax79bAunqjZjh2/3/xUFnhDGXMZaeSKs=";
   };
   japaneseFontLicense = pkgs.fetchurl {
     url = "${japaneseFontSource}/OFL.txt";
-    hash = "sha256-BJceP87mCyRzlRUNk7Nhb2oLCSVyMyyWGHtHKXZVOrw=";
+    hash = "sha256-HPw3Ut3Qdrx9RhtmgOQqNF8lefkTGfoEGSt1SzuZP2U=";
   };
   journal = pkgs.runCommand "librewolf-journal" {
     nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.brotli p.fonttools ])) ];
@@ -21,30 +21,76 @@ let
     cp --reflink=auto ${emblem} "$out/emblem.png"
     cp --reflink=auto ${fonts}/share/fonts/opentype/KHData.otf "$out/KHData.otf"
     cp --reflink=auto ${../../theme/kingdom-hearts/fonts/datascape-jp.woff2} "$out/DatascapeJP.woff2"
+    chmod u+w "$out/DatascapeJP.woff2"
     python - ${japaneseFont} "$out" <<'PY'
     import sys
     from pathlib import Path
     from fontTools import subset
+    from fontTools.pens.transformPen import TransformPen
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
     from fontTools.ttLib import TTFont
 
     output = Path(sys.argv[2])
-    with TTFont(output / "KHData.otf") as khdata, TTFont(output / "DatascapeJP.woff2") as datascape:
-        stock_glyphs = khdata.getBestCmap() | datascape.getBestCmap()
     labels = "".join((output / page).read_text(encoding="utf-8") for page in ("index.html", "reference.html"))
-    missing = {ord(character) for character in labels if character.isprintable()} - stock_glyphs.keys()
+    with TTFont(output / "KHData.otf") as khdata:
+        needed = {ord(character) for character in labels if character.isprintable()} - khdata.getBestCmap().keys()
+    with TTFont(output / "DatascapeJP.woff2", recalcTimestamp=False) as datascape:
+        used_stock = needed & datascape.getBestCmap().keys()
+        stock_sub = subset.Subsetter(subset.Options(hinting=False, layout_features=[]))
+        stock_sub.populate(unicodes=used_stock)
+        stock_sub.subset(datascape)
+        datascape.flavor = "woff2"
+        datascape.save(output / "DatascapeJP.woff2")
+    missing = needed - used_stock
 
     with TTFont(sys.argv[1], recalcTimestamp=False) as font:
-        extra = subset.Subsetter()
+        extra = subset.Subsetter(subset.Options(
+            hinting=False,
+            layout_features=[],
+            drop_tables=["GPOS", "GSUB", "GDEF", "DSIG", "BASE", "vhea", "vmtx"],
+        ))
         extra.populate(unicodes=missing)
         extra.subset(font)
         assert set(font.getBestCmap() or {}) == missing
+        glyf = font["glyf"]
+        hmtx = font["hmtx"]
+        glyph_set = font.getGlyphSet()
+        for gname in list(font.getGlyphOrder()):
+            glyph = glyf[gname]
+            adv, lsb = hmtx[gname]
+            if glyph.numberOfContours <= 0:
+                hmtx[gname] = (int(round(adv * 1.06)), int(round(lsb * 1.06)))
+                continue
+            pen = TTGlyphPen(glyph_set)
+            tpen = TransformPen(pen, (1.06, 0, 0, 0.88, 0, 26))
+            glyph_set[gname].draw(tpen)
+            new_glyph = pen.glyph()
+            glyf[gname] = new_glyph
+            new_lsb = new_glyph.xMin if hasattr(new_glyph, "xMin") else int(round(lsb * 1.06))
+            hmtx[gname] = (int(round(adv * 1.06)), new_lsb)
+        font["hhea"].ascent = 1050
+        font["hhea"].descent = -150
+        font["hhea"].lineGap = 250
+        os2 = font["OS/2"]
+        os2.sTypoAscender = 800
+        os2.sTypoDescender = -150
+        os2.sTypoLineGap = 250
+        os2.usWinAscent = 1050
+        os2.usWinDescent = 150
+        os2.sxHeight = 600
+        os2.sCapHeight = 710
+        os2.usWeightClass = 800
+        names = font["name"]
+        names.names = [r for r in names.names if r.nameID not in (1, 2, 3, 4, 6, 16, 17, 18, 21, 22)]
+        for name_id, value in ((1, "Journal JP"), (2, "Regular"), (3, "JournalJP-Regular"), (4, "Journal JP"), (6, "JournalJP-Regular"), (16, "Journal JP"), (17, "Regular")):
+            names.setName(value, name_id, 3, 1, 0x0409)
         font.flavor = "woff2"
         font.save(output / "JournalJP.woff2")
     PY
     mkdir -p "$out/share/doc/librewolf-journal"
     cp ${fonts}/share/doc/recollection-stock-typography/attribution.txt "$out/share/doc/librewolf-journal/"
     cp ${../../theme/kingdom-hearts/fonts/OFL-datascape-jp.txt} "$out/share/doc/librewolf-journal/OFL.txt"
-    cp ${japaneseFontLicense} "$out/share/doc/librewolf-journal/OFL-MPLUS1Code.txt"
+    cp ${japaneseFontLicense} "$out/share/doc/librewolf-journal/OFL-LINESeedJP.txt"
     cat > "$out/palette.css" <<'PALETTE'
     :root {
       --canvas: ${khPalette.lightCanvas};

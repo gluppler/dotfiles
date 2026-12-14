@@ -88,7 +88,7 @@ find -L "$home_files" "$settings" "$journal" \
       systemd/user/graphical-session.target.wants/polkit-agent.service|systemd/user/graphical-session.target.wants/swayidle.service)
         if [[ "$file" -ef "systemd/user/${file##*/}" ]]; then continue; fi ;;
       "$journal"/KHData.otf|"$journal"/DatascapeJP.woff2|"$journal"/JournalJP.woff2|"$journal"/emblem.png) continue ;;
-      "$journal"/share/doc/librewolf-journal/attribution.txt|"$journal"/share/doc/librewolf-journal/OFL.txt|"$journal"/share/doc/librewolf-journal/OFL-MPLUS1Code.txt) continue ;;
+      "$journal"/share/doc/librewolf-journal/attribution.txt|"$journal"/share/doc/librewolf-journal/OFL.txt|"$journal"/share/doc/librewolf-journal/OFL-LINESeedJP.txt) continue ;;
     esac
     module=${owners[$file]:-}
     path=${file#"$home_files/"}

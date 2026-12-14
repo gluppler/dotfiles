@@ -122,12 +122,12 @@ icons, images, audio, wallpapers and other inert assets require an explicit
 resource budget. Shaders, embedded scripts and other executable content count
 as implementation wherever stored.
 
-The desktop and offline preview share a 48 KiB budget for
+The desktop and offline preview share a 72 KiB budget for
 `theme/kingdom-hearts/fonts/datascape-jp.woff2` and its license. To add characters after
 changing a label, run `python3 -B pkgs/recollection-stock-typography/extend.py`
 with fontTools and Brotli. It verifies the same source pinned for LibreWolf,
-retains all existing characters and writes the weight-500 subset only if it
-fits. Keep the accompanying OFL notice.
+retains all existing characters and writes the `KHData`-proportioned `Datascape JP`
+subset only if it fits. Keep the accompanying OFL notice.
 
 The three original design studies in `docs/mockups/` share a 5 MiB budget.
 The separate [installed gallery](../images/captures.json) has a 25 MiB

@@ -85,7 +85,7 @@ let
       --tab-text-color-selected: ${khPalette.textHighlight} !important;
     }
     #navigator-toolbox, #urlbar-input, .tab-content {
-      font-family: "${khPalette.fontData}", "M PLUS 1 Code", sans-serif !important;
+      font-family: "${khPalette.fontData}", "Datascape JP", sans-serif !important;
     }
     #navigator-toolbox {
       background-color: ${khPalette.surface0} !important;
@@ -97,7 +97,7 @@ let
       body {
         background-color: ${khPalette.lightCanvas} !important;
         color: ${khPalette.lightTextActive} !important;
-        font-family: "${khPalette.fontData}", "M PLUS 1 Code", sans-serif !important;
+        font-family: "${khPalette.fontData}", "Datascape JP", sans-serif !important;
       }
       a, button {
         color: ${khPalette.lightTextActive} !important;

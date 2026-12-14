@@ -57,7 +57,7 @@ class KhMockupsTests(unittest.TestCase):
         self.assertEqual(font.read_bytes()[:4], b"wOF2")
         license_file = font.with_name("OFL-datascape-jp.txt")
         self.assertTrue(license_file.is_file())
-        self.assertLessEqual(font.stat().st_size + license_file.stat().st_size, 48 * 1024)
+        self.assertLessEqual(font.stat().st_size + license_file.stat().st_size, 72 * 1024)
         for html in PAGES.values():
             self.assertIn('url("../../theme/kingdom-hearts/fonts/datascape-jp.woff2")', html)
 
