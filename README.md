@@ -187,7 +187,9 @@ Add any machine-specific NixOS settings to `extraModules` in
   `hardware.graphics.extraPackages = with pkgs; [ intel-media-driver vpl-gpu-rt ];`
 - **AMD CPU / GPU (eval-checked):** `hardware.cpu.amd.updateMicrocode = true;`
   (`amdgpu` VA-API is included by `hardware.graphics.enable = true`)
-- **NVIDIA GPU (untested):** `services.xserver.videoDrivers = [ "nvidia" ];`,
+- **NVIDIA GPU (untested):** `nixpkgs.config.allowUnfree = true;` (or
+  `nixpkgs.config.allowUnfreePredicate`),
+  `services.xserver.videoDrivers = [ "nvidia" ];`,
   `hardware.nvidia = { modesetting.enable = true; open = true; };`
   (`open = true` requires Turing / RTX 20 / GTX 16 or newer; use `open = false` on older GPUs)
 - **Keep `systemd-boot` (or GRUB):** `boot.loader.limine.enable = false; boot.loader.systemd-boot.enable = true;`

@@ -23,6 +23,9 @@ class HostNixosTests(unittest.TestCase):
         self.assertIn("hardware.enableRedistributableFirmware = lib.mkDefault true;", base)
         self.assertIn("lib.mkIf config.boot.loader.limine.enable", kh_boot)
         self.assertNotIn("networking.hostName", (ROOT / "hosts/nixos/default.nix").read_text("utf-8"))
+        readme = (ROOT / "README.md").read_text("utf-8")
+        self.assertIn("nixpkgs.config.allowUnfree = true;", readme)
+        self.assertIn("nixpkgs.config.allowUnfreePredicate", readme)
 
     def test_thinkpad_allows_hardware_energy_preferences_on_ac_and_battery(self) -> None:
         hardware = (ROOT / "hosts/nixos/hardware.nix").read_text("utf-8")
