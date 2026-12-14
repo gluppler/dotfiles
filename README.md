@@ -92,6 +92,16 @@ Switching workspaces also displays a brief non-blocking arrival banner below the
 
 </details>
 
+<details>
+<summary>Notifications and inbox</summary>
+
+Desktop notifications appear as a framed Kingdom Hearts banner beneath the status island with urgency styling, a crest emblem and a live timeout bar; critical notices stay visible until dismissed.
+Press `Super+N` to open the notification inbox and `Super+Shift+N` to toggle Do Not Disturb.
+
+[![Live Kingdom Hearts notification banner below the top-right status island](docs/images/notifications-x86.png)](docs/images/notifications-x86.png)
+
+</details>
+
 ## Install
 
 The [workstation template](templates/workstation/) adapts this desktop to

@@ -200,6 +200,10 @@ shows CPU load.
 - **World switcher.** `world-travel-x86.png` captures the interactive
   world switcher (`Super+Shift+W` or clicking `世界`) at `83b75ccb7` above a
   tiled `foot` window. Switching worlds also shows a brief arrival banner.
+- **Notifications and inbox.** `notifications-x86.png` captures a live
+  `org.freedesktop.Notifications` Kingdom Hearts banner below the status island
+  at `c72707070a3f0e4f0d31a49cda59674105348843` from booted generation
+  `/nix/store/7kmzhqmgqjh2hkr90wjrxrsv86k0mpvg-nixos-system-nixos-27.05.20261201.c555305`.
 
 In a checkout with the capture commit, verify the lock file from that
 revision. A later dependency update can change the working copy.

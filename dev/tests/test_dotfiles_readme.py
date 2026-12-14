@@ -31,7 +31,7 @@ class DotfilesReadmeTests(unittest.TestCase):
         views = (
             "workspace", "fastfetch", "sign-in", "splash", "idle", "lock",
             "yazi", "command-menu", "pause", "librewolf", "web-search", "islands",
-            "world-travel",
+            "world-travel", "notifications",
         )
         self.assertEqual(images, [f"docs/images/{view}-x86.png" for view in views])
         for image in images:
@@ -60,6 +60,7 @@ class DotfilesReadmeTests(unittest.TestCase):
         supplemental = record.get("supplemental_captures", {})
         self.assertIn("islands-x86.png", supplemental)
         self.assertIn("world-travel-x86.png", supplemental)
+        self.assertIn("notifications-x86.png", supplemental)
         dev_readme = (ROOT / "dev/README.md").read_text()
         for name, meta in supplemental.items():
             with self.subTest(supplemental=name):
