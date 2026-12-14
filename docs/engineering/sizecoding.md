@@ -19,10 +19,12 @@ implementation.
 
 Repository tooling under `tools/` runs only from the checkout and is exempt
 ([Decision 0030](../decisions.md#0030--the-64-kib-module-cap-binds-only-code-that-nix-installs-owner-directive-2026-12-14)).
-`tools/check_size.py` reports such a module as `checkout_only` only when every
-source file is under `tools/`, no tracked `.nix` file names one of those files,
-and no tracked `.nix` file refers to `tools` at all. Any such reference puts the
-module back under the cap.
+`tools/check_size.py` reports such a module as `checkout_only` only when it has a
+source file under `tools/` and every other source file is under `docs/`. No
+tracked `.nix` file may name one of those files, refer to `tools` at all, or name
+a `docs` path such as `./docs`, `../docs` or `"${self}/docs"`. Any such reference
+puts the module back under the cap. A quoted glob such as `"docs/*"` in an
+upstream patch filter is not a `docs` path.
 
 Sum raw authored source bytes by module. Independently sum uncompressed
 first-party output by module for each supported deployment variant, including

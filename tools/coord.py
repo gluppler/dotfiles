@@ -798,7 +798,9 @@ def claim_task(
         if state.get("spec_sha256") and state["spec_sha256"] != spec_sha256:
             raise RuntimeError(f"Spec mismatch: state={state['spec_sha256']}, claim={spec_sha256}")
         existing = state["tasks"].get(task_id)
-        if existing and existing.get("owner") not in {None, owner} and existing.get("status") not in {"unclaimed", "integrated"}:
+        if existing and existing.get("status") == "integrated":
+            raise RuntimeError(f"Task {task_id} is already integrated")
+        if existing and existing.get("owner") not in {None, owner} and existing.get("status") != "unclaimed":
             raise RuntimeError(f"Task {task_id} already claimed by {existing['owner']}")
         task = {
             "task_id": task_id,
