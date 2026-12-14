@@ -167,17 +167,16 @@ are untested.
 <details>
 <summary>Install by hand</summary>
 
-These steps do the same as the installer.
+These steps build the same desktop without the installer. They do not
+detect hardware, keep other accounts or offer SSH. Add those yourself with
+the **Hardware options** below.
 
-1. **Open a root shell with temporary tools.** Log in on the text console
-   and run `sudo -i`. The commands below fetch Git and `efibootmgr` for this
-   shell only and enable flakes for it. Nothing is installed permanently.
-   Keep this shell open until step 6.
+1. **Open a root shell with flakes.** Log in on the text console and run
+   `sudo -i`. The command below enables flakes for this shell only. Keep
+   this shell open until step 6.
 
    ```sh
    export NIX_CONFIG='extra-experimental-features = nix-command flakes'
-   packages=github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c
-   nix shell "$packages#git" "$packages#efibootmgr" --command bash
    ```
 
 2. **Create your machine configuration.** This downloads the
@@ -261,6 +260,7 @@ you installed by hand, add them to `extraModules` in
   (`open = true` requires Turing / RTX 20 / GTX 16 or newer; use `open = false` on older GPUs)
 - **Keep `systemd-boot` (or GRUB):** `boot.loader.limine.enable = false; boot.loader.systemd-boot.enable = true;`
 - **Keep NetworkManager:** `networking.networkmanager.enable = true; networking.wireless.iwd.enable = false;`
+- **Allow SSH logins:** `services.openssh.enable = true;` (the desktop keeps SSH off otherwise)
 
 The [installation guide](docs/guides/installation-and-provisioning.md#adopt-the-desktop-on-minimal-nixos)
 covers LVM, LUKS, existing Home Manager setups, dual-boot Limine entries and
