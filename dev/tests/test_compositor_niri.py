@@ -136,6 +136,20 @@ class CompositorNiriTests(unittest.TestCase):
             chords.append((tuple(sorted(pieces[:-1])), pieces[-1]))
         self.assertEqual(len(chords), len(set(chords)), "Niri key chords must be unique")
 
+    def test_lock_screen_uses_swaylock_effects_and_kh_backdrop(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        self.assertIn("lock-backdrop.nix", config)
+        self.assertIn("package = pkgs.swaylock-effects;", config)
+        self.assertIn("clock = true;", config)
+        self.assertIn('datestr = "%Y.%m.%d";', config)
+        self.assertIn('"indicator-radius" = 116;', config)
+        for key in ("timestr", "datestr"):
+            line = next(line for line in config.splitlines() if f"{key} =" in line)
+            self.assertTrue(line.isascii(), f"{key} must stay ASCII for KHData in Cairo")
+        backdrop = (ROOT / "theme/kingdom-hearts/lock-backdrop.nix").read_text("utf-8")
+        for token in ("KHTitle.otf", "KHData.otf", "DatascapeJP.ttf", "KH%20ReCoded%20Logo.png", "Keyblade.png", "画面施錠", "LOCKED"):
+            self.assertIn(token, backdrop)
+
     def test_window_identity_and_queued_action_follow_live_snapshots(self) -> None:
         source = ROOT / "config/niri/Adapter.qml"
         result = subprocess.run(

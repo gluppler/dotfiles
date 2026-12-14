@@ -57,7 +57,7 @@ assert.equal(evaluate()[0].name, "DP-1");
         artwork = (ROOT / "theme/kingdom-hearts/workspace-wallpaper.nix").read_text("utf-8")
         self.assertIn("workspace-wallpaper.nix", settings)
         self.assertIn("workspace-wallpaper.nix", niri)
-        self.assertIn("image = toString wallpaper", niri)
+        self.assertIn("image = toString lockBackdrop", niri)
         preview_name = re.search(r'/Wallpapers/([^"]+\.jpg)"', preview)[1]
         stock_name = re.search(r'/Wallpapers/([^"]+\.jpg)"', artwork)[1]
         self.assertEqual(unquote(preview_name), unquote(stock_name))
@@ -824,7 +824,7 @@ assert.deepEqual(inbox, ["second"], "Delete must leave a passive banner alone");
         service = niri.split("systemd.user.services.swaylock = ", 1)[1].split("\n  };", 1)[0]
         self.assertNotIn("ExecStartPre", service)
         self.assertIn('Type = "forking";', service)
-        self.assertIn('ExecStart = "${lib.getExe pkgs.swaylock} --daemonize";', service)
+        self.assertIn('ExecStart = "${lib.getExe config.programs.swaylock.package} --daemonize";', service)
         self.assertRegex(service, r'ExecStartPost = "-[^\n]*install[^\n]*/dev/null %t/workstation-screen-locked"')
         self.assertRegex(service, r'ExecStopPost = "-[^\n]*rm[^\n]*workstation-screen-locked"')
 

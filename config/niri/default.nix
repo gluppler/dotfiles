@@ -7,6 +7,10 @@ let
   outputLayout = config.xdg.configHome + "/niri/outputs.kdl";
   picker = config.xdg.configFile."xdg-desktop-portal-wlr/picker.ini".source;
   wallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
+  stockFonts = pkgs.callPackage ../../pkgs/recollection-stock-typography { };
+  lockBackdrop = pkgs.callPackage ../../theme/kingdom-hearts/lock-backdrop.nix {
+    inherit khPalette wallpaper stockFonts;
+  };
   lockHex = lib.removePrefix "#";
   journal = config.programs.librewolf.profiles.default.settings."browser.startup.homepage";
   lockSession = "${pkgs.systemd}/bin/systemctl --user start swaylock.service";
@@ -68,19 +72,42 @@ in
 
   programs.swaylock = {
     enable = true;
+    package = pkgs.swaylock-effects;
     settings = {
-      image = toString wallpaper;
+      image = toString lockBackdrop;
       scaling = "fill";
       color = lockHex khPalette.surface0;
+      clock = true;
+      timestr = "%H:%M";
+      datestr = "%Y.%m.%d";
       font = khPalette.fontData;
-      "inside-color" = lockHex khPalette.surface1;
-      "ring-color" = lockHex khPalette.accentGold;
-      "ring-ver-color" = lockHex khPalette.accentInfo;
-      "ring-wrong-color" = lockHex khPalette.stateDanger;
-      "key-hl-color" = lockHex khPalette.gaugeHpEmerald;
-      "text-color" = lockHex khPalette.textPrimary;
+      "font-size" = 44;
+      indicator = true;
+      "indicator-radius" = 116;
+      "indicator-thickness" = 7;
       "indicator-caps-lock" = true;
       "indicator-idle-visible" = true;
+      "show-failed-attempts" = true;
+      "line-uses-ring" = false;
+      "inside-color" = "${lockHex khPalette.surface0}dc";
+      "inside-ver-color" = "${lockHex khPalette.surface1}e8";
+      "inside-wrong-color" = "${lockHex khPalette.surface0}ee";
+      "inside-clear-color" = "${lockHex khPalette.surface1}e8";
+      "ring-color" = "${lockHex khPalette.accentGold}ff";
+      "ring-ver-color" = "${lockHex khPalette.accentInfo}ff";
+      "ring-wrong-color" = "${lockHex khPalette.stateDanger}ff";
+      "ring-clear-color" = "${lockHex khPalette.accentMutedGold}ff";
+      "line-color" = "${lockHex khPalette.border}cc";
+      "line-ver-color" = "${lockHex khPalette.accentInfo}cc";
+      "line-wrong-color" = "${lockHex khPalette.stateDanger}cc";
+      "key-hl-color" = "${lockHex khPalette.gaugeHpEmerald}ff";
+      "bs-hl-color" = "${lockHex khPalette.stateDanger}ff";
+      "separator-color" = "${lockHex khPalette.surface0}ff";
+      "text-color" = "${lockHex khPalette.textPrimary}ff";
+      "text-ver-color" = "${lockHex khPalette.accentInfo}ff";
+      "text-wrong-color" = "${lockHex khPalette.stateDanger}ff";
+      "text-clear-color" = "${lockHex khPalette.accentGold}ff";
+      "text-caps-lock-color" = "${lockHex khPalette.accentGold}ff";
     };
   };
 
@@ -110,7 +137,7 @@ in
       Type = "forking";
       ExitType = "cgroup";
       GuessMainPID = false;
-      ExecStart = "${lib.getExe pkgs.swaylock} --daemonize";
+      ExecStart = "${lib.getExe config.programs.swaylock.package} --daemonize";
       ExecStartPost = "-${lib.getExe' pkgs.coreutils "install"} -m 0600 -T -- /dev/null %t/workstation-screen-locked";
       ExecStopPost = "-${lib.getExe' pkgs.coreutils "rm"} -f -- %t/workstation-screen-locked";
       TimeoutStartSec = 4;

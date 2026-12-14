@@ -297,7 +297,7 @@ All desktop UI sounds play on a **dedicated PipeWire/libcanberra stream** with a
 | **SDDM Greeter** | System A (Light) | `KHTitle` heading, `KHData` controls with `Datascape JP` fallback | Standalone lightweight compositor; zero background animations |
 | **Niri** | System B (Dark) | Borders from `palette.nix` (`accentGold` / `border`) | Approved primary compositor (`D18`), tear-free spring animations + gradient rings within MiB ceiling |
 | **Quickshell UI** | System B (Dark) | `KHMenu`, `KHGummi`, `KHData`, `Inter` | Single QML process; `Loader { active: false }` when overlays closed; zero polling |
-| **Lock Screen (`swaylock`)** | System B (Dark) | `KHTitle` + `KHGummi` | Static pre-scaled wallpaper + crisp vector ring; exits cleanly on unlock |
+| **Lock Screen (`swaylock-effects`)** | System B (Dark) | `KHTitle` + `KHData` + `Datascape JP` | Pre-rendered Re:Collection backdrop + live clock medallion (`ext-session-lock-v1`); exits cleanly on unlock |
 | **Terminal (`foot` + `tmux` + `Zsh`)** | System B (Dark) | **OpenMono Nerd Font + Symbols Nerd Font Mono** | `foot` single-instance/lightweight client; visual bell; fast Zsh prompt (`hyperfine`) |
 | **Neovim + Yazi** | System B (Dark) | **OpenMono Nerd Font + Symbols Nerd Font Mono** | Nixpkgs-managed plugins/grammars (no Mason/background updaters); mini.base16 KH palette |
 | **LibreWolf** | System B chrome + System A Start Page | `KHMenu` tabs + `Inter` web body | Unsigned local KH theme add-on + minimal `userChrome.css`; local `file://` overrides |
