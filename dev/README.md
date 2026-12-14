@@ -159,7 +159,7 @@ The [README](../README.md) shows 11 base x86-64 desktop captures from
 supplemental `islands-x86.png` from
 [`b99aa012a`](https://github.com/gluppler/dotfiles/commit/b99aa012a8d43a3244fd6655ff174300b4b9ab13)
 and `world-travel-x86.png` from
-[`902d6998d`](https://github.com/gluppler/dotfiles/commit/902d6998d64b2588d261e38408a3e3b48e7818ac).
+[`16dfa188a`](https://github.com/gluppler/dotfiles/commit/16dfa188acad5911b9396a7c2d4693e040e6de17).
 All 13 gallery PNGs were losslessly re-encoded with ZopfliPNG at
 verified identical 2560 × 1440 RGB pixels. The
 [capture record](../docs/images/captures.json) pins each source revision,
@@ -170,7 +170,7 @@ generation and both ran offline. Supplemental offline boots captured
 `islands-x86.png` from
 `/nix/store/2hbrmg02pwrlivdrkxpzny0qlqgjv90w-nixos-system-nixos-27.05.20261201.c555305`
 and `world-travel-x86.png` from
-`/nix/store/hf913yvsmbfcbl25j0mpm4v9w96i4val-nixos-system-nixos-27.05.20261201.c555305`.
+`/nix/store/3h3f2gr2r0sdwcw4wnsvz6qvb0skch2l-nixos-system-nixos-27.05.20261201.c555305`.
 Each guest ran Niri on a single 2560 × 1440 VirGL display at 100% scale.
 The pictures show the display output, including the curved edges and grain.
 Fastfetch shows the virtual machine model and memory use. The dashboard
@@ -197,7 +197,7 @@ shows CPU load.
   artwork and Minimal Paopu Fruit. That optional Re:Collection source
   artwork is credited to Televo and is not stored in this repository.
 - **World switcher.** `world-travel-x86.png` captures the interactive
-  world switcher (`Super+Shift+W` or clicking `世界`) at `902d6998d` above a
+  world switcher (`Super+Shift+W` or clicking `世界`) at `16dfa188a` above a
   tiled `foot` window. Switching worlds also shows a brief arrival banner.
 
 In a checkout with the capture commit, verify the lock file from that
