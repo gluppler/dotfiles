@@ -7,6 +7,10 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, home-manager, ... }@inputs:
@@ -77,7 +81,10 @@
         program = "${self.packages.x86_64-linux.workstation-install}/bin/workstation-install";
         meta.description = "Install the workstation on an existing x86-64 UEFI NixOS system";
       };
-      devShells.x86_64-linux = import ./dev/shells.nix nixpkgs.legacyPackages.x86_64-linux;
+      devShells.x86_64-linux = import ./dev/shells.nix {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        inherit (inputs) rust-overlay;
+      };
       checks = import ./dev/nixos-checks.nix {
         inherit self desktopUser mkWorkstation nixosConfigurations;
         inherit (nixpkgs) lib;

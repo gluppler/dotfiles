@@ -108,6 +108,9 @@ in {
         amdCfg = amdHost.config;
       in
       assert builtins.attrNames self.nixosConfigurations == [ "niri" "nixos" ];
+      assert lib.all (shell: self.devShells.x86_64-linux ? ${shell}) [ "embedded" "rust-embedded" "zephyr" "native" ];
+      assert lib.any (package: lib.getName package == "gcc-wrapper") cfg.environment.systemPackages
+        && lib.any (package: lib.getName package == "rust-analyzer") cfg.environment.systemPackages;
       assert lib.all (outputs: builtins.attrNames outputs == [ "x86_64-linux" ])
         [ self.apps self.checks self.devShells self.packages ];
       assert self.apps.x86_64-linux.install.program

@@ -7,6 +7,7 @@
     ./vpn.nix
     ./kh-boot.nix
     ./removable-boot.nix
+    ./development.nix
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];

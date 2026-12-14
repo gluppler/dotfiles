@@ -1,9 +1,15 @@
 # Development environments
 
-Open a toolchain from the dotfiles checkout on x86-64 Linux. For example,
-`nix develop .#native` enters the C, C++, and assembly environment. The
-flake lock pins the toolchain. The desktop configuration and its running
-services stay independent of these shells.
+Everyday tools are on every user's `PATH`: GCC as `cc`, Clang and clangd,
+Make, CMake, Ninja, pkg-config, GDB, NASM, Go with gopls, Rust with Cargo,
+rustfmt, Clippy and rust-analyzer, and Python. Set
+`workstation.development.enable = false;` in `machine.nix` to leave them out.
+
+Open a dev shell from the dotfiles checkout on x86-64 Linux for a
+specialised kit. For example, `nix develop ~/dotfiles#embedded` enters the
+ARM and RISC-V embedded environment. The flake lock pins every toolchain.
+The desktop configuration and its running services stay independent of
+these shells.
 
 | Shell | Tools and use |
 | --- | --- |
@@ -13,6 +19,9 @@ services stay independent of these shells.
 | `wasm` | Clang, LLD, and WABT for WebAssembly object files, disassembly, and interpreter tests. |
 | `rust`, `go`, `python` | Rust with rust-analyzer, Go with gopls, or Python with Pyright. |
 | `electronics` | OpenOCD and Sigrok's CLI for attached debug adapters and instruments. |
+| `embedded` | Arm GNU Toolchain (`arm-none-eabi-gcc` and its GDB), the RISC-V `riscv32-none-elf-gcc`, OpenOCD, probe-rs, dfu-util and picocom for bare-metal C and assembly on Cortex-M and RISC-V boards. |
+| `rust-embedded` | Stable Rust from the pinned [rust-overlay](https://github.com/oxalica/rust-overlay) with the `thumbv6m`, `thumbv7m`, `thumbv7em` (soft and hard float), `thumbv8m.main` and `riscv32imc`/`riscv32imac` targets, plus probe-rs, flip-link, cargo-binutils and elf2uf2-rs. |
+| `zephyr` | West, CMake, Ninja, dtc, gperf and Zephyr's Python dependencies, with `ZEPHYR_TOOLCHAIN_VARIANT=gnuarmemb` pointing at the Arm GNU Toolchain. Run `west init` and `west update` in your workspace to fetch Zephyr itself. |
 | `virtualization` | QEMU tools for development on x86-64 Linux. |
 | `network` | iproute2, ethtool, and tcpdump for diagnostics and authorized traffic inspection. |
 
