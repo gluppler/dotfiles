@@ -44,9 +44,9 @@ let
       && !lib.hasInfix "@define-color" files."gtk-4.0/gtk.css".text
     ) "Use current GTK 4 color preferences and CSS custom properties.";
     assert lib.assertMsg (
-      lib.any (hold: lib.hasInfix "kh-splash-hold /run/plymouth/pid 6" hold)
+      lib.any (hold: lib.hasInfix "kh-splash-hold /run/plymouth/pid 15" hold)
         (profile.config.systemd.services.plymouth-quit.serviceConfig.ExecStartPre or [ ])
-    ) "Hold the boot splash for at least six seconds before Plymouth quits.";
+    ) "Hold the boot splash for 15 seconds before Plymouth quits.";
     assert lib.assertMsg (
       lib.any (package: (package.name or "") == "kh-sound-theme") home.home.packages
     ) "Install the Kingdom Hearts menu sounds without a manual staging step.";
