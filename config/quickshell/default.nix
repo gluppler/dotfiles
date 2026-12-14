@@ -1,4 +1,4 @@
-{ config, lib, pkgs, khPalette, ... }:
+{ config, lib, pkgs, osConfig, khPalette, ... }:
 
 let
   cfg = config.workstation.quickshell;
@@ -50,6 +50,7 @@ in
     ] (source: lib.nameValuePair "quickshell/${builtins.baseNameOf source}" { inherit source; }) // {
       "quickshell/palette.json".text = builtins.toJSON (khPalette // {
         inherit (cfg) reducedMotion;
+        networkManager = osConfig.networking.networkmanager.enable;
         defaultWallpaper = "file://${defaultWallpaper}";
         workspaceEmblem = "file://${workspaceEmblem}";
         workspaceOverviewIcon = "file://${workspaceArt}/overview.png";

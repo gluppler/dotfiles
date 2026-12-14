@@ -329,7 +329,7 @@ const state = { section:{label:"Audio"}, action: controls[0], open: true, select
     BluetoothDeviceState: { Connected: 1, Disconnected: 0 },
     BluetoothAdapterState: { Enabled: 1, Disabled: 0 },
     keyMapOpen: false, driveSelecting: false, wifiNetworks: [], inspect: { running: false }, selectionKey: "network:2",
-    work: {contentY:0}, audioChoice: null,
+    work: {contentY:0}, audioChoice: null, theme: {},
 };
 const context = vm.createContext(state);
 for (const name of ["inputMode", "inputNode", "audioNode", "sharedInput", "audio", "audioDevices", "selectedAudioDevice",
@@ -337,7 +337,7 @@ for (const name of ["inputMode", "inputNode", "audioNode", "sharedInput", "audio
     const binding = source.match(new RegExp("property (?:var|bool) " + name + ":([\\s\\S]+?)\\n    (?:readonly|required) property"))[1];
     Object.defineProperty(state, name, { get: () => vm.runInContext(binding, context) });
 }
-for (const name of ["nextDevice", "adjustSelection", "triggerSlot", "deviceSummary", "audioEndpoint", "readWifiNetworks",
+for (const name of ["nextDevice", "adjustSelection", "triggerSlot", "deviceSummary", "audioEndpoint", "nmWifiNetworks", "readWifiNetworks",
     "runInspection", "listWifiNetworks", "dismiss", "clearSelectionFeedback"]) {
     const start = source.indexOf("    function " + name + "(");
     const end = source.indexOf("\n    }", start) + 6;
@@ -593,6 +593,25 @@ for (const [response, code] of [["", 124], ["not JSON", 0], ['{"type":"a{oa{sa{s
 reloadWifi();
 finishWifi("", 1);
 assert.equal(state.result, "failed");
+state.theme = { networkManager: true };
+const nmList = active => [
+    "Wired connection 1:0ea8092a-adaa-3a82-8348-58feba0b6939:802-3-ethernet:yes",
+    "Cafe\\: 5G:0b6f2e7a-1111-2222-3333-444455556666:802-11-wireless:" + (active ? "yes" : "no"),
+    "Home:9a8b7c6d-aaaa-bbbb-cccc-ddddeeeeffff:802-11-wireless:no", ""].join("\n");
+reloadWifi();
+assert.deepEqual(Array.from(state.inspect.command), ["timeout", "4s", "nmcli", "-t", "-e", "yes",
+    "-f", "NAME,UUID,TYPE,ACTIVE", "connection", "show"]);
+finishWifi(nmList(false));
+assert.deepEqual(Array.from(state.wifiNetworks, row => row.name), ["Cafe: 5G", "Home"]);
+state.adjustSelection(1);
+state.triggerSlot();
+assert.deepEqual(Array.from(state.inspect.command), ["timeout", "25s", "nmcli", "connection", "up", "uuid",
+    "0b6f2e7a-1111-2222-3333-444455556666"]);
+finishWifi("");
+assert.equal(state.inspect.command.at(-1), "show");
+finishWifi(nmList(true));
+assert.deepEqual(Array.from(state.wifiNetworks, row => row.connected), [true, false]);
+state.theme = {};
 for (const command of [["systemctl", "reboot"], ["systemctl", "poweroff"]]) {
     state.action = { confirm: true, command };
     const press = (key, isAutoRepeat = false) => pressKey({ key, isAutoRepeat, modifiers: 0 });

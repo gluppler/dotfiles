@@ -1,4 +1,4 @@
-{ config, lib, pkgs, khPalette, ... }:
+{ config, lib, pkgs, osConfig, khPalette, ... }:
 
 let
   wpctl = "${pkgs.wireplumber}/bin/wpctl";
@@ -14,10 +14,15 @@ let
   lockHex = lib.removePrefix "#";
   journal = config.programs.librewolf.profiles.default.settings."browser.startup.homepage";
   lockSession = "${pkgs.systemd}/bin/systemctl --user start swaylock.service";
+  wifiSetup = pkgs.writeShellScriptBin "wifi-setup" (
+    if osConfig.networking.networkmanager.enable
+    then "exec ${lib.getExe' pkgs.networkmanager "nmtui"} connect"
+    else "exec ${lib.getExe' pkgs.iwd "iwctl"}"
+  );
 in
 
 {
-  home.packages = with pkgs; [ brightnessctl wl-clipboard grim slurp ];
+  home.packages = (with pkgs; [ brightnessctl wl-clipboard grim slurp ]) ++ [ wifiSetup ];
 
   xdg.configFile."xdg-desktop-portal-wlr/config".text = ''
     [screencast]
@@ -302,7 +307,7 @@ in
       Mod+Alt+bracketleft repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "previous"; }
       Mod+Alt+bracketright repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "media" "next"; }
       Mod+Alt+B repeat=false { spawn "foot" "--hold" "-e" "${lib.getExe' pkgs.bluez "bluetoothctl"}"; }
-      Mod+Alt+W repeat=false { spawn "foot" "--hold" "-e" "${lib.getExe' pkgs.iwd "iwctl"}"; }
+      Mod+Alt+W repeat=false { spawn "foot" "-e" "${lib.getExe wifiSetup}"; }
       Mod+Alt+V repeat=false { spawn "foot" "--hold" "-e" "vpn-switch" "menu"; }
       Mod+Alt+L allow-inhibiting=false repeat=false { spawn-sh "${lockSession}"; }
       Mod+Alt+U repeat=false { spawn "foot" "--hold" "-e" "kh-boot-usb"; }

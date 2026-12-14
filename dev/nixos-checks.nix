@@ -134,6 +134,13 @@ in {
       assert amdCfg.hardware.enableRedistributableFirmware;
       assert amdCfg.boot.loader.systemd-boot.enable && !amdCfg.boot.loader.limine.enable;
       assert amdCfg.networking.networkmanager.enable && !amdCfg.networking.wireless.iwd.enable;
+      assert
+        let
+          wifi = home: (lib.findFirst (package: (package.name or "") == "wifi-setup") { text = ""; } home.home.packages).text;
+          backend = home: (builtins.fromJSON home.xdg.configFile."quickshell/palette.json".text).networkManager;
+          amdHome = amdCfg.home-manager.users.sam;
+        in lib.hasInfix "iwctl" (wifi home) && lib.hasInfix "nmtui" (wifi amdHome)
+          && !(backend home) && backend amdHome;
       builtins.seq self.packages.x86_64-linux.workstation-install.drvPath
       (builtins.seq cfg.system.build.toplevel.drvPath
         (builtins.seq amdCfg.system.build.toplevel.drvPath (host.pkgs.writeText "consumer-install" "ok")));

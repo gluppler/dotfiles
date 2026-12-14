@@ -124,7 +124,7 @@ Rectangle {
               command: ["networkctl", "list", "--no-pager"] },
             { label: "Saved Wi-Fi", title: "保存済み Wi-Fi", desc: "Enterで保存済み無線を表示。左・右で選択、Enterで接続、Rで再読込", action: "wifi" },
             { label: "Wireless setup", title: "無線設定", desc: "端末で無線を検索・接続",
-              command: ["foot", "--hold", "-e", "iwctl"] },
+              command: ["foot", "-e", "wifi-setup"] },
             { label: "VPN status", title: "VPN 状態", desc: "VPNサービスの稼働状態を表示", action: "inspect",
               command: ["vpn-switch", "status"] },
             { label: "VPN menu", title: "VPN 接続・切断", desc: "Tailscaleの接続・切断を選択",
@@ -363,8 +363,28 @@ Rectangle {
         return rows.join("\n")
     }
 
+    function nmWifiNetworks(payload) {
+        const networks = []
+        for (const line of payload.split("\n")) {
+            const fields = [""]
+            for (let i = 0; i < line.length; i++) {
+                if (line[i] === "\\" && i + 1 < line.length) fields[fields.length - 1] += line[++i]
+                else if (line[i] === ":") fields.push("")
+                else fields[fields.length - 1] += line[i]
+            }
+            if (fields.length === 4 && fields[2] === "802-11-wireless")
+                networks.push({ path: fields[1], name: fields[0], connected: fields[3] === "yes" })
+        }
+        return networks
+    }
+
     function readWifiNetworks(payload) {
         wifiNetworks = []
+        if (theme.networkManager) {
+            wifiNetworks = nmWifiNetworks(payload)
+            result = wifiNetworks.length ? "表示中の保存済み無線を選択" : "表示中の保存済み無線なし"
+            return true
+        }
         try {
             const reply = JSON.parse(payload)
             const objects = reply.data?.[0]
@@ -400,8 +420,10 @@ Rectangle {
         if (inspect.running) return
         if (!afterConnect) selectedDeviceKey = ""
         wifiNetworks = []
-        runInspection(["busctl", "--system", "--json=short", "call", "net.connman.iwd", "/",
-            "org.freedesktop.DBus.ObjectManager", "GetManagedObjects"],
+        runInspection(theme.networkManager
+            ? ["nmcli", "-t", "-e", "yes", "-f", "NAME,UUID,TYPE,ACTIVE", "connection", "show"]
+            : ["busctl", "--system", "--json=short", "call", "net.connman.iwd", "/",
+                "org.freedesktop.DBus.ObjectManager", "GetManagedObjects"],
             afterConnect ? "wifi-refresh" : "wifi-list", "保存済み無線を読込中", "4s")
     }
 
@@ -458,8 +480,10 @@ Rectangle {
             break
         case "wifi":
             if (selectedWifi) {
-                runInspection(["busctl", "--system", "call", "net.connman.iwd", selectedWifi.path,
-                    "net.connman.iwd.Network", "Connect"], "wifi-connect", selectedWifi.name + "に接続中", "25s")
+                runInspection(theme.networkManager
+                    ? ["nmcli", "connection", "up", "uuid", selectedWifi.path]
+                    : ["busctl", "--system", "call", "net.connman.iwd", selectedWifi.path,
+                        "net.connman.iwd.Network", "Connect"], "wifi-connect", selectedWifi.name + "に接続中", "25s")
             } else listWifiNetworks()
             break
         case "mute": if (audio) audio.muted = !audio.muted; break

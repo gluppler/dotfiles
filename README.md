@@ -236,7 +236,8 @@ the **Hardware options** below.
    open, check that a second console (`Ctrl+Alt+F2`) accepts your login, then
    sign in at the graphical greeter and choose Niri. By default the desktop uses
    `iwd` instead of NetworkManager, so Wi-Fi drops until you reconnect it with
-   `Super+Alt+W` (`iwctl`), unless you keep NetworkManager in `extraModules`.
+   `Super+Alt+W` (`iwctl`). If you keep NetworkManager in `extraModules`,
+   `Super+Alt+W` opens `nmtui` instead.
 
 6. **Keep it.** Make the desktop the boot default. To back out instead,
    reboot without running this.
