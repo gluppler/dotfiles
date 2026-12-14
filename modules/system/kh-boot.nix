@@ -508,8 +508,21 @@ let
     }
     EOF
   '';
+  splashHold = pkgs.writeShellScript "kh-splash-hold" ''
+    pid=$(< "$1") || exit 0
+    shown=$(${pkgs.procps}/bin/ps -o etimes= -p "$pid") || exit 0
+    left=$(( $2 - ''${shown// /} ))
+    if (( left > 0 )); then
+      ${pkgs.coreutils}/bin/sleep "$left"
+    fi
+  '';
 in
 {
+  options.workstation.khBoot.splashSeconds = lib.mkOption {
+    type = lib.types.ints.between 0 30;
+    default = 6;
+    description = "Keep the boot splash on screen for at least this many seconds. 0 hides it as soon as boot finishes.";
+  };
   options.workstation.khBoot.enableIllustrationReveal = lib.mkOption {
     type = lib.types.bool;
     default = true;
@@ -543,6 +556,12 @@ in
         themePackages = [ khPlymouthTheme ];
       };
     }
+
+    (lib.mkIf (config.boot.plymouth.enable && config.workstation.khBoot.splashSeconds > 0) {
+      systemd.services.plymouth-quit.serviceConfig.ExecStartPre = [
+        "-${splashHold} /run/plymouth/pid ${toString config.workstation.khBoot.splashSeconds}"
+      ];
+    })
 
     (lib.mkIf config.workstation.khBoot.enableGreeter {
       services.displayManager.sddm = {

@@ -308,8 +308,8 @@ Bluetooth, Tailscale, screen sharing and session controls.
 | Web and media | [LibreWolf](config/librewolf/) · [Journal](config/librewolf/journal/) · [mpv, imv and Zathura](config/media/) |
 
 The default build fetches pinned [Re:Collection](https://github.com/Televo/kingdom-hearts-recollection)
-artwork, fonts and icons. [Local customization](docs/guides/installation-and-provisioning.md#stage-local-theme-assets)
-adds personal artwork and menu sounds.
+artwork, fonts, icons and menu sounds. [Local customization](docs/guides/installation-and-provisioning.md#stage-local-theme-assets)
+adds personal artwork and the sign-in sound.
 
 [Development environments](docs/guides/development.md) · [Packages](pkgs/) ·
 [Contributor checks](dev/) · [Offline library](library/index.html)

@@ -10,6 +10,19 @@ let
     [stereo]
     OutputProfile=stereo
   '';
+  sound = name: hash: pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/Televo/kingdom-hearts-recollection/3a712e83ecbb95e871109a52396d3fda8e7cc67a/Sound%20Effects/User%20Interface/${lib.escapeURL name}.wav";
+    inherit hash;
+  };
+  soundPackage = pkgs.runCommand "kh-sound-theme" { } ''
+    dir=$out/share/sounds/kingdom-hearts
+    mkdir -p "$dir/stereo"
+    cp ${pkgs.writeText "index.theme" soundTheme} "$dir/index.theme"
+    cp ${sound "Information" "sha256-uf74HYtj6iP/CQSi9SdXjOiIhlvNAfjAZpSRXbGe5CY="} "$dir/stereo/dialog-information.wav"
+    cp ${sound "Menu Select" "sha256-yS1WZR29yPPoScUfgxglG5X8cf7Jg4244fRDvjeH64E="} "$dir/stereo/button-pressed.wav"
+    cp ${sound "Menu Open" "sha256-5y0M32Q0xXSndPXrje5BAHlPlGzwEsgA1Hc8wJQIFUM="} "$dir/stereo/window-attention.wav"
+    cp ${sound "Menu Denied" "sha256-D7Aoyb8RBOcaecou7c5S1tdH0Zaq6mL5kZt8O3TO5OM="} "$dir/stereo/bell-window-system.wav"
+  '';
   stageScript = pkgs.writeShellApplication {
     name = "kh-stage-assets";
     runtimeInputs = [ pkgs.coreutils pkgs.fontconfig ];
@@ -40,12 +53,14 @@ let
       if [ -d "$pack/Minimal" ]; then
         cp -rf "$pack/Minimal/." "$data_home/icons/kingdom-hearts/"
       fi
-      if [ -d "$pack/Sound Effects/Menu" ]; then
-        cp -f "$pack/Sound Effects/Menu/Title Screen Start.wav" "$data_home/sounds/kingdom-hearts/stereo/service-login.wav" || true
-        cp -f "$pack/Sound Effects/Menu/Information.wav" "$data_home/sounds/kingdom-hearts/stereo/dialog-information.wav" || true
-        cp -f "$pack/Sound Effects/Menu/Menu Select.wav" "$data_home/sounds/kingdom-hearts/stereo/button-pressed.wav" || true
-        cp -f "$pack/Sound Effects/Menu/Menu Open.wav" "$data_home/sounds/kingdom-hearts/stereo/window-attention.wav" || true
-        cp -f "$pack/Sound Effects/Menu/Menu Denied.wav" "$data_home/sounds/kingdom-hearts/stereo/bell-window-system.wav" || true
+      sounds="$pack/Sound Effects/Menu"
+      [ -d "$sounds" ] || sounds="$pack/Sound Effects/User Interface"
+      if [ -d "$sounds" ]; then
+        cp -f "$sounds/Title Screen Start.wav" "$data_home/sounds/kingdom-hearts/stereo/service-login.wav" || true
+        cp -f "$sounds/Information.wav" "$data_home/sounds/kingdom-hearts/stereo/dialog-information.wav" || true
+        cp -f "$sounds/Menu Select.wav" "$data_home/sounds/kingdom-hearts/stereo/button-pressed.wav" || true
+        cp -f "$sounds/Menu Open.wav" "$data_home/sounds/kingdom-hearts/stereo/window-attention.wav" || true
+        cp -f "$sounds/Menu Denied.wav" "$data_home/sounds/kingdom-hearts/stereo/bell-window-system.wav" || true
       fi
       cat > "$data_home/sounds/kingdom-hearts/index.theme" <<'EOF'
 ${soundTheme}EOF
@@ -76,7 +91,7 @@ in
 
   config = lib.mkMerge [
     {
-      home.packages = [ stageScript ];
+      home.packages = [ stageScript ] ++ lib.optional cfg.enableSounds soundPackage;
     }
 
     (lib.mkIf (cfg.openMonoDir != null) {

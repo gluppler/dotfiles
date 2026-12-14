@@ -370,8 +370,8 @@ with `restic`, see the
 ## Stage local theme assets
 
 The flake fetches Televo's approved Re:Collection workspace wallpaper,
-glove pointer artwork, Fastfetch emblem, and Yazi icons at pinned
-revisions. A locally staged wallpaper takes precedence over the default.
+glove pointer artwork, Fastfetch emblem, Yazi icons, and menu sounds at
+pinned revisions. A locally staged wallpaper takes precedence over the default.
 The Fastfetch emblem uses sixel in Foot.
 [Kingdom Hearts Re:Collection](https://github.com/Televo/kingdom-hearts-recollection)
 Use this optional step to add artwork and sounds from your own copy.
