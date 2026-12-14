@@ -281,6 +281,10 @@ in
       Mod+Alt+Shift+Right { move-window-to-monitor-right; }
       Mod+Alt+Shift+Up { move-window-to-monitor-up; }
       Mod+Alt+Shift+Down { move-window-to-monitor-down; }
+      Mod+Ctrl+Alt+Left { move-workspace-to-monitor-left; }
+      Mod+Ctrl+Alt+Right { move-workspace-to-monitor-right; }
+      Mod+Ctrl+Alt+Up { move-workspace-to-monitor-up; }
+      Mod+Ctrl+Alt+Down { move-workspace-to-monitor-down; }
       Mod+Space repeat=false { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+Alt+I repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "refresh"; }
       Mod+D repeat=false { spawn "quickshell" "ipc" "call" "driveForm" "open"; }

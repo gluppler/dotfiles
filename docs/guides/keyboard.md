@@ -79,6 +79,7 @@ scroll through more columns.
 | `Super+Alt+I` | Refresh the workspace status rail. |
 | `Super+Alt` + arrows | Focus the monitor in that direction. |
 | `Super+Alt+Shift` + arrows | Move the focused window to the monitor in that direction. |
+| `Super+Ctrl+Alt` + arrows | Move the whole workspace, with its windows, to the monitor in that direction. Each monitor keeps its own workspaces. |
 | `Super+W` | Open the overview. Use the arrow keys to move between columns, windows and workspaces. Press `Enter` or `Esc` to leave with the current selection. |
 | Brightness keys | Adjust the built-in display brightness by 5%. |
 
