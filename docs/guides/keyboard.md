@@ -71,6 +71,7 @@ scroll through more columns.
 | `Super+N` | Open notifications. Use `↑`/`↓` to select, `Delete` to dismiss the selected notice, and `Escape` to close. |
 | `Super+Shift+N` | Toggle Do Not Disturb. Critical notices still show. |
 | `Super+R` / `Super+Shift+R` | Run or dismiss the Situation Command. A notification with a default action offers it while the banner is visible. |
+| `Super+Shift+W` | Open the world switcher (`世界選択`) to see each active workspace and its windows. Clicking `世界` on the top-left island opens it too. |
 | `Super+T` | Lock onto the focused window or release the current target. |
 | `Super+Shift+T` | Gather windows into the current workspace. Navigate with `↑` and `↓`, mark at least two with `Space`, and press `Enter` twice to confirm. Press `Escape` before confirming to cancel. |
 | `Super+]` / `Super+[` | Lock onto and focus the next or previous window. |

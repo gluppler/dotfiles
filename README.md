@@ -115,20 +115,22 @@ Log in to your own account on the text console and run the installer:
 sudo nix --extra-experimental-features 'nix-command flakes' run github:gluppler/dotfiles#install
 ```
 
-The installer works through these steps and asks before each change:
+The installer works through these steps. It writes nothing until you confirm
+its summary, and it changes the boot default only if you say so.
 
 1. It checks that the machine runs x86-64 NixOS in UEFI mode.
 2. It sets up the desktop for the account that ran `sudo`, and keeps that
    account's home directory and password. It never creates an account. From
    a root shell, it uses the only regular account and stops if there are
-   several. It asks for the host name, with the current one as the default,
-   and reads the NixOS state version from `/etc/nixos/configuration.nix`.
+   several. Other accounts that `/etc/nixos` declares are kept, with their
+   home directories and `wheel` membership. Without this, NixOS would remove
+   them when the new configuration starts. It asks for the host name, with
+   the current one as the default, and reads the NixOS state version from
+   `/etc/nixos/configuration.nix`.
 3. It detects your hardware. Intel and AMD CPUs get microcode updates. If
    NetworkManager runs now, the desktop keeps it, so your connection stays
    up. An NVIDIA GPU gets a warning instead of drivers, because NVIDIA is
-   untested. Other user accounts that `/etc/nixos` declares are kept, with
-   their home directories and `wheel` membership. Without this, NixOS would
-   remove them when the new configuration starts.
+   untested.
 4. It shows a summary. When you confirm, it creates `/etc/nixos-workstation`
    from the [workstation template](templates/workstation/) with your
    `hardware-configuration.nix` and a `machine.nix` for the detected
@@ -191,8 +193,7 @@ These steps do the same as the installer.
 3. **Fill in the two required values.** Run `nano flake.nix` and replace
    both `throw "..."` lines with quoted values:
    - `systemStateVersion`: the version the `grep` printed, such as `"24.11"`.
-   - `login`: your username, such as `"alex"`. A name that does not exist yet
-     creates a new account.
+   - `login`: your existing username, such as `"alex"`.
 
    Optionally adjust:
    - `hostName`: defaults to `"workstation"`.
@@ -219,10 +220,10 @@ These steps do the same as the installer.
 
    ```sh
    nixos-rebuild test --no-update-lock-file --flake .#workstation
-   passwd alex
    ```
 
-   Run `passwd` with your login if the account is new. Keep the root shell
+   If your account has no password, such as one that only signs in with an
+   SSH key, set one with `passwd alex` using your login. Keep the root shell
    open, check that a second console (`Ctrl+Alt+F2`) accepts your login, then
    sign in at the graphical greeter and choose Niri. By default the desktop uses
    `iwd` instead of NetworkManager, so Wi-Fi drops until you reconnect it with
@@ -240,7 +241,8 @@ These steps do the same as the installer.
 ### Hardware options (`extraModules`)
 
 Add machine-specific NixOS settings to `/etc/nixos-workstation/machine.nix`,
-which the installer creates, then rebuild with the update commands above. If
+which the installer creates, then rebuild with the update commands above. The
+installer already sets CPU microcode and keeps a running NetworkManager. If
 you installed by hand, add them to `extraModules` in
 `/etc/nixos-workstation/flake.nix`, for example as an inline module
 `{ pkgs, ... }: { ... }`:

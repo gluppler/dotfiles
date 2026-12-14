@@ -154,13 +154,16 @@ Measure the installed session separately.
 
 ## Desktop captures
 
-The [README](../README.md) shows 12 refreshed x86-64 desktop captures from
+The [README](../README.md) shows 14 x86-64 desktop captures: 12 refreshed
+captures from
 [`83b75ccb7`](https://github.com/gluppler/dotfiles/commit/83b75ccb79c8000e8824d370647ee68c42668caf)
-(including `islands-x86.png` and `world-travel-x86.png`) and the unchanged
+(including `islands-x86.png` and `world-travel-x86.png`), the unchanged
 Plymouth `splash-x86.png` from
-[`a4dc5085a`](https://github.com/gluppler/dotfiles/commit/a4dc5085aaf90b17f58b62e935e5321f7ae6971b).
-All 13 gallery PNGs were losslessly re-encoded with ZopfliPNG at
-verified identical 2560 × 1440 RGB pixels. The
+[`a4dc5085a`](https://github.com/gluppler/dotfiles/commit/a4dc5085aaf90b17f58b62e935e5321f7ae6971b)
+and `notifications-x86.png` from
+[`c72707070`](https://github.com/gluppler/dotfiles/commit/c72707070a3f0e4f0d31a49cda59674105348843).
+The 13 PNGs from `83b75ccb7` and `a4dc5085a` were losslessly re-encoded with
+ZopfliPNG at verified identical 2560 × 1440 RGB pixels. The
 [capture record](../docs/images/captures.json) pins each source revision,
 the flake lock digest and the SHA-256 of each PNG.
 
