@@ -1,13 +1,21 @@
 # Maintenance, Rollback and Recovery Guide
 
-- **Status:** Draft operational runbook. Physical recovery and activation require owner authorization.
-- **Authority:** [Constitution](../CONSTITUTION.md) §§ 35, 36, 42 (Milestone 15).
+Physical recovery and configuration switches require explicit owner authorization.
 
 ---
 
 ## 1. Routine Flake Update & Verification Workflow
 
-Perform updates on an isolated branch, never directly on `main` without validation:
+For systems installed via the [workstation template](../../templates/workstation/) or [one-command installer](../../README.md#install), update `/etc/nixos-workstation`:
+
+```sh
+cd /etc/nixos-workstation
+sudo nix flake update
+sudo nixos-rebuild test --no-update-lock-file --flake .#workstation
+sudo nixos-rebuild switch --no-update-lock-file --flake .#workstation
+```
+
+For repository-checkout updates (`.#niri`), work on an isolated branch, never directly on `main` without validation:
 
 1. Update lockfile inputs:
    ```sh
@@ -15,10 +23,10 @@ Perform updates on an isolated branch, never directly on `main` without validati
    ```
 2. Run deterministic project gates and flake evaluation:
    ```sh
-   python3 tools/check_size.py --root . --mode working
-   python3 tools/check_policy.py --root .
-   python3 -m unittest discover -s dev/tests -p "test_*.py"
-   nix flake check
+   python3 -B tools/check_size.py --root . --mode working
+   python3 -B tools/check_policy.py --root . --allow-missing-local-assets
+   python3 -B -m unittest discover -s dev/tests -p "test_*.py"
+   nix flake check --all-systems --no-build --no-write-lock-file
    ```
 3. Build target configuration without activating and inspect closure differences:
    ```sh
@@ -42,15 +50,13 @@ Perform updates on an isolated branch, never directly on `main` without validati
 
 - **Immediate runtime rollback:**
   ```sh
-  sudo nixos-rebuild switch --rollback --flake .#niri
+  sudo nixos-rebuild switch --rollback
   ```
-- **Rollback for the next boot:** From the matching flake checkout, run
-  `sudo nixos-rebuild boot --rollback --flake .#niri` when authorized.
-  Reboot to load the previous generation.
+- **Rollback for the next boot:** Run `sudo nixos-rebuild boot --rollback` when authorized, then reboot to load the previous generation.
 - **Boot-menu rollback:** Open **NixOS generations** in Limine and select
   a known-good generation. Choose **Default** for normal startup or
   **recovery** for a console session.
-- **Generation retention:** The T14 configuration lists up to ten generations in Limine. Verify that the known-good generation is available before deleting generations or collecting garbage.
+- **Generation retention:** Limine lists up to ten generations (`maxGenerations = 10`). Verify that the known-good generation is available before deleting generations or collecting garbage.
 - **Manual store optimization & GC (when authorized):**
   ```sh
   sudo nix-collect-garbage --delete-older-than 30d
@@ -81,10 +87,8 @@ Perform updates on an isolated branch, never directly on `main` without validati
    sudo nixos-enter --root /mnt
    ```
 
-4. Inside `nixos-enter`, enter the matching flake checkout. Run
-   `nixos-rebuild boot --rollback --flake .#niri` if the previous generation
-   is the known-good one. To rebuild a known-good revision, enter the
-   checkout for that revision and run `nixos-rebuild boot --flake .#niri`.
+4. Inside `nixos-enter`, enter your flake directory (`/etc/nixos-workstation` or the repository checkout). Run
+   `nixos-rebuild boot --rollback` if the previous generation is the known-good one, or rebuild a known-good revision with `nixos-rebuild boot --no-update-lock-file --flake .#workstation` (or `.#niri`).
 5. Exit `nixos-enter`, unmount the installed system with
    `sudo umount -R /mnt`, and reboot.
 

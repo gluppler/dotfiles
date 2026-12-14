@@ -1,11 +1,10 @@
 # Install and activate the NixOS workstation
 
-For **any x86-64 NixOS laptop or desktop**, start with the
-[workstation template](../../templates/workstation/) and the
-[Adopt the desktop on minimal NixOS](#adopt-the-desktop-on-minimal-nixos)
-procedure below. It uses your machine's own `hardware-configuration.nix`,
-`login`, `hostName`, `systemStateVersion`, and optional `extraModules`
-(Intel/AMD/NVIDIA drivers, `systemd-boot`/GRUB, or NetworkManager).
+For **any x86-64 UEFI NixOS laptop or desktop**, start with the
+[one-command installer](../../README.md#install) (`sudo nix --extra-experimental-features 'nix-command flakes' run github:gluppler/dotfiles#install`) or the [workstation template](../../templates/workstation/).
+See [Adopt the desktop on minimal NixOS](#adopt-the-desktop-on-minimal-nixos)
+below when you need LVM, LUKS, dual-boot Limine checks, an existing Home Manager
+setup, or custom hardware modules.
 
 The repository's `niri` and `nixos` flake aliases are only a reference
 profile for one ThinkPad T14 Gen 2 ([host configuration](../../hosts/nixos/default.nix),
@@ -91,132 +90,76 @@ PCI IDs and both drivers for the PRIME offload evaluation.
 
 ---
 
-## 2. Storage, Encryption, Bootloader and Swap Evaluation
-
-| Area | Options Under Evaluation | Notes & Criteria |
-| --- | --- | --- |
-| **Filesystem (D4)** | **Btrfs** (subvolumes, compression, `btrfs scrub`) vs **ext4** | Constitution §2 requires evaluating Btrfs; keep layout simple without unnecessary impermanence complexity. |
-| **Encryption (D4)** | **LUKS2** full-disk encryption | Verify existing disk encryption state before provisioning; never store passphrases or keys in Git or `/nix/store`. |
-| **Bootloader (D2)** | **Limine** vs **GRUB** (KH theme) vs **systemd-boot + lanzaboote** | Constitution §2 requires evaluating Limine compatibility with NixOS generations and theme assets. |
-| **Swap & Hibernation (D4)** | `zramSwap` + optional swap file/partition | `16 GB` RAM (`MemTotal 16,092,328 kB` observed 2026-12-05) with `16.9G` persistent swap partition (`nvme0n1p3`, `LABEL=swap`) already present. |
-
----
-
 ## Adopt the desktop on minimal NixOS
 
-The [README installer](../../README.md#install) runs this procedure with one
-command: `sudo nix --extra-experimental-features 'nix-command flakes' run github:gluppler/dotfiles#install`.
-Follow the steps below when you need LVM, LUKS or another setting the
-installer does not detect.
+For a standard minimal x86-64 UEFI NixOS install, run the
+[README installer](../../README.md#install) (`sudo nix --extra-experimental-features 'nix-command flakes' run github:gluppler/dotfiles#install`) or follow **Install by hand** there.
+Use the notes below when you need LVM, LUKS, existing Home Manager settings,
+a non-`/boot` EFI mount, or dual-boot Limine checks. A BIOS-only installation
+or one that needs signed Secure Boot binaries requires its own boot
+configuration.
 
-Use this procedure on an installed x86-64 UEFI system with a working
-administrator login, Nix 2.18 or newer, network access, and a mounted FAT
-EFI system partition. The desktop uses Limine. Confirm the EFI mount (normally
-`/boot`) and the partition's free space before changing the boot default.
-A BIOS-only installation or one that needs signed Secure Boot binaries
-requires its own boot configuration.
-
-1. From a local root shell (`sudo -i` for a wheel user), enter a temporary
-   shell with Git and flakes. This also works on a minimal system without a
-   configured Nix channel. Keep this shell open through the test.
+1. **Prerequisites and EFI inspection.** You need an installed x86-64 UEFI
+   system with Nix 2.18 or newer, network access, and a mounted FAT EFI
+   system partition (normally `/boot`). To inspect EFI entries manually with
+   `efibootmgr` before switching (the Limine installer itself resolves
+   `efibootmgr` from the Nix store), open a temporary shell:
 
    ```sh
    export NIX_CONFIG='extra-experimental-features = nix-command flakes'
    packages=github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c
-   nix shell "$packages#git" "$packages#efibootmgr" --command bash
-   ```
-
-2. Create a separate machine flake and copy the hardware file from the
-   installed system. Start with a new directory. The original configuration
-   under `/etc/nixos` remains available for recovery.
-
-   ```sh
-   nix flake new /etc/nixos-workstation --template github:gluppler/dotfiles#workstation
-   cd /etc/nixos-workstation
-   cp /etc/nixos/hardware-configuration.nix .
-   grep 'system.stateVersion' /etc/nixos/configuration.nix
-   lsblk --output NAME,TYPE,FSTYPE,MOUNTPOINTS
+   nix shell "$packages#efibootmgr" --command bash
    efibootmgr -v
-   nano flake.nix
    ```
 
-   Replace both `throw "..."` expressions with quoted values. Set
-   `systemStateVersion` to the installed `system.stateVersion`. Follow
-   any imports in your existing configuration to find it. Set `login` to
-   your normal account name, such as `"alex"`. A different name creates a
-   separate account. If the account already uses Home Manager, set
-   `homeStateVersion` to its existing `home.stateVersion`. A new home uses
-   the workstation default of `24.11`. Keep both state versions on upgrades.
-
-   Review the existing host configuration for settings stored outside
-   the hardware file. For example, preserve additional initrd modules,
-   LUKS or LVM options, other account declarations and
-   an EFI mount other than `/boot`. To include those settings, set
-   `hardwareModule = ./machine.nix;` and put them in a `machine.nix`
-   module that imports `./hardware-configuration.nix`. Copy its
-   non-secret imports into this directory. Keep passwords and key files
-   outside the flake and Nix store. The desktop uses systemd-networkd and
-   iwd. If your previous Wi-Fi manager holds the connection details, use
-   Ethernet during the test or connect the wireless network with `iwctl`.
-
-   For an existing account, run `getent passwd alex` and `id alex` with your login.
-   Compare its UID, home and groups with the machine configuration.
-   Preserve custom values such as `users.users.alex.home = "/srv/home/alex";`
-   in `machine.nix`. The template keeps the NixOS LVM defaults. If a required
-   volume uses LVM, verify both `services.lvm.enable` and
-   `boot.initrd.services.lvm.enable` before rebooting. A successful
-   temporary activation can reuse mappings opened by the previous boot.
-
-   Check the firmware list and the EFI partition for another installation's
-   `Limine` entry, `EFI/limine` or `limine/limine.conf`. The
+2. **Dual-boot Limine check.** Inspect `efibootmgr -v` and the EFI partition
+   for another installation's `Limine` entry, `EFI/limine` or
+   `limine/limine.conf`. The
    [pinned installer](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/pkgs/by-name/li/limine-install-ng/src/efi.rs)
    can replace a matching entry even on another disk. If another system owns
-   it, keep your existing bootloader configuration in `machine.nix` and
-   set `boot.loader.limine.enable = false;` before building.
+   it, keep your existing bootloader configuration in `machine.nix` and set
+   `boot.loader.limine.enable = false;` before building.
 
-3. Pin the source, build the whole system and inspect its filesystem
-   devices before activation. Keep this directory, including
-   `flake.lock`, for later rebuilds. The desktop source, Nixpkgs,
-   Quickshell and Home Manager are all pinned by the lock.
+3. **Carry over `/etc/nixos` settings (`machine.nix`).** The installer and
+   the [workstation template](../../templates/workstation/) keep
+   `hardwareModule = ./hardware-configuration.nix;`. Add extra host settings
+   in `/etc/nixos-workstation/machine.nix` and include it via
+   `extraModules = [ ./machine.nix ];` in `flake.nix`:
+   - **LUKS, LVM, initrd and EFI mount:** Preserve extra `boot.initrd`
+     modules, LUKS options, or an EFI mount other than `/boot`. If a required
+     volume uses LVM, verify both `services.lvm.enable` and
+     `boot.initrd.services.lvm.enable` before rebooting (a temporary
+     `nixos-rebuild test` can reuse mappings opened by the previous boot).
+   - **Accounts and Home Manager:** Run `getent passwd alex` and `id alex` with your login to
+     verify UID, home directory and groups. Preserve custom homes such as
+     `users.users.alex.home = "/srv/home/alex";` and any other declared
+     accounts in `machine.nix`, and keep passwords and key files outside Git
+     and `/nix/store`. If the account already uses Home Manager, set
+     `homeStateVersion` in `flake.nix` to its existing `home.stateVersion`
+     (a new home uses `24.11`).
+   - **Networking:** The desktop uses `systemd-networkd` and `iwd` unless you
+     keep NetworkManager (`networking.networkmanager.enable = true;` and
+     `networking.wireless.iwd.enable = false;`).
+
+4. **Verify filesystems and home paths before activation.** Inside
+   `/etc/nixos-workstation` after locking (`nix flake lock`), compare the
+   evaluated targets against `findmnt --real`:
 
    ```sh
-   nix flake lock
    nix eval --json .#nixosConfigurations.workstation.config.fileSystems --apply 'fs: builtins.mapAttrs (_: v: v.device) fs'
    nix eval --json .#nixosConfigurations.workstation.config.home-manager.users --apply 'users: builtins.mapAttrs (_: u: u.home.homeDirectory) users'
    nix eval --json .#nixosConfigurations.workstation.config --apply 'c: [ c.services.lvm.enable c.boot.initrd.services.lvm.enable ]'
    findmnt --real --output TARGET,SOURCE,FSTYPE
-   nix build --no-link --no-update-lock-file .#nixosConfigurations.workstation.config.system.build.toplevel
    ```
 
-4. Back up your home before the first activation. Use a separate test
-   account to leave existing dotfiles in place. Even `test` starts
-   [Home Manager](https://github.com/nix-community/home-manager/blob/782454e2b534532bf0dfbd23227cd9c98a7a7f28/nixos/default.nix#L66-L81).
-   It can rename existing files with a `.hm-bak` suffix and install
-   managed links. Check for older backups with that suffix first.
-
-   When ready, activate temporarily. This can restart services. Keep the
-   local root shell open and verify that a second text console accepts
-   the desktop login. A newly declared account starts locked. After
-   `test` creates it, run `passwd alex` in the root shell, substituting
-   your chosen login. An existing account with a working password keeps it.
-   Select Niri in the greeter and check the applications and networking.
-
-   ```sh
-   nixos-rebuild test --no-update-lock-file --flake .#workstation
-   ```
-
-5. After testing, set the system as the boot default. Future rebuilds use
-   the same machine flake. To leave a temporary test, reboot into the
-   previous boot default. Rebooting does not undo changes to the home
-   directory. If you decline adoption, save any newer edits and restore
-   the pre-test home from your backup. Compare it with the saved inventory
-   to identify any links created during the test. A new file has no
-   `.hm-bak` copy. Verify the restored home before collecting old Nix
+5. **Back up your home and know how to back out.** Even `nixos-rebuild test`
+   starts [Home Manager](https://github.com/nix-community/home-manager/blob/782454e2b534532bf0dfbd23227cd9c98a7a7f28/nixos/default.nix#L66-L81),
+   renaming clashing files with a `.hm-bak` suffix (check for older backups
+   with that suffix first). Rebooting leaves a temporary `test` activation
+   and returns to the previous boot default, but it does **not** undo home
+   directory changes: if you decline adoption, restore your pre-test home
+   from backup and remove any newly created links before collecting old Nix
    generations.
-
-   ```sh
-   nixos-rebuild switch --no-update-lock-file --flake /etc/nixos-workstation#workstation
-   ```
 
 [Nix flake references and locks](https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-flake.html)
 · [NixOS configuration and user accounts](https://nixos.org/manual/nixos/stable/)
@@ -416,16 +359,13 @@ for the generic live media procedure.
 
 ## First login and recovery
 
-Select Niri in the greeter. From a text login, run `niri-session`.
-Open the Command Menu with `Super+Space` and the Pause Menu with
-`Super+Escape`.
+Select Niri in the greeter, or run `niri-session` from a text login. Open the
+Command Menu with `Super+Space` and the Pause Menu with `Super+Escape`.
 
-After a temporary `nixos-rebuild test`, reboot to return to the previous
-boot default. If a deployed generation fails, select a known-good generation
-in Limine or use the recovery specialisation for a text login. On a running
-system, `sudo nixos-rebuild switch --rollback` returns to the prior system
-generation. Restore personal files separately from a
-[verified backup](maintenance-and-recovery.md#4-personal-data-backup--restore-restic).
+For updates, generation rollbacks, Limine recovery, and restoring personal files
+with `restic`, see the
+[Maintenance, Rollback and Recovery Guide](maintenance-and-recovery.md)
+(and [Personal Data Backup & Restore](maintenance-and-recovery.md#4-personal-data-backup--restore-restic)).
 
 ## Stage local theme assets
 
