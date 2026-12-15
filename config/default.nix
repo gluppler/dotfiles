@@ -18,6 +18,11 @@
 
   fonts.fontconfig.enable = true;
 
+  xdg.userDirs = {
+    enable = true;
+    createDirectories = true;
+  };
+
   home.packages = with pkgs; [
     nerd-fonts.symbols-only
     libcanberra-gtk3

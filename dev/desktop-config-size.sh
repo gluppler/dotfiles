@@ -34,6 +34,7 @@ for entry in \
   home-shell:"$home_files"/{.zshenv,.ssh/config} \
   home-shell:zsh/{.zshenv,.zprofile,.zshrc} \
   home-shell:btop/btop.conf \
+  home-shell:user-dirs.{dirs,conf} \
   home-shell:"$settings/bin/fastfetch" \
   home-shell:fastfetch/config.jsonc \
   home-shell:environment.d/10-home-manager.conf \

@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 APP_FILES = {
     "home-shell": [
+        ".config/user-dirs.dirs",
+        ".config/user-dirs.conf",
         ".zshenv",
         ".ssh/config",
         ".config/zsh/.zshenv",
