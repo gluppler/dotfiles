@@ -118,6 +118,56 @@ for (const back of [state.Qt.Key_Escape, state.Qt.Key_H]) {
         subprocess.run(["node", "-e", code], input=qml_source(ROOT / "config/quickshell/PauseMenu.qml"),
                        text=True, check=True)
 
+    def test_left_right_and_shift_tab_move_between_tabs_both_ways(self) -> None:
+        code = r"""
+const assert = require("node:assert/strict")
+const vm = require("node:vm")
+const src = require("node:fs").readFileSync(0, "utf8")
+const sounds = []
+const state = vm.createContext({
+    Qt: {NoModifier:0, ShiftModifier:1, KeypadModifier:4, Key_Tab:9, Key_Backtab:10, Key_1:49,
+        Key_Left:11, Key_Right:12, Key_Up:13, Key_Down:14, Key_Escape:15, Key_Return:16, Key_H:17, Key_L:18},
+    sections: ["Status", "Audio", "Network", "Power"].map(label => ({label})),
+    sectionIndex: 0, selectedIndex: 3, keyMapOpen: false, keyPage: 0, driveSelecting: false,
+    action: {action: "lock"}, audio: {volume: 0.5}, bluetoothAdapter: {enabled: false},
+    inspect: {running: false}, work: {contentY: 0}, wifiNetworks: [], selectedWifi: null, nextDevice: () => null, soundCue: {play(id) { sounds.push(id) }},
+})
+for (const name of ["clearSelectionFeedback", "selectSection", "stepSection", "changeKeyPage", "adjustSelection"]) {
+    const start = src.indexOf("    function " + name + "(")
+    assert.ok(start >= 0, name)
+    state[name] = vm.runInContext("(" + src.slice(start, src.indexOf("\n    }", start) + 6) + ")", state)
+}
+const press = vm.runInContext("(" + src.match(/Keys\.onPressed: ([\s\S]+?\n    })/)[1] + ")", state)
+const key = (key, modifiers = 0) => press({key, modifiers})
+key(state.Qt.Key_Left)
+assert.equal(state.sectionIndex, 3, "Left from the first tab wraps to the last")
+assert.equal(state.selectedIndex, 0)
+key(state.Qt.Key_Right)
+key(state.Qt.Key_Right)
+assert.equal(state.sectionIndex, 1)
+key(state.Qt.Key_Backtab, state.Qt.ShiftModifier)
+assert.equal(state.sectionIndex, 0, "Shift+Tab goes back a tab")
+key(state.Qt.Key_Tab)
+assert.equal(state.sectionIndex, 1)
+assert.deepEqual(sounds, ["menu-move", "menu-move", "menu-move", "menu-move", "menu-move"])
+for (const [action, check] of [
+    ["volume", () => assert.equal(state.audio.volume, 0.55)],
+    ["bluetooth-device", () => {}],
+    ["wifi", () => {}],
+]) {
+    state.action = {action}
+    key(state.Qt.Key_Right)
+    assert.equal(state.sectionIndex, 1, action + " keeps Left/Right for its value")
+    check()
+}
+state.action = {action: "lock"}
+state.driveSelecting = true
+key(state.Qt.Key_Right)
+assert.equal(state.sectionIndex, 1, "choosing a Drive Form keeps the tab")
+"""
+        subprocess.run(["node", "-e", code], input=qml_source(ROOT / "config/quickshell/PauseMenu.qml"),
+                       text=True, check=True)
+
     def test_long_mode_lists_preserve_all_display_scales(self) -> None:
         code = r"""
 const assert = require("node:assert/strict");

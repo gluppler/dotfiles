@@ -292,6 +292,11 @@ Rectangle {
         sectionIndex = index
     }
 
+    function stepSection(step) {
+        selectSection((sectionIndex + step + sections.length) % sections.length)
+        if (soundCue) soundCue.play("menu-move")
+    }
+
     function moveSelection(step) {
         if (keyMapOpen) {
             work.contentY = Math.max(0, Math.min(work.contentHeight - work.height, work.contentY + step * work.height / 5))
@@ -324,8 +329,8 @@ Rectangle {
             }
             return
         }
-        if (action.action === "bluetooth-device" && bluetoothAdapter?.enabled) {
-            selectedDeviceKey = nextDevice(pairedDevices, selectedBluetoothDevice, step)?.dbusPath ?? ""
+        if (action.action === "bluetooth-device") {
+            if (bluetoothAdapter?.enabled) selectedDeviceKey = nextDevice(pairedDevices, selectedBluetoothDevice, step)?.dbusPath ?? ""
             return
         }
         if (action.action === "wifi") {
@@ -333,8 +338,11 @@ Rectangle {
             selectedDeviceKey = nextDevice(wifiNetworks, selectedWifi, step)?.path ?? ""
             return
         }
-        if (action.action !== "volume" || !audio) return
-        audio.volume = Math.min(1, Math.max(0, audio.volume + step * 0.05))
+        if (action.action !== "volume") {
+            if (!driveSelecting) stepSection(step)
+            return
+        }
+        if (audio) audio.volume = Math.min(1, Math.max(0, audio.volume + step * 0.05))
     }
 
     function audioEndpoint(node) {
@@ -544,10 +552,7 @@ Rectangle {
         case Qt.Key_Backtab:
             const step = event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1
             if (keyMapOpen) changeKeyPage(step)
-            else if (!driveSelecting) {
-                selectSection((sectionIndex + step + sections.length) % sections.length)
-                if (soundCue) soundCue.play("menu-move")
-            }
+            else if (!driveSelecting) stepSection(step)
             break
         case Qt.Key_Escape: if (!event.isAutoRepeat) dismiss(); break
         case Qt.Key_Left: adjustSelection(-1); break
@@ -967,7 +972,7 @@ Rectangle {
                     uniformCellSizes: true
 
                     FooterLabel {
-                        text: root.driveSelecting ? Lang.t("1–4 · 直接選択") : root.keyMapOpen ? Lang.t("PgUp / PgDn · 移動") : Lang.t("Tab / 1–7 · 項目切替")
+                        text: root.driveSelecting ? Lang.t("1–4 · 直接選択") : root.keyMapOpen ? Lang.t("PgUp / PgDn · 移動") : Lang.t("左・右 / Tab · 項目切替")
                     }
                     FooterLabel {
                         horizontalAlignment: Text.AlignHCenter
