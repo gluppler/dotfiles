@@ -29,6 +29,7 @@
   services.logind.settings.Login = {
     HandleLidSwitch = lib.mkDefault "suspend";
     HandleLidSwitchDocked = lib.mkDefault "ignore";
+    HandlePowerKey = lib.mkDefault "suspend";
   };
 
   services.seatd.enable = true;

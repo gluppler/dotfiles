@@ -107,6 +107,8 @@ class HostNixosTests(unittest.TestCase):
         hardware = (ROOT / "hosts/nixos/hardware.nix").read_text("utf-8")
         self.assertIn('HandleLidSwitch = lib.mkDefault "suspend"', hardware)
         self.assertIn('HandleLidSwitchDocked = lib.mkDefault "ignore"', hardware)
+        base = (ROOT / "modules/system/base.nix").read_text("utf-8")
+        self.assertIn('HandlePowerKey = lib.mkDefault "suspend";', base, "a short power-button press suspends instead of shutting down")
 
 
 if __name__ == "__main__":
