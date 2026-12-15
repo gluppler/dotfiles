@@ -274,7 +274,7 @@ const root = {
     preferredReducedMotion: true, preferredDnd: true,
 };
 const state = vm.createContext({
-    root, compositorAdapter: adapter, notifications: {open: true}, soundCue: {play() {}},
+    root, compositorAdapter: adapter, notifications: {open: true}, menuSounds: {play() {}},
 });
 root.driveFormProfiles = vm.runInContext(shell.match(/driveFormProfiles: (\[[\s\S]+?\n    \])/)[1], state);
 for (const property of ["driveForm", "reducedMotion", "dnd"]) {
@@ -622,6 +622,18 @@ assert.deepEqual([...new Set(sounds)], ["button-pressed"], "a banner arriving pl
             input=qml_source(directory / "SituationCommand.qml"))
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_no_property_is_bound_to_an_id_of_the_same_name(self) -> None:
+        for path in sorted((ROOT / "config/quickshell").glob("*.qml")):
+            source = path.read_text("utf-8")
+            ids = set(re.findall(r"\bid:\s*(\w+)", source))
+            for name, value in re.findall(r"(?<![\w.])(\w+):\s*(\w+)\s*(?=;|$)", source, re.M):
+                with self.subTest(file=path.name, binding=name):
+                    self.assertFalse(name == value and name in ids, f"{name}: {name} binds to itself")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        for menu in ("CommandMenu", "PauseMenu"):
+            block = shell.split(f"        {menu} {{", 1)[1].split("\n        }", 1)[0]
+            self.assertIn("soundCue: menuSounds", block, menu)
+
     def test_workspace_focus_changes_show_the_banner_without_a_sound(self) -> None:
         code = r"""
 const assert = require("node:assert/strict");
@@ -893,7 +905,7 @@ const assert = require("node:assert/strict")
 const interactionScreen = {width: 2560, height: 1440}
 const dock = {width: 2048, height: 1152}
 const Quickshell = {screens: [interactionScreen, dock]}
-const root = {}, notifications = {open: true}, soundCue = {play() {}}
+const root = {}, notifications = {open: true}, menuSounds = {play() {}}
 const compositorAdapter = {
     targetModel: {dismiss() {}}, commandMenuOpen: false,
     toggleCommandMenu() { this.commandMenuOpen = !this.commandMenuOpen }

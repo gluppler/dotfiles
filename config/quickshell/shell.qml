@@ -46,7 +46,7 @@ ShellRoot {
         root.driveFormIndex = root.driveFormProfiles[index] ? index : -1
         if (root.requestedPauseSection === "Drive Forms") root.pauseMenuOpen = false
         if (root.driveForm) compositorAdapter.focusWorkspaceNamed(root.driveForm.name.toLowerCase())
-        soundCue.play("button-pressed")
+        menuSounds.play("button-pressed")
     }
 
     FileView {
@@ -77,7 +77,7 @@ ShellRoot {
     }
 
     SoundCue {
-        id: soundCue
+        id: menuSounds
         muted: root.dnd
     }
 
@@ -90,7 +90,7 @@ ShellRoot {
         ready: notifications.ready && !notifications.menuOpen && !notifications.open && (!root.dnd || notifications.critical)
         reducedMotion: root.reducedMotion
         adapter: compositorAdapter
-        soundCue: soundCue
+        soundCue: menuSounds
     }
 
     function screenScale(screen) {
@@ -107,7 +107,7 @@ ShellRoot {
         notifications.open = false
         if (!compositorAdapter.commandMenuOpen) root.requestedCommandScreen = screen ?? null
         compositorAdapter.toggleCommandMenu()
-        if (compositorAdapter.commandMenuOpen) soundCue.play("window-attention")
+        if (compositorAdapter.commandMenuOpen) menuSounds.play("window-attention")
     }
 
     IpcHandler {
@@ -130,7 +130,7 @@ ShellRoot {
         if (open) root.requestedPauseSection = section || ""
         if (!root.pauseMenuOpen) root.requestedPauseScreen = screen ?? null
         root.pauseMenuOpen = open
-        if (root.pauseMenuOpen) soundCue.play("window-attention")
+        if (root.pauseMenuOpen) menuSounds.play("window-attention")
     }
 
     IpcHandler {
@@ -249,7 +249,7 @@ ShellRoot {
             adapter: compositorAdapter
             outputName: root.commandScreen?.name ?? ""
             shortcutReady: open && commandMenuLoader.activeFocus && compositorAdapter.workspaceSnapshotReady
-            soundCue: soundCue
+            soundCue: menuSounds
             reducedMotion: root.reducedMotion
             onHidden: {
                 root.cmdShowing = false
@@ -265,7 +265,7 @@ ShellRoot {
         PauseMenu {
             theme: root.palette
             adapter: compositorAdapter
-            soundCue: soundCue
+            soundCue: menuSounds
             now: workspaceClock.date
             open: root.pauseMenuOpen
             requestedSection: root.requestedPauseSection
@@ -352,7 +352,7 @@ ShellRoot {
     WorldTravel {
         id: worldTravel; theme: root.palette; adapter: compositorAdapter; screen: root.interactionScreen
         unit: root.interactionScale; ready: root.paletteReady && workspaceMetrics.unlocked
-        menuOpen: root.activeMenu || notifications.open; reducedMotion: root.reducedMotion; soundCue: soundCue
+        menuOpen: root.activeMenu || notifications.open; reducedMotion: root.reducedMotion; soundCue: menuSounds
         onOverviewRequested: compositorAdapter.openOverview()
     }
 
