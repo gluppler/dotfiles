@@ -93,6 +93,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
             "systemd/user/tray.target",
             "systemd/user/swayidle.service",
             "systemd/user/swaylock.service",
+            "systemd/user/workstation-awake.service",
         ]
         for file in desktop_files:
             self.link(self.deployed / file)

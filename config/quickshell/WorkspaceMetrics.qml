@@ -5,7 +5,6 @@ import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
-import Quickshell.Wayland
 import "WorkspaceReadings.js" as Readings
 
 Scope {
@@ -14,7 +13,7 @@ Scope {
     property bool locked: true
     property var inputNode: null
     readonly property bool unlocked: enabled && !locked
-    readonly property bool sampling: unlocked && activity.enabled && !activity.isIdle
+    readonly property bool sampling: unlocked
     property var previousCpu: null
     property string cpuModel: ""
     property real cpu: -1
@@ -109,13 +108,6 @@ Scope {
         }
         onLoaded: root.locked = true
         onLoadFailed: error => root.locked = error !== FileViewError.FileNotFound
-    }
-
-    IdleMonitor {
-        id: activity
-        enabled: root.enabled
-        timeout: 10
-        respectInhibitors: false
     }
 
     Timer {

@@ -782,11 +782,10 @@ assert.deepEqual(sounds, [], "a focus change from the lid, a monitor or a keybin
             self.assertIsNone(hex_re.search(qml_source(qml)), f"hardcoded hex in {qml}")
 
 
-    def test_resource_reads_follow_wayland_activity_and_the_stock_lock(self) -> None:
+    def test_resource_reads_stay_live_while_unlocked_and_stop_at_the_stock_lock(self) -> None:
         metrics = qml_source(ROOT / "config/quickshell/WorkspaceMetrics.qml")
-        self.assertRegex(metrics, r"IdleMonitor \{\s*id: activity\s*enabled: root\.enabled\s+timeout: 10")
-        self.assertIn("respectInhibitors: false", metrics)
-        self.assertIn("sampling: unlocked && activity.enabled && !activity.isIdle", metrics)
+        self.assertNotIn("IdleMonitor", metrics)
+        self.assertIn("readonly property bool sampling: unlocked\n", metrics)
         self.assertIn("running: root.sampling", metrics)
         self.assertEqual(metrics.count("if (!root.sampling) return"), 4)
         stop = metrics.split("onSamplingChanged: {")[1].split("}")[0]

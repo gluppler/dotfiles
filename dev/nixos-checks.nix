@@ -175,12 +175,14 @@ in {
         nativeBuildInputs = [ home.programs.neovim.finalPackage profile.pkgs.go profile.pkgs.gopls ];
       } ''
         export HOME="$TMPDIR" GOPROXY=off GOTOOLCHAIN=local
+        mkdir -p "$TMPDIR/rtp/lua/workstation"
+        cp ${home.xdg.configFile."nvim/lua/workstation/start.lua".source} "$TMPDIR/rtp/lua/workstation/start.lua"
         mkdir project
         cd project
         printf 'module example.org/editor\n\ngo 1.22\n' > go.mod
         printf 'package main\nvar value int = "invalid"\nfunc main() {}\n' > main.go
         export XDG_DATA_HOME="${home.home-files}/.local/share"
-        nvim --headless -i NONE --cmd 'set loadplugins' -u ${home.xdg.configFile."nvim/init.lua".source} \
+        nvim --headless -i NONE --cmd 'set loadplugins' --cmd "set rtp^=$TMPDIR/rtp" -u ${home.xdg.configFile."nvim/init.lua".source} \
           -l ${./tests/editor.lua} ${lib.escapeShellArg palette.accentGold} > "$out" 2>&1 || { cat "$out"; exit 1; }
         if grep -iE 'deprecat|error detected|warning:' "$out"; then exit 1; fi
         grep -F 'live Go diagnostics passed' "$out"
@@ -284,7 +286,13 @@ in {
         done
         mkdir -p dev/tests config
         cp ${./tests/WorkspaceChecks.qml} dev/tests/WorkspaceChecks.qml
-        ln -s ${../config/quickshell} config/quickshell
+        cp -r ${../config/quickshell} config/quickshell
+        chmod -R u+w config/quickshell
+        printf 'pragma Singleton\nimport QtQml\nQtObject {\n    property string code: "en"\n    function t(text) { return text }\n}\n' > config/quickshell/Lang.qml
+        for qml in config/quickshell/*.qml; do
+          name=$(basename "$qml" .qml)
+          if [ "$name" = Lang ]; then echo "singleton Lang 1.0 Lang.qml"; else echo "$name 1.0 $name.qml"; fi
+        done > config/quickshell/qmldir
         timeout 30 qml -a core -I ${qmlImportPath} dev/tests/WorkspaceChecks.qml
         cp ${./tests/WorkspaceStatusChecks.qml} dev/tests/WorkspaceStatusChecks.qml
         ln -s ${fonts}/share/fonts/opentype/KHData.otf dev/tests/KHData.otf

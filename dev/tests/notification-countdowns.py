@@ -13,6 +13,13 @@ QtObject {
     default property list<QtObject> objects
 }
 """,
+    "Lang.qml": """pragma Singleton
+import QtQml
+QtObject {
+    property string code: "en"
+    function t(text) { return text }
+}
+""",
     "ShellScreen.qml": """import QtQml
 QtObject {}
 """,
@@ -86,6 +93,9 @@ def main():
             (root / name).write_text(adapt(source), encoding="utf-8")
         shutil.copyfile(Path(__file__).with_name("tst_NotificationCountdowns.qml"),
                         root / "tst_NotificationCountdowns.qml")
+        (root / "qmldir").write_text("".join(
+            f"{'singleton ' if qml.stem == 'Lang' else ''}{qml.stem} 1.0 {qml.name}\n"
+            for qml in sorted(root.glob("*.qml"))), encoding="utf-8")
         command = [args.runner, "-input", temp]
         if args.import_path:
             command.extend(("-import", args.import_path))

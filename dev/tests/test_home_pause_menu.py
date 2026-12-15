@@ -38,7 +38,9 @@ class HomePauseMenuTests(unittest.TestCase):
         switches = {m[0]: m for m in re.findall(
             r'label: "([^"]+)", title: "[^"]+", desc: "[^"]+", action: "switch",\s*'
             r'probe: (\[[^\]]*\]),\s*on: (\[[^\]]*\]), off: (\[[^\]]*\])', pause)}
-        self.assertEqual(sorted(switches), ["Airplane mode", "Keep awake", "VPN switch", "Wi-Fi radio"])
+        self.assertEqual(sorted(switches), ["Airplane mode", "Keep awake", "Screen recording", "VPN switch", "Wi-Fi radio"])
+        self.assertEqual(json.loads(switches["Screen recording"][2]), ["setsid", "-f", "screen-record"])
+        self.assertEqual(json.loads(switches["Screen recording"][3]), ["screen-record", "stop"])
         self.assertEqual(json.loads(switches["VPN switch"][2])[-2:], ["vpn-switch", "on"])
         vpn = (ROOT / "modules/system/vpn.nix").read_text("utf-8")
         self.assertIn('command = "${vpnSwitch}/bin/vpn-switch ${choice}"; options = [ "NOPASSWD" ];', vpn)

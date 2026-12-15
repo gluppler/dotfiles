@@ -119,6 +119,19 @@ class CompositorNiriTests(unittest.TestCase):
         menu = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         self.assertIn('["Mod+Alt+C", "起動維持切替"]', menu)
 
+    def test_screen_recording_toggles_saves_and_reports_status(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        self.assertIn('Mod+Alt+R repeat=false { spawn "${lib.getExe screenRecord}"; }', config)
+        self.assertIn('Mod+Alt+Shift+R repeat=false { spawn "${lib.getExe screenRecord}" "region"; }', config)
+        script = config.split('screenRecord = pkgs.writeShellScriptBin "screen-record"', 1)[1].split("\n  '';", 1)[0]
+        for token in ("status) recording; exit ;;", 'kill -INT "$(cat "$pidfile")"', '--audio --audio-device "$sink.monitor"',
+                      '$HOME/Videos/Recordings', "${lib.getExe pkgs.wl-screenrec}", "${lib.getExe pkgs.slurp}"):
+            self.assertIn(token, script)
+        menu = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
+        self.assertIn('["Mod+Alt+R", "画面録画の開始・停止"]', menu)
+        base = (ROOT / "modules/system/base.nix").read_text("utf-8")
+        self.assertIn("hardware.graphics.extraPackages = lib.mkIf config.hardware.cpu.intel.updateMicrocode [ pkgs.intel-media-driver ];", base)
+
     def test_microphone_keys_use_the_same_capture_only_action(self) -> None:
         config = (ROOT / "config/niri/default.nix").read_text("utf-8")
         for key in ("XF86AudioMicMute allow-when-locked=true", "Mod+Alt+M"):

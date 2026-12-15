@@ -50,6 +50,40 @@ let
           END { if (ssid == "") { print ${lib.escapeShellArg (builtins.toJSON (say "無線未接続"))}; exit 1 } print ssid; print rssi " dBm" }'
     ''
   );
+  screenRecord = pkgs.writeShellScriptBin "screen-record" ''
+    set -u
+    pidfile="''${XDG_RUNTIME_DIR:?}/screen-record.pid"
+    notify() { ${lib.getExe pkgs.libnotify} --app-name=Workstation --expire-time=6000 "$@"; }
+    recording() { [ -s "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; }
+    case "''${1:-toggle}" in
+      status) recording; exit ;;
+      stop) recording && kill -INT "$(cat "$pidfile")"; exit 0 ;;
+    esac
+    if recording; then kill -INT "$(cat "$pidfile")"; exit 0; fi
+    args=()
+    if [ "''${1:-}" = region ]; then
+      geometry=$(${lib.getExe pkgs.slurp}) || exit 0
+      args+=(-g "$geometry")
+    else
+      output=$(niri msg --json focused-output | ${lib.getExe pkgs.jq} -r '.name // empty')
+      [ -n "$output" ] && args+=(-o "$output")
+    fi
+    sink=$(${lib.getExe' pkgs.pulseaudio "pactl"} get-default-sink 2>/dev/null) && args+=(--audio --audio-device "$sink.monitor")
+    dir="$HOME/Videos/Recordings"
+    mkdir -p "$dir"
+    file="$dir/$(date +%Y-%m-%d_%H-%M-%S).mp4"
+    ${lib.getExe pkgs.wl-screenrec} --low-power off "''${args[@]}" -f "$file" > "''${XDG_RUNTIME_DIR}/screen-record.log" 2>&1 &
+    echo $! > "$pidfile"
+    notify ${lib.escapeShellArg (say "録画開始")} ${lib.escapeShellArg (say "Mod+Alt+Rで停止")}
+    wait $!
+    rm -f "$pidfile"
+    if [ -s "$file" ]; then
+      notify ${lib.escapeShellArg (say "録画保存")} "$file"
+    else
+      rm -f "$file"
+      notify --urgency=critical ${lib.escapeShellArg (say "録画失敗")} ${lib.escapeShellArg (say "画面を録画できません")}
+    fi
+  '';
   wifiSetup = pkgs.writeShellScriptBin "wifi-setup" (
     if osConfig.networking.networkmanager.enable
     then "exec ${lib.getExe' pkgs.networkmanager "nmtui"} connect"
@@ -58,7 +92,7 @@ let
 in
 
 {
-  home.packages = (with pkgs; [ brightnessctl wl-clipboard grim slurp ]) ++ [ wifiSetup wifiNow keepAwake ];
+  home.packages = (with pkgs; [ brightnessctl wl-clipboard grim slurp ]) ++ [ wifiSetup wifiNow keepAwake screenRecord ];
 
   xdg.configFile."xdg-desktop-portal-wlr/config".text = ''
     [screencast]
@@ -374,6 +408,8 @@ in
       Mod+Space repeat=false { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+Alt+I repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "refresh"; }
       Mod+Alt+C repeat=false { spawn "${lib.getExe keepAwake}"; }
+      Mod+Alt+R repeat=false { spawn "${lib.getExe screenRecord}"; }
+      Mod+Alt+Shift+R repeat=false { spawn "${lib.getExe screenRecord}" "region"; }
       Mod+D repeat=false { spawn "quickshell" "ipc" "call" "driveForm" "open"; }
       Mod+Shift+D repeat=false { spawn "quickshell" "ipc" "call" "driveForm" "reset"; }
       Mod+Escape repeat=false { spawn "quickshell" "ipc" "call" "pauseMenu" "toggle"; }

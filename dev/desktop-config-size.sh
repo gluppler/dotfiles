@@ -8,7 +8,7 @@ export LC_ALL=C
 
 modules=(home-quickshell quickshell-shotlock quickshell-pause quickshell-notifications quickshell-workspace-chrome compositor-niri
   home-shell home-kh-theme home-kh-assets librewolf-journal desktop-language)
-niri_units=(systemd/user/{polkit-agent,swayidle,swaylock}.service)
+niri_units=(systemd/user/{polkit-agent,swayidle,swaylock,workstation-awake}.service)
 rendering=fontconfig/conf.d/10-hm-rendering.conf
 optional=()
 if [[ -e "$rendering" || -L "$rendering" ]]; then optional+=("home-shell:$rendering"); fi

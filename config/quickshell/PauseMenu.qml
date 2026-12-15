@@ -175,6 +175,9 @@ Rectangle {
         ] },
         { label: "Display", title: Lang.t("表示"), slots: [
             { label: "Reduced Motion", title: Lang.t("動作軽減"), desc: Lang.t("画面移動を軽減し、色と状態の変化を表示"), action: "motion" },
+            { label: "Screen recording", title: Lang.t("画面録画"), desc: Lang.t("画面を録画・停止。Mod+Alt+Rで切替可。領域はMod+Alt+Shift+R"), action: "switch",
+              probe: ["screen-record", "status"],
+              on: ["setsid", "-f", "screen-record"], off: ["screen-record", "stop"] },
             { label: "Do Not Disturb", title: Lang.t("通知停止"), desc: Lang.t("通知の表示を一時停止。Mod+Shift+Nで切替可"), action: "dnd" },
             { label: "Language", title: Lang.t("言語"), desc: Lang.t("表示言語を切替"), action: "language" },
             { label: "Outputs", title: Lang.t("画面情報"), desc: Lang.t("接続画面と設定を確認。Mod+Alt+左・右で画面を選択"), action: "outputs",
@@ -1140,7 +1143,9 @@ Rectangle {
             ["Enter", Lang.t("保存   ·   Ctrl+c   コピー")],
             ["Esc", Lang.t("取消")],
             ["Ctrl+Print", Lang.t("全画面")],
-            ["Alt+Print", Lang.t("選択中の窓")]
+            ["Alt+Print", Lang.t("選択中の窓")],
+            ["Mod+Alt+R", Lang.t("画面録画の開始・停止")],
+            ["Mod+Alt+Shift+R", Lang.t("領域を録画")]
         ],
         [
             Lang.t("音声・接続・電源"),

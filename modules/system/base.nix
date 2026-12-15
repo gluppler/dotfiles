@@ -38,6 +38,7 @@
   security.pam.services.swaylock = { };
   security.rtkit.enable = true;
   hardware.graphics.enable = lib.mkDefault true;
+  hardware.graphics.extraPackages = lib.mkIf config.hardware.cpu.intel.updateMicrocode [ pkgs.intel-media-driver ];
 
   fonts.packages = [ (pkgs.callPackage ../../pkgs/recollection-stock-typography { }) ];
   fonts.fontconfig.aliases = lib.genAttrs (with khPalette; [ fontMenu fontGummi fontData fontTitle ])
