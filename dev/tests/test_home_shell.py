@@ -80,6 +80,11 @@ class HomeShellTests(unittest.TestCase):
         self.assertIn("vim.treesitter.start", editor)
         self.assertIn("vim.lsp.config(", editor)
         self.assertIn("vim.lsp.enable(", editor)
+        for plugin in ("fzf-lua", "blink-cmp", "gitsigns-nvim", "which-key-nvim", "conform-nvim", "mini-files", "mini-icons"):
+            self.assertRegex(editor, rf"(?m)^\s+{plugin}$")
+        for grammar in ("p.devicetree", "p.kconfig", "p.cmake", "p.c "):
+            self.assertIn(grammar, editor)
+        self.assertIn("extraPackages = with pkgs; [ git fzf ripgrep fd lazygit ];", editor)
         self.assertIn("workspace_required = true", editor)
         for server, package in (
             ("clangd", "clang-tools"),

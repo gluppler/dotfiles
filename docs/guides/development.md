@@ -51,4 +51,31 @@ with `use flake` in the project's `.envrc`. Review that file and the
 project flake before running `direnv allow` in the project. The first
 activation may download tools. The desktop already includes the
 [mini.base16 palette](https://nvim-mini.org/mini.nvim/doc/mini-base16.html)
-and parsers for shell, C, C++, Go, Nix, Python and Rust.
+and parsers for shell, C, C++, Go, Nix, Python, Rust, CMake, Make, Lua,
+devicetree and Kconfig.
+
+### Keys
+
+Press `Space` and wait to see every shortcut. The layout follows
+[LazyVim](https://www.lazyvim.org/keymaps), with each plugin installed by
+Nix, so nothing downloads on first start.
+
+| Keys | Action |
+| --- | --- |
+| `Space Space`, `Space f f` | Find a file in the project |
+| `Space /` | Search text in the project |
+| `Space ,` | Switch buffer |
+| `Space e` | Open the file explorer |
+| `Space f r` | Open a recent file |
+| `gd`, `gr`, `gI`, `gy` | Definition, references, implementation, type |
+| `K` | Show documentation for the symbol under the cursor |
+| `Space c a`, `Space c r` | Code action, rename |
+| `Space c f` | Format. C, C++, Go and Rust also format on save |
+| `Space s d`, `Space x x` | List diagnostics |
+| `Space g g` | Open Lazygit |
+| `]h`, `[h`, `Space g h p` | Next or previous change, preview it |
+| `Shift+h`, `Shift+l` | Previous or next buffer |
+| `Ctrl+h`, `j`, `k`, `l` | Move between splits |
+
+The completion menu opens while you type. Press `Enter` to accept an
+item and `Ctrl+n` or `Ctrl+p` to move through the list.
