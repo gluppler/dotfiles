@@ -272,6 +272,7 @@ you installed by hand, add them to `extraModules` in
 - **Keep `systemd-boot` (or GRUB):** `boot.loader.limine.enable = false; boot.loader.systemd-boot.enable = true;`
 - **Keep NetworkManager:** `networking.networkmanager.enable = true; networking.wireless.iwd.enable = false;`
 - **Allow SSH logins:** `services.openssh.enable = true;` (the desktop keeps SSH off otherwise)
+- **Keep more than one generation:** `workstation.keepGenerations = 3;`. By default each switch deletes every older system generation, and the boot menu shows only the newest one and its recovery entry. A weekly garbage collection frees their disk space. Raise the number if you want older generations to roll back to.
 
 ### Install more packages
 

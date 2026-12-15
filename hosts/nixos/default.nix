@@ -19,7 +19,6 @@
   boot.loader.systemd-boot.enable = lib.mkDefault false;
   boot.loader.limine = {
     efiSupport = lib.mkDefault true;
-    maxGenerations = lib.mkDefault 10;
   };
   boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
   workstation.khBoot.enableGreeter = lib.mkDefault true;

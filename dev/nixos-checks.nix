@@ -139,6 +139,9 @@ in {
       assert amdCfg.networking.networkmanager.enable && !amdCfg.networking.wireless.iwd.enable;
       assert !amdCfg.networking.useNetworkd && !amdCfg.systemd.network.enable;
       assert cfg.networking.useNetworkd && cfg.systemd.network.enable;
+      assert cfg.workstation.keepGenerations == 1 && cfg.boot.loader.limine.maxGenerations == 1;
+      assert amdCfg.boot.loader.systemd-boot.configurationLimit == 1 && cfg.nix.gc.automatic && cfg.nix.gc.dates == [ "weekly" ];
+      assert lib.hasInfix "--delete-generations" cfg.system.activationScripts.pruneGenerations.text;
       assert
         let
           wifi = home: (lib.findFirst (package: (package.name or "") == "wifi-setup") { text = ""; } home.home.packages).text;

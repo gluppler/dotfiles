@@ -600,6 +600,25 @@
       "outputs": []
     },
     {
+      "id": "system-generations",
+      "responsibility": "Keep only the newest system generation: prune older ones on each switch, limit the boot menu to match, and collect the garbage weekly.",
+      "interface": "NixOS module imported by modules/system/base.nix. workstation.keepGenerations (positive int, default 1) sets the Limine and systemd-boot limits and the number of generations the activation script keeps.",
+      "tests": [
+        "dev/tests/test_system_generations.py"
+      ],
+      "source": [
+        "modules/system/generations.nix",
+        "modules/system/prune-generations.sh"
+      ],
+      "dependencies": {
+        "first_party": [],
+        "upstream": [
+          "nixpkgs"
+        ]
+      },
+      "outputs": []
+    },
+    {
       "id": "desktop-language",
       "responsibility": "Switch the desktop between English and Japanese: the system default and locale, the per-user choice, and the English text for every Japanese string.",
       "interface": "workstation.language (en or ja, default en) sets the system locale and each user's default. workstation-language [en|ja|toggle|status|refresh] stores the user's choice, sets LANG for the next sign-in, links the matching Journal, and updates the running shell over Quickshell IPC (language set). Lang.t(japanese) returns the English entry from strings-en.json when the language is en.",

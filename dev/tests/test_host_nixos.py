@@ -40,7 +40,6 @@ class HostNixosTests(unittest.TestCase):
             "    hardwareModule",
             "boot.loader.systemd-boot.enable = lib.mkDefault false",
             "boot.loader.limine",
-            "maxGenerations",
             "boot.loader.efi.canTouchEfiVariables",
             "specialisation.recovery.configuration",
             'system.stateVersion = systemStateVersion',

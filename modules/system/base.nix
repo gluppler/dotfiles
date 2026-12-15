@@ -9,6 +9,7 @@
     ./removable-boot.nix
     ./development.nix
     ./language.nix
+    ./generations.nix
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
