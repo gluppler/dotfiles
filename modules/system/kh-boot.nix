@@ -4,6 +4,7 @@ let
   hex = c: lib.removePrefix "#" c;
   say = japanese: builtins.toJSON (import ../../config/language/text.nix config.workstation.language japanese);
   cursorPackage = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove-cursor.nix { };
+  khSounds = "${pkgs.callPackage ../../theme/kingdom-hearts/sound-theme.nix { }}/share/sounds/kingdom-hearts/stereo";
   stockFonts = pkgs.callPackage ../../pkgs/recollection-stock-typography { };
   titleWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
   artworkSource = "https://raw.githubusercontent.com/Televo/kingdom-hearts-recollection/3a712e83ecbb95e871109a52396d3fda8e7cc67a";
@@ -186,6 +187,7 @@ let
     import QtQuick
     import QtQuick.Layouts
     import QtQuick.Controls.Basic as Controls
+    import QtMultimedia
 
     Rectangle {
         id: root
@@ -209,8 +211,16 @@ let
 
         function submit() {
             failed = false
+            chooseCue.play()
             sddm.login(userInput.text, passwordInput.text, sessionBox.currentIndex)
         }
+
+        property bool cuesReady: false
+        function moved() { if (cuesReady) moveCue.play() }
+        SoundEffect { id: moveCue; source: "file://${khSounds}/menu-move.wav" }
+        SoundEffect { id: chooseCue; source: "file://${khSounds}/button-pressed.wav" }
+        SoundEffect { id: deniedCue; source: "file://${khSounds}/bell-window-system.wav" }
+        Timer { interval: 500; running: true; onTriggered: root.cuesReady = true }
 
         Component.onCompleted: {
             if (!userInput.text.length)
@@ -222,6 +232,7 @@ let
             function onLoginFailed() {
                 passwordInput.clear()
                 root.failed = true
+                deniedCue.play()
                 passwordInput.forceActiveFocus()
             }
         }
@@ -298,6 +309,7 @@ let
             selectedTextColor: "${khPalette.lightCanvas}"
             font.family: "${khPalette.fontData}"
             font.pixelSize: root.bodySize
+            onActiveFocusChanged: if (activeFocus) root.moved()
         }
 
         component TitleAction: LightRow {
@@ -309,10 +321,15 @@ let
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: label
-            Accessible.onPressAction: activated()
-            Keys.onReturnPressed: activated()
-            Keys.onEnterPressed: activated()
-            Keys.onSpacePressed: activated()
+            Accessible.onPressAction: press()
+            Keys.onReturnPressed: press()
+            Keys.onEnterPressed: press()
+            Keys.onSpacePressed: press()
+            onActiveFocusChanged: if (activeFocus) root.moved()
+            function press() {
+                if (action !== loadBtn) chooseCue.play()
+                activated()
+            }
             InkText {
                 id: labelText
                 anchors.left: parent.left
@@ -323,7 +340,9 @@ let
             }
             MouseArea {
                 anchors.fill: parent
-                onClicked: { action.forceActiveFocus(); action.activated() }
+                hoverEnabled: true
+                onEntered: if (!action.activeFocus) root.moved()
+                onClicked: { action.forceActiveFocus(); action.press() }
             }
         }
 
@@ -451,6 +470,8 @@ let
                         background: Item {}
                         KeyNavigation.tab: loadBtn
                         KeyNavigation.backtab: passwordInput
+                        onActiveFocusChanged: if (activeFocus) root.moved()
+                        onCurrentIndexChanged: root.moved()
                     }
                 }
                 RowLayout {
@@ -582,7 +603,7 @@ in
             CursorSize = cursorPackage.size;
           };
         };
-        extraPackages = [ khSddmTheme ];
+        extraPackages = [ khSddmTheme pkgs.kdePackages.qtmultimedia ];
       };
       environment.systemPackages = [ khSddmTheme ];
     })

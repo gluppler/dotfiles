@@ -113,3 +113,15 @@ class HostNixosTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GreeterSoundTests(unittest.TestCase):
+    def test_sign_in_screen_plays_the_menu_cues_for_what_the_user_does(self) -> None:
+        boot = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
+        for cue in ("menu-move.wav", "button-pressed.wav", "bell-window-system.wav"):
+            self.assertIn(f'source: "file://${{khSounds}}/{cue}"', boot)
+        self.assertIn("import QtMultimedia", boot)
+        self.assertIn("function moved() { if (cuesReady) moveCue.play() }", boot)
+        self.assertEqual(boot.count("onActiveFocusChanged: if (activeFocus) root.moved()"), 3)
+        self.assertIn("deniedCue.play()", boot)
+        self.assertIn("pkgs.kdePackages.qtmultimedia", boot)

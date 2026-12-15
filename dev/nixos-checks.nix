@@ -48,6 +48,9 @@ let
         (profile.config.systemd.services.plymouth-quit.serviceConfig.ExecStartPre or [ ])
     ) "Hold the boot splash for 15 seconds before Plymouth quits.";
     assert lib.assertMsg (
+      lib.any (package: (package.pname or "") == "qtmultimedia") profile.config.services.displayManager.sddm.extraPackages
+    ) "The sign-in screen needs QtMultimedia for its menu sounds.";
+    assert lib.assertMsg (
       lib.elem "quiet" profile.config.boot.kernelParams && profile.config.boot.consoleLogLevel == 3
       && lib.elem "rd.systemd.show_status=auto" profile.config.boot.kernelParams
       && !lib.elem "quiet" profile.config.specialisation.recovery.configuration.boot.kernelParams
