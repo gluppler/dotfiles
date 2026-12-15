@@ -95,12 +95,12 @@ let
   lwUserContent = ''
     @-moz-document url("about:home"), url("about:newtab"), url("about:blank") {
       body {
-        background-color: ${khPalette.lightCanvas} !important;
-        color: ${khPalette.lightTextActive} !important;
+        background-color: ${khPalette.surface0} !important;
+        color: ${khPalette.textPrimary} !important;
         font-family: "${khPalette.fontData}", "Datascape JP", sans-serif !important;
       }
       a, button {
-        color: ${khPalette.lightTextActive} !important;
+        color: ${khPalette.textHighlight} !important;
       }
     }
   '';

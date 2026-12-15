@@ -93,14 +93,14 @@ let
     cp ${japaneseFontLicense} "$out/share/doc/librewolf-journal/OFL-LINESeedJP.txt"
     cat > "$out/palette.css" <<'PALETTE'
     :root {
-      --canvas: ${khPalette.lightCanvas};
-      --ink: ${khPalette.lightTextActive};
-      --rule: ${khPalette.lightRule};
-      --focus: ${khPalette.border};
-      --selection: ${khPalette.lightSelectBarStart};
-      --selection-mid: ${khPalette.lightSelectBarMid};
-      --strip: ${khPalette.lightDescStrip};
-      --gold: ${khPalette.lightCursorGlow};
+      --canvas: ${khPalette.surface0};
+      --ink: ${khPalette.textPrimary};
+      --rule: ${khPalette.border};
+      --focus: ${khPalette.accentInfo};
+      --selection: ${khPalette.border};
+      --selection-mid: ${khPalette.surface3};
+      --strip: ${khPalette.surface1};
+      --gold: ${khPalette.accentGold};
     }
     PALETTE
     set -o pipefail
@@ -137,6 +137,11 @@ in
       "browser.ctrlTab.sortByRecentlyUsed" = false;
       "browser.startup.homepage" = "file://${config.xdg.stateHome}/workstation/journal/index.html";
       "browser.startup.page" = 1;
+      "extensions.activeThemeID" = "firefox-compact-dark@mozilla.org";
+      "browser.theme.toolbar-theme" = 0;
+      "browser.theme.content-theme" = 0;
+      "layout.css.prefers-color-scheme.content-override" = 0;
+      "ui.systemUsesDarkTheme" = 1;
     };
   };
 }

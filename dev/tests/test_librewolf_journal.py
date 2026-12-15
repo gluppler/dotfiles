@@ -116,3 +116,34 @@ assert.ok(!query.focused && !event.canceled, 'Slash should type normally in form
         browser = (ROOT / "config/librewolf/default.nix").read_text("utf-8")
         self.assertIn('"privacy.clearOnShutdown_v2.cookiesAndStorage" = false;', browser)
         self.assertNotIn('"privacy.clearOnShutdown.offlineApps"', browser)
+
+    def test_journal_and_browser_are_dark_and_readable(self) -> None:
+        import re
+        palette = dict(re.findall(r'(\w+) = "(#[0-9a-f]{6})";', (ROOT / "theme/kingdom-hearts/palette.nix").read_text()))
+        recipe = (JOURNAL.parent / "default.nix").read_text("utf-8")
+        colors = {name: palette[key] for name, key in re.findall(r"--([\w-]+): \$\{khPalette\.(\w+)\};", recipe)}
+
+        def luminance(color: str) -> float:
+            channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+        def contrast(a: str, b: str) -> float:
+            high, low = sorted((luminance(a), luminance(b)), reverse=True)
+            return (high + 0.05) / (low + 0.05)
+
+        self.assertLess(luminance(colors["canvas"]), 0.05, "the journal background is dark")
+        for background in ("canvas", "strip", "selection", "selection-mid"):
+            with self.subTest(background=background):
+                self.assertGreaterEqual(contrast(colors["ink"], colors[background]), 4.5)
+        self.assertIn("color-scheme: dark;", (JOURNAL / "journal.css").read_text("utf-8"))
+        self.assertIn('"extensions.activeThemeID" = "firefox-compact-dark@mozilla.org";', recipe)
+        theme = (ROOT / "theme/kingdom-hearts/default.nix").read_text("utf-8")
+        for sheet in ("lwUserChrome", "lwUserContent"):
+            css = theme.split(f"  {sheet} = ''", 1)[1].split("\n  '';", 1)[0]
+            with self.subTest(sheet=sheet):
+                self.assertNotIn("khPalette.light", css, "browser stylesheets must not force light colours")
+                for background in re.findall(r"background-color: \$\{khPalette\.(\w+)\}", css):
+                    self.assertLess(luminance(palette[background]), 0.05, background)
+                    for ink in re.findall(r"(?<![\w-])color: \$\{khPalette\.(\w+)\}", css):
+                        self.assertGreaterEqual(contrast(palette[ink], palette[background]), 4.5, (ink, background))
