@@ -91,18 +91,18 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 <p>If the text is too small to be legible, try <code>setfont ter-v32n</code> to increase the font size.</p>
 <p>To install over a serial port connect with <code>115200n8</code> (e.g. <code>picocom -b 115200 /dev/ttyUSB0</code>). When the bootloader lists boot entries, select the serial console boot entry.</p>
 <h3 id="sec-installation-manual-networking">Networking in the installer</h3>
-<p><span id="sec-installation-booting-networking"></span> &lt;!-- legacy anchor --&gt;</p>
+<p><span id="sec-installation-booting-networking"></span> <em>(source comment: legacy anchor)</em></p>
 <p>The boot process should have brought up networking (check <code>ip a</code>). Networking is necessary for the installer, since it will download lots of stuff (such as source tarballs or Nixpkgs channel binaries). It's best if you have a DHCP server on your network. Otherwise configure networking manually using <code>ip</code>.</p>
 <p>You can configure the network, Wi-Fi included, through NetworkManager. Using the <code>nmtui</code> program, you can do so even in a non-graphical session. If you prefer to configure the network manually, disable NetworkManager with <code>systemctl stop NetworkManager</code>.</p>
 <p>If you would like to continue the installation from a different machine you can use activated SSH daemon. You need to copy your ssh key to either <code>/home/nixos/.ssh/authorized_keys</code> or <code>/root/.ssh/authorized_keys</code> (Tip: For installers with a modifiable filesystem such as the sd-card installer image a key can be manually placed by mounting the image on a different machine). Alternatively you must set a password for either <code>root</code> or <code>nixos</code> with <code>passwd</code> to be able to login.</p>
 <h3 id="sec-installation-manual-partitioning">Partitioning and formatting</h3>
-<p><span id="sec-installation-partitioning"></span> &lt;!-- legacy anchor --&gt;</p>
+<p><span id="sec-installation-partitioning"></span> <em>(source comment: legacy anchor)</em></p>
 <p>The NixOS installer doesn't do any partitioning or formatting, so you need to do that yourself.</p>
 <p>The NixOS installer ships with multiple partitioning tools. The examples below use <code>parted</code>, but also provides <code>fdisk</code>, <code>gdisk</code>, <code>cfdisk</code>, and <code>cgdisk</code>.</p>
 <p>Use the command 'lsblk' to find the name of your 'disk' device.</p>
 <p>The recommended partition scheme differs depending if the computer uses <em>Legacy Boot</em> or <em>UEFI</em>.</p>
 <h4 id="sec-installation-manual-partitioning-UEFI">UEFI (GPT)</h4>
-<p><span id="sec-installation-partitioning-UEFI"></span> &lt;!-- legacy anchor --&gt;</p>
+<p><span id="sec-installation-partitioning-UEFI"></span> <em>(source comment: legacy anchor)</em></p>
 <p>Here's an example partition scheme for UEFI, using <code>/dev/sda</code> as the device.</p>
 <div class="note"><p><strong>Note</strong></p><p>You can safely ignore <code>parted</code>'s informational message about needing to update /etc/fstab.</p></div>
 <ol><li><p>Create a <em>GPT</em> partition table.</p>
@@ -115,7 +115,7 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 <div class="note"><p><strong>Note</strong></p><p>In case you decided to not create a swap partition, replace <code>3</code> by <code>2</code>. To be sure of the id number of ESP, run <code>parted --list</code>.</p></div></li></ol>
 <p>Once complete, you can follow with <a href="#sec-installation-manual-partitioning-formatting">Formatting</a>.</p>
 <h4 id="sec-installation-manual-partitioning-MBR">Legacy Boot (MBR)</h4>
-<p><span id="sec-installation-partitioning-MBR"></span> &lt;!-- legacy anchor --&gt;</p>
+<p><span id="sec-installation-partitioning-MBR"></span> <em>(source comment: legacy anchor)</em></p>
 <p>Here's an example partition scheme for Legacy Boot, using <code>/dev/sda</code> as the device.</p>
 <div class="note"><p><strong>Note</strong></p><p>You can safely ignore <code>parted</code>'s informational message about needing to update /etc/fstab.</p></div>
 <ol><li><p>Create a <em>MBR</em> partition table.</p>
@@ -126,7 +126,7 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 <div class="note"><p><strong>Note</strong></p><p>The swap partition size rules are no different than for other Linux distributions.</p></div></li></ol>
 <p>Once complete, you can follow with <a href="#sec-installation-manual-partitioning-formatting">Formatting</a>.</p>
 <h4 id="sec-installation-manual-partitioning-formatting">Formatting</h4>
-<p><span id="sec-installation-partitioning-formatting"></span> &lt;!-- legacy anchor --&gt;</p>
+<p><span id="sec-installation-partitioning-formatting"></span> <em>(source comment: legacy anchor)</em></p>
 <div class="note"><p><strong>Note</strong></p><p>If you want to create LVM volumes, encrypted filesystem, or RAID devices, do it now before formatting.</p>
 <ul><li><p>For creating LVM volumes, the LVM commands, e.g., <code>pvcreate</code>, <code>vgcreate</code>, and <code>lvcreate</code>.</p></li><li><p>For creating an encrypted filesystem for your <em>root</em> partition see <a href="luks-file-systems.html#sec-luks-file-systems">LUKS encryption</a>.</p></li><li><p>For creating software RAID devices, use <code>mdadm</code>.</p></li></ul></div>
 <p>Use the following commands:</p>
@@ -140,7 +140,7 @@ footer { color: var(--faint); font-size: 12px; margin-top: 32px; }
 <pre><code># mkfs.fat -F 32 -n boot /dev/sda3</code></pre>
 <p>The <code>-F 32</code> flag selects the FAT32 filesystem and <code>-n</code> assigns the "boot" label to the partition.</p></li></ul>
 <h3 id="sec-installation-manual-installing">Installing</h3>
-<p><span id="sec-installation-installing"></span> &lt;!-- legacy anchor --&gt;</p>
+<p><span id="sec-installation-installing"></span> <em>(source comment: legacy anchor)</em></p>
 <ol><li><p>Mount the target file system on which NixOS should be installed on <code>/mnt</code>, e.g.</p>
 <pre><code># mount /dev/disk/by-label/nixos /mnt</code></pre></li><li><p><strong>UEFI systems</strong></p>
 <p>Mount the boot file system on <code>/mnt/boot</code>, e.g.</p>
@@ -179,7 +179,7 @@ Retype new password: ***</code></pre>
 <div class="note"><p><strong>Note</strong></p><p>Some graphical display managers such as SDDM do not allow <code>root</code> login by default, so you might need to switch to TTY. Refer to <a href="user-mgmt.html#sec-user-management">User Management</a> for details on declaring user accounts.</p></div>
 <p>You may also want to install some software. This will be covered in <a href="package-management.html#sec-package-management">Package Management</a>.</p></li></ol>
 <h3 id="sec-installation-manual-summary">Installation summary</h3>
-<p><span id="sec-installation-summary"></span> &lt;!-- legacy anchor --&gt;</p>
+<p><span id="sec-installation-summary"></span> <em>(source comment: legacy anchor)</em></p>
 <p>To summarise, <a href="#ex-install-sequence">Example: Commands for Installing NixOS on <code>/dev/sda</code></a> shows a typical sequence of commands for installing NixOS on an empty hard drive (here <code>/dev/sda</code>). <a href="#ex-config">Example: NixOS Configuration</a> shows a corresponding configuration Nix expression.</p>
 <div class="note" id="ex-partition-scheme-MBR"><p><strong>Example</strong></p><h3 id="example-partition-schemes-for-nixos-on-dev-sda-mbr">Example partition schemes for NixOS on <code>/dev/sda</code> (MBR)</h3>
 <pre><code># parted /dev/sda -- mklabel msdos

@@ -11,6 +11,7 @@ import posixpath
 import re
 import sys
 import tarfile
+import textwrap
 from hashlib import sha256
 from pathlib import Path
 
@@ -127,6 +128,20 @@ def expand(source, text, files):
 
 
 MARKER = re.compile(r'^([-*+]|\d+[.)])( {1,4}|$)')
+COMMENT = re.compile(rf'(?P<code>{CODE.pattern})|(?P<lead>^)?[ \t]*<!--(?P<body>.*?)-->[ \t]*(?P<end>\n|\Z)?', re.M | re.S)
+
+
+def uncomment(text):
+    def keep(m):
+        if m.group('code'):
+            return m.group('code')
+        if not m.group('body').strip():
+            return ''
+        if m.group('lead') is None or m.group('end') is None:
+            return f" *(source comment: {' '.join(m.group('body').split())})*" + (m.group('end') or '')
+        body = textwrap.dedent(m.group('body').strip('\n')).strip()
+        return f'\n::: {{.comment}}\n{body}\n:::\n\n'
+    return COMMENT.sub(keep, text)
 
 
 def relist(text):
@@ -267,7 +282,8 @@ class ManualPage(notes.Page):
         kind = next((p[1:] for p in parts if p.startswith('.')), 'note')
         ident = next((p[1:] for p in parts if p.startswith('#')), None)
         where = f' id="{attr(ident)}"' if ident else ''
-        return f'<div class="note"{where}><p><strong>{esc(kind.capitalize())}</strong></p>{self.blocks(body)}</div>'
+        label = 'Source comment' if kind == 'comment' else kind.capitalize()
+        return f'<div class="note"{where}><p><strong>{esc(label)}</strong></p>{self.blocks(body)}</div>'
 
     def blocks(self, lines, tight=False):
         out, chunk, i, n = [], [], 0, len(lines)
@@ -347,7 +363,7 @@ def build(archive):
             raw = INCLUDE.sub(lambda m: listing, raw)
         else:
             raw = expand(source, raw, files)
-        title, ident, body = split_title(raw)
+        title, ident, body = split_title(uncomment(raw))
         pages[out] = (source, title, ident, body)
         scan = CODE.sub('', raw)
         for found in ANY_ID.findall(scan) + [m.group(2) for m in SPAN.finditer(scan)]:
