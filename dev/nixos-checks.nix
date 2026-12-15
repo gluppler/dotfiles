@@ -51,6 +51,10 @@ let
       lib.any (package: (package.pname or "") == "qtmultimedia") profile.config.services.displayManager.sddm.extraPackages
     ) "The sign-in screen needs QtMultimedia for its menu sounds.";
     assert lib.assertMsg (
+      let command = profile.config.services.displayManager.sddm.wayland.compositorCommand; in
+      lib.hasInfix "--shell=kiosk" command && !lib.hasPrefix (lib.getExe profile.pkgs.weston) command
+    ) "Run the sign-in screen on the Weston build that keeps each window on the screen it asks for.";
+    assert lib.assertMsg (
       lib.elem "quiet" profile.config.boot.kernelParams && profile.config.boot.consoleLogLevel == 3
       && lib.elem "rd.systemd.show_status=auto" profile.config.boot.kernelParams
       && !lib.elem "quiet" profile.config.specialisation.recovery.configuration.boot.kernelParams

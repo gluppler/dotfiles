@@ -115,6 +115,18 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class GreeterScreenTests(unittest.TestCase):
+    def test_sign_in_screen_runs_on_weston_that_honours_each_windows_screen(self) -> None:
+        boot = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
+        patch = (ROOT / "pkgs/weston-kiosk-requested-output.patch").read_text("utf-8")
+        self.assertIn("++ [ ../../pkgs/weston-kiosk-requested-output.patch ]", boot)
+        self.assertIn('wayland.compositorCommand = "${lib.getExe greeterWeston} --shell=kiosk -c ${greeterWestonIni}";', boot)
+        for setting in ("keymap_layout = config.services.xserver.xkb.layout", "enable-tap = config.services.libinput.mouse.tapping"):
+            self.assertIn(setting, boot)
+        self.assertIn("+\tif (shoutput)\n+\t\tshsurf->appid_output_assigned = true;\n", patch)
+        self.assertIn("--- a/kiosk-shell/kiosk-shell.c", patch)
+
+
 class GreeterSoundTests(unittest.TestCase):
     def test_sign_in_screen_plays_the_menu_cues_for_what_the_user_does(self) -> None:
         boot = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")

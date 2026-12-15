@@ -6,6 +6,21 @@ let
   cursorPackage = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove-cursor.nix { };
   khSounds = "${pkgs.callPackage ../../theme/kingdom-hearts/sound-theme.nix { }}/share/sounds/kingdom-hearts/stereo";
   stockFonts = pkgs.callPackage ../../pkgs/recollection-stock-typography { };
+  greeterWeston = pkgs.weston.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ../../pkgs/weston-kiosk-requested-output.patch ];
+  });
+  greeterWestonIni = (pkgs.formats.ini { }).generate "weston.ini" {
+    libinput = {
+      enable-tap = config.services.libinput.mouse.tapping;
+      left-handed = config.services.libinput.mouse.leftHanded;
+    };
+    keyboard = {
+      keymap_model = config.services.xserver.xkb.model;
+      keymap_layout = config.services.xserver.xkb.layout;
+      keymap_variant = config.services.xserver.xkb.variant;
+      keymap_options = config.services.xserver.xkb.options;
+    };
+  };
   titleWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
   artworkSource = "https://raw.githubusercontent.com/Televo/kingdom-hearts-recollection/3a712e83ecbb95e871109a52396d3fda8e7cc67a";
   plymouthEnsemble = pkgs.fetchurl {
@@ -595,6 +610,7 @@ in
         enable = lib.mkDefault true;
         wayland.enable = true;
         wayland.compositor = "weston";
+        wayland.compositorCommand = "${lib.getExe greeterWeston} --shell=kiosk -c ${greeterWestonIni}";
         theme = "kingdom-hearts";
         settings = {
           General.GreeterEnvironment = "XCURSOR_PATH=${cursorPackage}/share/icons:${pkgs.bibata-cursors}/share/icons";
