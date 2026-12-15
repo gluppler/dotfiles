@@ -119,6 +119,13 @@ class CompositorNiriTests(unittest.TestCase):
         menu = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         self.assertIn('["Mod+Alt+C", "起動維持切替"]', menu)
 
+    def test_screenshots_have_letter_keys_for_keyboards_without_print(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        for keys, action in (("Shift", "screenshot"), ("Ctrl", "screenshot-screen"), ("Alt", "screenshot-window")):
+            self.assertIn(f"Mod+{keys}+S repeat=false {{ {action}; }}", config)
+        menu = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
+        self.assertIn('["Ctrl+Print · Mod+Ctrl+S", "全画面"]', menu)
+
     def test_screen_recording_toggles_saves_and_reports_status(self) -> None:
         config = (ROOT / "config/niri/default.nix").read_text("utf-8")
         self.assertIn('Mod+Alt+R repeat=false { spawn "${lib.getExe screenRecord}"; }', config)

@@ -369,6 +369,9 @@ in
       Print repeat=false { screenshot; }
       Ctrl+Print repeat=false { screenshot-screen; }
       Alt+Print repeat=false { screenshot-window; }
+      Mod+Shift+S repeat=false { screenshot; }
+      Mod+Ctrl+S repeat=false { screenshot-screen; }
+      Mod+Alt+S repeat=false { screenshot-window; }
       Mod+Print repeat=false { spawn-sh "region=$(${lib.getExe pkgs.slurp}) && ${lib.getExe pkgs.grim} -g \"$region\""; }
 
       Mod+Return repeat=false { spawn "foot"; }
