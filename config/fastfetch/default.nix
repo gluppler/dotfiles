@@ -23,7 +23,7 @@ in
           if [ ! -t 1 ]; then
             set -- --logo-type builtin --logo "" "$@"
           elif [ "$#" -eq 0 ] && [ -n "''${TMUX-}" ]; then
-            set -- --logo-height ${toString (logoRows + 1)}
+            set -- --logo-type chafa --logo ${emblem} --logo-width 14 --logo-height 7 --logo-padding-top 1
           fi'
       '';
     };

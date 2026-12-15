@@ -19,6 +19,21 @@
       set -g pane-active-border-style "fg=${khPalette.accentGold}"
       set -g pane-border-style "fg=${khPalette.border}"
       set -g mode-style "bg=${khPalette.surface3},fg=${khPalette.textHighlight}"
+      set -g status-justify left
+      set -g status-left-length 32
+      set -g status-right-length 64
+      set -g status-left "#[bg=${khPalette.accentGold}]#[fg=${khPalette.surface0}]#[bold] ◆ #S #[default] "
+      set -g window-status-separator ""
+      set -g window-status-format "#[fg=${khPalette.textMuted}]  #I #W  "
+      set -g window-status-current-format "#[bg=${khPalette.surface3}]#[fg=${khPalette.textHighlight}]#[bold] ▶ #I #W #[default]"
+      set -g window-status-activity-style "fg=${khPalette.accentInfo}"
+      set -g window-status-bell-style "fg=${khPalette.stateDanger}"
+      set -g status-right "#{?client_prefix,#[fg=${khPalette.accentInfo}]#[bold]▲ PREFIX #[default]  ,}#[fg=${khPalette.textMuted}]%H:%M  %d %b #[bg=${khPalette.border}]#[fg=${khPalette.textPrimary}] #h "
+      set -g message-style "bg=${khPalette.surface2},fg=${khPalette.accentGold}"
+      set -g message-command-style "bg=${khPalette.surface2},fg=${khPalette.accentInfo}"
+      setw -g clock-mode-colour "${khPalette.accentGold}"
+      set -g display-panes-active-colour "${khPalette.accentGold}"
+      set -g display-panes-colour "${khPalette.textMuted}"
       bind | split-window -h -c "#{pane_current_path}"
       bind - split-window -v -c "#{pane_current_path}"
       bind c new-window -c "#{pane_current_path}"

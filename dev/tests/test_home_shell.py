@@ -64,6 +64,11 @@ class HomeShellTests(unittest.TestCase):
                 self.assertEqual(reorder("M-l"), ["active=second:2"])
                 self.assertEqual(command("list-windows", "-t", "keys", "-F", "#{window_name}").splitlines(),
                                  ["first", "second", "third"])
+                bar = command("list-windows", "-t", "keys", "-F",
+                              "#{?window_active,#{T:window-status-current-format},#{T:window-status-format}}")
+                self.assertEqual([re.sub(r"#\[[^]]*\]", "", line).strip() for line in bar.splitlines()],
+                                 ["1 first", "▶ 2 second", "3 third"])
+                self.assertIn("◆ keys", command("display-message", "-p", "-t", "keys", "#{T:status-left}"))
             finally:
                 subprocess.run(tmux + ["kill-server"], capture_output=True, timeout=5)
 
