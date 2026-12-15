@@ -23,6 +23,17 @@ let
   lockHex = lib.removePrefix "#";
   journal = config.programs.librewolf.profiles.default.settings."browser.startup.homepage";
   lockSession = "${pkgs.systemd}/bin/systemctl --user start swaylock.service";
+  keepAwake = pkgs.writeShellScriptBin "workstation-keep-awake" ''
+    systemctl=${pkgs.systemd}/bin/systemctl
+    notify() { ${lib.getExe pkgs.libnotify} --app-name=Workstation --expire-time=4000 "$1" "$2"; }
+    if "$systemctl" --user is-active --quiet workstation-awake.service; then
+      "$systemctl" --user start swayidle.service
+      notify ${lib.escapeShellArg (say "起動維持 · 切")} ${lib.escapeShellArg (say "5分操作がないと施錠します")}
+    else
+      "$systemctl" --user start workstation-awake.service
+      notify ${lib.escapeShellArg (say "起動維持 · 入")} ${lib.escapeShellArg (say "無操作で施錠しません")}
+    fi
+  '';
   wifiSetup = pkgs.writeShellScriptBin "wifi-setup" (
     if osConfig.networking.networkmanager.enable
     then "exec ${lib.getExe' pkgs.networkmanager "nmtui"} connect"
@@ -31,7 +42,7 @@ let
 in
 
 {
-  home.packages = (with pkgs; [ brightnessctl wl-clipboard grim slurp ]) ++ [ wifiSetup ];
+  home.packages = (with pkgs; [ brightnessctl wl-clipboard grim slurp ]) ++ [ wifiSetup keepAwake ];
 
   xdg.configFile."xdg-desktop-portal-wlr/config".text = ''
     [screencast]
@@ -168,6 +179,17 @@ in
         command = lockSession;
       }
     ];
+  };
+
+  systemd.user.services.workstation-awake = {
+    Unit = {
+      Description = "Keep the session awake while still locking before sleep";
+      Conflicts = [ "swayidle.service" ];
+      Requisite = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service.ExecStart = "${lib.getExe pkgs.swayidle} -w before-sleep \"${lockSession}\" lock \"${lockSession}\"";
   };
 
   systemd.user.services.swaylock = {
@@ -335,6 +357,7 @@ in
       Mod+Ctrl+Alt+Down { move-workspace-to-monitor-down; }
       Mod+Space repeat=false { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+Alt+I repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "refresh"; }
+      Mod+Alt+C repeat=false { spawn "${lib.getExe keepAwake}"; }
       Mod+D repeat=false { spawn "quickshell" "ipc" "call" "driveForm" "open"; }
       Mod+Shift+D repeat=false { spawn "quickshell" "ipc" "call" "driveForm" "reset"; }
       Mod+Escape repeat=false { spawn "quickshell" "ipc" "call" "pauseMenu" "toggle"; }

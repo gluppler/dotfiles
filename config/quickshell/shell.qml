@@ -273,6 +273,8 @@ ShellRoot {
             currentDriveForm: root.driveFormIndex
             reducedMotion: root.reducedMotion
             preferredReducedMotion: root.preferredReducedMotion
+            preferredDnd: root.preferredDnd
+            onDndToggled: root.preferredDnd = !root.preferredDnd
             onCloseRequested: root.pauseMenuOpen = false
             onDriveFormSelected: index => root.applyDriveForm(index)
             onMotionToggled: root.preferredReducedMotion = !root.preferredReducedMotion

@@ -105,6 +105,20 @@ class CompositorNiriTests(unittest.TestCase):
         menu = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         self.assertIn('["Mod+Shift+Esc", "キー入力先を切替"]', menu)
 
+    def test_keep_awake_swaps_the_idle_lock_but_still_locks_before_sleep(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        self.assertIn('Mod+Alt+C repeat=false { spawn "${lib.getExe keepAwake}"; }', config)
+        awake = config.split("systemd.user.services.workstation-awake = {", 1)[1].split("\n  };", 1)[0]
+        self.assertIn('Conflicts = [ "swayidle.service" ];', awake)
+        self.assertIn('before-sleep \\"${lockSession}\\" lock \\"${lockSession}\\"', awake)
+        self.assertNotIn("timeout", awake)
+        toggle = config.split('keepAwake = pkgs.writeShellScriptBin "workstation-keep-awake"', 1)[1].split("\n  '';", 1)[0]
+        self.assertIn('is-active --quiet workstation-awake.service', toggle)
+        self.assertIn('--user start swayidle.service', toggle)
+        self.assertIn('--user start workstation-awake.service', toggle)
+        menu = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
+        self.assertIn('["Mod+Alt+C", "起動維持切替"]', menu)
+
     def test_microphone_keys_use_the_same_capture_only_action(self) -> None:
         config = (ROOT / "config/niri/default.nix").read_text("utf-8")
         for key in ("XF86AudioMicMute allow-when-locked=true", "Mod+Alt+M"):

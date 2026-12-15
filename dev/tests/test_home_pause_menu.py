@@ -33,6 +33,32 @@ class HomePauseMenuTests(unittest.TestCase):
         self.assertIn("anchors.fill: parent", loader)
         self.assertIn("sourceComponent: pauseMenuComp", loader)
 
+    def test_switch_toggles_probe_the_real_state_and_flip_it(self) -> None:
+        pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
+        switches = {m[0]: m for m in re.findall(
+            r'label: "([^"]+)", title: "[^"]+", desc: "[^"]+", action: "switch",\s*'
+            r'probe: (\[[^\]]*\]),\s*on: (\[[^\]]*\]), off: (\[[^\]]*\])', pause)}
+        self.assertEqual(sorted(switches), ["Airplane mode", "Keep awake", "Wi-Fi radio"])
+        self.assertIn('label: "Do Not Disturb", title: "通知停止"', pause)
+        self.assertIn('case "dnd": dndToggled(); break', pause)
+        self.assertIn("onDndToggled: root.preferredDnd = !root.preferredDnd",
+                      qml_source(ROOT / "config/quickshell/shell.qml"))
+        self.assertEqual(json.loads(switches["Keep awake"][2]), ["workstation-keep-awake"])
+        with tempfile.TemporaryDirectory() as directory:
+            rfkill = Path(directory) / "rfkill"
+            def probe(label, wlan, bluetooth):
+                rfkill.write_text(f"#!/bin/sh\ncase \"$*\" in *wlan) echo {wlan};; *) echo {bluetooth}; echo {wlan};; esac\n")
+                rfkill.chmod(0o755)
+                command = json.loads(switches[label][1])
+                env = {"PATH": f"{directory}:/usr/bin:/bin"}
+                return subprocess.run(command, env=env, check=False).returncode == 0
+            self.assertTrue(probe("Wi-Fi radio", "unblocked", "blocked"))
+            self.assertFalse(probe("Wi-Fi radio", "blocked", "unblocked"))
+            self.assertTrue(probe("Airplane mode", "blocked", "blocked"))
+            self.assertFalse(probe("Airplane mode", "blocked", "unblocked"))
+        self.assertEqual(json.loads(switches["Airplane mode"][2]), ["rfkill", "block", "all"])
+        self.assertEqual(json.loads(switches["Wi-Fi radio"][3]), ["rfkill", "block", "wlan"])
+
     def test_pause_key_map_shows_the_configured_fullscreen_shortcut(self) -> None:
         config = (ROOT / "config/niri/default.nix").read_text("utf-8")
         fullscreen = re.search(r"^[ \t]*(\S+) [^\n]*\{\s*fullscreen-window;", config, re.MULTILINE)

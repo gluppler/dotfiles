@@ -32,8 +32,31 @@ Rectangle {
     property var driveForms: []
     property int currentDriveForm: -1
     property bool preferredReducedMotion: false
+    property bool preferredDnd: false
+    property string switchState: ""
+    readonly property bool switchSelected: open && !keyMapOpen && action?.action === "switch"
     readonly property bool driveSelecting: requestedSection === "Drive Forms" && driveForms.length > 0
     readonly property bool usbSelected: open && !keyMapOpen && action?.action === "usb-boot"
+
+    onSwitchSelectedChanged: if (switchSelected) probeSwitch()
+
+    function probeSwitch() {
+        if (!action?.probe) return
+        switchState = ""
+        switchProbe.running = false
+        switchProbe.command = action.probe
+        switchProbe.running = true
+    }
+
+    Process {
+        id: switchProbe
+        onExited: function(code) { root.switchState = code === 0 ? "on" : "off" }
+    }
+
+    Process {
+        id: switchRun
+        onExited: if (root.switchSelected) root.probeSwitch()
+    }
 
     onUsbSelectedChanged: {
         if (usbSelected) refreshUsbName()
@@ -128,6 +151,12 @@ Rectangle {
             { label: "Saved Wi-Fi", title: Lang.t("保存済み Wi-Fi"), desc: Lang.t("Enterで保存済み無線を表示。左・右で選択、Enterで接続、Rで再読込"), action: "wifi" },
             { label: "Wireless setup", title: Lang.t("無線設定"), desc: Lang.t("端末で無線を検索・接続"),
               command: ["foot", "-e", "wifi-setup"] },
+            { label: "Wi-Fi radio", title: Lang.t("Wi-Fi 電源"), desc: Lang.t("Wi-Fiの電源を入・切"), action: "switch",
+              probe: ["sh", "-c", "rfkill -n -o SOFT list wlan | grep -qx unblocked"],
+              on: ["rfkill", "unblock", "wlan"], off: ["rfkill", "block", "wlan"] },
+            { label: "Airplane mode", title: Lang.t("全無線停止"), desc: Lang.t("Wi-FiとBluetoothの電源を全て入・切"), action: "switch",
+              probe: ["sh", "-c", "! rfkill -n -o SOFT list | grep -qx unblocked"],
+              on: ["rfkill", "block", "all"], off: ["rfkill", "unblock", "all"] },
             { label: "VPN status", title: Lang.t("VPN 状態"), desc: Lang.t("VPNサービスの稼働状態を表示"), action: "inspect",
               command: ["vpn-switch", "status"] },
             { label: "VPN menu", title: Lang.t("VPN 接続・切断"), desc: Lang.t("Tailscaleの接続・切断を選択"),
@@ -141,6 +170,7 @@ Rectangle {
         ] },
         { label: "Display", title: Lang.t("表示"), slots: [
             { label: "Reduced Motion", title: Lang.t("動作軽減"), desc: Lang.t("画面移動を軽減し、色と状態の変化を表示"), action: "motion" },
+            { label: "Do Not Disturb", title: Lang.t("通知停止"), desc: Lang.t("通知の表示を一時停止。Mod+Shift+Nで切替可"), action: "dnd" },
             { label: "Language", title: Lang.t("言語"), desc: Lang.t("表示言語を切替"), action: "language" },
             { label: "Outputs", title: Lang.t("画面情報"), desc: Lang.t("接続画面と設定を確認。Mod+Alt+左・右で画面を選択"), action: "outputs",
               command: ["niri", "msg", "outputs"] }
@@ -154,6 +184,9 @@ Rectangle {
         ] },
         { label: "Power", title: Lang.t("電源"), slots: [
             { label: "Lock", title: Lang.t("施錠"), desc: Lang.t("作業環境を施錠"), command: ["systemctl", "--user", "start", "swaylock.service"] },
+            { label: "Keep awake", title: Lang.t("起動維持"), desc: Lang.t("無操作で施錠しない。待機前の施錠は維持。Mod+Alt+Cで切替可"), action: "switch",
+              probe: ["systemctl", "--user", "is-active", "--quiet", "workstation-awake.service"],
+              on: ["workstation-keep-awake"], off: ["workstation-keep-awake"] },
             { label: "Log Out", title: Lang.t("作業終了"), desc: Lang.t("作業を終了して認証画面に戻る"), confirm: true,
               command: ["niri", "msg", "action", "quit", "--skip-confirmation"] },
             { label: "Suspend", title: Lang.t("待機"), desc: Lang.t("施錠して待機"),
@@ -170,6 +203,7 @@ Rectangle {
     signal closeRequested()
     signal driveFormSelected(int index)
     signal motionToggled()
+    signal dndToggled()
     signal hidden()
 
     enabled: open
@@ -201,7 +235,10 @@ Rectangle {
         if (!open) hidden()
     }
 
-    onActionChanged: if (open && action) descriptionSwap.restart()
+    onActionChanged: {
+        if (open && action) descriptionSwap.restart()
+        if (switchSelected) probeSwitch()
+    }
     onRequestedSectionChanged: if (open) openRequestedSection()
     onBluetoothAdapterChanged: {
         pendingConfirmIndex = -1
@@ -477,6 +514,13 @@ Rectangle {
         switch (item.action) {
         case "keymap": keyMapOpen = !keyMapOpen; break
         case "motion": motionToggled(); break
+        case "dnd": dndToggled(); break
+        case "switch":
+            if (switchState === "" || switchRun.running) break
+            switchRun.command = switchState === "on" ? item.off : item.on
+            switchState = ""
+            switchRun.running = true
+            break
         case "language":
             Lang.chosen = Lang.code === "ja" ? "en" : "ja"
             Quickshell.execDetached(["workstation-language", Lang.chosen])
@@ -961,6 +1005,9 @@ Rectangle {
                                                 (network === root.selectedWifi ? "> " : "  ") + network.name + (network.connected ? Lang.t(" · 接続済み") : "")).join("\n")
                                         }
                                         if (root.action.action === "language") return Lang.t("言語") + " · " + (Lang.code === "ja" ? "日本語" : "English")
+                                        if (root.action.action === "dnd") return root.preferredDnd ? Lang.t("通知停止 · 有効") : Lang.t("通知停止 · 無効")
+                                        if (root.action.action === "switch")
+                                            return root.switchState === "" ? Lang.t("読込中") : root.action.title + " · " + (root.switchState === "on" ? Lang.t("入") : Lang.t("切"))
                                         if (root.action.action === "motion") return root.preferredReducedMotion ? Lang.t("動作軽減設定 · 有効") : Lang.t("動作軽減設定 · 無効")
                                         return root.result || Lang.t("Enter · 決定")
                                     }
@@ -1018,7 +1065,7 @@ Rectangle {
     readonly property var currentKeyPage: keySearching ? keyMatches : (keyPages[keyPage] ?? [])
     readonly property var keyMatches: {
         const query = keyQuery.trim().toLowerCase()
-        const rows = keyPages.flatMap(page => page.slice(1))
+        const rows = Array.from(keyPages).reduce((all, page) => all.concat(Array.from(page).slice(1)), [])
             .filter(row => row.some(cell => cell.toLowerCase().includes(query)))
         return [Lang.t("検索") + "   /" + keyQuery + "   (" + rows.length + ")"].concat(rows)
     }
@@ -1103,6 +1150,7 @@ Rectangle {
             ["Mod+Alt+V", Lang.t("VPN 設定")],
             ["Mod+Alt+U", Lang.t("USB 起動")],
             ["Mod+Alt+L", Lang.t("施錠")],
+            ["Mod+Alt+C", Lang.t("起動維持切替")],
             ["Mod+Alt+I", Lang.t("稼働状況を再取得")]
         ],
         [
