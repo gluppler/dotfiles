@@ -48,6 +48,11 @@ class SystemKhBootTests(unittest.TestCase):
         self.assertIn("inherit (cursorPackage) size;", home)
         self.assertTrue((ROOT / "theme/kingdom-hearts/pointer-glove.svg").is_file())
         self.assertIn("${./pointer-glove.svg}", cursor)
+        for art, role, aliases in (("grab-glove-open", "grab", ("openhand",)), ("grab-glove-closed", "grabbing", ("closedhand", "dnd-move"))):
+            self.assertTrue((ROOT / f"theme/kingdom-hearts/{art}.svg").is_file())
+            self.assertIn(f"build_cursor {role} ${{./{art}.svg}} 0 50", cursor)
+            for alias in aliases:
+                self.assertRegex(cursor, rf"for alias in [^;]*\b{alias}\b[^;]*; do\n    ln -s {role} ")
         self.assertIn("Bibata-Modern-Amber", cursor)
         self.assertIn('ln -s left_ptr "$theme/cursors/$alias"', cursor)
         self.assertIn('for alias in pointer pointing_hand hand1; do\n    ln -s hand2', cursor)
