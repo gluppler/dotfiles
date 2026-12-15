@@ -118,6 +118,67 @@ for (const back of [state.Qt.Key_Escape, state.Qt.Key_H]) {
         subprocess.run(["node", "-e", code], input=qml_source(ROOT / "config/quickshell/PauseMenu.qml"),
                        text=True, check=True)
 
+    def test_slash_searches_every_key_map_page(self) -> None:
+        code = r"""
+const assert = require("node:assert/strict")
+const vm = require("node:vm")
+const src = require("node:fs").readFileSync(0, "utf8")
+const binding = name => src.match(new RegExp("readonly property var " + name + ": ([\\s\\S]+?\\n    [\\]}])"))[1]
+const pages = vm.runInNewContext(binding("keyPages"), {keyMapOpen: true, Lang: {t: text => text}})
+const sounds = []
+const state = vm.createContext({
+    Qt: {NoModifier: 0, ShiftModifier: 1, ControlModifier: 2, KeypadModifier: 4, Key_Tab: 9, Key_Backtab: 10, Key_1: 49,
+        Key_Left: 11, Key_Right: 12, Key_Up: 13, Key_Down: 14, Key_Escape: 15, Key_Return: 16, Key_H: 17, Key_L: 18,
+        Key_Slash: 19, Key_Backspace: 20, Key_PageUp: 21, Key_PageDown: 22, Key_W: 23},
+    Lang: {t: text => text}, keyPages: pages, keyMapOpen: true, keyPage: 0, keySearching: false, keyQuery: "",
+    driveSelecting: false, requestedSection: "Key Map", sections: [], selectedIndex: 0, sectionIndex: 0,
+    action: {action: "keymap"}, work: {contentY: 40, height: 100, contentHeight: 900},
+    soundCue: {play(id) { sounds.push(id) }}, closed: false, closeRequested() { state.closed = true },
+})
+Object.defineProperty(state, "keyMatches", {get: () => vm.runInContext("(function () " + binding("keyMatches") + ")()", state)})
+for (const name of ["clearSelectionFeedback", "dismiss", "changeKeyPage", "moveSelection", "adjustSelection", "selectSection", "stepSection", "triggerSlot"]) {
+    const start = src.indexOf("    function " + name + "(")
+    if (start >= 0) state[name] = vm.runInContext("(" + src.slice(start, src.indexOf("\n    }", start) + 6) + ")", state)
+}
+const press = vm.runInContext("(" + src.match(/Keys\.onPressed: ([\s\S]+?\n    })/)[1] + ")", state)
+const key = (key, text = "", modifiers = 0) => { const event = {key, text, modifiers, accepted: false}; press(event); return event.accepted }
+const type = text => [...text].forEach(ch => key(0, ch, ch === ch.toUpperCase() && ch !== ch.toLowerCase() ? 1 : 0))
+
+key(state.Qt.Key_Slash, "/")
+assert.ok(state.keySearching)
+assert.deepEqual(sounds, ["menu-move"])
+type("wi")
+assert.equal(state.keyQuery, "wi")
+type("-F")
+key(state.Qt.Key_Backspace)
+key(state.Qt.Key_Backspace)
+key(state.Qt.Key_Backspace)
+assert.equal(state.keyQuery, "w")
+key(24, "\x7f")
+assert.equal(state.keyQuery, "w", "Delete sends DEL, which is not typed into the search")
+type("i-fi")
+const rows = state.keyMatches.slice(1)
+assert.ok(rows.length >= 1, "Wi-Fi is on a later page and still matches")
+assert.ok(rows.every(row => row.some(cell => cell.toLowerCase().includes("wi-fi"))))
+assert.match(state.keyMatches[0], /\/wi-fi   \(\d+\)$/)
+state.keyQuery = "zzzz-no-such-key"
+assert.equal(state.keyMatches.length, 1, "no match leaves only the title")
+state.keyQuery = "hjkl"
+assert.equal(key(0, "w", state.Qt.ControlModifier), false, "Ctrl shortcuts are not typed into the search")
+assert.equal(state.keyQuery, "hjkl")
+state.work.contentY = 0
+key(state.Qt.Key_Down)
+assert.equal(state.work.contentY, 20, "Up and Down still scroll the results")
+key(state.Qt.Key_Escape)
+assert.deepEqual([state.keySearching, state.keyQuery, state.keyMapOpen, state.closed], [false, "", true, false])
+key(state.Qt.Key_Slash, "/")
+key(state.Qt.Key_Escape)
+key(state.Qt.Key_Escape)
+assert.equal(state.closed, true, "a second Escape leaves the Key Map as before")
+"""
+        subprocess.run(["node", "-e", code], input=qml_source(ROOT / "config/quickshell/PauseMenu.qml"),
+                       text=True, check=True)
+
     def test_left_right_and_shift_tab_move_between_tabs_both_ways(self) -> None:
         code = r"""
 const assert = require("node:assert/strict")

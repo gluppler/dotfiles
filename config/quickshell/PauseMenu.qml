@@ -19,6 +19,8 @@ Rectangle {
     property int pendingConfirmIndex: -1
     property bool keyMapOpen: false
     property int keyPage: 0
+    property bool keySearching: false
+    property string keyQuery: ""
     property string queryKey: ""
     property string result: ""
     property string shownDescription: ""
@@ -263,6 +265,8 @@ Rectangle {
         pendingConfirmIndex = -1
         keyMapOpen = false
         keyPage = 0
+        keySearching = false
+        keyQuery = ""
         selectedDeviceKey = ""
         audioChoice = null
         queryKey = ""
@@ -531,6 +535,22 @@ Rectangle {
     Keys.onPressed: function(event) {
         const modifiers = event.modifiers & ~Qt.KeypadModifier
         const tab = event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab
+        if (keyMapOpen && keySearching && ![Qt.Key_Up, Qt.Key_Down, Qt.Key_PageUp, Qt.Key_PageDown].includes(event.key)) {
+            if (event.key === Qt.Key_Escape) {
+                if (event.isAutoRepeat) return
+                keySearching = false
+                keyQuery = ""
+            } else if (event.key === Qt.Key_Backspace) {
+                keyQuery = keyQuery.slice(0, -1)
+            } else if ((modifiers & ~Qt.ShiftModifier) === Qt.NoModifier && event.text.length === 1 && event.text >= " " && event.text !== "\x7f") {
+                keyQuery += event.text
+            } else if (modifiers !== Qt.NoModifier) {
+                return
+            }
+            work.contentY = 0
+            event.accepted = true
+            return
+        }
         if (modifiers !== Qt.NoModifier && !(tab && modifiers === Qt.ShiftModifier)) return
         if (driveSelecting && event.key >= Qt.Key_1 && event.key <= Qt.Key_4) {
             if (!event.isAutoRepeat) driveFormSelected(event.key - Qt.Key_1)
@@ -573,6 +593,13 @@ Rectangle {
         case Qt.Key_R:
             if (keyMapOpen || action.action !== "wifi" || event.isAutoRepeat) return
             listWifiNetworks()
+            break
+        case Qt.Key_Slash:
+            if (!keyMapOpen || event.isAutoRepeat) return
+            keySearching = true
+            keyQuery = ""
+            work.contentY = 0
+            if (soundCue) soundCue.play("menu-move")
             break
         case Qt.Key_PageUp: work.contentY = Math.max(0, work.contentY - work.height); break
         case Qt.Key_PageDown: work.contentY = Math.max(0, Math.min(work.contentHeight - work.height, work.contentY + work.height)); break
@@ -736,7 +763,7 @@ Rectangle {
                 MenuLabel {
                     Layout.fillWidth: true
                     Layout.bottomMargin: root.unit * 0.7
-                    text: root.keyMapOpen ? Lang.t("左・右 / Tab · 項目切替    上・下 · 表示を移動") : Lang.t("上・下 · 項目選択")
+                    text: root.keyMapOpen ? (root.keySearching ? Lang.t("入力で検索    Esc · 検索を閉じる") : Lang.t("左・右 / Tab · 項目切替    上・下 · 表示を移動    / · 検索")) : Lang.t("上・下 · 項目選択")
                     font.pixelSize: Math.max(12, root.unit)
                 }
 
@@ -988,7 +1015,13 @@ Rectangle {
         }
     }
 
-    readonly property var currentKeyPage: keyPages[keyPage] ?? []
+    readonly property var currentKeyPage: keySearching ? keyMatches : (keyPages[keyPage] ?? [])
+    readonly property var keyMatches: {
+        const query = keyQuery.trim().toLowerCase()
+        const rows = keyPages.flatMap(page => page.slice(1))
+            .filter(row => row.some(cell => cell.toLowerCase().includes(query)))
+        return [Lang.t("検索") + "   /" + keyQuery + "   (" + rows.length + ")"].concat(rows)
+    }
     readonly property string keyMapText: currentKeyPage.slice(1).map(row => row.join("   ")).join("\n")
     readonly property var keyPages: !keyMapOpen ? [] : [
         [

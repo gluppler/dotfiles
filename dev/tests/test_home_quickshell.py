@@ -296,7 +296,7 @@ const hudForm = () => vm.runInContext(hud.match(/driveForm: ([^\n]+)/)[1], state
 const keys = {NoModifier: 0, KeypadModifier: 1, ShiftModifier: 2, Key_1: 49, Key_4: 52, Key_Return: 13, Key_Escape: 27};
 const menu = vm.createContext({
     Qt: keys, driveSelecting: true, selectedIndex: 0, currentDriveForm: -1,
-    keyMapOpen: false, pendingConfirmIndex: -1, sectionIndex: 0,
+    keyMapOpen: false, keySearching: false, keyQuery: "", pendingConfirmIndex: -1, sectionIndex: 0,
     sections: vm.runInNewContext(pause.match(/property var sections: (\[[\s\S]+?\n    \])/)[1]),
     selectSection(index) { menu.sectionIndex = index; menu.selectedIndex = 0; },
     closeRequested() { root.pauseMenuOpen = false; },
