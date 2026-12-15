@@ -38,7 +38,12 @@ class HomePauseMenuTests(unittest.TestCase):
         switches = {m[0]: m for m in re.findall(
             r'label: "([^"]+)", title: "[^"]+", desc: "[^"]+", action: "switch",\s*'
             r'probe: (\[[^\]]*\]),\s*on: (\[[^\]]*\]), off: (\[[^\]]*\])', pause)}
-        self.assertEqual(sorted(switches), ["Airplane mode", "Keep awake", "Wi-Fi radio"])
+        self.assertEqual(sorted(switches), ["Airplane mode", "Keep awake", "VPN switch", "Wi-Fi radio"])
+        self.assertEqual(json.loads(switches["VPN switch"][2])[-2:], ["vpn-switch", "on"])
+        vpn = (ROOT / "modules/system/vpn.nix").read_text("utf-8")
+        self.assertIn('command = "${vpnSwitch}/bin/vpn-switch ${choice}"; options = [ "NOPASSWD" ];', vpn)
+        self.assertIn('[ "on" "off" ];', vpn)
+        self.assertIn('command: ["wifi-now"]', pause)
         self.assertIn('label: "Do Not Disturb", title: "通知停止"', pause)
         self.assertIn('case "dnd": dndToggled(); break', pause)
         self.assertIn("onDndToggled: root.preferredDnd = !root.preferredDnd",

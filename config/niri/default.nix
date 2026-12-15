@@ -34,6 +34,22 @@ let
       notify ${lib.escapeShellArg (say "起動維持 · 入")} ${lib.escapeShellArg (say "無操作で施錠しません")}
     fi
   '';
+  wifiNow = pkgs.writeShellScriptBin "wifi-now" (
+    if osConfig.networking.networkmanager.enable then ''
+      ${lib.getExe' pkgs.networkmanager "nmcli"} -t -f ACTIVE,SIGNAL,SECURITY,SSID device wifi list --rescan no \
+        | ${lib.getExe pkgs.gawk} -F: '$1 == "yes" {
+            ssid = substr($0, length($1 $2 $3) + 4); gsub(/\\:/, ":", ssid)
+            bars = $2 >= 75 ? "▂▄▆█" : $2 >= 50 ? "▂▄▆ " : $2 >= 25 ? "▂▄  " : "▂   "
+            printf "%s\n%s  %s%%  %s\n", ssid, bars, $2, ($3 == "" ? "open" : $3); found = 1
+          } END { if (!found) { print ${lib.escapeShellArg (builtins.toJSON (say "無線未接続"))}; exit 1 } }'
+    '' else ''
+      ${lib.getExe' pkgs.iwd "iwctl"} station list | ${lib.getExe pkgs.gawk} 'NR > 4 && $2 == "connected" { print $1 }' \
+        | while read -r device; do ${lib.getExe' pkgs.iwd "iwctl"} station "$device" show; done | ${lib.getExe pkgs.gawk} '
+          /Connected network/ { $1 = $2 = ""; sub(/^ +/, ""); ssid = $0 }
+          / RSSI / { rssi = $2 }
+          END { if (ssid == "") { print ${lib.escapeShellArg (builtins.toJSON (say "無線未接続"))}; exit 1 } print ssid; print rssi " dBm" }'
+    ''
+  );
   wifiSetup = pkgs.writeShellScriptBin "wifi-setup" (
     if osConfig.networking.networkmanager.enable
     then "exec ${lib.getExe' pkgs.networkmanager "nmtui"} connect"
@@ -42,7 +58,7 @@ let
 in
 
 {
-  home.packages = (with pkgs; [ brightnessctl wl-clipboard grim slurp ]) ++ [ wifiSetup keepAwake ];
+  home.packages = (with pkgs; [ brightnessctl wl-clipboard grim slurp ]) ++ [ wifiSetup wifiNow keepAwake ];
 
   xdg.configFile."xdg-desktop-portal-wlr/config".text = ''
     [screencast]

@@ -215,6 +215,11 @@ in
       pkgs.systemd
     ];
 
+    security.sudo.extraRules = [{
+      groups = [ "wheel" ];
+      commands = map (choice: { command = "${vpnSwitch}/bin/vpn-switch ${choice}"; options = [ "NOPASSWD" ]; }) [ "on" "off" ];
+    }];
+
     environment.systemPackages =
       [ vpnSwitch ]
       ++ lib.optionals cfg.wireguard.enable [ pkgs.wireguard-tools ]

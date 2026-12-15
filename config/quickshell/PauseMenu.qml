@@ -148,6 +148,8 @@ Rectangle {
         { label: "Network", title: Lang.t("通信"), slots: [
             { label: "Network links", title: Lang.t("接続状態"), desc: Lang.t("接続状態を表示"), action: "inspect",
               command: ["networkctl", "list", "--no-pager"] },
+            { label: "Current Wi-Fi", title: Lang.t("接続中の無線"), desc: Lang.t("接続中の無線と信号を表示"), action: "inspect",
+              command: ["wifi-now"] },
             { label: "Saved Wi-Fi", title: Lang.t("保存済み Wi-Fi"), desc: Lang.t("Enterで保存済み無線を表示。左・右で選択、Enterで接続、Rで再読込"), action: "wifi" },
             { label: "Wireless setup", title: Lang.t("無線設定"), desc: Lang.t("端末で無線を検索・接続"),
               command: ["foot", "-e", "wifi-setup"] },
@@ -159,6 +161,9 @@ Rectangle {
               on: ["rfkill", "block", "all"], off: ["rfkill", "unblock", "all"] },
             { label: "VPN status", title: Lang.t("VPN 状態"), desc: Lang.t("VPNサービスの稼働状態を表示"), action: "inspect",
               command: ["vpn-switch", "status"] },
+            { label: "VPN switch", title: Lang.t("VPN 入・切"), desc: Lang.t("TailscaleのVPNを入・切"), action: "switch",
+              probe: ["sh", "-c", "vpn-switch status | grep -q 'service$'"],
+              on: ["timeout", "30s", "vpn-switch", "on"], off: ["timeout", "30s", "vpn-switch", "off"] },
             { label: "VPN menu", title: Lang.t("VPN 接続・切断"), desc: Lang.t("Tailscaleの接続・切断を選択"),
               command: ["foot", "--hold", "-e", "vpn-switch", "menu"] }
         ] },
