@@ -13,7 +13,6 @@ Scope {
     required property bool menuOpen
     property bool dnd: false
     property bool reducedMotion: false
-    property var soundCue: null
     property bool open: false
     property real ttlLeft: 0
     readonly property bool critical: isCritical(latest) && latest.tracked
@@ -82,9 +81,6 @@ Scope {
                 } else {
                     ttlCountdown.restart()
                 }
-            }
-            if ((urgent || !root.dnd) && message.urgency !== NotificationUrgency.Low && root.soundCue) {
-                root.soundCue.play("dialog-information")
             }
         }
     }

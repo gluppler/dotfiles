@@ -29,7 +29,7 @@ end
 
 local function cue(event)
   if vim.fn.executable("canberra-gtk-play") == 1 then
-    vim.fn.jobstart({ "canberra-gtk-play", "-i", event, "-t", "kingdom-hearts" }, { detach = true })
+    vim.fn.jobstart({ "canberra-gtk-play", "-i", event, "--property=canberra.xdg-theme.name=kingdom-hearts", "--property=canberra.enable=1" }, { detach = true })
   end
 end
 

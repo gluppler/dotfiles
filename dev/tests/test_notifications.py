@@ -128,7 +128,7 @@ assert.equal(context.latest, alarm, "a critical notice must break through DND");
 assert.equal(shown(), true);
 assert.equal(context.ttlCountdown.running, false, "a critical notice has no countdown");
 assert.equal(context.ttlLeft, 1, "the Situation Command bar stays full for a critical notice");
-assert.deepEqual(sounds, ["dialog-information"]);
+assert.deepEqual(sounds, [], "an arriving notice plays no sound; sounds follow what the user does");
 
 const chatter = {summary: "chatter", urgency: 1};
 context.dnd = false;

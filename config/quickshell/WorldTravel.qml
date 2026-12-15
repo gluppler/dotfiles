@@ -157,7 +157,7 @@ Scope {
     if (!initialized) { lastWorldId = activeWorldId; initialized = true; return }
     if (activeWorldId !== lastWorldId) {
       lastWorldId = activeWorldId
-      if (ready && !open && !menuOpen) { showBanner(adapter.focusedWorkspace); soundCue?.play("window-attention") }
+      if (ready && !open && !menuOpen) showBanner(adapter.focusedWorkspace)
     }
   }
 
@@ -275,6 +275,7 @@ Scope {
                   GradientStop { position: 1; color: root.theme.surface1 }
                 }
                 HoverHandler { id: mapHover }
+                Connections { target: mapHover; function onHoveredChanged() { if (mapHover.hovered) root.soundCue?.play("menu-move") } }
                 TapHandler { onTapped: { root.open = false; root.overviewRequested() } }
                 Label { anchors.centerIn: parent; text: Lang.t("世界地図"); font.family: root.theme.fontUi; font.pixelSize: root.px(13) }
               }
@@ -295,7 +296,7 @@ Scope {
                   border.color: selected ? root.theme.accentGold : (cardHover.hovered ? root.theme.accentInfo : root.theme.workspaceGlassBorder)
                   Rectangle { visible: worldCard.selected; anchors.fill: parent; radius: parent.radius; gradient: CobaltGrad {} }
                   HoverHandler { id: cardHover }
-                  Connections { target: cardHover; function onHoveredChanged() { if (cardHover.hovered) root.selectedIndex = worldCard.index } }
+                  Connections { target: cardHover; function onHoveredChanged() { if (cardHover.hovered && root.selectedIndex !== worldCard.index) { root.selectedIndex = worldCard.index; root.soundCue?.play("menu-move") } } }
                   TapHandler { onTapped: root.choose(worldCard.index) }
 
                   ColumnLayout {

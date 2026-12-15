@@ -54,7 +54,6 @@ Scope {
         detail = detailText
         actionCommand = commandArgv
         ttlCountdown.restart()
-        soundCue?.play("dialog-information")
     }
 
     function trigger() {

@@ -30,7 +30,7 @@ context.play("menu-move");
 now += 60;
 context.play("menu-move");
 assert.deepEqual(calls.map(command => command[2]), ["menu-move", "button-pressed", "menu-move"]);
-assert.deepEqual(calls[0], ["canberra-gtk-play", "-i", "menu-move", "-t", "kingdom-hearts"]);
+assert.deepEqual(calls[0], ["canberra-gtk-play", "-i", "menu-move", "--property=canberra.xdg-theme.name=kingdom-hearts", "--property=canberra.enable=1"]);
 context.muted = true;
 now += 500;
 context.play("button-pressed");
@@ -554,12 +554,13 @@ const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const source = require("node:fs").readFileSync(0, "utf8");
 const events = [];
+const sounds = [];
 const banner = {
     wanted: true, open: false, latest: null,
     clearBanner() { this.latest = null; this.wanted = false; }
 };
 const context = vm.createContext({
-    banners: banner, ready: true, screen: {}, soundCue: null, actionCommand: [],
+    banners: banner, ready: true, screen: {}, soundCue: {play(id) { sounds.push(id); }}, actionCommand: [],
     adapter: {spawnCommand(args) { events.push(args); }},
     ttlCountdown: {running: false, stop() { this.running = false; }, restart() { this.running = true; }}
 });
@@ -614,9 +615,33 @@ context.push("Deadline", "", ["expired"]);
 context.ttlCountdown.stop();
 context.trigger();
 assert.deepEqual(events, [3, ["explicit"]]);
+assert.ok(sounds.length > 0, "choosing a banner action plays the select cue");
+assert.deepEqual([...new Set(sounds)], ["button-pressed"], "a banner arriving plays nothing; only choosing it does");
 """
         result = subprocess.run(["node", "-e", code], text=True, capture_output=True,
             input=qml_source(directory / "SituationCommand.qml"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_workspace_focus_changes_show_the_banner_without_a_sound(self) -> None:
+        code = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const source = require("node:fs").readFileSync(0, "utf8");
+const sounds = [], banners = [];
+const context = vm.createContext({
+    ready: true, open: false, menuOpen: false, initialized: false, lastWorldId: "",
+    activeWorldId: "", adapter: {workspaceSnapshotReady: true, focusedWorkspace: {name: "two"}},
+    soundCue: {play(id) { sounds.push(id); }}, showBanner(world) { banners.push(world.name); },
+});
+const handler = source.match(/onActiveWorldIdChanged: (\{[\s\S]+?\n  \})/)[1];
+const change = id => { context.activeWorldId = id; vm.runInContext("(function () " + handler + ")()", context); };
+change("one");
+change("two");
+assert.deepEqual(banners, ["two"], "a focus change still shows the world banner");
+assert.deepEqual(sounds, [], "a focus change from the lid, a monitor or a keybind plays no sound");
+"""
+        result = subprocess.run(["node", "-e", code], text=True, capture_output=True,
+            input=qml_source(ROOT / "config/quickshell/WorldTravel.qml"))
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_pause_menu_suspend_requires_successful_lock(self) -> None:
@@ -672,7 +697,7 @@ assert.deepEqual(events, [3, ["explicit"]]);
             self.assertIn(token, shell_src)
 
         notif_src = qml_source(ROOT / "config/quickshell/Notifications.qml")
-        for token in ("NotificationServer", "workstation-notifications", "trackedNotifications", "dnd", "soundCue"):
+        for token in ("NotificationServer", "workstation-notifications", "trackedNotifications", "dnd"):
             self.assertIn(token, notif_src)
 
         sound_src = qml_source(ROOT / "config/quickshell/SoundCue.qml")

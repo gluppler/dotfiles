@@ -347,7 +347,6 @@ ShellRoot {
         menuOpen: root.activeMenu || worldTravel.open
         dnd: root.dnd
         reducedMotion: root.reducedMotion
-        soundCue: soundCue
     }
 
     WorldTravel {
