@@ -10,7 +10,7 @@ class SystemDevelopmentTests(unittest.TestCase):
         module = (ROOT / "modules/system/development.nix").read_text("utf-8")
         self.assertIn("default = true;", module)
         self.assertIn("(lib.hiPrio gcc)", module)
-        for tool in ("clang", "gnumake", "cmake", "ninja", "gdb", "nasm", "go", "gopls", "rustc", "cargo", "rust-analyzer"):
+        for tool in ("clang", "gnumake", "cmake", "ninja", "gdb", "nasm", "go", "gopls", "rustc", "cargo", "rust-analyzer", "kicad"):
             self.assertRegex(module, rf"\n\s+{re.escape(tool)}\n")
         self.assertIn("./development.nix", (ROOT / "modules/system/base.nix").read_text("utf-8"))
 

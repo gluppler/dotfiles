@@ -2,7 +2,8 @@
 
 Everyday tools are on every user's `PATH`: GCC as `cc`, Clang and clangd,
 Make, CMake, Ninja, pkg-config, GDB, NASM, Go with gopls, Rust with Cargo,
-rustfmt, Clippy and rust-analyzer, and Python. Set
+rustfmt, Clippy and rust-analyzer, Python, and KiCad with its symbol,
+footprint and 3D model libraries. Set
 `workstation.development.enable = false;` in `machine.nix` to leave them out.
 
 Open a dev shell from the dotfiles checkout on x86-64 Linux for a
