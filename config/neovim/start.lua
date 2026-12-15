@@ -5,23 +5,25 @@ local plain = {
 }
 
 local art = {
-  { "   ▄▄", "WorkstationStartTitleLight" },
-  { "▄██▀  ▄▄▄▀          ▄▄▄       ▄▄█████▄▄", "WorkstationStartTitleLight" },
-  { " ▀█  ▄█▀▄█ ▄█  ██▄████▀█▀██▄ ▄██▄ ██ █▀▀█▄", "WorkstationStartTitle" },
-  { "  ███▀  ██ ███▄████ ▄█ ██ ██▄█  █▄██ ██ ██", "WorkstationStartTitle" },
-  { "  ██▄   ██ ██ ▀████▄██ ██▄█▀ █▄▄█▀██ ▀ ██▀", "WorkstationStartTitle" },
-  { "▄██ ▀██▄▀▀  ▀  ▀▀ ▀ █  ▀▀▀    ▀▀  ▀█  ██", "WorkstationStartTitle" },
-  { " ▀█   ████▄▄▄▄▄▄                      █", "WorkstationStartTitleDeep" },
-  { "  ▀         ▀▀", "WorkstationStartTitleDeep" },
+  { "    🬞🬚", "WorkstationStartTitleLight" },
+  { "🬞🬵🬹█🬆    🬞🬭🬹🬆           🬞🬏             🬭🬭🬹🬹🬹🬹🬹🬹🬭", "WorkstationStartTitleLight" },
+  { "🬆🬂██   🬯█🬝🬆🬵🬓 🬞🬹🬃  🬭🬻🬟🬭🬹🬹🬻🬰🬂🬊█🬋🬩🬹🬭   🬞🬸🬺🬭  🬦█ ▐█🬝🬎🬺🬹🬏", "WorkstationStartTitle" },
+  { "  ██🬭🬹🬻🬆🬀🬇🬫█▌🬇🬻█🬺🬱🬑██🬉██ 🬂🬎🬐🬇█🬺 🬁🬨█🬏🬵█🬆🬂🬬🬺🬏▐█ ▐█▌ 🬁██", "WorkstationStartTitle" },
+  { "  ███🬐    ▐█▌ ██🬁🬊███ ██ 🬫█▌ ██  🬷█🬀█🬲  🬦█🬄▐█ 🬉█▌ 🬷█🬕", "WorkstationStartTitle" },
+  { "  ██🬊🬬🬺🬭  🬫█▌ 🬎█  ▐██🬁🬬🬝🬎🬬█🬄🬞██🬻█🬎🬀 🬁🬎█🬻🬝🬀🬞██  🬉🬟🬻🬝🬆", "WorkstationStartTitle" },
+  { "🬇🬻██  🬊🬬█🬹🬭🬊   🬁    🬂    🬁🬄                🬁🬬   █🬆", "WorkstationStartTitle" },
+  { "  🬊█    🬊🬎🬎🬬█🬹🬹🬹🬹🬭🬭🬭🬏                           █", "WorkstationStartTitleDeep" },
+  { "   🬉", "WorkstationStartTitleDeep" },
   { "", "WorkstationStartTitle" },
-  { "       ▄█                            ▄", "WorkstationStartTitleLight" },
-  { "    ▄██▀                     ▄▄▄▄▄▄▄█▀", "WorkstationStartTitleLight" },
-  { "     ▄█ ▄▄█ ▄▄██▄ ▄▄█ ▄█▀██▀▀██▀██▀▀█", "WorkstationStartTitle" },
-  { "     ██████ ██▄█▀ ███ ██▀██  ██  ▀██▄", "WorkstationStartTitle" },
-  { "     ▀█  ██ ██▄█▄██▀█ ██▄█▀  ██   ▄ ██", "WorkstationStartTitle" },
-  { "     ██  ▀█ ▀▀▀▀  ▀▀█ ▀▀▀█▄ ▀▀█  ████▀", "WorkstationStartTitle" },
-  { "      █                   ▀▀   ▄█▀", "WorkstationStartTitleDeep" },
-  { "                              ▀▀", "WorkstationStartTitleDeep" },
+  { "         🬭🬚                                   🬏", "WorkstationStartTitleLight" },
+  { "     🬞🬵🬻█🬆                🬏           🬭🬭🬭   🬭🬻🬀", "WorkstationStartTitleLight" },
+  { "     🬂🬂██   🬵🬓🬞🬭🬭🬭🬭🬭🬏  🬞🬭🬻▌🬞🬵🬹🬹🬹🬹🬹🬹🬻█🬝🬎🬬██🬝🬎█▌", "WorkstationStartTitle" },
+  { "       ██ 🬊🬬█▌🬦██🬂🬰🬊🬄 🬨█🬕█▌🬦█🬺🬹🬻█🬀  █▌  🬁🬬🬺🬭🬑🬀", "WorkstationStartTitle" },
+  { "       ██🬂🬂🬨█▌ ██🬊🬎🬟 🬭🬻🬝🬬█▌▐█▌🬦🬻█🬄  █▌    🬁🬊🬬🬺🬓", "WorkstationStartTitle" },
+  { "      🬞██  ▐█▌🬇🬬█🬺🬻█🬏🬬█🬚🬵█▌🬉█▌🬻█🬀  🬵█▌   🬦🬲🬭🬷█🬝", "WorkstationStartTitle" },
+  { "      🬎██   🬂🬂           🬊▌ 🬁 🬊🬬🬱🬭  🬁🬄  🬵█🬝🬎🬎🬆🬀", "WorkstationStartTitle" },
+  { "       🬁█                             🬞🬜🬆", "WorkstationStartTitleDeep" },
+  { "        🬁                           🬇🬅🬂", "WorkstationStartTitleDeep" },
 }
 
 local rule = {
@@ -62,7 +64,7 @@ function M.open()
   local width = vim.api.nvim_win_get_width(0)
   local height = vim.api.nvim_win_get_height(0)
   local menuHeight = #items * 2 - 1
-  local banner = (width >= 46 and height >= #art + #rule + menuHeight + 2) and art or plain
+  local banner = (width >= 57 and height >= #art + #rule + menuHeight + 2) and art or plain
   local title = vim.list_extend(vim.list_extend({}, banner), rule)
   local lines, rows = {}, {}
   local top = math.max(0, math.floor((height - #title - menuHeight) / 2))

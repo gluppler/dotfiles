@@ -84,8 +84,8 @@ class NeovimStartTests(unittest.TestCase):
     def test_a_roomy_window_draws_the_title_in_block_art(self) -> None:
         out = self.run_nvim(lang="en_US.UTF-8", size="lines=40 columns=120")
         menu = [line.removeprefix("menu:") for line in out if line.startswith("menu:")]
-        art = [line for line in menu if any(c in "▀▄█" for c in line)]
-        self.assertEqual(len(art), 16, "KINGDOM and HEARTS each fill eight rows")
+        art = [line for line in menu if any(c in "█▌▐" or "\U0001fb00" <= c <= "\U0001fb3b" for c in line)]
+        self.assertEqual(len(art), 18, "KINGDOM and HEARTS each fill nine rows")
         self.assertNotIn("K I N G D O M", "\n".join(menu))
         self.assertEqual(menu[len(art)].strip(), "─────────  ◆  ─────────")
         middle = lambda line: (len(line) - len(line.lstrip()) + len(line.rstrip())) / 2
