@@ -634,6 +634,13 @@ assert.deepEqual([...new Set(sounds)], ["button-pressed"], "a banner arriving pl
             block = shell.split(f"        {menu} {{", 1)[1].split("\n        }", 1)[0]
             self.assertIn("soundCue: menuSounds", block, menu)
 
+    def test_long_track_titles_stay_right_of_the_now_playing_label(self) -> None:
+        hud = qml_source(ROOT / "config/quickshell/HudGauges.qml")
+        title = hud.split("id: nowPlayingLabel", 1)[1].split("    Label {", 1)[1].split("\n    }", 1)[0]
+        for token in ("anchors.left: nowPlayingLabel.right", "anchors.right: parent.right", "horizontalAlignment: Text.AlignRight"):
+            self.assertIn(token, title)
+        self.assertNotIn("width:", title)
+
     def test_workspace_focus_changes_show_the_banner_without_a_sound(self) -> None:
         code = r"""
 const assert = require("node:assert/strict");

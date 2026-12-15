@@ -77,12 +77,14 @@ Item {
     }
 
     Label {
+        id: nowPlayingLabel
         text: Lang.t("試聴")
         font.pixelSize: Math.round(root.designScale * 16)
     }
     Label {
+        anchors.left: nowPlayingLabel.right
+        anchors.leftMargin: Math.round(root.designScale * 12)
         anchors.right: parent.right
-        width: parent.width * 0.84
         horizontalAlignment: Text.AlignRight
         font.pixelSize: Math.round(root.designScale * 16)
         text: root.track || root.mediaPlayer?.identity || Lang.t("音源なし")
