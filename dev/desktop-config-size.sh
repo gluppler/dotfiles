@@ -46,7 +46,7 @@ for entry in \
   home-shell:imv/config \
   home-shell:lazygit/config.yml \
   home-shell:mpv/mpv.conf \
-  home-shell:nvim/init.lua \
+  home-shell:nvim/{init.lua,lua/workstation/start.lua} \
   home-shell:tmux/tmux.conf \
   home-shell:yazi/{keymap,theme}.toml \
   home-shell:zathura/zathurarc \

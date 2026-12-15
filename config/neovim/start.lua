@@ -1,10 +1,33 @@
 local M = {}
 
-local title = {
-  "K I N G D O M   H E A R T S",
-  "",
-  "─────────  ◆  ─────────",
-  "",
+local plain = {
+  { "K I N G D O M   H E A R T S", "WorkstationStartTitle" },
+}
+
+local art = {
+  { "   ▄▄", "WorkstationStartTitleLight" },
+  { "▄██▀  ▄▄▄▀          ▄▄▄       ▄▄█████▄▄", "WorkstationStartTitleLight" },
+  { " ▀█  ▄█▀▄█ ▄█  ██▄████▀█▀██▄ ▄██▄ ██ █▀▀█▄", "WorkstationStartTitle" },
+  { "  ███▀  ██ ███▄████ ▄█ ██ ██▄█  █▄██ ██ ██", "WorkstationStartTitle" },
+  { "  ██▄   ██ ██ ▀████▄██ ██▄█▀ █▄▄█▀██ ▀ ██▀", "WorkstationStartTitle" },
+  { "▄██ ▀██▄▀▀  ▀  ▀▀ ▀ █  ▀▀▀    ▀▀  ▀█  ██", "WorkstationStartTitle" },
+  { " ▀█   ████▄▄▄▄▄▄                      █", "WorkstationStartTitleDeep" },
+  { "  ▀         ▀▀", "WorkstationStartTitleDeep" },
+  { "", "WorkstationStartTitle" },
+  { "       ▄█                            ▄", "WorkstationStartTitleLight" },
+  { "    ▄██▀                     ▄▄▄▄▄▄▄█▀", "WorkstationStartTitleLight" },
+  { "     ▄█ ▄▄█ ▄▄██▄ ▄▄█ ▄█▀██▀▀██▀██▀▀█", "WorkstationStartTitle" },
+  { "     ██████ ██▄█▀ ███ ██▀██  ██  ▀██▄", "WorkstationStartTitle" },
+  { "     ▀█  ██ ██▄█▄██▀█ ██▄█▀  ██   ▄ ██", "WorkstationStartTitle" },
+  { "     ██  ▀█ ▀▀▀▀  ▀▀█ ▀▀▀█▄ ▀▀█  ████▀", "WorkstationStartTitle" },
+  { "      █                   ▀▀   ▄█▀", "WorkstationStartTitleDeep" },
+  { "                              ▀▀", "WorkstationStartTitleDeep" },
+}
+
+local rule = {
+  { "", "WorkstationStartTitle" },
+  { "─────────  ◆  ─────────", "WorkstationStartTitle" },
+  { "", "WorkstationStartTitle" },
 }
 
 local items = {
@@ -37,13 +60,23 @@ function M.open()
   local buf = vim.api.nvim_get_current_buf()
   M.english = english()
   local width = vim.api.nvim_win_get_width(0)
+  local height = vim.api.nvim_win_get_height(0)
+  local menuHeight = #items * 2 - 1
+  local banner = (width >= 46 and height >= #art + #rule + menuHeight + 2) and art or plain
+  local title = vim.list_extend(vim.list_extend({}, banner), rule)
   local lines, rows = {}, {}
-  local top = math.max(0, math.floor((vim.api.nvim_win_get_height(0) - #title - #items * 2) / 2))
+  local top = math.max(0, math.floor((height - #title - menuHeight) / 2))
   for _ = 1, top do lines[#lines + 1] = "" end
-  local function center(text)
-    return string.rep(" ", math.max(0, math.floor((width - vim.fn.strdisplaywidth(text)) / 2))) .. text
+  local function indent(text)
+    return string.rep(" ", math.max(0, math.floor((width - vim.fn.strdisplaywidth(text)) / 2)))
   end
-  for _, text in ipairs(title) do lines[#lines + 1] = center(text) end
+  local widest = ""
+  for _, entry in ipairs(banner) do
+    if vim.fn.strdisplaywidth(entry[1]) > vim.fn.strdisplaywidth(widest) then widest = entry[1] end
+  end
+  for index, entry in ipairs(title) do
+    lines[#lines + 1] = indent(index <= #banner and widest or entry[1]) .. entry[1]
+  end
   local column = math.max(0, math.floor((width - 30) / 2))
   for index, item in ipairs(items) do
     item.text = M.english and item.hint or item.label
@@ -69,7 +102,7 @@ function M.open()
   local function paint(row, first, last, group)
     vim.api.nvim_buf_set_extmark(buf, ns, row - 1, first, { end_col = last or #lines[row], hl_group = group })
   end
-  for row = top + 1, top + #title do paint(row, 0, nil, "WorkstationStartTitle") end
+  for index, entry in ipairs(title) do paint(top + index, 0, nil, entry[2]) end
   for row, index in pairs(rows) do
     local item = items[index]
     paint(row, column, column + 1, "WorkstationStartKey")

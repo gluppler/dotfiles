@@ -33,7 +33,7 @@ vim.cmd("qa!")
 
 @unittest.skipUnless(shutil.which("nvim"), "requires Neovim")
 class NeovimStartTests(unittest.TestCase):
-    def run_nvim(self, *files: str, language: str | None = None, lang: str = "") -> list[str]:
+    def run_nvim(self, *files: str, language: str | None = None, lang: str = "", size: str = "") -> list[str]:
         with tempfile.TemporaryDirectory() as directory:
             if language:
                 state = Path(directory) / ".local/state/workstation"
@@ -47,7 +47,7 @@ class NeovimStartTests(unittest.TestCase):
                 'vim.fn.writefile({ vim.bo.filetype .. "|" .. vim.fn.expand("%:t") }, os.getenv("OUT")) vim.cmd("qa!")')
             out = Path(directory) / "out"
             subprocess.run(
-                ["nvim", "--headless", "-u", "NONE", "-i", "NONE", "--cmd", f"set rtp^={directory}/rtp",
+                ["nvim", "--headless", "-u", "NONE", "-i", "NONE", "--cmd", f"set rtp^={directory}/rtp {size}",
                  "-c", 'lua require("workstation.start").setup()',
                  "-c", f"lua vim.schedule(function() dofile('{check}') end)", *files],
                 env={"OUT": str(out), "PATH": "/usr/bin:/bin:" + str(Path(shutil.which("nvim")).parent),
@@ -80,6 +80,19 @@ class NeovimStartTests(unittest.TestCase):
             self.assertEqual(rows, [["e", "New file"], ["r", "Recent files"], ["f", "Find file"],
                                     ["b", "Browse files"], ["q", "Quit"]], kwargs)
             self.assertEqual(out[-1], "|1")
+
+    def test_a_roomy_window_draws_the_title_in_block_art(self) -> None:
+        out = self.run_nvim(lang="en_US.UTF-8", size="lines=40 columns=120")
+        menu = [line.removeprefix("menu:") for line in out if line.startswith("menu:")]
+        art = [line for line in menu if any(c in "▀▄█" for c in line)]
+        self.assertEqual(len(art), 16, "KINGDOM and HEARTS each fill eight rows")
+        self.assertNotIn("K I N G D O M", "\n".join(menu))
+        self.assertEqual(menu[len(art)].strip(), "─────────  ◆  ─────────")
+        middle = lambda line: (len(line) - len(line.lstrip()) + len(line.rstrip())) / 2
+        self.assertLess(abs(max(map(middle, art)) - 60), 12, "the art sits in the middle of the window")
+        rows = [line.split(maxsplit=1) for line in menu if line.split()[0] in "erfbq"]
+        self.assertEqual([row[0] for row in rows], ["e", "r", "f", "b", "q"])
+        self.assertEqual(out[-1], "|1")
 
     def test_lang_picks_japanese_without_a_saved_choice(self) -> None:
         out = self.run_nvim(lang="ja_JP.UTF-8")

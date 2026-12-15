@@ -26,6 +26,7 @@ APP_FILES = {
         ".config/lazygit/config.yml",
         ".config/mpv/mpv.conf",
         ".config/nvim/init.lua",
+        ".config/nvim/lua/workstation/start.lua",
         ".config/tmux/tmux.conf",
         ".config/yazi/keymap.toml",
         ".config/yazi/theme.toml",

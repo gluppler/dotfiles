@@ -88,6 +88,8 @@
       hi(0, "DiagnosticWarn", { fg = "${khPalette.accentGold}" })
       hi(0, "DiagnosticInfo", { fg = "${khPalette.accentInfo}" })
       hi(0, "WorkstationStartTitle", { fg = "${khPalette.accentGold}", bold = true })
+      hi(0, "WorkstationStartTitleLight", { fg = "${khPalette.textHighlight}", bold = true })
+      hi(0, "WorkstationStartTitleDeep", { fg = "${khPalette.accentMutedGold}", bold = true })
       hi(0, "WorkstationStartKey", { fg = "${khPalette.accentInfo}", bold = true })
       hi(0, "WorkstationStartLabel", { fg = "${khPalette.textPrimary}" })
       hi(0, "WorkstationStartHint", { fg = "${khPalette.textMuted}" })
