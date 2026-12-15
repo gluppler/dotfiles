@@ -558,6 +558,11 @@ in
       };
     }
 
+    (lib.mkIf config.boot.plymouth.enable {
+      boot.consoleLogLevel = lib.mkDefault 3;
+      boot.kernelParams = [ "quiet" "udev.log_level=3" "rd.udev.log_level=3" "systemd.show_status=auto" "rd.systemd.show_status=auto" ];
+    })
+
     (lib.mkIf (config.boot.plymouth.enable && config.workstation.khBoot.splashSeconds > 0) {
       systemd.services.plymouth-quit.serviceConfig.ExecStartPre = [
         "-${splashHold} /run/plymouth/pid ${toString config.workstation.khBoot.splashSeconds}"

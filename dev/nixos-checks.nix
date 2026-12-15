@@ -48,6 +48,11 @@ let
         (profile.config.systemd.services.plymouth-quit.serviceConfig.ExecStartPre or [ ])
     ) "Hold the boot splash for 15 seconds before Plymouth quits.";
     assert lib.assertMsg (
+      lib.elem "quiet" profile.config.boot.kernelParams && profile.config.boot.consoleLogLevel == 3
+      && lib.elem "rd.systemd.show_status=auto" profile.config.boot.kernelParams
+      && !lib.elem "quiet" profile.config.specialisation.recovery.configuration.boot.kernelParams
+    ) "Keep boot messages off the splash, and keep them on the recovery entry, which has no splash.";
+    assert lib.assertMsg (
       lib.any (package: (package.name or "") == "kh-sound-theme") home.home.packages
     ) "Install the Kingdom Hearts menu sounds without a manual staging step.";
     assert lib.assertMsg (

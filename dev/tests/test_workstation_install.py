@@ -68,10 +68,29 @@ class WorkstationInstallTests(unittest.TestCase):
     def cpu(self, vendor: str) -> None:
         (self.root / "proc/cpuinfo").write_text(f"processor\t: 0\nvendor_id\t: {vendor}\n")
 
-    def gpu(self, kind: str, vendor: str) -> None:
-        device = self.root / "sys/bus/pci/devices/0000:01:00.0"
+    def gpu(self, kind: str, vendor: str, driver: str = "", slot: str = "0000:01:00.0") -> None:
+        device = self.root / "sys/bus/pci/devices" / slot
+        device.mkdir(parents=True, exist_ok=True)
         (device / "class").write_text(kind + "\n")
         (device / "vendor").write_text(vendor + "\n")
+        if driver:
+            (device / "driver").symlink_to(f"../../../bus/pci/drivers/{driver}")
+
+    def test_bound_open_gpu_drivers_load_in_the_initrd_for_the_splash(self) -> None:
+        self.cpu("GenuineIntel")
+        self.gpu("0x030000", "0x8086", "i915", "0000:00:02.0")
+        self.gpu("0x038000", "0x1002", "amdgpu", "0000:03:00.0")
+        self.gpu("0x030000", "0x10de", "nvidia")
+        self.gpu("0x020000", "0x8086", "e1000e", "0000:00:1f.6")
+        result = self.install("\n\n\n\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('boot.initrd.kernelModules = [ "i915" "amdgpu" ];', self.target("machine.nix"))
+
+    def test_no_open_gpu_driver_leaves_the_initrd_alone(self) -> None:
+        self.gpu("0x030000", "0x10de", "nouveau-not-listed")
+        result = self.install("\n\n\n\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("boot.initrd.kernelModules", self.target("machine.nix"))
 
     def install(self, answers: str, **env: str) -> subprocess.CompletedProcess:
         self.trace.write_text("")

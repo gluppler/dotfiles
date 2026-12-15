@@ -273,6 +273,7 @@ you installed by hand, add them to `extraModules` in
 - **Keep NetworkManager:** `networking.networkmanager.enable = true; networking.wireless.iwd.enable = false;`
 - **Allow SSH logins:** `services.openssh.enable = true;` (the desktop keeps SSH off otherwise)
 - **Keep more than one generation:** `workstation.keepGenerations = 3;`. By default each switch deletes every older system generation, and the boot menu shows only the newest one and its recovery entry. A weekly garbage collection frees their disk space. Raise the number if you want older generations to roll back to.
+- **Splash without boot text:** load the GPU driver in the initrd, for example `boot.initrd.kernelModules = [ "i915" ];` (Intel; `"xe"` on newer Intel, `"amdgpu"` on AMD). `lspci -k` names the driver in use. The installer adds this line when it finds one of these drivers. Without it, the splash starts on the firmware framebuffer and boot text can show when the real driver takes over the screen.
 
 ### Install more packages
 

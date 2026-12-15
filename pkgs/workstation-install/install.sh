@@ -101,12 +101,18 @@ else
     kept+=("$name")
   done
   nvidia=0
+  earlyKms=()
   for device in "$root"/sys/bus/pci/devices/*; do
-    [[ -f $device/class && -f $device/vendor ]] || continue
-    if [[ $(cat "$device/class") == 0x03* && $(cat "$device/vendor") == 0x10de ]]; then
-      nvidia=1
+    [[ -f $device/class && -f $device/vendor && $(cat "$device/class") == 0x03* ]] || continue
+    [[ $(cat "$device/vendor") == 0x10de ]] && nvidia=1
+    driver=$(basename "$(readlink "$device/driver" 2>/dev/null)")
+    if [[ $driver =~ ^(i915|xe|amdgpu|radeon)$ && " ${earlyKms[*]} " != *" \"$driver\" "* ]]; then
+      earlyKms+=("\"$driver\"")
     fi
   done
+  if ((${#earlyKms[@]})); then
+    settings+=("boot.initrd.kernelModules = [ ${earlyKms[*]} ];")
+  fi
 
   say "" "The installer will create $target with:" \
     "  login              $login" \
