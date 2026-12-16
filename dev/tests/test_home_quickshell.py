@@ -14,6 +14,14 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class HomeQuickshellTests(unittest.TestCase):
+    def test_texture_budget_is_a_shell_local_default(self) -> None:
+        shell = (ROOT / "config/quickshell/shell.qml").read_text()
+        self.assertEqual(shell.splitlines()[:2], [
+            "//@ pragma DefaultEnv QSG_ATLAS_WIDTH = 512",
+            "//@ pragma DefaultEnv QSG_ATLAS_HEIGHT = 512",
+        ])
+        self.assertNotIn("QSG_RENDER_LOOP", shell)
+
     def test_sound_cues_overlap_and_ignore_key_repeat(self) -> None:
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
         self.assertIn("coveredScreen: root.pauseShowing ? root.pauseScreen : root.calendarScreen", shell)

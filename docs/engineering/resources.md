@@ -58,6 +58,107 @@ current reference unit reports 16,092,328 KiB of usable memory and uses
 the Intel Iris Xe iGPU with `i915`. Keep VM functional results separate
 from physical performance measurements. [ThinkPad hardware inventory](t14-hardware-discovery.md)
 
+## ThinkPad, three displays, 17 December 2026
+
+The whole-system target remains open. A browser-free check of the
+owner's installed system found no windows and three dashboard rails.
+It did not record the lock marker. A later check found the marker
+and two swaylock processes. Neither check establishes the unlocked
+idle or core result. Keep the session unlocked for both acceptance
+captures and verify the marker is absent before and after each sweep.
+
+The first check ran on Linux 6.18.66 with two 1920 × 1080 displays at
+100% and the internal panel at 125%. All three ran at about 60 Hz.
+After a 60-second settle, the next 60 seconds used 0.438% of total
+CPU time. The eight logical CPUs used 0.517%, 0.467%, 0.150%, 0.517%,
+0.183%, 0.684%, 0.700% and 0.333% in CPU order. The kernel reported
+24,515 context switches. Those counters do not identify wakeup sources.
+
+During the same interval Ethernet received 7,520 bytes and sent 1,246.
+Wi-Fi received 1,102 bytes and sent 212. The interfaces recorded 44
+and 2 receive drops respectively, zero transmit drops and zero errors.
+These are interface totals including the test connection. They do not
+establish an application bandwidth limit or the cause of the drops.
+
+The five later memory estimates on that run ranged from 1,422,768 to
+1,455,496 KiB. The median was 1,449,836 KiB, with no swap in use.
+A separate 24-second locked sample began at 1,466,340 KiB. It reported
+484,888 KiB of shared memory and 137,664 KiB of unreclaimable slab.
+The [kernel estimate](https://github.com/torvalds/linux/blob/v6.18/mm/show_mem.c#L30-L68)
+accounted for 318,448 KiB in [reserved pages](https://github.com/torvalds/linux/blob/v6.18/mm/page_alloc.c#L5849-L5882)
+and cache deductions in that sample. Keep these in the system result.
+Quickshell, Niri and the larger swaylock process reported PSS of
+195,636, 95,997 and 65,568 KiB respectively. Quickshell and Niri
+reported 280,480 and 226,268 KiB of resident i915 allocations, including
+79,232 and 128,400 KiB tagged as [shared](https://docs.kernel.org/gpu/drm-usage-stats.html).
+Never add these overlapping counters to the whole-system estimate.
+
+## Quickshell texture memory on Intel graphics
+
+Use [Qt's texture atlas settings](https://doc.qt.io/qt-6/qtquick-visualcanvas-scenegraph-renderer.html#texture-atlas)
+to limit the backing texture used to batch small images. At 2560 × 1440
+Qt selected atlases up to 4096 × 2048 for this shell. A 512 × 512 atlas
+has room for the stock icon set without shrinking the output or changing
+the source image sizes. Qt can draw larger images separately. The two
+[Quickshell defaults](https://quickshell.org/docs/v0.3.2/guide/advanced/)
+apply to the shell at process startup. They preserve user overrides and
+leave launched applications alone. A running shell that supports soft
+reload needs a new login to pick up a change to those startup defaults.
+
+The comparison used the ThinkPad on AC, balanced power, Linux 6.18.66,
+Mesa Intel Iris Xe, Niri 26.04, Quickshell 0.3.2 and the original threaded
+Qt renderer. A private Niri session ran under Weston GL at 2560 × 1440,
+60 Hz and scale 1 with workspace projection enabled. The installed
+desktop remained running. These are component comparisons on one output.
+
+Compare the shell at `2cba560cd` with the same files plus the two
+atlas defaults. Start a new shell for each trial. Alternate five pairs
+in one order and five in reverse. At idle, wait 2.35 seconds after the
+rail appears. Open Yazi and a second Foot window with Neovim and Zsh in
+tmux. Verify both windows and panes. Open the launcher, check search
+focus and wait 660 ms. For each of these states take the median of three
+readings about 750 ms apart. Close the launcher, sample Pause after 660 ms,
+then close Pause and both terminals and sample again after 1.55 seconds.
+Read i915 `drm-resident-system0` once per distinct DRM client ID in
+Quickshell's `/proc/PID/fdinfo`. Read process PSS separately.
+
+| State | Original median KiB | 512 × 512 median KiB | Paired reduction, median KiB | Paired range KiB |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop | 178,914 | 168,310 | 8,566 | 3,936–13,032 |
+| Core apps and launcher | 174,600 | 166,594 | 7,804 | 4,548–11,644 |
+| Pause | 287,762 | 226,910 | 60,946 | 28,760–62,320 |
+| After closing | 238,082 | 193,466 | 45,074 | 40,432–49,932 |
+
+All ten pairs reduced resident GPU memory. The GPU figures include shared
+buffers. PSS changes varied in sign in every state. The direct comparison
+does not establish a whole-system RAM reduction. The wallpaper crop
+matched exactly. The full screenshots include live counters and clocks.
+
+A separate five-pair trace timed the IPC handler, search focus and Qt
+frame swaps. First and repeated search focus medians were 51 and 66 ms
+in both builds. Median swap intervals during opening were 17 ms for both
+launcher trials and the first Pause trial. Repeated Pause reached a median
+of 32 ms per trial in both builds. These timestamps measure Qt callbacks
+inside a nested session. Direct scanout, physical input latency and three
+simultaneous monitors still need measurement. The external polling check
+varied by −23 to +49 ms per pair for search readiness.
+
+Keep the default [render loop](https://doc.qt.io/qt-6/qtquick-visualcanvas-scenegraph.html).
+A separate five-pair test of `basic` saved a median 7,161 KiB of idle PSS,
+but retained 4,315 KiB more PSS after closing and took 31.7 ms longer
+to reach the external search check. A marker test on the private display
+also found no dashboard samples, gauge paints or bar and rail swaps in
+the ten seconds after lock settled. Sampling resumed when the marker
+cleared. That test used a private marker without locking the laptop.
+
+Local evidence is under
+`daily-driver-state/validation/stock-x86-native-release/codex-20261216/`
+in the Git common directory. The physical observations are in
+`t14-resource-cpu-network/observe/`. Each trial directory under
+`thinkpad-live/` has the test script and log. Use `rs1-pairs` for the
+render loop, `rs2-pairs` and `rs2-counterbalanced` for the texture trials,
+`rs2-swap` for timing and `rs2-marker` for the lock marker.
+
 ## Browser-free x86-64 measurement
 
 The installed VirGL guests used Linux 7.3.7, four virtual CPUs, and a

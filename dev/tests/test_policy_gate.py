@@ -67,6 +67,25 @@ class PolicyGateTests(unittest.TestCase):
             self.assertIn("tools/bypass.py:1", joined)
             self.assertIn("config/quickshell/Shell.qml:1", joined)
 
+    def test_quickshell_atlas_defaults_are_only_directives_in_the_shell_header(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            shell = root / "config/quickshell/shell.qml"
+            shell.parent.mkdir(parents=True)
+            header = ("//@ pragma DefaultEnv QSG_ATLAS_WIDTH = 512\n"
+                      "//@ pragma DefaultEnv QSG_ATLAS_HEIGHT = 512\n")
+            shell.write_text(header + "import Quickshell\n// redundant\n")
+            self.assertEqual(check_policy.check_no_comments(root), [
+                "config/quickshell/shell.qml:4: prohibited comment: // redundant",
+            ])
+            for altered in ("import Quickshell\n" + header, header.replace("HEIGHT", "OTHER"),
+                            header.replace("512", "512 // redundant"), header.replace("DefaultEnv", "Env")):
+                shell.write_text(altered)
+                self.assertTrue(check_policy.check_no_comments(root))
+            shell.write_text("import Quickshell\n")
+            shell.with_name("Other.qml").write_text(header)
+            self.assertEqual(len(check_policy.check_no_comments(root)), 2)
+
     def test_lua_comments_skip_strings_and_keep_line_numbers(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

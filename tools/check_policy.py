@@ -65,6 +65,10 @@ ALLOWED_DIRECTIVES = LICENSE_PREFIXES + (
     "shellcheck",
     "nixfmt",
 )
+QUICKSHELL_ATLAS_HEADER = re.compile(
+    r"//@ pragma DefaultEnv QSG_ATLAS_WIDTH = ([1-9][0-9]{0,3})\n"
+    r"//@ pragma DefaultEnv QSG_ATLAS_HEIGHT = \1\n"
+)
 LUA_FORMAT_DIRECTIVES = {"stylua: ignore", "stylua: ignore start", "stylua: ignore end"}
 LUA_TOKEN_RE = re.compile(
     r"""
@@ -122,6 +126,9 @@ def _scan_generic_comments(src: str, rel: str, mode: str) -> list[str]:
     i = 0
     n = len(src)
     line = 1
+    if rel == "config/quickshell/shell.qml" and (header := QUICKSHELL_ATLAS_HEADER.match(src)):
+        i = header.end()
+        line += header.group().count("\n")
     in_sq = False
     in_dq = False
     in_nix_ml = False

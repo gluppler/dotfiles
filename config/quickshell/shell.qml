@@ -1,3 +1,5 @@
+//@ pragma DefaultEnv QSG_ATLAS_WIDTH = 512
+//@ pragma DefaultEnv QSG_ATLAS_HEIGHT = 512
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
