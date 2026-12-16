@@ -188,6 +188,81 @@ assert.equal(cpuName("processor : 0\n"), "")
         self.assertIn("anchors.rightMargin: statusRail.insetRight", shell)
         self.assertIn("mask: Region {}", shell)
 
+    def test_calendar_layer_bindings_and_screen_selection(self):
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        bar = qml_source(ROOT / "config/quickshell/WorkspaceBar.qml")
+        keys = (ROOT / "config/niri/default.nix").read_text()
+        self.assertIn('Mod+Shift+C repeat=false { spawn "quickshell" "ipc" "call" "calendar" "toggle"; }', keys)
+        self.assertIn("root.calendarRequested()", bar)
+        self.assertIn("onCalendarRequested: root.toggleCalendar(modelData)", shell)
+        self.assertIn("calendarLocale: bar.clockLocale", shell)
+        self.assertIn("active: root.calendarScreen !== null && !root.calendarBlocked", shell)
+        self.assertIn("readonly property bool ownsCalendar: root.calendarScreen === modelData", shell)
+        self.assertIn('ownsCalendar ? "workstation-calendar" : "workstation-calendar-backdrop"', shell)
+        self.assertIn("ownsCalendar ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None", shell)
+        self.assertIn("active: calendarLayer.ownsCalendar", shell)
+        self.assertIn("onDismissed: root.calendarScreen = null", shell)
+        blocked = re.search(r"readonly property bool calendarBlocked: (.+?)\n\n", shell, re.S).group(1)
+        blocked_change = re.search(r"onCalendarBlockedChanged: (.+)", shell).group(1)
+        shortcut = re.search(r'function toggle\(\): void \{ (root\.toggleCalendar\(.*?\)) \}', shell).group(1)
+        focus_change = re.search(r"onFocusedScreenChanged: (.+)", shell).group(1)
+        handlers = [re.search(rf"function {name}\(.*?\n +\}}", shell, re.S).group()
+                    for name in ("toggleCalendar", "onScreensChanged")]
+        code = """
+const assert = require("node:assert/strict")
+const internal = {}, dock = {}, Quickshell = { screens: [internal, dock] }
+const root = { calendarScreen: null, focusedScreen: null, interactionScreen: internal }
+const paletteReady = true, activeMenu = false, workspaceMetrics = { unlocked: true }
+const compositorAdapter = { overviewOpen: false }, notifications = { open: false }, worldTravel = { open: false }
+const cues = [], menuSounds = { play: cue => cues.push(cue) }
+""" + "\n".join(handlers) + f"""
+root.toggleCalendar = toggleCalendar
+Object.defineProperty(root, "calendarBlocked", {{get: () => ({blocked})}})
+function overview(open) {{
+    compositorAdapter.overviewOpen = open
+    require("node:vm").runInNewContext('{blocked_change}', root)
+}}
+const press = () => {shortcut}
+const focus = screen => {{
+    root.focusedScreen = screen
+    require("node:vm").runInNewContext('{focus_change}', root)
+}}
+press()
+assert.equal(root.calendarScreen, null)
+assert.deepEqual(cues, [])
+toggleCalendar(dock)
+assert.equal(root.calendarScreen, dock)
+press()
+assert.equal(root.calendarScreen, null)
+focus(dock)
+press()
+assert.equal(root.calendarScreen, dock)
+focus(internal)
+assert.equal(root.calendarScreen, null)
+toggleCalendar(dock)
+onScreensChanged()
+assert.equal(root.calendarScreen, dock)
+toggleCalendar(internal)
+assert.equal(root.calendarScreen, null)
+toggleCalendar(dock)
+Quickshell.screens = [internal]
+onScreensChanged()
+assert.equal(root.calendarScreen, null)
+press()
+assert.equal(root.calendarScreen, internal)
+overview(true)
+assert.equal(root.calendarScreen, null)
+toggleCalendar(internal)
+assert.equal(root.calendarScreen, null)
+overview(false)
+toggleCalendar(internal)
+assert.equal(root.calendarScreen, internal)
+toggleCalendar(internal)
+assert.equal(root.calendarScreen, null)
+assert.deepEqual(cues, Array(9).fill("button-pressed"))
+"""
+        subprocess.run(["node", "-e", code], check=True)
+
     def test_workspace_bar_follows_the_output_owning_it(self):
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
         bar = qml_source(ROOT / "config/quickshell/WorkspaceBar.qml")

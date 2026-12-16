@@ -150,6 +150,41 @@ Check that the installer honors the same directory lock and pending
 recovery state. A successful update must preserve the original permissions
 of a private lock. The Search action must never offer to install a package.
 
+### Clock calendar
+
+Open the calendar with `Super+Shift+C` on a focused output, then try the clock
+on another output. Use the [islands](../images/islands-x86.png) and the local
+`kingdom-hearts/kh-menu-reference.jpg` to compare the position, blue fill,
+gold date and bright focus ring. Check the Re:Collection emblem and type
+at 2560 × 1440, 125% and 150%. A change of month must leave the popup
+under its clock. Check Sunday first in Japanese and Monday first in English.
+The week follows the [Qt locale](https://doc.qt.io/qt-6/qml-qtqml-locale.html)
+and the visible date uses the [local time zone](https://doc.qt.io/qt-6/qml-qtqml-date.html).
+
+Keep the panel open across midnight. It should follow today until you browse
+to another date, even if you click or confirm today. Selecting the gold date
+or pressing `Home` resumes tracking. Try January 31 in a leap year and
+in 2100. The next month ends on February 29 and 28 respectively. Scrolling
+two months from January 31 should select March 31 whether the wheel sends
+one event or two. Selecting another day resets that preference. Check the
+[keyboard and pointer controls](../guides/keyboard.md#calendar), both sound
+cues and Do Not Disturb. A click outside, including one on a second display,
+must close the panel without activating the window beneath it.
+
+With `niri msg --json layers`, check for one exclusive `workstation-calendar`
+layer while browsing. Each other display should have a pointer-only
+`workstation-calendar-backdrop`. Moving keyboard focus to a different
+output closes the calendar. Repeat the shortcut while the calendar is open
+to dismiss it. While Niri's focused output is unknown, the shortcut can
+close a calendar but cannot open one. Clicking a clock still targets that
+display. Open Overview with `Super+W`. The calendar must close and stay
+closed if you try its shortcut in Overview. Leave Overview, reopen the
+calendar, dismiss with `Esc` and type into the previous terminal.
+Check again after unplugging the output, locking the session and opening
+another menu. No calendar layer should remain. The panel uses Quickshell's
+[LazyLoader](https://quickshell.org/docs/v0.3.2/types/Quickshell/LazyLoader/)
+and shares the clock's minute updates.
+
 ### Dashboard and multi-display checks
 
 Start the installed session with the Pause Menu closed. Compare the two

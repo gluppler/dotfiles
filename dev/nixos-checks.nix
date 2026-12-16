@@ -314,11 +314,13 @@ in {
         cp ${./tests/WorkspaceStatusChecks.qml} dev/tests/WorkspaceStatusChecks.qml
         cp ${./tests/command-menu-input.py} dev/tests/command-menu-input.py
         cp ${./tests/tst_CommandMenuInput.qml} dev/tests/tst_CommandMenuInput.qml
+        cp ${./tests/tst_WorkspaceCalendar.qml} config/quickshell/tst_WorkspaceCalendar.qml
         ln -s ${fonts}/share/fonts/opentype/KHData.otf dev/tests/KHData.otf
         export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
         for scale in 1 1.25 1.5; do
           QT_SCALE_FACTOR="$scale" timeout 30 qml -a gui -I ${qmlImportPath} dev/tests/WorkspaceStatusChecks.qml
           QT_SCALE_FACTOR="$scale" python3 -IB dev/tests/command-menu-input.py config/quickshell -I ${qmlImportPath}
+          QT_SCALE_FACTOR="$scale" timeout 30 qmltestrunner -input config/quickshell/tst_WorkspaceCalendar.qml -import ${qmlImportPath}
         done
         cp ${./tests/notification-countdowns.py} dev/tests/notification-countdowns.py
         cp ${./tests/tst_NotificationCountdowns.qml} dev/tests/tst_NotificationCountdowns.qml

@@ -1,0 +1,52 @@
+--- a/src/input/mod.rs
++++ b/src/input/mod.rs
+@@ -20,4 +20,5 @@
+ };
+ use smithay::backend::libinput::LibinputInputBackend;
++use smithay::desktop::LayerSurface;
+ use smithay::input::dnd::DnDGrab;
+ use smithay::input::keyboard::{keysyms, FilterResult, Keysym, Layout, ModifiersState};
+@@ -2734,4 +2735,12 @@
+     }
+
++    fn focus_output_on_press(&mut self, output: &Output, layer: Option<&LayerSurface>) {
++        if layer.is_some_and(|layer| layer.namespace() == "workstation-calendar-backdrop") {
++            return;
++        }
++        self.niri.layout.focus_output(output);
++        self.niri.queue_redraw_all();
++    }
++
+     fn on_pointer_button<I: InputBackend>(&mut self, event: I::PointerButtonEvent) {
+         let pointer = self.niri.seat.get_pointer().unwrap();
+@@ -3001,8 +3010,6 @@
+                 self.niri.queue_redraw_all();
+             } else if let Some(output) = self.niri.output_under_cursor() {
+-                self.niri.layout.focus_output(&output);
+-
+-                // FIXME: granular.
+-                self.niri.queue_redraw_all();
++                let under = self.niri.contents_under(pointer.current_location());
++                self.focus_output_on_press(&output, under.layer.as_ref());
+             }
+         };
+@@ -3654,8 +3661,5 @@
+                         self.niri.queue_redraw_all();
+                     } else if let Some(output) = under.output {
+-                        self.niri.layout.focus_output(&output);
+-
+-                        // FIXME: granular.
+-                        self.niri.queue_redraw_all();
++                        self.focus_output_on_press(&output, under.layer.as_ref());
+                     }
+                     self.niri.focus_layer_surface_if_on_demand(under.layer);
+@@ -4166,8 +4170,5 @@
+                 self.niri.queue_redraw_all();
+             } else if let Some(output) = under.output {
+-                self.niri.layout.focus_output(&output);
+-
+-                // FIXME: granular.
+-                self.niri.queue_redraw_all();
++                self.focus_output_on_press(&output, under.layer.as_ref());
+             }
+             self.niri.focus_layer_surface_if_on_demand(under.layer);

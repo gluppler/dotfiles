@@ -71,6 +71,8 @@ assert.equal(evaluate()[0].name, "DP-1");
             declared = set(re.findall(r"\bproperty\s+[\w.<>]+\s+(\w+)", src)) | builtin
             if "HoverHandler {" in src:
                 declared.add("hovered")
+            if "WheelHandler {" in src:
+                declared.add("active")
             if "TapHandler {" in src:
                 declared.add("pressed")
             if "import Quickshell.Io" in src and "FileView {" in src:
@@ -741,11 +743,12 @@ assert.equal(metrics.memoryRatio, 0.25);
     def test_every_surface_moves_and_honours_reduced_motion(self) -> None:
         sys.path.insert(0, str(ROOT / "tools"))
         import check_design
-        for name in ("shell", "CommandMenu", "HudGauges", "Notifications", "PauseMenu", "SituationCommand", "WorldTravel"):
+        for name in ("shell", "CommandMenu", "HudGauges", "Notifications", "PauseMenu",
+                     "SituationCommand", "WorkspaceCalendar", "WorldTravel"):
             qml = qml_source(ROOT / f"config/quickshell/{name}.qml")
             self.assertEqual(check_design.qml_violations(name, qml), [], name)
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
-        self.assertEqual(shell.count("reducedMotion: root.reducedMotion"), 9)
+        self.assertEqual(shell.count("reducedMotion: root.reducedMotion"), 10)
         self.assertIn("root.preferredReducedMotion = root.palette.reducedMotion === true", shell)
         self.assertIn('target: "motion"', shell)
         nix = (ROOT / "config/quickshell/default.nix").read_text("utf-8")

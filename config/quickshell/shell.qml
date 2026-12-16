@@ -218,6 +218,31 @@ ShellRoot {
         }
     }
 
+    property ShellScreen calendarScreen: null
+    readonly property bool calendarBlocked: !paletteReady || !workspaceMetrics.unlocked
+        || activeMenu || notifications.open || worldTravel.open || compositorAdapter.overviewOpen
+
+    function toggleCalendar(screen) {
+        if (root.calendarBlocked || (!root.calendarScreen && !screen)) return
+        root.calendarScreen = root.calendarScreen ? null : screen
+        menuSounds.play("button-pressed")
+    }
+
+    onCalendarBlockedChanged: if (calendarBlocked) calendarScreen = null
+    onFocusedScreenChanged: if (calendarScreen && focusedScreen && focusedScreen !== calendarScreen) calendarScreen = null
+
+    Connections {
+        target: Quickshell
+        function onScreensChanged() {
+            if (!Array.from(Quickshell.screens).includes(root.calendarScreen)) root.calendarScreen = null
+        }
+    }
+
+    IpcHandler {
+        target: "calendar"
+        function toggle(): void { root.toggleCalendar(root.focusedScreen) }
+    }
+
     SystemClock {
         id: workspaceClock
         precision: SystemClock.Minutes
@@ -381,7 +406,10 @@ ShellRoot {
                 WlrLayershell.namespace: "workstation-top-bar"
 
                 WorkspaceBar {
+                    id: bar
                     anchors.fill: parent
+                    soundCue: menuSounds
+                    onCalendarRequested: root.toggleCalendar(modelData)
                     theme: root.palette
                     adapter: compositorAdapter
                     metrics: workspaceMetrics
@@ -393,6 +421,50 @@ ShellRoot {
                     onCommandRequested: root.toggleCommandMenu(modelData)
                     onPauseRequested: root.togglePauseMenu(modelData)
                     onWorldTravelRequested: worldTravel.toggle()
+                }
+            }
+
+            LazyLoader {
+                active: root.calendarScreen !== null && !root.calendarBlocked
+
+                PanelWindow {
+                    id: calendarLayer
+                    readonly property bool ownsCalendar: root.calendarScreen === modelData
+                    anchors { top: true; bottom: true; left: true; right: true }
+                    screen: modelData
+                    visible: true
+                    exclusionMode: ExclusionMode.Ignore
+                    color: "transparent"
+                    WlrLayershell.namespace: ownsCalendar ? "workstation-calendar" : "workstation-calendar-backdrop"
+                    WlrLayershell.layer: WlrLayer.Overlay
+                    WlrLayershell.keyboardFocus: ownsCalendar ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+                    MouseArea {
+                        id: backdrop
+                        anchors.fill: parent
+                        acceptedButtons: Qt.AllButtons
+                        onPressed: event => {
+                            if (!calendar.active || !calendar.contains(calendar.mapFromItem(backdrop, event.x, event.y)))
+                                root.calendarScreen = null
+                        }
+                    }
+
+                    Loader {
+                        id: calendar
+                        active: calendarLayer.ownsCalendar
+                        focus: active
+                        width: Math.round(Math.min(modelData.width * 0.50, modelData.height * 0.39))
+                        x: Math.max(0, Math.round(topBar.margins.left + bar.clockCenter - width / 2))
+                        y: Math.round(topBar.margins.top * 2 + topBar.implicitHeight)
+                        sourceComponent: WorkspaceCalendar {
+                            theme: root.palette
+                            today: workspaceClock.date
+                            calendarLocale: bar.clockLocale
+                            soundCue: menuSounds
+                            reducedMotion: root.reducedMotion
+                            onDismissed: root.calendarScreen = null
+                        }
+                    }
                 }
             }
 

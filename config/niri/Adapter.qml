@@ -14,6 +14,7 @@ QtObject {
     readonly property string focusedWindowTitle: windows.find(window => window.id === _focusedWindowId)?.title ?? ""
     property var windows: []
     property bool commandMenuOpen: false
+    property bool overviewOpen: false
     property alias lockOnTargetId: targets.lockOnTargetId
     readonly property var lockOnTarget: targets.window
     readonly property bool gatherReady: _stream.connected && _windowsReady && _workspacesReady
@@ -58,6 +59,8 @@ QtObject {
                         root._workspacesReady = true
                     } else if (ev.WorkspaceActivated) {
                         root._activateWorkspace(ev.WorkspaceActivated)
+                    } else if (ev.OverviewOpenedOrClosed) {
+                        root.overviewOpen = ev.OverviewOpenedOrClosed.is_open
                     } else if (ev.WindowsChanged && ev.WindowsChanged.windows) {
                         root.windows = ev.WindowsChanged.windows
                         root._windowsReady = true
@@ -166,6 +169,7 @@ QtObject {
     function _disconnect() {
         _windowsReady = false
         _workspacesReady = false
+        overviewOpen = false
         lockOnTargetId = ""
         workspaces = []
         windows = []

@@ -1083,6 +1083,7 @@ Rectangle {
             Lang.t("世界・指令   ·   Mod = Super"),
             ["Mod+F1", Lang.t("キー配置")],
             ["Mod+Space", Lang.t("指令")],
+            ["Mod+Shift+C", Lang.t("日付")],
             ["Mod+Esc", Lang.t("一時停止")],
             ["Mod+Shift+Esc", Lang.t("キー入力先を切替")],
             ["Mod+Enter", Lang.t("端末")],

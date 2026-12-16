@@ -11,6 +11,10 @@ Item {
     required property string driveForm
     required property bool reducedMotion
     required property var metrics
+    required property var soundCue
+    readonly property real clockCenter: clockIsland.x + clockIsland.width / 2
+    readonly property var clockLocale: Qt.locale(Lang.code === "ja" ? "ja_JP" : "en_GB")
+    signal calendarRequested()
     signal overviewRequested()
     signal commandRequested()
     signal pauseRequested()
@@ -139,13 +143,24 @@ Item {
     }
 
     Plate {
+        id: clockIsland
         x: root.width * 0.33
         width: root.width * 0.128
+        border.color: clockHover.hovered ? root.theme.accentGold : root.theme.workspaceGlassBorder
+        Accessible.role: Accessible.Button
+        Accessible.name: Lang.t("日付") + " " + clockLabel.text
+        Accessible.onPressAction: root.calendarRequested()
+        HoverHandler {
+            id: clockHover
+            onHoveredChanged: if (hovered) root.soundCue.play("menu-move")
+        }
+        TapHandler { onTapped: root.calendarRequested() }
 
         Label {
+            id: clockLabel
             anchors.fill: parent
             horizontalAlignment: Text.AlignHCenter
-            text: root.now.toLocaleString(Qt.locale(Lang.code === "ja" ? "ja_JP" : "en_GB"), Lang.t("hh:mm M月d日(ddd)"))
+            text: root.now.toLocaleString(root.clockLocale, Lang.t("hh:mm M月d日(ddd)"))
             font.pixelSize: Math.round(root.unit * 0.375)
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Math.round(root.unit * 0.30)

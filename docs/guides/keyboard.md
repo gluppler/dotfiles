@@ -14,6 +14,7 @@ topics and `Esc` to return to your previous view.
 | --- | --- |
 | `Super+Space` | Open the Command Menu on the active display. Type part of an app name, category or keyword. Use `↑` and `↓` to select, `Enter` to open and `Esc` to close. |
 | Empty search | `Ctrl+J` and `Ctrl+K` move down and up. `Ctrl+1` through `Ctrl+4` open the original four command groups. Type `nix` for Packages. |
+| `Super+Shift+C` | Open the calendar below the active display’s clock. Click a clock to open it on that display. |
 | Inside a group | `j` and `k` select. `Enter`, `→` or `l` runs the selected command. `1` through `4` run a numbered command. `←` or `h` returns to search. |
 | `Super+Enter` or `Super+Alt+1` | Open Foot. |
 | `Super+Alt+2` / `Super+Alt+3` | Open Yazi / LibreWolf. |
@@ -35,6 +36,19 @@ topics and `Esc` to return to your previous view.
 Moving the pointer onto a row plays the same cue as moving the selection
 with the keyboard. A click runs the same action as `Enter`. Do Not Disturb
 silences both cues.
+
+### Calendar
+
+Use the arrow keys to move a day or a week. Use `Page Up` and `Page Down`
+or scroll to change months. From January 31, moving forward twice selects
+the last day of February and then March 31. Picking another day resets
+that preference. `Home` returns to today. The gold date marks
+today and the blue fill marks the selection. `Tab` and `Shift+Tab` move
+between the grid, Today and both month buttons. `Space` and `Enter`
+activate the focused control. Press `Esc`, repeat `Super+Shift+C` or
+click outside the calendar to dismiss it. Changing displays or opening
+Overview closes it too. An outside click only dismisses the panel, even on a
+second display.
 
 ### Packages
 

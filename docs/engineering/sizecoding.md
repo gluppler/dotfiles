@@ -50,7 +50,7 @@ On x86-64 Linux, run `nix build .#checks.x86_64-linux.desktop-config-size`.
 The check reads the stock Home Manager `home-files` output shared by the
 `niri` and `nixos` targets and follows its symlinks to measure file contents.
 The report lists each file in bytes and gives totals for
-`home-quickshell`, `kh-launcher`, `quickshell-pause`, `quickshell-shotlock`,
+`home-quickshell`, `kh-launcher`, `workspace-calendar`, `quickshell-pause`, `quickshell-shotlock`,
 `quickshell-notifications`, `desktop-language`,
 `quickshell-workspace-chrome`, `compositor-niri`, `home-shell`,
 `home-kh-theme`, `home-kh-assets`, and `librewolf-journal`. The launcher total
@@ -75,7 +75,7 @@ art directories. It counts the two enabled service links once each with
 their target and counts Fontconfig rendering rules when installed.
 A missing required file or an unclassified file under a measured
 configuration directory fails the check. Each module has its own
-65,536-byte ceiling. The aggregate covers all nine modules.
+65,536-byte ceiling. The aggregate covers all modules listed in the report.
 
 Run `nix build .#checks.x86_64-linux.system-artifact-size` to check the stock
 system packages. The `system-kh-boot` total includes the SDDM and Plymouth

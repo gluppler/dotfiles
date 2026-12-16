@@ -409,6 +409,7 @@ in
       Mod+Ctrl+Alt+Up { move-workspace-to-monitor-up; }
       Mod+Ctrl+Alt+Down { move-workspace-to-monitor-down; }
       Mod+Space repeat=false { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
+      Mod+Shift+C repeat=false { spawn "quickshell" "ipc" "call" "calendar" "toggle"; }
       Mod+Alt+I repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "refresh"; }
       Mod+Alt+C repeat=false { spawn "${lib.getExe keepAwake}"; }
       Mod+Alt+R repeat=false { spawn "${lib.getExe screenRecord}"; }

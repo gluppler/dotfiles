@@ -134,6 +134,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
         self.assertIn("quickshell-workspace-chrome\t1\tbin/workstation-network-status\n", result.stdout)
         self.assertIn("home-kh-assets\t1\ttotal\n", result.stdout)
         self.assertIn("kh-launcher\t3\ttotal\n", result.stdout)
+        self.assertIn("workspace-calendar\t1\ttotal\n", result.stdout)
         self.assertIn("quickshell-pause\t1\ttotal\n", result.stdout)
         self.assertIn("compositor-niri\t1\txdg-desktop-portal-wlr/config\n", result.stdout)
         self.assertIn("compositor-niri\t1\txdg-desktop-portal-wlr/picker.ini\n", result.stdout)

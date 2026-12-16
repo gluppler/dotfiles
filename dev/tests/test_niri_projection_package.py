@@ -24,3 +24,13 @@ class NiriProjectionPackageTest(unittest.TestCase):
             "source_bytes": source.stat().st_size,
             "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         })
+
+    def test_calendar_dismissal_preserves_focus_on_other_outputs(self) -> None:
+        name = "niri-v26.04-calendar-backdrop.patch"
+        self.assertIn(f"./{name}", (PACKAGE / "override.nix").read_text().split())
+        patch = (PACKAGE / name).read_text()
+        shell = (PACKAGE.parents[1] / "config/quickshell/shell.qml").read_text()
+        namespace = '"workstation-calendar-backdrop"'
+        self.assertIn('ownsCalendar ? "workstation-calendar" : ' + namespace, shell)
+        self.assertIn(f"layer.namespace() == {namespace}", patch)
+        self.assertEqual(patch.count("self.focus_output_on_press(&output, under.layer.as_ref())"), 3)

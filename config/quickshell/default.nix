@@ -47,6 +47,7 @@ in
       ./SoundCue.qml
       ./TargetModel.qml
       ./WorkspaceBar.qml
+      ./WorkspaceCalendar.qml
       ./shell.qml
     ] (source: lib.nameValuePair "quickshell/${builtins.baseNameOf source}" { inherit source; }) // {
       "quickshell/strings-en.json".source = ../language/en.json;

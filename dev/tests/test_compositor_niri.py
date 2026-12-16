@@ -16,6 +16,7 @@ ADAPTER_PROPERTIES = (
     "activeWorkspace",
     "focusedOutput",
     "workspaceSnapshotReady",
+    "overviewOpen",
     "workspaces",
     "focusedWindowTitle",
     "windows",
@@ -279,6 +280,10 @@ function parser(anchor) {
     return vm.runInContext("(" + source.slice(start, end).trimEnd() + ")", context);
 }
 const onRead = parser("property var _stream:");
+onRead('{"OverviewOpenedOrClosed":{"is_open":true}}');
+assert.equal(state.overviewOpen, true);
+onRead('{"OverviewOpenedOrClosed":{"is_open":false}}');
+assert.equal(state.overviewOpen, false);
 const commandReply = parser("property var _commands:");
 const ids = ["9007199254740992", "9007199254740993", "18446744073709551615"];
 const title = 'metadata "id":123, and a backslash \\';
@@ -377,7 +382,9 @@ state.focusTarget();
 assert.equal(state.lockOnTargetId, ids[1]);
 assert.equal(state._actionQueue.length, 1);
 state._stream.connected = false;
+onRead('{"OverviewOpenedOrClosed":{"is_open":true}}');
 state._disconnect();
+assert.equal(state.overviewOpen, false);
 assert.equal(state.lockOnTargetId, "", "disconnect releases the lock");
 assert.equal(state.windows.length, 0);
 assert.equal(state.activeWorkspaceOn("eDP-1"), 0);
