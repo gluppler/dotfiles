@@ -1,4 +1,5 @@
 import QtQuick
+import "." as UI
 
 FocusScope {
     id: root
@@ -28,26 +29,24 @@ FocusScope {
     signal pauseRequested()
     signal worldTravelRequested()
     readonly property real unit: height
+    readonly property real iconSize: unit * 0.49
+    readonly property real iconGap: unit * 0.10
     readonly property int activeIndex: adapter.activeWorkspaceOn(outputName)
     readonly property int firstIndex: activeIndex > 5 ? activeIndex - 2 : 1
     readonly property var audio: metrics.audio
     readonly property var icons: theme.workspaceIcons ?? ({})
     enabled: metrics.unlocked
 
+    function finishNavigation() {
+        if (navigating) dismissed()
+    }
+
     function changeVolume(steps) {
-        const sink = root.audio
-        if (sink && steps) sink.volume = Math.max(0, Math.min(1, sink.volume + steps * 0.05))
+        if (audio && steps) audio.volume = Math.max(0, Math.min(1, audio.volume + steps * 0.05))
     }
 
     function scrollVolume(angle, pixels) {
         changeVolume(angle ? angle / 120 : pixels / unit)
-    }
-
-    component ButtonInput: PillInput {
-        soundCue: root.soundCue
-        reducedMotion: root.reducedMotion
-        focusColor: root.theme.accentGold
-        onInvoked: if (root.navigating) root.dismissed()
     }
 
     component Plate: Rectangle {
@@ -57,10 +56,9 @@ FocusScope {
         border.color: root.theme.workspaceGlassBorder
         Image {
             anchors.fill: parent
+            anchors.margins: root.unit * 0.04
             anchors.leftMargin: root.unit * 0.32
             anchors.rightMargin: anchors.leftMargin
-            anchors.topMargin: root.unit * 0.04
-            anchors.bottomMargin: anchors.topMargin
             source: root.theme.workspaceGrain
             fillMode: Image.Tile
             opacity: 0.05
@@ -77,6 +75,7 @@ FocusScope {
         font.pixelSize: Math.round(root.unit * 0.34)
         color: root.theme.textPrimary
         verticalAlignment: Text.AlignVCenter
+        horizontalAlignment: Text.AlignHCenter
         textFormat: Text.PlainText
         topPadding: root.unit * 0.05
     }
@@ -85,33 +84,33 @@ FocusScope {
         width: root.width * 0.2843
         border.color: root.theme.accentMutedGold
 
-        Image {
-            anchors.left: parent.left
-            anchors.leftMargin: root.unit * 0.33
-            anchors.verticalCenter: parent.verticalCenter
-            width: root.unit * 0.48
-            sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
-            height: width
-            fillMode: Image.PreserveAspectFit
-            source: root.theme.workspaceEmblem
-        }
-
-        Label {
-            x: parent.width * 0.23
-            height: parent.height
-            text: Lang.t("世界")
-            color: worldTriggerHover.hovered ? root.theme.accentGold : root.theme.textPrimary
-        }
-
-        Item {
+        UI.PillInput {
+            id: worldTriggerHover
+            controlHost: root
+            anchors.fill: null
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
             width: parent.width * 0.43
-            ButtonInput {
-                id: worldTriggerHover
-                enabled: !root.worldBlocked
-                objectName: "worlds"
-                name: Lang.t("世界選択")
-                onInvoked: root.worldTravelRequested()
+            enabled: !root.worldBlocked
+            objectName: "worlds"
+            name: Lang.t("世界選択")
+            onInvoked: root.worldTravelRequested()
+
+            Image {
+                id: worldEmblem
+                x: (parent.width - width - worldLabel.implicitWidth - root.iconGap) / 2
+                anchors.verticalCenter: parent.verticalCenter
+                width: root.iconSize
+                height: width
+                sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
+                fillMode: Image.PreserveAspectFit
+                source: root.theme.workspaceEmblem
+            }
+            Label {
+                id: worldLabel
+                x: worldEmblem.x + worldEmblem.width + root.iconGap
+                height: parent.height
+                text: Lang.t("世界")
+                color: worldTriggerHover.hovered ? root.theme.accentGold : root.theme.textPrimary
             }
         }
 
@@ -154,7 +153,6 @@ FocusScope {
                         required property int index
                         width: worlds.keyWidth
                         height: worlds.height
-                        horizontalAlignment: Text.AlignHCenter
                         readonly property int number: root.firstIndex + index
                         color: selection.visible && Math.abs(selection.x - x) < width / 2
                             ? root.theme.lightCanvas : root.theme.lightDescStrip
@@ -164,8 +162,9 @@ FocusScope {
                         font.underline: keyInput.hovered
                         text: String(number).padStart(2, "0")
                         opacity: enabled ? 1 : 0.73
-                        ButtonInput {
+                        UI.PillInput {
                             id: keyInput
+                            controlHost: root
                             objectName: "workspace-" + workspaceKey.index
                             name: Lang.t("世界 ") + workspaceKey.number
                             identity: workspaceKey.workspace?.id
@@ -182,8 +181,9 @@ FocusScope {
         x: root.width * 0.33
         width: root.width * 0.128
         border.color: clockInput.hovered ? root.theme.accentGold : root.theme.workspaceGlassBorder
-        ButtonInput {
+        UI.PillInput {
             id: clockInput
+            controlHost: root
             enabled: !root.calendarBlocked
             objectName: "calendar"
             name: Lang.t("日付") + " " + clockLabel.text
@@ -193,7 +193,6 @@ FocusScope {
         Label {
             id: clockLabel
             anchors.fill: parent
-            horizontalAlignment: Text.AlignHCenter
             text: root.now.toLocaleString(root.clockLocale, Lang.t("hh:mm M月d日(ddd)"))
             font.pixelSize: Math.round(root.unit * 0.375)
             fontSizeMode: Text.HorizontalFit
@@ -203,53 +202,50 @@ FocusScope {
         }
     }
 
-    component Mark: Image {
-        anchors.verticalCenter: parent.verticalCenter
-        width: root.unit * 0.49
-        sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
-        height: width
-        fillMode: Image.PreserveAspectFit
-    }
-
     component Status: Label {
         id: pill
         required property string action
         required property string label
-        required property url icon
+        required property var icon
         property color tint: root.theme.textPrimary
-        property url badge
+        property var badge
         property var identity: null
         property bool available: true
-        signal invoked()
+        property var activate: () => root.sectionRequested(action)
         color: statusInput.hovered ? root.theme.accentInfo : tint
         opacity: statusInput.enabled ? 1 : 0.7
-        ButtonInput {
+        UI.PillInput {
             id: statusInput
+            controlHost: root
             enabled: pill.available
             objectName: pill.action
             name: pill.label + " " + pill.text
             identity: pill.identity
-            onInvoked: pill.invoked()
+            onInvoked: pill.activate()
         }
         height: root.unit * 0.68
-        horizontalAlignment: Text.AlignHCenter
-        leftPadding: root.unit * 0.75
-        rightPadding: root.unit * 0.16
-        Mark {
-            x: root.unit * 0.18
-            source: pill.icon
+        leftPadding: rightPadding + root.iconSize + root.iconGap
+        rightPadding: root.unit * 0.12
+        fontSizeMode: Text.HorizontalFit
+        minimumPixelSize: Math.round(root.unit * 0.28)
+        elide: Text.ElideRight
+        Image {
+            x: (pill.width - pill.contentWidth - width - root.iconGap) / 2
+            anchors.verticalCenter: parent.verticalCenter
+            width: root.iconSize
+            height: width
+            sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
+            fillMode: Image.PreserveAspectFit
+            source: pill.icon || ""
             Image {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 width: parent.width * 0.57
                 height: width
-                source: pill.badge
+                source: pill.badge || ""
                 sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
             }
         }
-        elide: Text.ElideRight
-        fontSizeMode: Text.HorizontalFit
-        minimumPixelSize: Math.round(root.unit * 0.28)
         Rectangle {
             height: parent.height
             width: Math.max(1, root.unit * 0.015)
@@ -259,7 +255,7 @@ FocusScope {
 
     component Action: Rectangle {
         required property string label
-        required property url icon
+        required property var icon
         signal invoked()
         width: root.unit * 0.76
         height: root.unit * 0.68
@@ -269,16 +265,21 @@ FocusScope {
             GradientStop { position: 0; color: hover.hovered ? root.theme.accentInfo : root.theme.workspaceGlassTop }
             GradientStop { position: 1; color: root.theme.surface1 }
         }
-        ButtonInput {
+        UI.PillInput {
             id: hover
+            controlHost: root
             name: parent.label
             objectName: parent.label
             onInvoked: parent.invoked()
         }
-        Mark {
+        Image {
             id: mark
-            anchors.horizontalCenter: parent.horizontalCenter
-            source: parent.icon
+            anchors.centerIn: parent
+            width: root.iconSize
+            height: width
+            sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
+            fillMode: Image.PreserveAspectFit
+            source: parent.icon || ""
         }
         Label {
             anchors.centerIn: parent
@@ -297,29 +298,27 @@ FocusScope {
                 action: "Network"
                 label: Lang.t("通信") + (root.metrics.interfaceName ? " " + root.metrics.networkLabel : "")
                 width: root.unit * 2.82
-                icon: root.icons.network || ""
+                icon: root.icons.network
                 text: root.metrics.interfaceName || root.metrics.networkLabel || "—"
-                onInvoked: root.sectionRequested(action)
             }
             Status {
                 action: "Bluetooth"
                 label: "Bluetooth"
                 width: root.unit * 2.81
-                icon: (root.metrics.bluetoothChanging ? root.icons.search : root.icons.bluetooth) || ""
+                icon: (root.metrics.bluetoothChanging ? root.icons.search : root.icons.bluetooth)
                 text: root.metrics.bluetoothStatus || "—"
-                onInvoked: root.sectionRequested(action)
             }
             Status {
                 action: "Volume"
                 label: Lang.t("音量") + (root.audio?.muted ? " " + Lang.t("消音中") : "")
                 width: root.unit * 2.41
-                icon: root.icons.note || ""
-                badge: root.audio?.muted ? root.icons.cross || "" : ""
+                icon: root.icons.note
+                badge: root.audio?.muted ? root.icons.cross : null
                 tint: root.audio?.muted ? root.theme.accentMutedGold : root.theme.textPrimary
                 identity: root.audio
                 available: !!root.audio
                 text: root.audio ? Math.round(root.audio.volume * 100) + "%" : "—"
-                onInvoked: root.audio.muted = !root.audio.muted
+                activate: () => { root.audio.muted = !root.audio.muted }
                 Keys.onUpPressed: event => { if (!event.isAutoRepeat) root.changeVolume(1) }
                 Keys.onDownPressed: event => { if (!event.isAutoRepeat) root.changeVolume(-1) }
                 WheelHandler {
@@ -335,35 +334,32 @@ FocusScope {
                 action: "Power"
                 label: root.metrics.powerSource || Lang.t("電源")
                 width: root.unit * 2.14
-                icon: (root.metrics.usingBattery ? root.icons.item : root.icons.power) || ""
+                icon: (root.metrics.usingBattery ? root.icons.item : root.icons.power)
                 text: root.metrics.battery < 0 ? "—" : Math.round(root.metrics.battery * 100) + "%"
-                onInvoked: root.sectionRequested(action)
             }
             Status {
                 action: "Drive Forms"
                 label: Lang.t("作業形態")
                 width: root.unit * 3.46
-                icon: root.icons.drive || ""
+                icon: root.icons.drive
                 text: root.driveForm
                 tint: root.theme.accentGold
-                rightPadding: root.unit * 0.24
-                onInvoked: root.sectionRequested(action)
             }
             Row {
                 spacing: root.unit * 0.25
                 Action {
                     label: Lang.t("窓を表示")
-                    icon: root.icons.overview || ""
+                    icon: root.icons.overview
                     onInvoked: root.overviewRequested()
                 }
                 Action {
                     label: Lang.t("指令")
-                    icon: root.icons.command || ""
+                    icon: root.icons.command
                     onInvoked: root.commandRequested()
                 }
                 Action {
                     label: Lang.t("一時停止")
-                    icon: root.icons.pause || ""
+                    icon: root.icons.pause
                     onInvoked: root.pauseRequested()
                 }
             }

@@ -212,6 +212,49 @@ that begins with no output, then attach an output before the gesture
 ends. Check that each network, Bluetooth, profile and power action opens
 the matching page without changing a setting on entry.
 
+### Dashboard layout
+
+Open a single tiled terminal. Press `Super+I` and compare its width
+in `niri msg --json windows` before and after. The right panel and its
+reservation must both disappear from `niri msg layers`. The terminal
+should expand and keep focus. Check the position of the clock, World
+and notifications with the panel hidden and visible.
+
+Press `Super+Shift+I` or select tab 8 in Pause. Choose **Media only**.
+Only the player should remain, aligned to the bottom right. Add CPU,
+then turn it off again. Turning off the final section should release
+the reserved space. Press `Super+I` to restore the last selection.
+Repeat with **Show all**, at 100%, 125% and 150% scale, and after
+connecting another display. All outputs share the same selection.
+
+Restart the test shell with the panel hidden. It should stay hidden,
+then restore the previous selection on request. The shell saves both
+values in `workstation/dashboard.ini` under `XDG_STATE_HOME` or
+`~/.local/state` using [QtCore Settings](https://doc.qt.io/qt-6/qml-qtcore-settings.html).
+While hidden, the panel must stop periodic CPU, memory, disk, network
+traffic, GPU and player-position reads. The top bar still needs route,
+audio and battery changes.
+
+Check a reload from the calendar release (`391a46e7c`) and the first
+interactive pill release (`ef13ab462`). Open and dismiss Pause before
+and after replacing the files in a private shell. Quickshell must load
+the new configuration without losing focus or reporting missing types,
+settings errors or binding loops. Keep the inline component names from
+`391a46e7c` in Pause and WorkspaceBar. Use an explicit local import for new types that
+an existing shell may have missed when it scanned the directory.
+Wait for the shell to answer the read-only `commandMenu searchReady` query.
+Toggle the dashboard through the new IPC target and verify the reserved
+width changes before opening settings. A partially updated Pause must
+leave the keyboard available until it can display its content.
+
+Change the language with only the player visible, then restore all cards.
+The player title must fit either layout. Hide the panel while CPU readings
+arrive and check that the dial stops drawing. Restart in the hidden state
+and verify that the player selection survives. Test a state directory
+containing spaces, non-ASCII characters and literal `#`, `?` and `%`.
+On the top bar, verify the icon and text move together without changing
+the clickable width when battery, volume and interface labels change.
+
 ### Clock calendar
 
 Change workspace, then immediately click the clock. Repeat with a new

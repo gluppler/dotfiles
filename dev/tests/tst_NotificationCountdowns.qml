@@ -33,6 +33,7 @@ Item {
         id: banners
         palette: fixture.colors
         ready: fixture.unlocked
+        rightInset: 0.1925
         screen: output
         viewportScale: 1
         reducedMotion: true

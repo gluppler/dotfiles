@@ -9,6 +9,29 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class WorkspaceChromeTests(unittest.TestCase):
+    def test_hidden_and_locked_dashboard_stops_each_reading(self):
+        metrics = qml_source(ROOT / "config/quickshell/WorkspaceMetrics.qml")
+        showing = re.search(r"function showing\(section\) \{.*?\n    \}", metrics, re.S)[0]
+        expressions = re.findall(r"readonly property bool (\w+Visible): ([^\n]+(?:\n        && [^\n]+)?)", metrics)
+        bindings = "\n".join(f"const {name} = {body};" for name, body in expressions)
+        subprocess.run(["node", "-e", """
+const assert = require("node:assert/strict");
+const UI = {DashboardState:{Cpu:1, Memory:2, Gpu:4, Network:8, Power:16, Gauges:32, Media:64}};
+const mediaPlayer = {isPlaying:true, positionSupported:true};
+for (let sections=0; sections<=127; sections++) {
+    for (const unlocked of [false, true]) {
+        """ + showing + "\n" + bindings + """
+        const active = unlocked ? sections : 0;
+        assert.equal(cpuVisible, !!(active & 33));
+        assert.equal(memoryVisible, !!(active & 34));
+        assert.equal(storageVisible, !!(active & 2));
+        assert.equal(gpuVisible, !!(active & 4));
+        assert.equal(trafficVisible, !!(active & 8));
+        assert.equal(progressVisible, (active & 96) === 96);
+    }
+}
+"""], check=True)
+
     def test_live_status_uses_shared_services_and_routes(self):
         path = ROOT / "config/quickshell"
         shell = qml_source(path / "shell.qml")
@@ -40,8 +63,8 @@ assert.deepEqual(tracked(), []);
         self.assertIn("UPower.onBattery", metrics)
         self.assertIn('command: ["workstation-network-status"]', metrics)
         self.assertIn("routes.running = unlocked", metrics)
-        self.assertIn('path: root.sampling && root.interfaceName ? "/proc/net/dev" : ""', metrics)
-        self.assertIn('path: root.sampling ? root.gpuPath : ""', metrics)
+        self.assertIn('path: root.trafficVisible && root.interfaceName ? "/proc/net/dev" : ""', metrics)
+        self.assertIn('path: root.gpuVisible ? root.gpuPath : ""', metrics)
 
     def test_route_listener_retries_once_until_unlocked_or_refreshed(self):
         metrics = qml_source(ROOT / "config/quickshell/WorkspaceMetrics.qml")
@@ -55,6 +78,7 @@ const Qt = {callLater: f => pending.push(f)}
 const routes = {running: false}, disk = {}
 const root = globalThis
 root.unlocked = true
+root.storageVisible = false
 root.network = {type: "connected"}
 root.retryUsed = false
 routeExited()
@@ -65,6 +89,11 @@ routes.running = false
 routeExited()
 assert.equal(pending.length, 0)
 refresh()
+assert.equal(disk.running, undefined)
+routes.running = false
+root.storageVisible = true
+refresh()
+assert.equal(disk.running, true)
 assert.equal(routes.running, true)
 routes.running = false
 routeExited()
@@ -184,8 +213,14 @@ assert.equal(cpuName("processor : 0\n"), "")
             self.assertIn("exclusionMode: ExclusionMode.Ignore", visible[0])
         self.assertIn("exclusiveZone: topBar.implicitHeight + topBar.margins.top", shell)
         self.assertIn("exclusiveZone: statusRail.implicitWidth", shell)
-        self.assertIn("color: root.palette.surface0", visible[0])
+        self.assertIn('color: dashboardState.active === UI.DashboardState.All ? root.palette.surface0 ?? "transparent" : "transparent"', visible[0])
+        self.assertIn("visible: root.paletteReady && dashboardState.active !== 0", visible[0])
+        self.assertIn("visible: statusRail.visible", shell)
+        self.assertIn("mask: Region { item: rail }", shell)
         self.assertIn("anchors.rightMargin: statusRail.insetRight", shell)
+        self.assertIn("height: implicitHeight", shell)
+        self.assertIn("y: cards ? statusRail.insetVertical : parent.height - height - statusRail.insetVertical", shell)
+        self.assertNotIn("anchors.bottom: cards ?", shell)
         self.assertIn("mask: Region {}", shell)
 
     def test_calendar_displaces_the_workspace_banner_and_selector(self):
@@ -333,7 +368,7 @@ assert.deepEqual(cues, Array(9).fill("button-pressed"))
         for label in ("試聴", "集中", "形態", "前の音源", "次の音源", "音源なし"):
             self.assertIn(label, hud)
         for action in ("previous", "next", "toggle"):
-            self.assertIn(f'root.metrics.media("{action}")', hud)
+            self.assertIn(f'root.metrics?.media("{action}")', hud)
         for capability in ("canGoNext", "canGoPrevious", "canTogglePlaying"):
             self.assertIn("mediaPlayer?." + capability, hud)
         self.assertNotIn("Animation.Infinite", hud)
@@ -458,6 +493,9 @@ assert.equal(bannerActive, false);
 menuOpen = false;
 showBanner(out[0]);
 assert.equal(target(false, 0, 1), "eDP-1");
+assert.equal(bannerWorld.windowCount, 3);
+showBanner(adapter.workspaces[1]);
+assert.equal(bannerWorld.windowCount, 3);
 showBanner(adapter.workspaces.at(-1));
 assert.equal(target(false, 0.4, 1), "eDP-1");
 assert.equal(target(false, 0, 1), "DP-1");

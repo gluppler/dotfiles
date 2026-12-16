@@ -2,9 +2,7 @@ import QtQuick
 
 Rectangle {
     id: root
-    required property var soundCue
-    required property bool reducedMotion
-    required property color focusColor
+    required property var controlHost
     required property string name
     property var identity: null
     readonly property bool hovered: enabled && (hover.hovered || activeFocus)
@@ -14,17 +12,18 @@ Rectangle {
     color: "transparent"
     radius: height / 2
     border.width: Math.max(1, height * 0.035)
-    border.color: activeFocus ? focusColor : "transparent"
-    Behavior on border.color { ColorAnimation { duration: root.reducedMotion ? 0 : 90 } }
+    border.color: activeFocus ? controlHost.theme.accentGold : "transparent"
+    Behavior on border.color { ColorAnimation { duration: root.controlHost.reducedMotion ? 0 : 90 } }
     activeFocusOnTab: true
-    onActiveFocusChanged: if (activeFocus) soundCue.play("menu-move", true)
+    onActiveFocusChanged: if (activeFocus) controlHost.soundCue.play("menu-move", true)
     Accessible.role: Accessible.Button
     Accessible.name: name
     Accessible.onPressAction: activate()
 
     function activate() {
         if (!enabled) return
-        soundCue.play("button-pressed", true)
+        controlHost.soundCue.play("button-pressed", true)
+        controlHost.finishNavigation?.()
         invoked()
     }
 
@@ -40,7 +39,7 @@ Rectangle {
 
     HoverHandler {
         id: hover
-        onHoveredChanged: if (hovered && root.enabled) root.soundCue.hover(hover)
+        onHoveredChanged: if (hovered && root.enabled) root.controlHost.soundCue.hover(hover)
     }
     TapHandler {
         property var pressedTarget

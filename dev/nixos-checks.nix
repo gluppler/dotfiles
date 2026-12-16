@@ -357,6 +357,7 @@ in {
         cp ${./tests/WorkspaceStatusChecks.qml} dev/tests/WorkspaceStatusChecks.qml
         cp ${./tests/command-menu-input.py} dev/tests/command-menu-input.py
         cp ${./tests/tst_CommandMenuInput.qml} dev/tests/tst_CommandMenuInput.qml
+        cp ${./tests/tst_DashboardState.qml} config/quickshell/tst_DashboardState.qml
         cp ${./tests/tst_WorkspaceBar.qml} config/quickshell/tst_WorkspaceBar.qml
         cp ${./tests/tst_WorkspaceCalendar.qml} config/quickshell/tst_WorkspaceCalendar.qml
         ln -s ${fonts}/share/fonts/opentype/KHData.otf dev/tests/KHData.otf
@@ -364,7 +365,7 @@ in {
         for scale in 1 1.25 1.5; do
           QT_SCALE_FACTOR="$scale" timeout 30 qml -a gui -I ${qmlImportPath} dev/tests/WorkspaceStatusChecks.qml
           QT_SCALE_FACTOR="$scale" python3 -IB dev/tests/command-menu-input.py config/quickshell -I ${qmlImportPath}
-          for test in WorkspaceBar WorkspaceCalendar; do
+          for test in DashboardState WorkspaceBar WorkspaceCalendar; do
             QT_SCALE_FACTOR="$scale" timeout 30 qmltestrunner -input "config/quickshell/tst_$test.qml" -import ${qmlImportPath}
           done
         done

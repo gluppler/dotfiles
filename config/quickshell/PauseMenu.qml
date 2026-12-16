@@ -4,11 +4,14 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import "." as UI
 
 Rectangle {
     id: root
     required property var theme
     required property var adapter
+    property UI.DashboardState dashboard
+    readonly property int visibleSections: dashboard?.active ?? 0
     property var soundCue: null
     property bool open: true
     property bool reducedMotion: false
@@ -203,11 +206,24 @@ Rectangle {
             { label: "Power Off", title: Lang.t("終了"), desc: Lang.t("機器の電源を切る"), confirm: true, command: ["systemctl", "poweroff"] },
             { label: "USB Boot", title: Lang.t("USB 起動"), desc: Lang.t("USBの起動先を選択"), action: "usb-boot",
               command: ["foot", "--hold", "-e", "kh-boot-usb"] }
+        ] },
+        { label: "Dashboard", title: Lang.t("状態表示"), slots: [
+            { title: Lang.t("画面右の表示"), desc: Lang.t("状態表示の切替・元の表示に戻す"), action: "dashboard" },
+            { title: Lang.t("再生のみ"), desc: Lang.t("再生操作だけを表示"), action: "layout", mask: UI.DashboardState.Media },
+            { title: Lang.t("全て表示"), desc: Lang.t("全項目を表示"), action: "layout", mask: UI.DashboardState.All },
+            { title: Lang.t("処理装置"), part: UI.DashboardState.Cpu },
+            { title: Lang.t("記憶域"), part: UI.DashboardState.Memory },
+            { title: Lang.t("描画"), part: UI.DashboardState.Gpu },
+            { title: Lang.t("通信"), part: UI.DashboardState.Network },
+            { title: Lang.t("電源状態"), part: UI.DashboardState.Power },
+            { title: Lang.t("計器"), part: UI.DashboardState.Gauges },
+            { title: Lang.t("再生操作"), part: UI.DashboardState.Media }
         ] }
-    ]
+    ].filter(section => dashboard || section.label !== "Dashboard")
     readonly property var section: driveSelecting ? ({ title: Lang.t("形態選択"), slots: driveForms }) : sections[sectionIndex]
     readonly property var slots: section.slots
     readonly property var action: slots[selectedIndex] ?? slots[0]
+    readonly property string selectedDescription: action.part ? Lang.t("表示を切替") : action.desc
     signal closeRequested()
     signal driveFormSelected(int index)
     signal motionToggled()
@@ -239,7 +255,7 @@ Rectangle {
     Component.onCompleted: {
         shown = Qt.binding(function() { return root.open ? 1 : 0 })
         openRequestedSection()
-        shownDescription = action.desc
+        shownDescription = selectedDescription
         if (!open) hidden()
     }
 
@@ -256,7 +272,7 @@ Rectangle {
     SequentialAnimation {
         id: descriptionSwap
         NumberAnimation { target: actionDescription; property: "opacity"; to: 0; duration: root.reducedMotion ? 0 : 70 }
-        ScriptAction { script: root.shownDescription = root.action.desc }
+        ScriptAction { script: root.shownDescription = root.selectedDescription }
         NumberAnimation { target: actionDescription; property: "opacity"; to: 1; duration: root.reducedMotion ? 0 : 90 }
     }
 
@@ -344,7 +360,7 @@ Rectangle {
 
     function stepSection(step, repeated) {
         selectSection((sectionIndex + step + sections.length) % sections.length)
-        if (soundCue) soundCue.play("menu-move", !repeated)
+        soundCue?.play("menu-move", !repeated)
     }
 
     function moveSelection(step, repeated) {
@@ -354,7 +370,7 @@ Rectangle {
         }
         clearSelectionFeedback()
         selectedIndex = (selectedIndex + step + slots.length) % slots.length
-        if (soundCue) soundCue.play("menu-move", !repeated)
+        soundCue?.play("menu-move", !repeated)
     }
 
     function nextDevice(items, current, step) {
@@ -515,13 +531,16 @@ Rectangle {
             const state = bluetoothAdapter?.state
             if (state !== BluetoothAdapterState.Enabled && state !== BluetoothAdapterState.Disabled) return
         }
-        if (soundCue) soundCue.play("button-pressed", true)
+        soundCue?.play("button-pressed", true)
         if (item.confirm && pendingConfirmIndex !== selectedIndex) {
             pendingConfirmIndex = selectedIndex
             return
         }
-        switch (item.action) {
+        switch (item.part ? "card" : item.action) {
         case "keymap": keyMapOpen = !keyMapOpen; break
+        case "dashboard": dashboard.toggle(); break
+        case "layout": dashboard.show(item.mask); break
+        case "card": dashboard.change(item.part); break
         case "motion": motionToggled(); break
         case "dnd": dndToggled(); break
         case "switch":
@@ -653,7 +672,7 @@ Rectangle {
             keySearching = true
             keyQuery = ""
             work.contentY = 0
-            if (soundCue) soundCue.play("menu-move", true)
+            soundCue?.play("menu-move", true)
             break
         case Qt.Key_PageUp: work.contentY = Math.max(0, work.contentY - work.height); break
         case Qt.Key_PageDown: work.contentY = Math.max(0, Math.min(work.contentHeight - work.height, work.contentY + work.height)); break
@@ -662,8 +681,8 @@ Rectangle {
         event.accepted = true
     }
 
-    component MenuHover: HoverHandler {
-        onHoveredChanged: if (hovered && root.open) root.soundCue?.play("menu-move", true)
+    function hover(hovered) {
+        if (hovered && open) soundCue?.play("menu-move", true)
     }
 
     component MenuLabel: Text {
@@ -785,7 +804,7 @@ Rectangle {
                                 Accessible.onPressAction: root.selectSection(index, true)
                                 color: parent.selected ? root.theme.textHighlight : root.theme.lightTextActive
                             }
-                            MenuHover {}
+                            HoverHandler { onHoveredChanged: root.hover(hovered) }
                             TapHandler {
                                 onTapped: {
                                     root.selectSection(index, true)
@@ -873,7 +892,7 @@ Rectangle {
                                     MenuLabel {
                                         anchors.fill: parent
                                         leftPadding: root.rowHeight * 1.1
-                                        rightPadding: root.unit * 0.3
+                                        rightPadding: modelData.part ? root.rowHeight : root.unit * 0.3
                                         verticalAlignment: Text.AlignVCenter
                                         text: root.driveSelecting ? (index + 1) + " · " + modelData.title : modelData.title
                                         enabled: !root.keyMapOpen
@@ -881,10 +900,23 @@ Rectangle {
                                         onFocusChanged: if (focus && !parent.selected) choose()
                                         Accessible.role: Accessible.MenuItem
                                         Accessible.name: text
+                                        Accessible.checkable: !!modelData.part
+                                        Accessible.checked: !!(modelData.part & root.visibleSections)
                                         Accessible.selectable: true
                                         Accessible.selected: parent.selected
                                         Accessible.onPressAction: choose()
                                         elide: Text.ElideRight
+                                    }
+                                    Rectangle {
+                                        visible: !!modelData.part
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: width
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: root.rowHeight * 0.32
+                                        height: width
+                                        radius: width / 2
+                                        border.color: root.theme.lightTextActive
+                                        color: modelData.part & root.visibleSections ? root.theme.lightTextActive : "transparent"
                                     }
                                     function choose() {
                                         if (!root.open || root.keyMapOpen) return
@@ -897,7 +929,10 @@ Rectangle {
                                         }
                                         if (!root.keyMapOpen) list.forceActiveFocus()
                                     }
-                                    MenuHover { enabled: !root.keyMapOpen }
+                                    HoverHandler {
+                                        enabled: !root.keyMapOpen
+                                        onHoveredChanged: root.hover(hovered)
+                                    }
                                     TapHandler { onTapped: choose() }
                                 }
                             }
@@ -1014,6 +1049,12 @@ Rectangle {
                                         if (root.pendingConfirmIndex >= 0) return Lang.t("3秒以内にEnterまたはLで決定、Escで取消")
                                         if (root.action.action === "usb-boot")
                                             return root.usbMedia?.name || (usbProbe.running ? Lang.t("読込中") : Lang.t("USB 起動先なし\nEnterで再読込"))
+                                        if (root.section.label === "Dashboard") {
+                                            const shown = root.visibleSections
+                                            if (!shown) return Lang.t("非表示")
+                                            return Lang.t("表示中") + "\n\n" + root.slots.filter(item => item.part & shown)
+                                                .map(item => item.title).join("  ·  ")
+                                        }
                                         if (root.section.label === "Audio") return root.deviceSummary()
                                         if (root.action.action === "bluetooth-device" || root.action.action === "bluetooth-power")
                                             return root.bluetoothSummary()
@@ -1072,7 +1113,7 @@ Rectangle {
                     FooterLabel {
                         horizontalAlignment: Text.AlignRight
                         text: root.driveSelecting ? Lang.t("取消 · Esc") : root.keyMapOpen ? Lang.t("戻る · Esc") : Lang.t("復帰 · Esc")
-                        MenuHover {}
+                        HoverHandler { onHoveredChanged: root.hover(hovered) }
                         TapHandler { onTapped: root.dismiss() }
                     }
                 }
@@ -1173,6 +1214,8 @@ Rectangle {
             ["Mod+Alt+L", Lang.t("施錠")],
             ["Mod+Alt+C", Lang.t("起動維持切替")],
             ["Mod+F6", Lang.t("画面上の操作")],
+            ["Mod+I", Lang.t("画面右の表示")],
+            ["Mod+Shift+I", Lang.t("状態表示")],
             ["Mod+Alt+I", Lang.t("稼働状況を再取得")]
         ],
         [

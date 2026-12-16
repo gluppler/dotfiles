@@ -98,7 +98,7 @@ context.muted = false;
 const bar = require("fs").readFileSync(process.argv[1], "utf8");
 const activate = bar.match(/function activate\(\) \{[\s\S]+?\n    \}/)[0];
 let activations = 0;
-const key = vm.createContext({enabled: true, soundCue: context, invoked: () => ++activations});
+const key = vm.createContext({enabled: true, controlHost: {soundCue: context}, invoked: () => ++activations});
 vm.runInContext(activate, key);
 context.hover({point: pause.point});
 context.hover(pause);
@@ -262,7 +262,7 @@ const keys = {NoModifier: 0, KeypadModifier: 1, ShiftModifier: 2, Key_1: 49, Key
 const menu = vm.createContext({
     Qt: keys, driveSelecting: true, selectedIndex: 0, currentDriveForm: -1, soundCue: null,
     keyMapOpen: false, keySearching: false, keyQuery: "", pendingConfirmIndex: -1, sectionIndex: 0,
-    sections: vm.runInNewContext(pause.match(/property var sections: (\[[\s\S]+?\n    \])/)[1]),
+    sections: vm.runInNewContext(pause.match(/property var sections: (\[[\s\S]+?\n    \])/)[1], {UI: {DashboardState:{}}}),
     selectSection(index) { menu.sectionIndex = index; menu.selectedIndex = 0; },
     closeRequested() { root.pauseMenuOpen = false; },
     driveFormSelected(index) { root.applyDriveForm(index); },
@@ -612,14 +612,15 @@ assert.deepEqual([...new Set(sounds)], ["button-pressed"], "a banner arriving pl
                 with self.subTest(file=path.name, binding=name):
                     self.assertFalse(name == value and name in ids, f"{name}: {name} binds to itself")
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
-        for menu in ("CommandMenu", "PauseMenu"):
+        for menu in ("CommandMenu", "UI.PauseMenu"):
             block = shell.split(f"        {menu} {{", 1)[1].split("\n        }", 1)[0]
             self.assertIn("soundCue: menuSounds", block, menu)
 
     def test_long_track_titles_stay_right_of_the_now_playing_label(self) -> None:
         hud = qml_source(ROOT / "config/quickshell/HudGauges.qml")
-        title = hud.split("id: nowPlayingLabel", 1)[1].split("    Label {", 1)[1].split("\n    }", 1)[0]
-        for token in ("anchors.left: nowPlayingLabel.right", "anchors.right: parent.right", "horizontalAlignment: Text.AlignRight"):
+        title = hud.split("id: nowPlayingLabel", 1)[1].split("    Label {", 1)[1].split("\n            }", 1)[0]
+        for token in ("anchors.left: root.showGauges ? nowPlayingLabel.right : parent.left", "anchors.right: parent.right",
+                      "horizontalAlignment: root.showGauges ? Text.AlignRight : Text.AlignLeft"):
             self.assertIn(token, title)
         self.assertNotIn("width:", title)
 
@@ -630,7 +631,7 @@ const vm = require("node:vm");
 const source = require("node:fs").readFileSync(0, "utf8");
 const sounds = [], banners = [];
 const context = vm.createContext({
-    ready: true, open: false, menuOpen: false, initialized: false, lastWorldId: "",
+    ready: true, open: false, menuOpen: false, lastWorldId: "",
     activeWorldId: "", adapter: {workspaceSnapshotReady: true, focusedWorkspace: {name: "two"}},
     soundCue: {play(id) { sounds.push(id); }}, showBanner(world) { banners.push(world.name); },
 });
@@ -727,9 +728,9 @@ assert.deepEqual(sounds, [], "a focus change from the lid, a monitor or a keybin
 
         hud_src = qml_source(ROOT / "config/quickshell/HudGauges.qml")
         for token in (
-            "readonly property real hpRatio: metrics.battery",
-            "readonly property real mpRatio: metrics.memoryRatio",
-            "readonly property real focusRatio: metrics.cpu",
+            "readonly property real hpRatio: root.metrics?.battery ?? -1",
+            "readonly property real mpRatio: root.metrics?.memoryRatio ?? -1",
+            "readonly property real focusRatio: root.metrics?.cpu ?? -1",
             "driveForm",
             "dnd",
             "gaugeHpEmerald",
@@ -739,7 +740,7 @@ assert.deepEqual(sounds, [], "a focus change from the lid, a monitor or a keybin
             "requestPaint()",
             "形態",
             "bevelGrad",
-            "designScale: Math.min(width / 360, height / 320)",
+            "designScale: designHeight > 0 ? Math.max(1 / 16, Math.min(width / 360, height / designHeight)) : 0",
             "ctx.scale(root.designScale, root.designScale)",
         ):
             self.assertIn(token, hud_src)
@@ -767,16 +768,19 @@ assert.deepEqual(sounds, [], "a focus change from the lid, a monitor or a keybin
     def test_resource_reads_stay_live_while_unlocked_and_stop_at_the_stock_lock(self) -> None:
         metrics = qml_source(ROOT / "config/quickshell/WorkspaceMetrics.qml")
         self.assertNotIn("IdleMonitor", metrics)
-        self.assertIn("readonly property bool sampling: unlocked\n", metrics)
-        self.assertIn("running: root.sampling", metrics)
-        self.assertEqual(metrics.count("if (!root.sampling) return"), 4)
-        stop = metrics.split("onSamplingChanged: {")[1].split("}")[0]
-        for command in ("if (sampling) return", "previousCpu = null", "traffic = null", "gpuMHz = -1"):
-            self.assertIn(command, stop)
+        for field in ("cpuVisible", "memoryVisible", "trafficVisible", "gpuVisible"):
+            self.assertIn(f"if (!root.{field}) return", metrics)
+        self.assertIn("return unlocked && !!(sections & section)", metrics)
+        for part in ("Cpu", "Memory", "Network", "Gpu", "Gauges", "Media"):
+            self.assertIn(f"showing(UI.DashboardState.{part})", metrics)
+        self.assertIn("running: root.cpuVisible || root.memoryVisible", metrics)
+        self.assertIn("onCpuVisibleChanged: if (!cpuVisible) { previousCpu = null; cpu = -1 }", metrics)
+        self.assertIn("onTrafficVisibleChanged: if (!trafficVisible) traffic = null", metrics)
+        self.assertIn("onGpuVisibleChanged: if (!gpuVisible) gpuMHz = -1", metrics)
         self.assertIn("interval: 2000", metrics)
         self.assertIn("root.memoryRatio = Math.min(1, free / capacity)", metrics)
-        self.assertIn('path: root.sampling ? "/proc/stat" : ""', metrics)
-        self.assertIn('path: root.sampling ? "/proc/meminfo" : ""', metrics)
+        self.assertIn('path: root.cpuVisible ? "/proc/stat" : ""', metrics)
+        self.assertIn('path: root.memoryVisible ? "/proc/meminfo" : ""', metrics)
         self.assertIn('runtimeDirectory + "/workstation-screen-locked"', metrics)
         self.assertIn("watchChanges: true", metrics)
         self.assertIn("root.locked = error !== FileViewError.FileNotFound", metrics)
@@ -826,12 +830,13 @@ const sampleHandler = path => {
 };
 const cpu = sampleHandler("/proc/stat");
 const memory = sampleHandler("/proc/meminfo");
-const metrics = { unlocked: true, sampling: false, previousCpu: null, cpu: -1, memoryRatio: -1 };
+const metrics = { unlocked: true, cpuVisible: false, memoryVisible: false, previousCpu: null, cpu: -1, memoryRatio: -1 };
 cpu(metrics, () => "cpu 20 0 10 70 0 0 0 0\n");
 memory(metrics, () => "MemTotal: 2097152 kB\nMemAvailable: 524288 kB\n");
 assert.equal(metrics.previousCpu, null);
 assert.equal(metrics.memoryRatio, -1);
-metrics.sampling = true;
+metrics.cpuVisible = true;
+metrics.memoryVisible = true;
 cpu(metrics, () => "cpu 20 0 10 70 0 0 0 0\n");
 assert.equal(metrics.cpu, -1);
 cpu(metrics, () => "cpu 40 0 15 95 0 0 0 0\n");
@@ -873,6 +878,14 @@ assert.equal(metrics.memoryRatio, 0.25);
             self.assertIn("onShownChanged: if (shown === 0 && !open) hidden()", qml)
             motion = "highlightMoveDuration: root.reducedMotion ? 0 : 160" if name == "CommandMenu" else "Behavior on y"
             self.assertIn(motion, qml)
+
+    def test_pause_only_owns_the_keyboard_when_its_contents_load(self) -> None:
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
+        self.assertIn("root.pauseShowing && pauseMenuLoader.status === Loader.Ready", shell)
+        self.assertIn("visible && root.pauseMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None", shell)
+        self.assertIn("onStatusChanged: if (status === Loader.Error)", shell)
+        self.assertNotIn("required property UI.DashboardState dashboard", pause)
 
     def test_overlay_visibility_uses_the_requested_screen(self) -> None:
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
@@ -936,7 +949,7 @@ assert.equal(display(), interactionScreen)
         hud = qml_source(ROOT / "config/quickshell/HudGauges.qml")
         self.assertRegex(hud, r"Behavior on hpTrail \{\s*SequentialAnimation \{\s*PauseAnimation \{ duration: root\.reducedMotion \? 0 : 450 \}")
         self.assertIn("if (trailClamp > hpClamp)", hud)
-        self.assertIn("running: root.visible && root.lowHp && !root.reducedMotion", hud)
+        self.assertIn("running: gauges.visible && gauges.lowHp && !root.reducedMotion", hud)
 
     def test_power_confirmation_expires(self) -> None:
         pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")

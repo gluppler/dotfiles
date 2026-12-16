@@ -10,6 +10,7 @@ let
 in
 {
   home.packages = [ networkStatus ];
+  xdg.configFile."quickshell/DashboardState.qml".source = ./DashboardState.qml;
   xdg.configFile."quickshell/WorkspaceMetrics.qml".source = ./WorkspaceMetrics.qml;
   xdg.configFile."quickshell/WorkspaceReadings.js".source = ./WorkspaceReadings.js;
   xdg.configFile."quickshell/WorkspaceStatus.qml".source = ./WorkspaceStatus.qml;

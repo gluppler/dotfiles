@@ -9,6 +9,7 @@ Scope {
   required property var theme
   required property var adapter
   required property var screen
+  required property real rightInset
   property real unit: 1
   property bool ready: false
   property bool menuOpen: false
@@ -22,7 +23,6 @@ Scope {
   property int selectedIndex: 0
   property string activeWorldId: adapter?.focusedWorkspace?.id ?? ""
   property string lastWorldId: ""
-  property bool initialized: false
   property bool bannerActive: false
   property real bannerShown: bannerActive && !open ? 1 : 0
   property real popupShown: open ? 1 : 0
@@ -31,7 +31,7 @@ Scope {
 
   readonly property int topMargin: Math.round((screen?.width ?? 2560) * 0.035)
   readonly property int leftEdge: Math.round((screen?.width ?? 2560) * 0.009)
-  readonly property int usableWidth: Math.round((screen?.width ?? 2560) * (1 - 0.009 - 0.1925))
+  readonly property int usableWidth: Math.round((screen?.width ?? 2560) * (1 - 0.009 - rightInset))
 
   function px(v) { return Math.round(v * root.unit) }
 
@@ -79,49 +79,35 @@ Scope {
   }
 
     function worldMeta(ws) {
-        const idx = ws?.idx ?? 0
-        const pad = String(idx).padStart(2, "0")
-        const key = String(ws?.name || "").toLowerCase()
-        const known = {
-            engineering: { jp: Lang.t("開発"), en: "ENGINEERING", desc: Lang.t("開発領域") },
-            research: { jp: Lang.t("調査"), en: "RESEARCH", desc: Lang.t("調査領域") },
-            focus: { jp: Lang.t("集中"), en: "FOCUS", desc: Lang.t("集中領域") },
-            presentation: { jp: Lang.t("発表"), en: "PRESENTATION", desc: Lang.t("発表領域") }
+        const number = String(ws.idx).padStart(2, "0")
+        const key = (ws.name || "").toLowerCase()
+        const title = {
+            __proto__: null,
+            engineering: Lang.t("開発"), research: Lang.t("調査"),
+            focus: Lang.t("集中"), presentation: Lang.t("発表")
+        }[key]
+        const windows = adapter.windows.filter(w => w.workspace_id === ws.id)
+        const preview = windows.slice(0, 2).map(w => {
+            const label = w.app_id || w.title || "window"
+            return label.length > 18 ? label.slice(0, 17) + "…" : label
+        })
+        return {
+            idx: ws.idx, output: ws.output, number, isActive: ws.is_active,
+            jp: title || Lang.t("世界 ") + number,
+            en: title ? key.toUpperCase() : "WORLD " + number,
+            windowCount: windows.length, preview
         }
-        return known[key] || { jp: Lang.t("世界 ") + pad, en: "WORLD " + pad, desc: Lang.t("作業領域") }
     }
 
     function outputWorlds(output = screen?.name) {
         if (!adapter || !output) return []
-        const wins = adapter.windows || []
-        const list = (adapter.workspaces || [])
-            .filter(ws => ws.output === output)
-            .slice()
-            .sort((a, b) => a.idx - b.idx)
-        return list.map(ws => {
-            const meta = worldMeta(ws)
-            const wlist = wins.filter(w => w.workspace_id === ws.id)
-            const preview = wlist.slice(0, 2).map(w => {
-                const raw = String(w.app_id || w.title || "window")
-                return raw.length > 18 ? raw.slice(0, 17) + "…" : raw
-            })
-            return {
-                id: ws.id, idx: ws.idx, output, number: String(ws.idx).padStart(2, "0"),
-                name: ws.name || "", isActive: !!ws.is_active,
-                jp: meta.jp, en: meta.en, desc: meta.desc,
-                windowCount: wlist.length, preview: preview
-            }
-        })
+        return adapter.workspaces.filter(ws => ws.output === output)
+            .sort((a, b) => a.idx - b.idx).map(ws => worldMeta(ws))
     }
 
   function showBanner(ws) {
     if (!ws || menuOpen) return
-    const found = outputWorlds(ws.output).find(w => w.id === ws.id)
-    if (found) bannerWorld = found
-    else {
-      const m = worldMeta(ws)
-      bannerWorld = { id: ws.id, idx: ws.idx, output: ws.output, number: String(ws.idx).padStart(2, "0"), jp: m.jp, en: m.en, desc: m.desc, windowCount: 0 }
-    }
+    bannerWorld = ws.windowCount === undefined ? worldMeta(ws) : ws
     bannerActive = true
     bannerTimer.restart()
   }
@@ -167,12 +153,10 @@ Scope {
   }
 
   onActiveWorldIdChanged: {
-    if (!activeWorldId || !adapter?.workspaceSnapshotReady) return
-    if (!initialized) { lastWorldId = activeWorldId; initialized = true; return }
-    if (activeWorldId !== lastWorldId) {
-      lastWorldId = activeWorldId
-      if (ready && !open && !menuOpen) showBanner(adapter.focusedWorkspace)
-    }
+    if (!activeWorldId || !adapter?.workspaceSnapshotReady || activeWorldId === lastWorldId) return
+    const changed = lastWorldId !== ""
+    lastWorldId = activeWorldId
+    if (changed && ready && !open && !menuOpen) showBanner(adapter.focusedWorkspace)
   }
 
   onMenuOpenChanged: if (menuOpen) {
@@ -183,12 +167,12 @@ Scope {
     popupOutput = ""
   }
 
-  Timer { id: bannerTimer; interval: 1600; repeat: false; onTriggered: root.bannerActive = false }
+  Timer { id: bannerTimer; interval: 1600; onTriggered: root.bannerActive = false }
 
   IpcHandler {
     target: "worldTravel"
     function toggle(): void { root.toggle() }
-    function banner(): void { const w = root.adapter?.focusedWorkspace; if (w && root.ready) root.showBanner(w) }
+    function banner(): void { if (root.ready) root.showBanner(root.adapter?.focusedWorkspace) }
   }
 
   PanelWindow {
@@ -227,7 +211,7 @@ Scope {
           Column {
             Layout.fillWidth: true; spacing: root.px(2)
             Label { width: parent.width; text: bannerPlate.world?.jp ?? Lang.t("世界"); font.pixelSize: root.px(18); font.bold: true }
-            Label { width: parent.width; text: bannerPlate.world?.en ?? "WORLD"; color: root.theme.lightWatermark; font.pixelSize: root.px(11) }
+            Label { width: parent.width; visible: Lang.code === "ja"; text: bannerPlate.world?.en ?? "WORLD"; color: root.theme.lightWatermark; font.pixelSize: root.px(11) }
           }
           Rectangle {
             Layout.preferredWidth: root.px(64); Layout.preferredHeight: root.px(28); radius: height / 2
@@ -259,10 +243,8 @@ Scope {
     Loader {
       active: popupWindow.visible; focus: true; anchors.fill: parent
       sourceComponent: FocusScope {
-        id: switcherScope
         enabled: root.open
         focus: true
-        readonly property var worlds: root.outputWorlds()
         Keys.onPressed: function(event) {
           if (!root.open) return
           switch (event.key) {
@@ -290,7 +272,7 @@ Scope {
                 sourceSize.width: Math.ceil(width * Screen.devicePixelRatio); fillMode: Image.PreserveAspectFit; source: root.theme.workspaceEmblem
               }
               Label { text: Lang.t("世界選択"); font.pixelSize: root.px(18); font.bold: true }
-              Label { Layout.fillWidth: true; text: "WORLD TRAVEL"; color: root.theme.lightWatermark; font.pixelSize: root.px(12) }
+              Label { Layout.fillWidth: true; text: Lang.code === "ja" ? "WORLD TRAVEL" : ""; color: root.theme.lightWatermark; font.pixelSize: root.px(12) }
               Rectangle {
                 Layout.preferredWidth: root.px(104); Layout.preferredHeight: root.px(30); radius: height / 2
                 border.width: 1; border.color: mapHover.hovered ? root.theme.accentGold : root.theme.accentInfo
@@ -311,7 +293,7 @@ Scope {
             RowLayout {
               Layout.fillWidth: true; Layout.fillHeight: true; spacing: root.px(10)
               Repeater {
-                model: switcherScope.worlds
+                model: root.outputWorlds()
                 Rectangle {
                   id: worldCard
                   required property int index
@@ -342,7 +324,7 @@ Scope {
                       Label { text: worldCard.modelData.number; color: worldCard.selected ? root.theme.lightCanvas : root.theme.accentGold; font.pixelSize: root.px(18); font.bold: true }
                     }
                     Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; text: worldCard.modelData.jp; color: worldCard.selected ? root.theme.lightCanvas : root.theme.textPrimary; font.pixelSize: root.px(16); font.bold: true }
-                    Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; text: worldCard.modelData.en; color: worldCard.selected ? root.theme.lightDescStrip : root.theme.lightWatermark; font.pixelSize: root.px(10) }
+                    Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; visible: Lang.code === "ja"; text: worldCard.modelData.en; color: worldCard.selected ? root.theme.lightDescStrip : root.theme.lightWatermark; font.pixelSize: root.px(10) }
                     Item { Layout.fillHeight: true }
                     Label {
                       Layout.fillWidth: true; horizontalAlignment: Text.AlignRight

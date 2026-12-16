@@ -10,6 +10,7 @@ Scope {
     required property bool ready
     required property ShellScreen screen
     required property real viewportScale
+    required property real rightInset
     required property bool menuOpen
     property bool dnd: false
     property bool reducedMotion: false
@@ -143,7 +144,7 @@ Scope {
         screen: root.screen
         id: notificationWindow
         anchors { top: true; right: true }
-        margins { top: Math.round(root.edge * 0.035); right: Math.round(root.edge * 0.1925) + root.px(16) }
+        margins { top: Math.round(root.edge * 0.035); right: Math.round(root.edge * root.rightInset) + root.px(16) }
         implicitWidth: root.px(root.open ? 460 : 400)
         implicitHeight: root.px(root.open ? 170 + 44 * root.rows : 120)
         visible: root.screen !== null && root.ready && (root.open ||

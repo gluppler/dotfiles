@@ -6,6 +6,7 @@ import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import "WorkspaceReadings.js" as Readings
+import "." as UI
 
 Scope {
     id: root
@@ -13,7 +14,15 @@ Scope {
     property bool locked: true
     property var inputNode: null
     readonly property bool unlocked: enabled && !locked
-    readonly property bool sampling: unlocked
+    property int sections: UI.DashboardState.All
+    readonly property bool gaugesVisible: showing(UI.DashboardState.Gauges)
+    readonly property bool cpuVisible: gaugesVisible || showing(UI.DashboardState.Cpu)
+    readonly property bool storageVisible: showing(UI.DashboardState.Memory)
+    readonly property bool memoryVisible: gaugesVisible || storageVisible
+    readonly property bool trafficVisible: showing(UI.DashboardState.Network)
+    readonly property bool gpuVisible: showing(UI.DashboardState.Gpu)
+    readonly property bool progressVisible: gaugesVisible && showing(UI.DashboardState.Media)
+        && !!mediaPlayer?.isPlaying && mediaPlayer.positionSupported
     property var previousCpu: null
     property string cpuModel: ""
     property real cpu: -1
@@ -44,7 +53,7 @@ Scope {
     readonly property bool usingBattery: UPower.onBattery
     readonly property var power: UPower.displayDevice
     readonly property real battery: power?.ready && power?.isLaptopBattery ? power.percentage : -1
-    readonly property string powerSource: !power?.ready ? "" : UPower.onBattery ? Lang.t("電池駆動") : Lang.t("電源接続")
+    readonly property string powerSource: !power?.ready ? "" : usingBattery ? Lang.t("電池駆動") : Lang.t("電源接続")
     readonly property var radio: unlocked ? Bluetooth.defaultAdapter : null
     readonly property bool bluetoothChanging: !!radio && radio.state !== BluetoothAdapterState.Enabled
         && radio.state !== BluetoothAdapterState.Disabled
@@ -61,6 +70,10 @@ Scope {
         objects: root.unlocked ? [Pipewire.defaultAudioSink, root.inputNode].filter(node => node != null) : []
     }
 
+    function showing(section) {
+        return unlocked && !!(sections & section)
+    }
+
     function media(action) {
         if (action === "previous" && mediaPlayer?.canGoPrevious) mediaPlayer.previous()
         else if (action === "next" && mediaPlayer?.canGoNext) mediaPlayer.next()
@@ -72,7 +85,7 @@ Scope {
         retryUsed = false
         if (routes.running) routes.write("\n")
         else routes.running = true
-        disk.running = true
+        if (storageVisible) disk.running = true
     }
 
     function routeExited() {
@@ -87,16 +100,13 @@ Scope {
     onUnlockedChanged: {
         retryUsed = false
         routes.running = unlocked
-        if (unlocked) disk.running = true
-        else network = null
+        if (!unlocked) network = null
     }
     onInterfaceNameChanged: traffic = null
-    onSamplingChanged: {
-        if (sampling) return
-        previousCpu = null
-        traffic = null
-        gpuMHz = -1
-    }
+    onCpuVisibleChanged: if (!cpuVisible) { previousCpu = null; cpu = -1 }
+    onTrafficVisibleChanged: if (!trafficVisible) traffic = null
+    onGpuVisibleChanged: if (!gpuVisible) gpuMHz = -1
+    onStorageVisibleChanged: if (storageVisible) disk.running = true
 
     FileView {
         readonly property string runtimeDirectory: Quickshell.env("XDG_RUNTIME_DIR") ?? ""
@@ -115,17 +125,17 @@ Scope {
     }
 
     Timer {
-        running: root.sampling
+        running: root.cpuVisible || root.memoryVisible || root.trafficVisible && !!root.interfaceName
+            || root.gpuVisible && !!root.gpuPath || root.progressVisible
         interval: 2000
         repeat: true
         onTriggered: {
-            cpuStat.reload()
-            memoryInfo.reload()
-            if (!disk.running && Readings.diskDue(Date.now(), disk.lastUpdate)) disk.running = true
-            if (root.interfaceName) netDev.reload()
-            if (root.gpuPath) gpuClock.reload()
-            if (root.mediaPlayer?.isPlaying && root.mediaPlayer.positionSupported)
-                root.mediaPlayer.positionChanged()
+            if (root.cpuVisible) cpuStat.reload()
+            if (root.memoryVisible) memoryInfo.reload()
+            if (root.storageVisible && !disk.running && Readings.diskDue(Date.now(), disk.lastUpdate)) disk.running = true
+            if (root.trafficVisible && root.interfaceName) netDev.reload()
+            if (root.gpuVisible && root.gpuPath) gpuClock.reload()
+            if (root.progressVisible) root.mediaPlayer.positionChanged()
         }
     }
 
@@ -136,9 +146,9 @@ Scope {
 
     FileView {
         id: cpuStat
-        path: root.sampling ? "/proc/stat" : ""
+        path: root.cpuVisible ? "/proc/stat" : ""
         onLoaded: {
-            if (!root.sampling) return
+            if (!root.cpuVisible) return
             const fields = text().split("\n", 1)[0].trim().split(/\s+/).slice(1, 9).map(Number)
             if (fields.length !== 8 || fields.some(value => !Number.isFinite(value))) return
             const total = fields.reduce((a, b) => a + b, 0)
@@ -152,9 +162,9 @@ Scope {
 
     FileView {
         id: memoryInfo
-        path: root.sampling ? "/proc/meminfo" : ""
+        path: root.memoryVisible ? "/proc/meminfo" : ""
         onLoaded: {
-            if (!root.sampling) return
+            if (!root.memoryVisible) return
             const data = text()
             const free = Number(data.match(/^MemAvailable:\s+(\d+)/m)?.[1])
             const capacity = Number(data.match(/^MemTotal:\s+(\d+)/m)?.[1])
@@ -172,11 +182,8 @@ Scope {
             onRead: line => {
                 if (!root.unlocked) return
                 const [status, interfaceName = ""] = line.split("\t", 2)
-                switch (status) {
-                    case "wireless": root.network = { type: "wireless", interfaceName }; break
-                    case "connected": root.network = { type: "connected", interfaceName }; break
-                    case "disconnected": root.network = { type: "disconnected" }; break
-                }
+                if (status === "disconnected") root.network = { type: status }
+                else if (status === "wireless" || status === "connected") root.network = { type: status, interfaceName }
             }
         }
         onExited: root.routeExited()
@@ -184,10 +191,10 @@ Scope {
 
     FileView {
         id: netDev
-        path: root.sampling && root.interfaceName ? "/proc/net/dev" : ""
+        path: root.trafficVisible && root.interfaceName ? "/proc/net/dev" : ""
         printErrors: false
         onLoaded: {
-            if (!root.sampling) return
+            if (!root.trafficVisible) return
             root.traffic = Readings.traffic(text(), root.interfaceName, Date.now(), root.traffic)
         }
         onLoadFailed: root.traffic = null
@@ -224,10 +231,10 @@ Scope {
 
     FileView {
         id: gpuClock
-        path: root.sampling ? root.gpuPath : ""
+        path: root.gpuVisible ? root.gpuPath : ""
         printErrors: false
         onLoaded: {
-            if (!root.sampling) return
+            if (!root.gpuVisible) return
             root.gpuMHz = Readings.readClock(text())
         }
         onLoadFailed: root.gpuMHz = -1
@@ -242,8 +249,8 @@ Scope {
             onStreamFinished: {
                 const lines = text.trim().split("\n")
                 const values = lines[lines.length - 1].split(/\s+/)
-                const used = parseInt(values?.[5], 10)
-                if (!values || !Number.isFinite(used)) return
+                const used = parseInt(values[5], 10)
+                if (!Number.isFinite(used)) return
                 root.fileSystem = values[1]
                 root.diskUsed = used / 100
             }

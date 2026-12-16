@@ -16,7 +16,7 @@ class HomePauseMenuTests(unittest.TestCase):
     def test_pause_control_center_has_actionable_sections_and_an_on_demand_inspector(self) -> None:
         pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         sections = re.findall(r'label: "([^"]+)", title: "[^"]+", slots:', pause)
-        self.assertEqual(sections, ["Status", "Audio", "Network", "Bluetooth", "Display", "Save Point", "Power"])
+        self.assertEqual(sections, ["Status", "Audio", "Network", "Bluetooth", "Display", "Save Point", "Power", "Dashboard"])
         for feature in ("Qt.Key_Tab", "Qt.Key_Backtab", "Qt.Key_PageDown", "Pipewire.defaultAudioSink",
                         '["timeout", seconds].concat(command)', 'root.queryKey === root.selectionKey'):
             self.assertIn(feature, pause)
@@ -470,7 +470,7 @@ assert.equal(probe.running, false);
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const source = require("node:fs").readFileSync(0, "utf8");
-const sections = vm.runInNewContext(source.match(/property var sections: (\[[\s\S]+?\n    \])/)[1]);
+const sections = vm.runInNewContext(source.match(/property var sections: (\[[\s\S]+?\n    \])/)[1], {UI: {DashboardState: {}}});
 const controls = sections.find(section => section.label === "Audio").slots;
 assert.deepEqual(Array.from(controls, item => item.label), [
     "Output device", "Output volume", "Mute output", "Input device", "Input volume", "Mute input"

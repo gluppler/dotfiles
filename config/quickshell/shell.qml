@@ -3,12 +3,14 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtCore
 import QtQuick
+import "." as UI
 
 ShellRoot {
     id: root
 
     property var palette: ({})
     property bool paletteReady: false
+    readonly property real rightInset: dashboardState.active ? 0.1925 : 0.009
     readonly property url customWallpaper: StandardPaths.locate(StandardPaths.GenericDataLocation, "backgrounds/kingdom-hearts/active.jpg")
     readonly property ShellScreen focusedScreen:
         Array.from(Quickshell.screens).find(screen => screen.name === compositorAdapter.focusedOutput) ?? null
@@ -258,14 +260,23 @@ ShellRoot {
         precision: SystemClock.Minutes
     }
 
+    UI.DashboardState {
+        id: dashboardState
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
+            + "/workstation/dashboard.ini"
+    }
+
     WorkspaceMetrics {
         id: workspaceMetrics
+        sections: dashboardState.active
         enabled: root.paletteReady
         inputNode: pauseMenuLoader.item?.inputNode ?? null
     }
 
     IpcHandler {
         target: "workspaceStatus"
+        function dashboard(): void { dashboardState.toggle() }
+        function settings(): void { root.togglePauseMenu(null, "Dashboard") }
         function navigate(): void { root.navigatingPills = !root.pillsBlocked && !root.navigatingPills }
         function refresh(): void { workspaceMetrics.refresh() }
         function media(action: string): void { workspaceMetrics.media(action) }
@@ -299,7 +310,8 @@ ShellRoot {
 
     Component {
         id: pauseMenuComp
-        PauseMenu {
+        UI.PauseMenu {
+            dashboard: dashboardState
             theme: root.palette
             adapter: compositorAdapter
             soundCue: menuSounds
@@ -379,6 +391,7 @@ ShellRoot {
 
     Notifications {
         id: notifications
+        rightInset: root.rightInset
         screen: root.interactionScreen
         viewportScale: root.interactionScale
         palette: root.palette
@@ -390,6 +403,7 @@ ShellRoot {
 
     WorldTravel {
         id: worldTravel; theme: root.palette; adapter: compositorAdapter
+        rightInset: root.rightInset
         screen: outputName ? Array.from(Quickshell.screens).find(s => s.name === outputName) ?? null : root.interactionScreen
         unit: root.screenScale(worldTravel.screen); ready: root.paletteReady && workspaceMetrics.unlocked
         menuOpen: root.activeMenu || notifications.open || root.calendarScreen !== null
@@ -410,7 +424,7 @@ ShellRoot {
                 margins {
                     top: Math.round(modelData.width * 0.0055)
                     left: Math.round(modelData.width * 0.009)
-                    right: Math.round(modelData.width * 0.1925)
+                    right: Math.round(modelData.width * root.rightInset)
                 }
                 implicitHeight: Math.round(modelData.width * 0.0236)
                 visible: root.paletteReady
@@ -490,6 +504,8 @@ ShellRoot {
             Component {
                 id: hudComp
                 HudGauges {
+                    showMedia: !!(dashboardState.active & UI.DashboardState.Media)
+                    showGauges: !!(dashboardState.active & UI.DashboardState.Gauges)
                     theme: root.palette
                     soundCue: menuSounds
                     adapter: compositorAdapter
@@ -509,16 +525,21 @@ ShellRoot {
                 screen: modelData
                 anchors { top: true; bottom: true; right: true }
                 implicitWidth: Math.round(modelData.width * 0.1745) + insetRight
-                visible: root.paletteReady
+                visible: root.paletteReady && dashboardState.active !== 0
                 exclusionMode: ExclusionMode.Ignore
-                color: root.palette.surface0 ?? "transparent"
+                color: dashboardState.active === UI.DashboardState.All ? root.palette.surface0 ?? "transparent" : "transparent"
                 WlrLayershell.namespace: "workstation-status-rail"
+                mask: Region { item: rail }
 
                 WorkspaceStatus {
-                    anchors.fill: parent
+                    id: rail
+                    sections: dashboardState.active
+                    availableHeight: parent.height - 2 * statusRail.insetVertical
+                    anchors.left: parent.left
+                    anchors.right: parent.right
                     anchors.rightMargin: statusRail.insetRight
-                    anchors.topMargin: statusRail.insetVertical
-                    anchors.bottomMargin: statusRail.insetVertical
+                    height: implicitHeight
+                    y: cards ? statusRail.insetVertical : parent.height - height - statusRail.insetVertical
                     theme: root.palette
                     metrics: workspaceMetrics
                     gauges: hudComp
@@ -668,8 +689,8 @@ ShellRoot {
     PanelWindow {
         anchors { top: true; bottom: true; left: true; right: true }
         screen: root.pauseScreen
-        visible: root.pauseScreen !== null && root.paletteReady && root.pauseShowing
-        WlrLayershell.keyboardFocus: root.pauseMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        visible: root.pauseScreen !== null && root.paletteReady && root.pauseShowing && pauseMenuLoader.status === Loader.Ready
+        WlrLayershell.keyboardFocus: visible && root.pauseMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "workstation-pause"
@@ -681,6 +702,11 @@ ShellRoot {
             focus: true
             anchors.fill: parent
             sourceComponent: pauseMenuComp
+            onStatusChanged: if (status === Loader.Error) {
+                root.pauseMenuOpen = false
+                root.pauseShowing = false
+                root.requestedPauseScreen = null
+            }
         }
     }
 

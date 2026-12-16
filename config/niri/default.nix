@@ -415,6 +415,8 @@ in
       Mod+Space repeat=false { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+F6 repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "navigate"; }
       Mod+Shift+C repeat=false { spawn "quickshell" "ipc" "call" "calendar" "toggle"; }
+      Mod+I repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "dashboard"; }
+      Mod+Shift+I repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "settings"; }
       Mod+Alt+I repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "refresh"; }
       Mod+Alt+C repeat=false { spawn "${lib.getExe keepAwake}"; }
       Mod+Alt+R repeat=false { spawn "${lib.getExe screenRecord}"; }

@@ -1,4 +1,5 @@
 import QtQuick
+import "." as UI
 
 Item {
     id: root
@@ -6,7 +7,14 @@ Item {
     required property Component gauges
     required property var metrics
     required property bool reducedMotion
-    readonly property real unit: Math.min(width / 447, height / 1398)
+    property int sections: UI.DashboardState.All
+    property real availableHeight: width * 1398 / 447
+    readonly property real unit: Math.max(1 / 16, Math.min(width / 447, availableHeight / 1398))
+    readonly property bool media: !!(sections & UI.DashboardState.Media)
+    readonly property bool meters: !!(sections & UI.DashboardState.Gauges)
+    readonly property bool cards: !!(sections & ~(UI.DashboardState.Media | UI.DashboardState.Gauges))
+    implicitHeight: sections === UI.DashboardState.All ? availableHeight : (cards ? stack.y + stack.implicitHeight : inset)
+        + (media || meters ? hud.height + (cards ? 11 * unit : 0) : 0) + inset
     readonly property real inset: 20 * unit
     readonly property color track: Qt.alpha(theme.lightSelectBarMid, 0.19)
 
@@ -120,6 +128,8 @@ Item {
     }
 
     Column {
+        id: stack
+        visible: root.cards
         x: root.inset
         y: root.unit * 22
         spacing: 11 * root.unit
@@ -133,6 +143,7 @@ Item {
         }
 
         Card {
+            visible: !!(root.sections & UI.DashboardState.Cpu)
             height: 210 * root.unit
             Heading { text: Lang.t("処理装置") }
 
@@ -143,8 +154,10 @@ Item {
                 width: 99 * root.unit
                 height: width
                 readonly property int load: Math.round(root.metrics.cpu * 100)
-                onLoadChanged: requestPaint()
+                onVisibleChanged: if (visible) requestPaint()
+                onLoadChanged: if (visible) requestPaint()
                 onPaint: {
+                    if (!visible || width <= 0) return
                     const ctx = getContext("2d")
                     ctx.reset()
                     const mid = width / 2
@@ -174,7 +187,7 @@ Item {
                 Label {
                     width: parent.width
                     text: root.metrics.cpuModel || "CPU"
-                    height: Math.min(implicitHeight, 78 * root.unit)
+                    height: 78 * root.unit
                     wrapMode: Text.Wrap
                     fontSizeMode: Text.Fit
                     minimumPixelSize: Math.round(18 * root.unit)
@@ -184,6 +197,7 @@ Item {
         }
 
         Card {
+            visible: !!(root.sections & UI.DashboardState.Memory)
             height: 189 * root.unit
             Heading { text: Lang.t("記憶・保存") }
             MeterReading {
@@ -201,6 +215,7 @@ Item {
         }
 
         Card {
+            visible: !!(root.sections & UI.DashboardState.Gpu)
             height: 173 * root.unit
             Heading { text: root.metrics.gpuPath ? Lang.t("描画 · 実測値") : Lang.t("描画") }
             MeterReading {
@@ -213,6 +228,7 @@ Item {
         }
 
         Card {
+            visible: !!(root.sections & UI.DashboardState.Network)
             height: 162 * root.unit
             Heading { text: Lang.t("通信") }
             Reading {
@@ -228,6 +244,7 @@ Item {
         }
 
         Card {
+            visible: !!(root.sections & UI.DashboardState.Power)
             height: 128 * root.unit
             Heading { text: Lang.t("電源") }
             MeterReading {
@@ -243,13 +260,15 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.inset
-        height: 357 * root.unit
+        id: hud
+        visible: root.meters || root.media
+        height: (root.meters ? (root.media ? 357 : 273) : 118) * root.unit
         Loader {
+            active: hud.visible
             anchors.fill: parent
-            anchors.leftMargin: root.inset
-            anchors.rightMargin: root.inset
+            anchors.margins: root.inset
             anchors.topMargin: root.unit * 14
-            anchors.bottomMargin: root.unit * 14
+            anchors.bottomMargin: anchors.topMargin
             sourceComponent: root.gauges
         }
     }

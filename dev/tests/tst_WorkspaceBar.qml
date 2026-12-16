@@ -284,6 +284,21 @@ Item {
             compare(cues, ["menu-move"])
         }
 
+        function test_icons_follow_their_labels_without_shrinking_controls() {
+            for (const name of ["Network", "Bluetooth", "Volume", "Power", "Drive Forms"]) {
+                const button = control(name)
+                const label = button.parent
+                const icon = Array.from(label.children).find(item => item.sourceSize !== undefined)
+                verify(!!icon, name)
+                compare(button.width, label.width)
+                compare(button.height, label.height)
+                const start = (label.width - label.contentWidth + label.leftPadding - label.rightPadding) / 2
+                const gap = start - icon.x - icon.width
+                verify(gap > 0 && gap <= bar.height * 0.11, name + " gap " + gap)
+                fuzzyCompare(icon.x, label.width - start - label.contentWidth, 0.01)
+            }
+        }
+
         function test_fixed_hit_areas_and_live_readings() {
             const power = control("Power")
             const network = control("Network")
@@ -297,6 +312,9 @@ Item {
             compare(power.name, "Battery 100%")
             readings.usingBattery = false
             compare(power.name, "AC 100%")
+            readings.interfaceName = "enp0s31f6"
+            verify(waitForRendering(bar))
+            verify(!network.parent.truncated, network.parent.text)
             readings.bluetoothStatus = "Switching"
             readings.interfaceName = "enp0s29f7u3c2"
             bar.driveForm = "Presentation"

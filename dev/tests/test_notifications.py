@@ -184,9 +184,13 @@ assert.equal(expires(0, 1, true), true, "transient notices always expire");
     def test_banner_sits_inside_the_workspace_frame(self) -> None:
         source = SOURCE.read_text("utf-8")
         self.assertIn("anchors { top: true; right: true }", source)
-        self.assertIn("right: Math.round(root.edge * 0.1925)", source, "the banner must clear the right dashboard")
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        self.assertIn("property real rightInset: dashboardState.active ? 0.1925 : 0.009", shell)
+        self.assertEqual(shell.count("rightInset: root.rightInset"), 2)
+        self.assertIn("right: Math.round(modelData.width * root.rightInset)", shell)
+        self.assertIn("right: Math.round(root.edge * root.rightInset)", source)
         world = qml_source(ROOT / "config/quickshell/WorldTravel.qml")
-        self.assertIn("(1 - 0.009 - 0.1925)", world, "the dashboard width changed; move the banner with it")
+        self.assertIn("(1 - 0.009 - rightInset)", world)
         self.assertIn("top: Math.round(root.edge * 0.035)", source)
         self.assertIn("topMargin: Math.round((screen?.width ?? 2560) * 0.035)", world)
 

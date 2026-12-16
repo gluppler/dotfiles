@@ -12,6 +12,19 @@ Window {
         source: "KHData.otf"
     }
 
+    Component {
+        id: player
+        Desktop.HudGauges {
+            width: 360
+            reducedMotion: true
+            workspaceIndex: 1
+            adapter: null
+            soundCue: null
+            metrics: null
+            mediaPlayer: ({ trackTitle: "Dearly Beloved" })
+        }
+    }
+
     Repeater {
         id: rails
         model: [
@@ -77,6 +90,63 @@ Window {
             throw new Error("The hidden GPU meter kept animating after sampling stopped")
     }
 
+    function checkPlayer(theme) {
+        const hud = player.createObject(output.contentItem, { theme: Object.assign({}, theme, {
+            workspaceEmblem: "", lightCursorGlow: "gold", accentGold: "gold", border: "navy",
+            textHighlight: "gold", textPrimary: "white", textMuted: "silver", surface1: "navy", surface3: "blue"
+        }) })
+        for (const gauges of [true, false, true]) {
+            hud.showGauges = gauges
+            const title = findText(hud, "Dearly Beloved")
+            if (!title) throw new Error("Missing track title")
+            title.forceLayout()
+            if (title.truncated || title.width < title.contentWidth || title.x + title.width > hud.width + 1)
+                throw new Error("Track title clipped after changing gauges to " + gauges)
+        }
+        hud.mediaPlayer = { trackTitle: "Track", trackArtist: "Artist" }
+        hud.showGauges = false
+        if (!findText(hud, "Track") || !findText(hud, "Artist")) throw new Error("Missing compact metadata")
+        hud.showGauges = true
+        if (!findText(hud, "Track · Artist") || findText(hud, "Artist")) throw new Error("Invalid combined metadata")
+        hud.mediaPlayer = null
+        if (!findText(hud, "音源なし")) throw new Error("Missing empty player label")
+        hud.destroy()
+    }
+
+    function checkSelections(rail) {
+        rail.availableHeight = -1
+        if (rail.unit < 0)
+            throw new Error("Removing the panel produced a negative dial radius")
+        rail.availableHeight = rail.height
+        rail.height = Qt.binding(() => rail.implicitHeight)
+        const stack = Array.from(rail.children).find(child => child.forceLayout && child.spacing !== undefined)
+        const hud = Array.from(rail.children).find(child =>
+            Array.from(child.children).some(item => item.sourceComponent !== undefined))
+        if (!stack || !hud) throw new Error("Missing dashboard content")
+        const cards = Array.from(stack.children).slice(1)
+        if (cards.length !== 5) throw new Error("Expected five system cards")
+        for (let mask = 1; mask <= Desktop.DashboardState.All; mask++) {
+            rail.sections = mask
+            stack.forceLayout()
+            if (rail.height > rail.availableHeight + 1 || rail.height <= 0)
+                throw new Error("Invalid height for selection " + mask)
+            let end = 0
+            for (const [i, card] of cards.entries()) {
+                if (card.visible !== !!(mask & (1 << i))) throw new Error("Wrong card for " + mask)
+                if (!card.visible) continue
+                const top = card.mapToItem(rail, 0, 0).y
+                if (top < end) throw new Error("Overlapping cards for " + mask)
+                end = top + card.height
+            }
+            if (hud.visible !== !!(mask & (Desktop.DashboardState.Gauges | Desktop.DashboardState.Media)))
+                throw new Error("Incorrect player or gauges for " + mask)
+            if (hud.visible && hud.y < end || end > rail.height)
+                throw new Error("Overlapping dashboard for " + mask)
+            if (mask === Desktop.DashboardState.Media && rail.height > rail.availableHeight / 7)
+                throw new Error("Media alone left a full-height rail")
+        }
+    }
+
     Component.onCompleted: Qt.callLater(() => {
         try {
             if (dataFont.status !== FontLoader.Ready || dataFont.name !== "KHData")
@@ -105,6 +175,8 @@ Window {
                     throw new Error("Expected a network reading without a meter for " + label)
             }
             checkGpuTransition(first)
+            checkSelections(first)
+            checkPlayer(first.theme)
             console.log(`CPU model text fits at ${screen.devicePixelRatio}× (${output.width} × ${output.height})`)
             Qt.exit(0)
         } catch (error) {

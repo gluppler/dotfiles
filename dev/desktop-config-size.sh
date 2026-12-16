@@ -25,6 +25,7 @@ for entry in \
   quickshell-shotlock:quickshell/Shotlock.qml \
   quickshell-pause:quickshell/PauseMenu.qml \
   quickshell-notifications:quickshell/Notifications.qml \
+  quickshell-workspace-chrome:quickshell/DashboardState.qml \
   quickshell-workspace-chrome:quickshell/PillInput.qml \
   quickshell-workspace-chrome:quickshell/Workspace{Bar,Metrics,Status}.qml \
   quickshell-workspace-chrome:quickshell/WorldTravel.qml \
