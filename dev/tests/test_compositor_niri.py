@@ -161,6 +161,7 @@ class CompositorNiriTests(unittest.TestCase):
 
     def test_every_shell_command_has_a_key_or_a_documented_route(self) -> None:
         reached_without_a_key = {
+            ("commandMenu", "searchReady"): "read-only focus check for scripted launcher input",
             ("worldTravel", "banner"): "shown automatically on every world switch",
             ("lockOn", "focus"): "Command Menu 窓 → 対象へ",
             ("situation", "push"): "scripting entry point that takes arguments",

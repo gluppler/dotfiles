@@ -759,8 +759,8 @@ assert.equal(metrics.memoryRatio, 0.25);
         for name in ("CommandMenu", "PauseMenu", "Notifications", "SituationCommand", "WorldTravel"):
             qml = qml_source(ROOT / f"config/quickshell/{name}.qml")
             if name == "CommandMenu":
-                self.assertRegex(qml, r"Behavior on shown \{\s*enabled: !root\.reducedMotion")
-                entry, exit_ = re.search(r"duration: root\.open \? (\d+) : (\d+)", qml).groups()
+                self.assertIn("if (reducedMotion && fade.running) fade.complete()", qml)
+                entry, exit_ = re.search(r"fade\.duration = show \? (\d+) : (\d+)", qml).groups()
             else:
                 entry, exit_ = re.search(r"\? \(root\.reducedMotion \? 120 : (\d+)\) : \(root\.reducedMotion \? 90 : (\d+)\)", qml).groups()
             self.assertLess(int(exit_), int(entry), name)

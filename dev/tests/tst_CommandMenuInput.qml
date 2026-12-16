@@ -59,6 +59,27 @@ Item {
 
     SignalSpy { id: dismissed; target: menu; signalName: "hidden" }
 
+    Window {
+        id: panel
+        visible: false
+        property int dismissals: 0
+        width: menu.width
+        height: 390
+        Loader {
+            id: freshMenu
+            active: false
+            focus: true
+            width: parent.width
+            sourceComponent: CommandMenu {
+                theme: menu.theme
+                adapter: session
+                outputName: "fixture"
+                reducedMotion: true
+                onHidden: panel.dismissals++
+            }
+        }
+    }
+
     TestCase {
         id: tests
         name: "CommandMenuInput"
@@ -122,8 +143,15 @@ Item {
         }
 
         function cleanup() {
+            if (freshMenu.active) {
+                panel.hide()
+                freshMenu.active = false
+                menu.Window.window.requestActivate()
+                tryVerify(() => menu.Window.active)
+            }
             if (session.commandMenuOpen) session.toggleCommandMenu()
             tryCompare(menu, "shown", 0)
+            menu.reducedMotion = true
         }
 
         function test_reduced_motion_is_immediate() {
@@ -136,6 +164,41 @@ Item {
             compare(menu.shown, 1)
             compare(menu.opacity, 1)
             compare(dismissed.count, 1)
+        }
+
+        function test_enable_reduced_motion_during_fade_data() {
+            return [
+                { tag: "closing", opening: false },
+                { tag: "opening", opening: true }
+            ]
+        }
+
+        function test_enable_reduced_motion_during_fade(data) {
+            if (data.opening) session.toggleCommandMenu()
+            dismissed.clear()
+            menu.reducedMotion = false
+
+            const fade = findChild(menu, "visibilityFade")
+            let timing
+            function recordTiming() { timing = [fade.duration, fade.easing.type] }
+            fade.started.connect(recordTiming)
+            session.toggleCommandMenu()
+            fade.started.disconnect(recordTiming)
+            compare(timing, data.opening ? [220, Easing.OutExpo] : [140, Easing.InCubic])
+            tryVerify(() => menu.shown > 0 && menu.shown < 1, 500,
+                      "The normal fade should reach an intermediate opacity")
+            menu.reducedMotion = true
+
+            const endpoint = data.opening ? 1 : 0
+            const hiddenCount = data.opening ? 0 : 1
+            compare(menu.shown, endpoint)
+            compare(menu.opacity, endpoint)
+            compare(dismissed.count, hiddenCount)
+
+            menu.reducedMotion = false
+            wait(250)
+            compare(menu.shown, endpoint)
+            compare(dismissed.count, hiddenCount)
         }
 
         function test_keyboard_then_pointer_on_final_viewport() {
@@ -361,6 +424,66 @@ Item {
             menu.activateSlot(1)
             compare(launches, ["pause", "drive"])
             verify(!session.commandMenuOpen)
+        }
+
+        function test_cancel_before_focus() {
+            panel.dismissals = 0
+            freshMenu.active = true
+            freshMenu.item.activateSlot(0)
+            compare(freshMenu.item.category, -1)
+            verify(!freshMenu.item.searchReady)
+            session.toggleCommandMenu()
+            compare(panel.dismissals, 1)
+            compare(freshMenu.item.opacity, 0)
+        }
+
+        function test_reopen_during_close_before_focus_returns() {
+            freshMenu.active = true
+            panel.show()
+            panel.requestActivate()
+            tryVerify(() => freshMenu.item.searchReady)
+            menu.Window.window.requestActivate()
+            tryVerify(() => !freshMenu.activeFocus)
+            freshMenu.item.reducedMotion = false
+            session.toggleCommandMenu()
+            session.toggleCommandMenu()
+            verify(!freshMenu.item.searchReady)
+            compare(freshMenu.item.opacity, 0)
+            panel.requestActivate()
+            tryVerify(() => freshMenu.item.searchReady)
+            tryCompare(freshMenu.item, "opacity", 1)
+        }
+
+        function test_reverse_fade_with_keyboard_focus() {
+            menu.reducedMotion = false
+            session.toggleCommandMenu()
+            tryVerify(() => menu.shown > 0 && menu.shown < 1, 500)
+            const partial = menu.shown
+            session.toggleCommandMenu()
+            verify(menu.searchReady)
+            compare(menu.shown, partial)
+            tryCompare(menu, "shown", 1)
+        }
+
+        function test_search_on_first_open() {
+            freshMenu.active = true
+            verify(!freshMenu.activeFocus)
+            compare(freshMenu.item.opacity, 0)
+            panel.show()
+            panel.requestActivate()
+            tryVerify(() => freshMenu.activeFocus)
+            verify(freshMenu.item.searchReady)
+            compare(freshMenu.item.opacity, 1)
+            keyClick(Qt.Key_N)
+            keyClick(Qt.Key_I)
+            keyClick(Qt.Key_X)
+            compare(freshMenu.item.query, "nix")
+            keyClick(Qt.Key_Return)
+            compare(freshMenu.item.category, 4)
+            verify(!freshMenu.item.searchReady)
+            compare(freshMenu.item.opacity, 1)
+            compare(launches, [])
+            compare(Quickshell.calls, [])
         }
 
         function test_package_routes() {

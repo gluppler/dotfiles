@@ -113,6 +113,7 @@ ShellRoot {
     IpcHandler {
         target: "commandMenu"
         function toggle(): void { root.toggleCommandMenu() }
+        function searchReady(): bool { return commandMenuLoader.item?.searchReady === true }
     }
 
     IpcHandler {

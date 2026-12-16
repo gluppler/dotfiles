@@ -109,9 +109,19 @@ moving. The label under the pointer must stay put. Check the same path
 after scrolling from the first row. The movement and selection cues each
 play once and both respect Do Not Disturb.
 
-Enable reduced motion. Opening and closing must set the final opacity
-immediately. Closing must signal dismissal once. The pointer checks wait
-for Qt to render the rows before measuring the clickable area.
+From a fresh session, open the menu and type `nix` as soon as the search
+field appears. Press `Enter` and check for the four package actions. For
+scripted input, `quickshell ipc call commandMenu searchReady` reports whether
+the open search field has [active focus](https://doc.qt.io/qt-6/qtquick-input-focus.html).
+Also record any input sent before that point separately. In Qt 6.12 a Wayland
+keyboard entry can precede [window activation](https://github.com/qt/qtbase/blob/6.12/src/plugins/platforms/wayland/qwaylanddisplay.cpp#L939-L1013).
+The launcher cannot replay keys Qt never delivered.
+
+Enable reduced motion. The focused menu should appear immediately and
+close without a fade. Switching the setting during a fade should
+[finish it](https://doc.qt.io/qt-6/qml-qtquick-animation.html#complete-method)
+at once. Check for one dismissal even if you cancel before focus arrives.
+Wait for Qt to render the rows before measuring the clickable area.
 
 Remove a selected app from the test catalog and press `Enter`. Replace an
 app between [pointer press](https://doc.qt.io/qt-6/qml-qtquick-taphandler.html#pressed-prop)

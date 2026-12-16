@@ -23,6 +23,8 @@ Rectangle {
     readonly property real rowPitch: 42 * unit
     property bool shortcutReady: false
     property bool shortcutHeld: false
+    readonly property bool searchReady: open && category < 0 && searchField.activeFocus
+    property bool revealed: false
     property real shown: 0
     signal hidden()
     signal pauseRequested()
@@ -74,25 +76,42 @@ Rectangle {
     opacity: shown
     transform: Translate { x: root.reducedMotion ? 0 : (root.shown - 1) * 28 * root.unit }
 
-    Behavior on shown {
-        enabled: !root.reducedMotion
-        NumberAnimation {
-            duration: root.open ? 220 : 140
-            easing.type: root.open ? Easing.OutExpo : Easing.InCubic
+    NumberAnimation {
+        id: fade
+        objectName: "visibilityFade"
+        target: root
+        property: "shown"
+    }
+
+    function setRevealed(show) {
+        revealed = show
+        fade.stop()
+        fade.to = show ? 1 : 0
+        if (!show && shown === 0) hidden()
+        else if (reducedMotion) shown = fade.to
+        else {
+            fade.duration = show ? 220 : 140
+            fade.easing.type = show ? Easing.OutExpo : Easing.InCubic
+            fade.start()
         }
     }
 
+    onReducedMotionChanged: if (reducedMotion && fade.running) fade.complete()
+    onSearchReadyChanged: if (searchReady && !revealed) setRevealed(true)
     onShortcutReadyChanged: if (!shortcutReady) shortcutHeld = false
     onShownChanged: if (shown === 0 && !open) hidden()
     onOpenChanged: {
-        if (open && searchField) select(-1, 0)
-        else if (!open && shown === 0) hidden()
+        if (!open) setRevealed(false)
+        else if (searchField) select(-1, 0)
+    }
+    onEnabledChanged: if (enabled && !searchReady && fade.running) {
+        fade.stop()
+        shown = 0
     }
     onDescriptionChanged: if (open) descSwap.restart()
 
     Component.onCompleted: {
         descText.text = description
-        shown = Qt.binding(function() { return root.open ? 1 : 0 })
         if (open) select(-1, 0)
         else hidden()
     }
@@ -154,7 +173,7 @@ Rectangle {
     }
 
     function highlight(index) {
-        if (!open || !slots[index]) return
+        if (!revealed || !slots[index]) return
         choose(index)
         soundCue?.play("menu-move")
     }
@@ -202,7 +221,7 @@ Rectangle {
     }
 
     function activateSlot(index) {
-        if (!open || index < 0 || index >= slots.length) return
+        if (!revealed || index < 0 || index >= slots.length) return
         if (soundCue) soundCue.play("button-pressed")
         tap.restart()
         const item = slots[index]
@@ -299,6 +318,7 @@ Rectangle {
 
         ListView {
             id: list
+            enabled: root.revealed
             Layout.fillWidth: true
             Layout.preferredHeight: root.visibleRows * root.rowPitch - 4 * root.unit
             visible: root.visibleRows > 0
