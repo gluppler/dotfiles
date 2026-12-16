@@ -18,6 +18,7 @@ class SystemBaseTests(unittest.TestCase):
             "module.x11.bell",
             "services.upower.enable = true",
             "security.pam.services.swaylock",
+            "keepassxc",
             "brightnessctl",
             "./kh-boot.nix",
             "ScreenCast",

@@ -1,5 +1,8 @@
 { config, lib, pkgs, khPalette, ... }:
 
+let
+  unlockPolicy = "share/polkit-1/actions/org.keepassxc.KeePassXC.policy";
+in
 {
   imports = [
     ./memory.nix
@@ -35,7 +38,17 @@
   services.seatd.enable = true;
   programs.dconf.enable = lib.mkDefault true;
   security.polkit.enable = true;
-  security.pam.services.swaylock = { };
+  services.fprintd = {
+    enable = lib.mkDefault true;
+    enablePam = lib.mkDefault false;
+  };
+  security.pam.services.swaylock = {
+    fprintAuth = lib.mkDefault config.services.fprintd.enable;
+    rules.auth.fprintd = {
+      order = config.security.pam.services.swaylock.rules.auth.unix.order + 10;
+      settings = { max-tries = 1; timeout = 5; };
+    };
+  };
   security.rtkit.enable = true;
   hardware.graphics.enable = lib.mkDefault true;
   hardware.graphics.extraPackages = lib.mkIf config.hardware.cpu.intel.updateMicrocode [ pkgs.intel-media-driver ];
@@ -93,6 +106,7 @@
     tmux
     yazi
     neovim
+    (linkFarm "keepassxc-polkit" { "${unlockPolicy}" = "${keepassxc}/${unlockPolicy}"; })
     git
     python3
     pciutils

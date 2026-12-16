@@ -370,6 +370,59 @@ with `restic`, see the
 [Maintenance, Rollback and Recovery Guide](maintenance-and-recovery.md)
 (and [Personal Data Backup & Restore](maintenance-and-recovery.md#4-personal-data-backup--restore-restic)).
 
+## Fingerprint unlock and passkeys
+
+The stock desktop uses the reader only at the lock screen. Swaylock checks
+your password first. If that check fails, PAM allows one
+fingerprint attempt for up to five seconds, then denies the request. A reader
+that has no enrolled finger cannot unlock the session. Login, SSH, Polkit
+and `sudo` keep their existing authentication methods.
+
+After a rebuild, run these commands from a local terminal as your own user.
+The first lists your enrolled fingers. Run the second only if you want to
+enroll your right index finger. Follow the reader prompts, then verify it.
+
+```sh
+fprintd-list "$USER"
+fprintd-enroll -f right-index-finger
+fprintd-verify -f right-index-finger
+```
+
+Keep your password available. Lock the screen, check password unlock first,
+then lock again. With the password field empty, press `Enter` and touch the
+reader. If verification fails, use the password. The
+[fprintd manual](https://man.archlinux.org/man/fprintd.1.en) lists other
+fingers. If the service reports no device, check the USB ID against
+[libfprint's list](https://fprint.freedesktop.org/supported-devices.html)
+and check `journalctl -b -u fprintd`. The service starts on demand.
+
+Use the [machine settings](../../README.md#edit-an-installed-workstation)
+to change the default. Set `services.fprintd.enable = false;` to disable
+the reader. On a machine where you deliberately want fingerprint
+authorization for `sudo`, the individual opt-in is
+`security.pam.services.sudo.fprintAuth = true;`. This lets a fingerprint
+authorize privileged commands. Verify which request is waiting before
+touching the sensor. Leave the global `services.fprintd.enablePam` off.
+It also affects background requests, as explained in the
+[NixOS module](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/services/security/fprintd.nix#L24-L37).
+
+**KeePassXC Quick Unlock.** Press `Super+Alt+K` and unlock your database
+with its full credentials first. [KeePassXC 2.8](https://github.com/keepassxreboot/keepassxc/releases/tag/2.8.0)
+supports Quick Unlock through Polkit on Linux. Enable it in KeePassXC if
+desired. Check for the registered action with
+`pkaction --action-id org.keepassxc.KeePassXC.unlockDatabase --verbose`.
+With the stock policy the active user's OS password can authorize a later
+unlock. A fingerprint enrolled for Swaylock cannot approve Polkit requests.
+Keep the full database credentials available for a fresh start.
+
+**Passkeys in LibreWolf.** Enable Browser Integration in KeePassXC, pair
+the official KeePassXC-Browser extension with the database, and turn on
+**Enable Passkeys** in the extension. Follow the
+[browser passkey guide](https://keepassxc.org/docs/KeePassXC_UserGuide#_browser_passkey_support)
+and confirm requests inside KeePassXC. The browser and database handle
+these requests separately from the lock screen. Enrolling a finger does
+not turn this USB reader into a WebAuthn authenticator.
+
 ## Stage local theme assets
 
 The flake fetches Televo's 18 Re:Collection workspace wallpapers,

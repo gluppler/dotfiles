@@ -146,3 +146,38 @@ NetworkManager, Bluetooth and the display manager were active.
 connected and the external connectors were disconnected. The USB inventory
 included `27c6:6584`. Detection alone does not establish driver or passkey
 support. No activation, boot change or interactive test took place.
+
+## 7. Fingerprint reader and KeePassXC on 17 December 2026
+
+The live ThinkPad reported Goodix USB ID `27c6:6584` on kernel `6.18.66`.
+The [upstream list](https://fprint.freedesktop.org/supported-devices.html)
+identifies the Goodix MOC reader. The pinned libfprint 1.94.100 hardware
+database includes `usb:v27C6p6584*`. A direct enumeration as the desktop
+user encountered USB access denied. This confirms a device match but leaves
+operation through the privileged service unverified. USB permissions stayed
+unchanged.
+
+The running system had no fprintd unit or PAM fingerprint entries. Swaylock
+linked against PAM. Polkit was active, yet `pkaction` did not list
+`org.keepassxc.KeePassXC.unlockDatabase`. KeePassXC 2.8.0 had installed its
+policy in the user's profile only. Its Firefox native messaging manifest
+pointed to an existing proxy. This does not establish browser pairing.
+
+The x86-64 system build links the original Quick Unlock policy into the
+system profile and keeps the application in Home Manager. The policy
+requires the active user's authentication. Decision 0017 D8 keeps
+fingerprints out of Polkit. The desktop uses the password first for
+Swaylock, then one bounded attempt with fprintd 1.94.5. The built PAM files
+contain no other fingerprint entries. The consumer check also evaluates a
+reader-disabled configuration and an explicit `sudo` opt-in.
+
+Compared with the stock build at `abe508438`, `nix path-info -S` increased
+from 13,926,004,168 to 13,959,262,664 bytes on this test build. The
+libfprint output accounts for 30,109,104 bytes, including the upstream
+installed tests. The system links only the KeePassXC policy. Moving the
+whole application to the system profile cost a further 8,856,384
+bytes. These figures measure archive size. Runtime memory remains unmeasured.
+
+No activation, enrollment, verification scan, database unlock or passkey
+operation was performed. The [local procedure](../guides/installation-and-provisioning.md#fingerprint-unlock-and-passkeys)
+separates those checks from the Nix build.

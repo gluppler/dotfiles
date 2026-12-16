@@ -375,6 +375,10 @@ The flake's own `niri` and `nixos` aliases target the maintainer's
 [ThinkPad T14 Gen 2 reference profile](hosts/nixos/hardware.nix); use them
 only on [that machine](docs/guides/installation-and-provisioning.md#apply-to-an-existing-nixos-installation).
 
+For a fingerprint reader or KeePassXC, see
+[fingerprint unlock and passkeys](docs/guides/installation-and-provisioning.md#fingerprint-unlock-and-passkeys).
+Enrollment stays local to each machine. Signing in still uses your password.
+
 ## Keyboard shortcuts
 
 | Keys | Action |

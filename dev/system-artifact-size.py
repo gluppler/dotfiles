@@ -51,7 +51,7 @@ def check_usb_payload(wrapper, payload):
         raise ValueError("Expected the generated kh-boot-usb launcher with the measured removable-boot.py")
 
 
-def measure(plymouth, sddm, plymouth_config, sddm_config, vpn, wrapper, payload, installer):
+def measure(plymouth, sddm, plymouth_config, sddm_config, vpn, wrapper, payload, installer, lock_pam):
     boot = theme_files(plymouth, "plymouth", ("kingdom-hearts.plymouth", "kingdom-hearts.script"), PLYMOUTH_ART)
     boot += theme_files(sddm, "sddm", ("Main.qml", "metadata.desktop", "theme.conf"), SDDM_ART)
     boot.extend((("plymouth/plymouthd.conf", plymouth_config), ("sddm.conf.d/00-nixos.conf", sddm_config)))
@@ -59,6 +59,7 @@ def measure(plymouth, sddm, plymouth_config, sddm_config, vpn, wrapper, payload,
     boot.append(("limine/limine-install.json", installer_settings(installer)))
     check_usb_payload(wrapper, payload)
     groups = {
+        "system-base": [("pam.d/swaylock", lock_pam)],
         "system-kh-boot": boot,
         "system-vpn": [("vpn-switch", vpn)],
         "system-removable-boot": [("kh-boot-usb", wrapper), ("removable-boot.py", payload)],

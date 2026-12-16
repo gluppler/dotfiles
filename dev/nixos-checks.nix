@@ -81,6 +81,37 @@ let
     builtins.seq toplevel.drvPath toplevel;
 in {
   x86_64-linux = lib.mapAttrs profileCheck nixosConfigurations // {
+    desktop-authentication =
+      let
+        inherit (nixosConfigurations.niri) config pkgs;
+        reader = config.services.fprintd;
+        pam = config.security.pam.services;
+        policy = "share/polkit-1/actions/org.keepassxc.KeePassXC.policy";
+      in
+      assert reader.enable && !reader.enablePam;
+      assert builtins.attrNames (lib.filterAttrs (_: service: service.fprintAuth) pam) == [ "swaylock" ];
+      assert config.security.polkit.enable && !pam.swaylock.allowNullPassword;
+      assert pam.swaylock.rules.auth.fprintd.settings == { max-tries = 1; timeout = 5; };
+      assert builtins.elem pkgs.keepassxc config.home-manager.users.${desktopUser}.home.packages;
+      pkgs.runCommand "desktop-authentication" { } ''
+        rules=${config.environment.etc."pam.d/swaylock".source}
+        awk '
+          $1 == "auth" && $2 == "sufficient" && $3 ~ /\/pam_unix[.]so$/ { password = NR }
+          $1 == "auth" && $2 == "sufficient" && $3 ~ /\/pam_fprintd[.]so$/ { finger = NR }
+          $1 == "auth" && $2 == "required" && $3 ~ /\/pam_deny[.]so$/ { deny = NR }
+          END { exit !(password && password < finger && finger < deny) }
+        ' "$rules"
+        grep -F '${reader.package}/lib/security/pam_fprintd.so max-tries=1 timeout=5 ' "$rules"
+        service=${reader.package}/lib/systemd/system/fprintd.service
+        grep -Fx 'Type=dbus' "$service"
+        grep -Fx 'BusName=net.reactivated.Fprint' "$service"
+        grep -Fx 'Name=net.reactivated.Fprint' ${reader.package}/share/dbus-1/system-services/net.reactivated.Fprint.service
+        grep -Fi 'usb:v27C6p6584*' ${pkgs.libfprint}/lib/udev/hwdb.d/*libfprint*.hwdb
+        cmp ${pkgs.keepassxc}/${policy} ${config.system.path}/${policy}
+        grep -F 'id="org.keepassxc.KeePassXC.unlockDatabase"' ${config.system.path}/${policy}
+        grep -F '<allow_active>auth_self</allow_active>' ${config.system.path}/${policy}
+        printf '%s\n' 'Lock password first, fingerprint second, deny last. Stock KeePassXC policy installed.' > "$out"
+      '';
     consumer-install =
       let
         template = import ../templates/workstation/flake.nix;
@@ -93,6 +124,7 @@ in {
           homeStateVersion = "25.05";
           hardwareModule = {
             users.users.alex.home = "/srv/home/alex";
+            services.fprintd.enable = false;
             fileSystems."/" = { device = "/dev/disk/by-label/consumer-root"; fsType = "ext4"; };
             fileSystems."/boot" = { device = "/dev/disk/by-label/consumer-esp"; fsType = "vfat"; };
           };
@@ -107,6 +139,7 @@ in {
             {
               hardware.cpu.amd.updateMicrocode = true;
               workstation.development.enable = false;
+              security.pam.services.sudo.fprintAuth = true;
               boot.loader.limine.enable = false;
               boot.loader.systemd-boot.enable = true;
               networking.networkmanager.enable = true;
@@ -138,6 +171,8 @@ in {
       assert !(cfg.fileSystems ? "/home") && !(cfg.fileSystems ? "/nix");
       assert lib.all (swap: swap.device != "/dev/disk/by-label/swap") cfg.swapDevices;
       assert cfg.system.stateVersion == "24.05" && home.home.stateVersion == "25.05";
+      assert !cfg.security.pam.services.swaylock.fprintAuth;
+      assert !lib.hasInfix "pam_fprintd" cfg.security.pam.services.swaylock.text;
       assert cfg.users.users.alex.isNormalUser && home.home.homeDirectory == "/srv/home/alex";
       assert cfg.services.lvm.enable && cfg.boot.initrd.services.lvm.enable;
       assert !nixosConfigurations.niri.config.services.lvm.enable;
@@ -147,6 +182,8 @@ in {
       assert home.xdg.configFile ? "niri/config.kdl";
       assert amdCfg.networking.hostName == "workstation-amd";
       assert amdCfg.hardware.cpu.amd.updateMicrocode;
+      assert lib.hasInfix "pam_fprintd.so" amdCfg.security.pam.services.sudo.text;
+      assert !amdCfg.security.pam.services.polkit-1.fprintAuth;
       assert lib.hasInfix ''require("workstation.debugger").setup("gdb", "dlv")'' amdCfg.home-manager.users.sam.programs.neovim.initLua;
       assert amdCfg.hardware.enableRedistributableFirmware;
       assert amdCfg.boot.loader.systemd-boot.enable && !amdCfg.boot.loader.limine.enable;
@@ -368,7 +405,7 @@ in {
           ${plymouth}/share/plymouth/themes/kingdom-hearts ${sddm}/share/sddm/themes/kingdom-hearts \
           ${etc."plymouth/plymouthd.conf".source} ${etc."sddm.conf.d/00-nixos.conf".source} \
           ${vpn}/bin/vpn-switch ${removable}/bin/kh-boot-usb ${../modules/system/removable-boot.py} \
-          ${config.system.build.installBootLoader} > "$out"
+          ${config.system.build.installBootLoader} ${etc."pam.d/swaylock".source} > "$out"
       '';
     fastfetch-terminal =
       let

@@ -57,8 +57,15 @@ nix build --no-link .#checks.x86_64-linux.niri .#checks.x86_64-linux.consumer-in
 nix build --no-link -L .#checks.x86_64-linux.quickshell-qml .#checks.x86_64-linux.desktop-config-size
 nix build --no-link -L .#checks.x86_64-linux.system-artifact-size .#checks.x86_64-linux.removable-boot-lsblk
 nix build --no-link -L .#checks.x86_64-linux.editor-workflows .#checks.x86_64-linux.fastfetch-terminal
+nix build --no-link -L .#checks.x86_64-linux.desktop-authentication .#checks.x86_64-linux.consumer-install
 nix build --no-link -L .#checks.x86_64-linux.media-playback
 ```
+
+The authentication check inspects the generated Swaylock PAM stack,
+the pinned reader ID, the D-Bus service and the stock KeePassXC policy.
+The consumer check covers a reader-disabled computer and an opt-in for
+`sudo`. Neither test submits credentials or enrolls a fingerprint. See the
+[local checks](../docs/guides/installation-and-provisioning.md#fingerprint-unlock-and-passkeys).
 
 The editor check runs the configured Neovim with the installed palette
 and parsers. It waits for gopls to diagnose an invalid Go declaration,

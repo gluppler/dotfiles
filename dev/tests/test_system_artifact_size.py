@@ -34,6 +34,8 @@ class SystemArtifactSizeTests(unittest.TestCase):
         self.limine.write_text(self.limine_preamble + self.limine_call + "\n")
         self.vpn = root / "vpn-switch"
         self.vpn.write_bytes(b"x")
+        self.lock_pam = root / "swaylock"
+        self.lock_pam.write_bytes(b"x")
         self.wrapper = root / "kh-boot-usb"
         self.payload = root / f"{'g' * 32}-removable-boot.py"
         self.python = f"/nix/store/{'h' * 32}-python3-3.13.13/bin/python3"
@@ -53,7 +55,7 @@ class SystemArtifactSizeTests(unittest.TestCase):
         return subprocess.run(
             [sys.executable, "-IB", str(ROOT / "dev/system-artifact-size.py"),
              self.plymouth, self.sddm, self.plymouth_config, self.sddm_config,
-             self.vpn, self.wrapper, self.payload, self.limine],
+             self.vpn, self.wrapper, self.payload, self.limine, self.lock_pam],
             capture_output=True, text=True,
         )
 
@@ -68,6 +70,7 @@ class SystemArtifactSizeTests(unittest.TestCase):
         for module, artifact, other_bytes in (
             ("system-kh-boot", target, 6 + self.limine.stat().st_size + self.settings.stat().st_size),
             ("system-vpn", self.vpn, 0),
+            ("system-base", self.lock_pam, 0),
             ("system-removable-boot", self.payload, self.wrapper.stat().st_size),
         ):
             for size in (65535, 65536, 65537):
