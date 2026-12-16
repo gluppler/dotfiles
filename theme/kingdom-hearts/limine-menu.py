@@ -2,7 +2,7 @@ import re
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
 
 def bitmap_font(source, menu):
@@ -31,37 +31,41 @@ def bitmap_font(source, menu):
     return data
 
 
-def backdrop(art, fonts, language, canvas, ink, gold):
+def backdrop(art, mask, emblem, fonts, language, canvas, ink):
     size = (2560, 1440)
-    image = ImageOps.fit(art.convert("RGB"), size, Image.Resampling.LANCZOS)
-    fade = Image.new("L", (size[0], 1))
-    fade.putdata([round(255 * min(1, max(0, (x - 1504) / 625))) for x in range(size[0])])
+    cloud = ImageOps.fit(art.crop((150, 290, 2130, 2100)).convert("L"), (1600, 1440))
+    cloud = ImageOps.invert(ImageOps.autocontrast(cloud, cutoff=1))
+    sky = ImageOps.colorize(cloud, "#68ade4", canvas)
+    fade = Image.new("L", (sky.width, 1))
+    fade.putdata([round(255 * min(1, max(0, (x - 440) / 905))) for x in range(sky.width)])
     page = Image.new("RGB", size, canvas)
-    page.paste(image, mask=fade.resize(size))
+    page.paste(sky, (960, 0), fade.resize(sky.size))
+    portrait = art.crop((2320, 600, 3560, 2200)).convert("RGB")
+    portrait = ImageEnhance.Brightness(portrait).enhance(1.08)
+    portrait.putalpha(mask.getchannel("A"))
+    portrait = portrait.crop(portrait.getbbox())
+    portrait = ImageOps.contain(portrait, (918, 1284), Image.Resampling.LANCZOS)
+    page.paste(portrait, (2516 - portrait.width, (1440 - portrait.height) // 2), portrait)
+    page.paste(emblem, (38, 223))
     draw = ImageDraw.Draw(page)
-    title = ImageFont.truetype(fonts / "opentype/KHTitle.otf", 92)
-    draw.text((184, 312), "Kingdom Hearts", font=title, anchor="ls", fill=ink)
     japanese = language == "ja"
     caption = "起動構成" if japanese else "Boot Menu"
-    face = "truetype/DatascapeJP.ttf" if japanese else "opentype/KHMenu.otf"
-    label = ImageFont.truetype(fonts / face, 42)
-    draw.text((184, 448), caption, font=label, anchor="ls", fill=ink)
-    start = round(222 + draw.textlength(caption, font=label))
-    draw.line((start, 432, 1008, 432), fill=gold, width=3)
-    draw.polygon(((1017, 422), (1027, 432), (1017, 442), (1007, 432)), fill=gold)
+    face = "truetype/DatascapeJP.ttf" if japanese else "opentype/KHMenuBoldItalic.otf"
+    label = ImageFont.truetype(fonts / face, 52)
+    draw.text((518, 545), caption, font=label, anchor="mm", fill=ink, stroke_width=4, stroke_fill=canvas)
     return page
 
 
 def main():
-    _, gterm, wallpaper, font_dir, target, language, *colors = sys.argv
+    _, gterm, wallpaper, mask_file, crest, font_dir, target, language, canvas, ink = sys.argv
     fonts = Path(font_dir)
     target = Path(target)
     menu = ImageFont.truetype(fonts / "opentype/KHMenu.otf", 120)
     bitmap = bitmap_font(Path(gterm).read_text(), menu)
     (target / "kh-menu.f16").write_bytes(bitmap)
-    with Image.open(wallpaper) as art:
-        page = backdrop(art, fonts, language, *colors)
-    page.save(target / "wallpaper.jpg", quality=95, subsampling=0, optimize=True)
+    with Image.open(wallpaper) as art, Image.open(mask_file) as mask, Image.open(crest) as emblem:
+        page = backdrop(art, mask, emblem, fonts, language, canvas, ink)
+    page.save(target / "wallpaper.jpg", quality=91, subsampling=1, optimize=True)
 
 
 if __name__ == "__main__":

@@ -22,15 +22,35 @@ let
     };
   };
   titleWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
+  artPython = pkgs.python3.withPackages (p: [ p.pillow ]);
+  sleepHeart = pkgs.fetchurl {
+    url = "${artworkSource}/Detailed/Logos/KH%20Birth%20by%20Sleep%20Logo.png";
+    hash = "sha256-wJ35RHFCS8f0+oeBZgvUJd0QedYW42FgGqdeLapNeck=";
+  };
+  crown = pkgs.fetchurl {
+    url = "${artworkSource}/Progression/Unique%20Icons/Gold%20Crown.png";
+    hash = "sha256-PyI2du17VLVYmn/8m1ygepujsgGbYG9cB9DhYzgtw24=";
+  };
+  wayfinder = pkgs.fetchurl {
+    name = "aqua-wayfinder.png";
+    url = "${artworkSource}/Detailed/Key%20Items/BBS%20Key%20Items/Aqua%27s%20Wayfinder.png";
+    hash = "sha256-cjKb1577Kge3zLgnXQzMZywfxCjHw7v+iztLpEQgqe8=";
+  };
+  bootEmblem = pkgs.runCommand "kh-boot-emblem.png" { } ''
+    ${artPython}/bin/python3 -IB ${../../theme/kingdom-hearts/boot-emblem.py} \
+      ${sleepHeart} ${crown} ${stockFonts}/share/fonts/opentype '${khPalette.lightCanvas}' "$out"
+    test "$(stat -c %s "$out")" -le 65536
+  '';
   menuFontHash = "915c8d812c429b0c72f95d14ba127db1d5cb11ac17b1947c54f02daea8b879adaf35deef3c02f572208783975c5c18c0dd3c9fe8a310a83054171b1364b467e0";
   limineMenu = pkgs.runCommand "kh-limine-menu" {
-    nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.pillow ])) ];
+    nativeBuildInputs = [ artPython pkgs.librsvg ];
   } ''
     mkdir -p "$out"
     tar -Oxzf ${pkgs.limine.src} --wildcards '*/common/lib/gterm.c' > gterm.c
+    rsvg-convert --width 1240 --height 1600 ${../../theme/kingdom-hearts/greeter-title-mask.svg} > mask.png
     python3 -IB ${../../theme/kingdom-hearts/limine-menu.py} gterm.c \
-      ${titleWallpaper} ${stockFonts}/share/fonts "$out" ${config.workstation.language} \
-      '${khPalette.lightCanvas}' '${khPalette.lightTextActive}' '${khPalette.accentMutedGold}'
+      ${titleWallpaper} mask.png ${bootEmblem} ${stockFonts}/share/fonts "$out" ${config.workstation.language} \
+      '${khPalette.lightCanvas}' '${khPalette.lightTextActive}'
     test "$(stat -c %s "$out/kh-menu.f16")" = 4096
     test "$(stat -c %s "$out/wallpaper.jpg")" -le 393216
     printf '%s  %s\n' '${menuFontHash}' "$out/kh-menu.f16" | b2sum -c -
@@ -60,12 +80,10 @@ let
     dir="$out/share/plymouth/themes/kingdom-hearts"
     mkdir -p "$dir"
     sh ${../../theme/kingdom-hearts/build-plymouth-art.sh} "$dir" "${khPalette.lightCanvas}" \
-      "${titleHeart}" "${stockFonts}/share/fonts/opentype/KHTitle.otf" \
+      ${bootEmblem} ${wayfinder} \
       "${titleWallpaper}" "${plymouthEnsemble}" \
       ${../../theme/kingdom-hearts/greeter-title-mask.svg} ${../../theme/kingdom-hearts/plymouth-ensemble-mask.svg} \
       ${if config.workstation.khBoot.enableIllustrationReveal then "1" else "0"} ${lib.escapeShellArgs (map toString privatePlates)}
-    magick -size 1x1 xc:"${khPalette.lightRule}" PNG32:"$dir/rail.png"
-    magick -size 1x1 xc:"${khPalette.accentInfo}" PNG32:"$dir/fill.png"
     cat > "$dir/kingdom-hearts.plymouth" <<EOF
     [Plymouth Theme]
     Name=Kingdom Hearts
@@ -121,21 +139,26 @@ let
     center = Math.Int(sw * 0.27);
     logo_sprite.SetPosition(center - logo.GetWidth() / 2, sh * 0.19, 10);
 
-    bar_w = Math.Max(1, Math.Int(sw * 0.31));
-    bar_h = Math.Max(1, Math.Int(sh * 0.003));
+    bar_w = Math.Max(1, Math.Int(logo.GetWidth() * 0.88));
+    bar_h = Math.Max(1, Math.Int(unit * 9));
     bar_x = Math.Int(center - bar_w / 2);
-    bar_y = Math.Int(sh * 0.64);
+    bar_y = Math.Int(sh * 0.66);
     rail = Image("rail.png").Scale(bar_w, bar_h);
     fill = Image("fill.png");
     rail_sprite = Sprite(rail);
     rail_sprite.SetPosition(bar_x, bar_y, 10);
     fill_sprite = Sprite();
     fill_sprite.SetPosition(bar_x, bar_y, 11);
+    finder = fit(Image("wayfinder.png"), Math.Min(44 * unit, 96), Math.Min(44 * unit, 96));
+    marker = Sprite(finder);
+    marker_x = Math.Int(bar_x - finder.GetWidth() / 2);
+    marker_y = Math.Int(bar_y + (bar_h - finder.GetHeight()) / 2);
+    marker.SetPosition(marker_x, marker_y, 12);
     state.width = 0;
 
     message = Image.Text("ESC  DIAGNOSTICS", 0.26, 0.29, 0.34, 1, body_font);
     message_sprite = Sprite(message);
-    message_sprite.SetPosition(bar_x, bar_y + sh * 0.025, 10);
+    message_sprite.SetPosition(bar_x, bar_y + sh * 0.05, 10);
     prompt_sprite = Sprite();
     prompt_sprite.SetOpacity(0);
     answer_sprite = Sprite();
@@ -149,8 +172,10 @@ let
         state.interval = interval;
       }
       width = Math.Int(bar_w * Math.Clamp(progress, 0, 1));
-      if (width > 0 && width != state.width) {
-        fill_sprite.SetImage(fill.Scale(width, bar_h));
+      if (width != state.width) {
+        if (width > 0) fill_sprite.SetImage(fill.Scale(width, bar_h));
+        fill_sprite.SetOpacity(width > 0 && !state.asking);
+        marker.SetPosition(marker_x + width, marker_y, 12);
         state.width = width;
       }
     });
@@ -167,6 +192,9 @@ let
     fun ask(prompt, value) {
       state.asking = 1;
       picture.SetOpacity(0);
+      rail_sprite.SetOpacity(0);
+      fill_sprite.SetOpacity(0);
+      marker.SetOpacity(0);
       message_sprite.SetOpacity(0);
       prompt_line(prompt_sprite, prompt, sh * 0.70);
       prompt_line(answer_sprite, value, sh * 0.82);
@@ -185,6 +213,9 @@ let
       prompt_sprite.SetOpacity(0);
       answer_sprite.SetOpacity(0);
       picture.SetOpacity(1);
+      rail_sprite.SetOpacity(1);
+      fill_sprite.SetOpacity(state.width > 0);
+      marker.SetOpacity(1);
       message_sprite.SetOpacity(1);
     });
     EOF
@@ -600,7 +631,7 @@ in
           font.spacing = lib.mkDefault 1;
           margin = lib.mkDefault 32;
           marginGradient = lib.mkDefault 0;
-          foreground = lib.mkDefault (hex khPalette.lightTextActive);
+          foreground = lib.mkDefault "203f86";
           background = lib.mkDefault "ff${hex khPalette.lightCanvas}";
           brightForeground = lib.mkDefault (hex khPalette.accentGold);
           brightBackground = lib.mkDefault (hex khPalette.lightDescStrip);

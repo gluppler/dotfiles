@@ -103,6 +103,22 @@ framebuffer render with sample entries checks layout. Firmware mode
 selection, loading the files from the EFI partition, keyboard navigation
 and normal and recovery boots still need an owner-authorized boot test.
 
+### Plymouth launch
+
+Build `nix build --no-link --print-out-paths .#checks.x86_64-linux.plymouth-scene`.
+Open `initial.png`, `launch.png`, `second.png`, `prompt.png` and `ready.png`
+in the printed directory. The test runs the stock theme in the pinned
+Plymouth script plugin at 2560×1440 on a private X11 display. Its renderer
+and label loaders use the package's plugin directory because a Nix build
+has no system `/run/plymouth/plugins`. The fixture fixes the gallery order
+and supplies progress and password events.
+
+Check the pencil detail, both colour illustrations and the Wayfinder at
+0, 38, 82 and 100 percent. The password screen must hide the picture and
+progress, show five masked characters and restore the gallery on dismissal.
+This checks rendering. Only a real boot can confirm the firmware handoff,
+the timing of progress events, Escape diagnostics and the switch to SDDM.
+
 ### Desktop interface checks
 
 These versions come from the x86-64 VM closure for `5c1c433a4`. Repeat the

@@ -1,8 +1,8 @@
 set -eu
 dest=$1
 canvas=$2
-heart=$3
-title_font=$4
+emblem=$3
+wayfinder=$4
 duo=$5
 ensemble=$6
 duo_mask=$7
@@ -10,13 +10,14 @@ ensemble_mask=$8
 reveal=$9
 shift 9
 
-magick -respect-parentheses -size 720x405 xc:none +size \
-  \( "$heart" -trim +repage -resize 344x344 \) -gravity center -geometry +0-1 -composite \
-  \( -background none -font "$title_font" -pointsize 82 -strokewidth 4 \
-     -stroke "$canvas" -fill '#23232c' label:'Kingdom Hearts' -trim +repage -resize 704x \
-  \) -geometry +0-2 -composite \
-  -background "$canvas" -alpha remove -alpha off +dither -colors 192 \
-  -fuzz 1% -transparent "$canvas" -strip PNG8:"$dest/emblem.png"
+cp "$emblem" "$dest/emblem.png"
+magick "$wayfinder" -resize 96x96 -strip PNG32:"$dest/wayfinder.png"
+magick -size 1x256 gradient:'#cee1eb-#8598ae' -rotate 270 -strip PNG24:"$dest/rail.png"
+magick -size 1x256 gradient:'#77ffe1-#202bdd' -rotate 270 -strip PNG24:"$dest/fill.png"
+test "$(wc -c < "$dest/wayfinder.png")" -le 24576
+for strip in rail fill; do
+  test "$(wc -c < "$dest/$strip.png")" -le 1024
+done
 
 plate() {
   source=$1
@@ -78,4 +79,3 @@ fi
 for file in "$dest"/plate-*.png; do
   test "$(wc -c < "$file")" -le 262144
 done
-test "$(wc -c < "$dest/emblem.png")" -le 65536

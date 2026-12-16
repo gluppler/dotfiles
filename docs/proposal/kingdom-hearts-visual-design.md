@@ -139,6 +139,20 @@ The owner selected these title sequences for the boot treatment.
 | [Kingdom Hearts II, 00:35–00:46](https://www.youtube.com/watch?v=PWPWMv3Oyrc&t=35s) and [II Final Mix, 00:15–00:25](https://www.youtube.com/watch?v=Bd61A8egZX4&t=15s) | A close line drawing gives way to the full illustration in colour. |
 | [HD collection selector, 00:23–00:33](https://www.youtube.com/watch?v=dvKjpvFN0eA&t=23s) | A group composition occupies the illustration side of the screen. |
 
+The [Birth by Sleep title screen](https://images.igdb.com/igdb/image/upload/t_720p/sc8e6s.webp)
+guides the blue lettering, silver heart, open sky and illustration on
+the right. The Limine menu shares its crest with Plymouth. Use the
+Re:Collection assets under `kingdom-hearts/Kingdom Hearts ReCollection/`
+to compare `KH Birth by Sleep Logo.png`, `Gold Crown.png` and
+`Aqua's Wayfinder.png` with the pinned inputs. Keep the center clear for
+the actual boot entries. Limine reverses the selected row in cobalt.
+
+The second reference is the [PSP game launch sequence](https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/psp-docs/JA_PSP-1000_WEB.pdf#page=38).
+After selection the menu gives way to the crest and artwork. The aqua
+to blue strip and moving Wayfinder show real boot progress. This is an
+adaptation of the transition. The exact Birth by Sleep UMD preview image
+remains unverified.
+
 Plymouth adapts the still poses into a rotating gallery. Each boot starts
 with a randomly chosen pencil detail. The next progress update after 1.5
 seconds or 99% completion reveals the colour artwork. Longer boots change
@@ -153,7 +167,7 @@ apply to both sets.
 
 A question or password prompt hides the illustration and suspends rotation.
 Mask password input. Verify prompts, Escape diagnostics, and the transition
-to SDDM in a running guest. SDDM uses Weston for sign-in and offers restart
+to SDDM at boot. SDDM uses Weston for sign-in and offers restart
 and power-off. The Limine recovery entry starts the multi-user target with
 Plymouth and SDDM disabled.
 

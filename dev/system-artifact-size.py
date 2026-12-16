@@ -5,7 +5,7 @@ from pathlib import Path
 LIMIT = 65536
 PLYMOUTH_ART = {
     "detail-0.png", "detail-1.png", "plate-0.png", "plate-1.png",
-    "emblem.png", "fill.png", "rail.png",
+    "emblem.png", "wayfinder.png", "fill.png", "rail.png",
 }
 SDDM_ART = {"title-heart.png", "title-plate.jpg"}
 

@@ -28,7 +28,8 @@ function bitmap(name,w,h) {
 }
 function Image(name) {
     reads.push(name);
-    const sizes={'emblem.png':[720,405], 'plate-0.png':[651,840], 'plate-1.png':[650,824],
+    const sizes={'emblem.png':[960,540], 'wayfinder.png':[96,96], 'fill.png':[256,1],
+                 'plate-0.png':[651,840], 'plate-1.png':[650,824],
                  'detail-0.png':[440,380], 'detail-1.png':[404,355],
                  'detail-2.png':[470,415], 'detail-3.png':[201,187],
                  'plate-2.png':[650,866], 'plate-3.png':[267,311]};
@@ -53,6 +54,23 @@ process.stdout.write(JSON.stringify({sprites,reads,callbacks:Object.keys(callbac
 
 
 class PlymouthGalleryTests(unittest.TestCase):
+    def test_wayfinder_tracks_real_progress_without_covering_prompts(self):
+        for w, h in ((640, 480), (1366, 768), (1920, 1080), (2560, 1440), (3440, 1440)):
+            for progress in (-0.1, 0, 0.27, 0.80, 1, 1.1):
+                with self.subTest(display=(w, h), progress=progress):
+                    events = [["BootProgress", 1, 0.4], ["BootProgress", 2, progress]]
+                    sprites = run_scene(w, h, 2, 0, events)["sprites"]
+                    items = {s["image"]["name"]: s for s in sprites if s.get("image")}
+                    rail, fill = items["rail.png"], items["fill.png"]
+                    self.assertIn("wayfinder.png", items)
+                    marker = items["wayfinder.png"]
+                    center = marker["x"] + marker["image"]["w"] / 2
+                    expected = int(rail["image"]["w"] * min(1, max(0, progress)))
+                    self.assertAlmostEqual(center, rail["x"] + expected, delta=1)
+                    self.assertEqual(fill["image"]["w"] if fill["opacity"] else 0, expected)
+                    self.assertGreaterEqual(marker["x"], 0)
+                    self.assertLess(marker["y"] + marker["image"]["h"], items["ESC  DIAGNOSTICS"]["y"])
+
     def test_fast_boot_and_long_boot(self):
         for count in (2, 4):
             with self.subTest(count=count):
@@ -92,6 +110,9 @@ class PlymouthGalleryTests(unittest.TestCase):
                 events = [["Display" + kind, "Unlock disk", answer], ["BootProgress", 12, .5]]
                 scene = run_scene(1024, 768, 2, 0, events)
                 self.assertEqual(scene["sprites"][0]["opacity"], 0)
+                for s in scene["sprites"]:
+                    if s.get("image", {}).get("name") in ("rail.png", "fill.png", "wayfinder.png"):
+                        self.assertEqual(s["opacity"], 0)
                 self.assertEqual([s["image"]["name"] for s in scene["sprites"][-2:]], ["Unlock disk", visible])
                 self.assertNotIn("plate-1.png", scene["reads"])
                 normal = run_scene(1024, 768, 2, 0, events + [["DisplayNormal"], ["BootProgress", 13, .6]])

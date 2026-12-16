@@ -247,6 +247,63 @@ in {
         print("Limine menu", len(font), "font bytes", Path("${wallpaper}").stat().st_size, "art bytes")
         PY
       '';
+    plymouth-scene =
+      let
+        inherit (nixosConfigurations.niri) pkgs config;
+        theme = packageNamed "kh-plymouth-theme" config.boot.plymouth.themePackages;
+        ply = config.boot.plymouth.package;
+        fonts = pkgs.callPackage ../pkgs/recollection-stock-typography { };
+      in pkgs.runCommandCC "plymouth-scene" {
+        nativeBuildInputs = [ pkgs.xvfb-run (pkgs.python3.withPackages (p: [ p.pillow ])) ];
+        buildInputs = [ pkgs.libxkbcommon ];
+        FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ fonts ]; };
+        preferLocalBuild = true;
+      } ''
+        src=${ply.src}/src
+        dir=${theme}/share/plymouth/themes/kingdom-hearts
+        cc -Os -s -Wall -Werror -I"$src" -I"$src/plugins/splash/script" \
+          -I"$src/libply" -I"$src/libply-splash-core" -I"$src/libply-splash-graphics" \
+          -D_GNU_SOURCE -DPLYMOUTH_PLUGIN_PATH='"${ply}/lib/plymouth/"' -Wl,--export-dynamic \
+          "$src/libply-splash-core/ply-renderer.c" "$src/libply-splash-graphics/ply-label.c" \
+          ${./tests/plymouth-scene.c} -L${ply}/lib -Wl,-rpath,${ply}/lib/plymouth \
+          ${ply}/lib/plymouth/script.so -lply-splash-graphics -lply-splash-core -lply -o scene
+        stat -c '%s renderer bytes' scene
+        test "$(stat -c %s scene)" -le 65536
+        export HOME="$TMPDIR" XDG_RUNTIME_DIR="$TMPDIR/run" GDK_BACKEND=x11
+        mkdir -m 700 "$XDG_RUNTIME_DIR" "$out"
+        timeout 20 xvfb-run -a -s "-screen 0 2560x1440x24 -nolisten tcp" \
+          ./scene "$dir/kingdom-hearts.script" "$dir"
+        python3 -IB - "$out" <<'PY'
+        from hashlib import sha256
+        from pathlib import Path
+        import sys
+        from PIL import Image
+
+        output = Path(sys.argv[1])
+        illustrations = set()
+        for name, progress in (("initial", 0), ("launch", .38), ("second", .82),
+                               ("prompt", None), ("ready", 1)):
+            data = Path(name).read_bytes()
+            assert len(data) == 2560 * 1440 * 4
+            frame = Image.frombytes("RGB", (2560, 1440), data, "raw", "BGRX")
+            assert frame.crop((200, 240, 1180, 860)).convert("L").getextrema()[0] < 100
+            plate = frame.crop((1350, 0, 2560, 1440)).convert("L")
+            if name == "prompt":
+                assert plate.getextrema()[0] > 240
+                assert frame.crop((210, 920, 1170, 980)).convert("L").getextrema()[0] > 240
+                assert frame.crop((100, 980, 1300, 1280)).convert("L").getextrema()[0] < 100
+            else:
+                assert plate.getextrema()[0] < 220
+                illustrations.add(sha256(plate.tobytes()).digest())
+                x = 269 + int(844 * progress)
+                assert frame.crop((x - 36, 920, x + 36, 948)).convert("L").getextrema()[0] < 130
+                for offset in (86, 448, 769):
+                    red, _, blue = frame.getpixel((269 + offset, 955))
+                    assert (blue - red > 85) == (offset < 844 * progress)
+            frame.save(output / (name + ".png"))
+        assert len(illustrations) == 3
+        PY
+      '';
     system-artifact-size =
       let
         inherit (nixosConfigurations.niri) pkgs config;

@@ -113,9 +113,10 @@ Use `tools/check_size.py --mode head` for the separate authored-source check.
 
 The Plymouth builder limits each of the two stock colour illustrations to
 768 × 896 and 256 KiB. Each pencil detail and the shared crest can use up to
-64 KiB apiece. Two optional local illustrations have the same limits. The
-maximum encoded artwork is 704 KiB by default and 1,344 KiB with local art.
-Two single-pixel progress colours are separate. The script replaces the
+64 KiB apiece. The Wayfinder can use 24 KiB and the two progress strips
+can use 1 KiB each. Two optional local illustrations have the same limits
+as the stock pair. The maximum encoded artwork is 730 KiB by default and
+1,370 KiB with local art. The script replaces the
 visible illustration at each transition and bounds its display size at
 1,536 × 1,440. These limits do not measure the renderer's peak memory.
 
