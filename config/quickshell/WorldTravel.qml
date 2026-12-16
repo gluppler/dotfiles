@@ -21,7 +21,7 @@ Scope {
   readonly property string outputName: switching ? popupOutput : (bannerActive || bannerShown > 0) ? bannerWorld?.output ?? "" : ""
   onScreenChanged: if (!screen) { open = false; bannerActive = false }
   property int selectedIndex: 0
-  property string activeWorldId: adapter?.focusedWorkspace?.id ?? ""
+  readonly property string activeWorldId: adapter?.focusedWorkspace?.id ?? ""
   property string lastWorldId: ""
   property bool bannerActive: false
   property real bannerShown: bannerActive && !open ? 1 : 0
@@ -153,10 +153,10 @@ Scope {
   }
 
   onActiveWorldIdChanged: {
-    if (!activeWorldId || !adapter?.workspaceSnapshotReady || activeWorldId === lastWorldId) return
-    const changed = lastWorldId !== ""
+    const previous = lastWorldId
     lastWorldId = activeWorldId
-    if (changed && ready && !open && !menuOpen) showBanner(adapter.focusedWorkspace)
+    if (previous && activeWorldId && adapter?.workspaceSnapshotReady && ready && !open && !menuOpen)
+      showBanner(adapter.focusedWorkspace)
   }
 
   onMenuOpenChanged: if (menuOpen) {

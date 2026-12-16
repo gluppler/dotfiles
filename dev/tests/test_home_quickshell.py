@@ -658,14 +658,32 @@ const source = require("node:fs").readFileSync(0, "utf8");
 const sounds = [], banners = [];
 const context = vm.createContext({
     ready: true, open: false, menuOpen: false, lastWorldId: "",
-    activeWorldId: "", adapter: {workspaceSnapshotReady: true, focusedWorkspace: {name: "two"}},
+    activeWorldId: "", adapter: {workspaceSnapshotReady: false},
     soundCue: {play(id) { sounds.push(id); }}, showBanner(world) { banners.push(world.name); },
 });
 const handler = source.match(/onActiveWorldIdChanged: (\{[\s\S]+?\n  \})/)[1];
-const change = id => { context.activeWorldId = id; vm.runInContext("(function () " + handler + ")()", context); };
+function change(id) {
+    context.adapter.focusedWorkspace = id ? {id, name: id} : null;
+    context.activeWorldId = id;
+    vm.runInContext("(function () " + handler + ")()", context);
+}
 change("one");
+context.adapter.workspaceSnapshotReady = true;
+assert.deepEqual(banners, [], "the first snapshot is silent");
 change("two");
-assert.deepEqual(banners, ["two"], "a focus change still shows the world banner");
+assert.deepEqual(banners, ["two"], "the first switch after the snapshot shows its destination");
+context.menuOpen = true;
+change("three");
+context.menuOpen = false;
+change("two");
+assert.deepEqual(banners, ["two", "two"], "focus still updates behind the calendar");
+context.adapter.workspaceSnapshotReady = false;
+change("");
+change("four");
+context.adapter.workspaceSnapshotReady = true;
+assert.deepEqual(banners, ["two", "two"], "reconnecting does not announce a workspace");
+change("one");
+assert.deepEqual(banners, ["two", "two", "one"]);
 assert.deepEqual(sounds, [], "a focus change from the lid, a monitor or a keybind plays no sound");
 """
         result = subprocess.run(["node", "-e", code], text=True, capture_output=True,
