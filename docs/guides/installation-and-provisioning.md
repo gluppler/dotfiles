@@ -439,10 +439,16 @@ again to see **Personal image**. The picker leaves the original untouched.
 A missing or unreadable file falls back to the title.
 
 Run `fastfetch` in Foot or in an attached tmux session to see the same
-SIXEL emblem. When terminals share a session, a graphics client sees
-the emblem and a text-only client sees a placeholder. Fastfetch uses
-a character version when tmux has no attached graphics client with
-known cell dimensions. After upgrading tmux, start a new server once
+SIXEL emblem. When terminals share a session, Foot shows the emblem
+and a text-only terminal shows a placeholder. With the default tmux
+window sizing, the most recent terminal sets the rows and columns.
+A text-only terminal with a different font leaves the image spacing
+to a graphics terminal. If several graphics terminals use different
+font sizes, they share one cell grid. Smaller cells can shrink the
+image. Fastfetch uses a character version when no attached graphics
+client reports its cell dimensions.
+
+After upgrading tmux, start a new server once
 you have finished your existing sessions.
 Running servers keep their previous image handling.
 Use this optional step to add artwork and sounds from your own copy of

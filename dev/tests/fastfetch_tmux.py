@@ -465,22 +465,41 @@ def run_history_clear(fixture, action):
         fixture.tmux("send-keys", "-t", session, "-X", "cancel")
 
 
-def run_mixed_clients(fixture):
-    session = "mixed"
+def check_emblem(cell, column, image):
+    columns = (96 + cell[0] - 1) // cell[0]
+    assert column == 4 + columns, f"{cell} title at column {column}, expected {4 + columns}"
+    canvas = b'"1;1;96;108' if cell[1] == 24 else b'"1;1;96;96'
+    assert canvas in image.group(), f"{cell} incorrect SIXEL canvas"
+    return columns
+
+
+def run_mixed_clients(fixture, cell, text_cell, size=(100, 30)):
+    session = f"mixed-{cell[0]}-{text_cell[0]}"
     fixture.new_session(session)
-    with fixture.attach(session, (9, 20)) as (graphics, _, _):
-        wait_for("graphics client", lambda: fixture.tmux(
-            "display-message", "-pt", session, "#{client_termname}"
-        ) == "foot", graphics.pump)
-        with fixture.attach(session, (9, 20), "vt100") as (plain, tty, _):
-            wait_for("plain client", lambda: fixture.tmux(
-                "display-message", "-pt", session, "#{client_termname}"
-            ) == "vt100", plain.pump)
-            fixture.run_fastfetch(session, graphics.pump)
-            wait_for("native image for graphics client", lambda: SIXEL.search(graphics.output), graphics.pump)
+
+    def geometry():
+        return fixture.tmux("display-message", "-pt", session,
+                            "#{client_termname}:#{pane_width}:#{pane_height}:"
+                            "#{window_cell_width}:#{window_cell_height}")
+
+    with fixture.attach(session, cell) as (graphics, _, _):
+        foot = f"foot:100:29:{cell[0]}:{cell[1]}"
+        wait_for("graphics client", lambda: geometry() == foot, graphics.pump)
+        with fixture.attach(session, text_cell, "vt100", size) as (plain, tty, _):
+            grid = f"vt100:{size[0]}:{size[1] - 1}:"
+            wait_for("plain client grid", lambda: geometry().startswith(grid), plain.pump)
+            _, column = fixture.run_fastfetch(session, graphics.pump)
+            image = wait_for("graphics client SIXEL", lambda: SIXEL.search(graphics.output), graphics.pump)
+            columns = check_emblem(cell, column, image)
+            assert geometry() == f"{grid}{cell[0]}:{cell[1]}"
             fixture.tmux("refresh-client", "-t", tty)
-            text = plain.redraw(b"SIXEL IMAGE")
+            text = plain.redraw(b"SIXEL IMAGE"[:columns])
             assert not SIXEL.search(text), "Text-only client received raster data"
+            if cell != text_cell:
+                with fixture.attach(session, text_cell) as (other, _, _):
+                    latest = f"foot:100:29:{text_cell[0]}:{text_cell[1]}"
+                    wait_for("latest graphics client", lambda: geometry() == latest, other.pump)
+        wait_for("original client grid", lambda: geometry() == foot, graphics.pump)
 
 
 def run_copy_mode(fixture):
@@ -638,10 +657,8 @@ def run_case(fixture, cell):
         wait_for(f"{cell} SIXEL client", lambda: ready(100, 30), client.pump)
         start = len(client.output)
         _, column = fixture.run_fastfetch("attached", client.pump)
-        assert column == 4 + (96 + cell[0] - 1) // cell[0], f"{cell} wrong text column {column}"
         image = wait_for("native SIXEL", lambda: SIXEL.search(client.output, start), client.pump)
-        expected = b'"1;1;96;108' if cell[1] == 24 else b'"1;1;96;96'
-        assert expected in image.group(), f"{cell} incorrect logo canvas"
+        check_emblem(cell, column, image)
         assert b"\x1bPtmux;" not in client.output[start:image.end()]
 
         fixture.new_session("detached")
@@ -685,7 +702,9 @@ def run_case(fixture, cell):
         if cell == (9, 20):
             run_image_lifecycle(fixture, client, terminal, process)
     if cell == (9, 20):
-        run_mixed_clients(fixture)
+        run_mixed_clients(fixture, (9, 20), (9, 20))
+        run_mixed_clients(fixture, (11, 24), (7, 18))
+        run_mixed_clients(fixture, (7, 18), (11, 24), (96, 28))
         for action in ("scroll", "command", "ansi", "pull"):
             run_history_clear(fixture, action)
         run_copy_mode(fixture)

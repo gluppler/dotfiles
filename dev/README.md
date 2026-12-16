@@ -199,9 +199,18 @@ shows CPU load.
   pixels above it. Check the center of its visible pixels against
   the midpoint of the title and memory rows, within one pixel.
   The two canvases share a 16 KiB budget. Attach a text-only client
-  to the same session. Run Fastfetch again while that client is
-  most recent. Foot should still receive the raster, and only the
-  text client should see the placeholder.
+  with 7 × 18 cells to a session open in Foot at 11 × 24. Run Fastfetch
+  while the text client is most recent. Foot should keep its original
+  96 × 108 canvas with 13 spaces before the title. The text client
+  should receive only a placeholder within the nine emblem columns.
+  Reverse the cell sizes and use a 96 × 28 text terminal. Expect an
+  unchanged 96 × 96 raster in Foot and a shared pane of 96 × 27 cells
+  plus one status line. Attach a second graphics client and verify
+  that its cell dimensions take effect. Disconnect both extra clients
+  and confirm that Foot regains its original grid.
+  Stock tmux [chooses a client for both the grid and cell size](https://github.com/tmux/tmux/blob/3.8/resize.c).
+  The patch keeps the latest client’s grid and uses the same SIXEL
+  eligibility check for pixel dimensions and drawing.
   The [tmux patch](../pkgs/tmux-3.8-sixel-resize.patch) preserves the
   image while its rows remain intact and it is still in tmux's
   [server-wide image cache](https://github.com/tmux/tmux/blob/3.8/image.c#L145-L148).

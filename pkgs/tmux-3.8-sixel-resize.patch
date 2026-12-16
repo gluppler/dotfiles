@@ -17,11 +17,15 @@
 -	struct window_pane	*active;
 +	struct window_pane	*active;
 +	struct window_pane	*resizing_zoom;
-@@ -3746,1 +3751,2 @@ window_pane_send_resize()
+@@ -3005,1 +3010,2 @@ tty_cmd_sixelimage()
+-void	tty_cmd_sixelimage(struct tty *, const struct tty_ctx *);
++int	tty_can_sixel(struct tty *);
++void	tty_cmd_sixelimage(struct tty *, const struct tty_ctx *);
+@@ -3746,1 +3752,2 @@ window_pane_send_resize()
 -void		 window_pane_send_resize(struct window_pane *, u_int, u_int);
 +void		 window_pane_send_resize(struct window_pane *,
 +		     const struct window_pane_resize *);
-@@ -4247,2 +4253,7 @@ image_free_all()
+@@ -4247,2 +4254,7 @@ image_free_all()
 -int		 image_free_all(struct screen *);
 -struct image	*image_store(struct screen *, struct sixel_image *);
 +int		 image_free_all(struct screen *);
@@ -31,10 +35,10 @@
 +struct image	*image_store(struct screen *, struct sixel_image *);
 +void		 image_snapshot(struct screen *, struct screen *);
 +struct screen	*window_copy_image_screen(struct window_pane *, u_int *, u_int *);
-@@ -4251,1 +4262,1 @@ image_scroll_up()
+@@ -4251,1 +4263,1 @@ image_scroll_up()
 -int		 image_scroll_up(struct screen *, u_int);
 +int		 image_scroll_up(struct screen *, u_int, u_int, u_int);
-@@ -4258,1 +4269,2 @@ sixel_size_in_cells()
+@@ -4258,1 +4270,2 @@ sixel_size_in_cells()
 -void		 sixel_size_in_cells(struct sixel_image *, u_int *, u_int *);
 +void		 sixel_size_in_cells(struct sixel_image *, u_int *, u_int *);
 +int		 sixel_raster_fits(struct sixel_image *, uint64_t, uint64_t);
@@ -478,13 +482,35 @@
 @@ -1590,1 +1610,1 @@ tty_draw_images()
 -		ttyctx.image = im;
 +		ttyctx.image = &view;
-@@ -2197,1 +2217,4 @@ tty_cmd_sixelimage()
+@@ -2179,2 +2199,10 @@ tty_cmd_sixelimage()
+-void
+-tty_cmd_sixelimage(struct tty *tty, const struct tty_ctx *ctx)
++int
++tty_can_sixel(struct tty *tty)
++{
++	return (tty->term != NULL && tty->xpixel && tty->ypixel &&
++	    ((tty->term->flags & TERM_SIXEL) ||
++	    tty_term_has(tty->term, TTYC_SXL)));
++}
++
++void
++tty_cmd_sixelimage(struct tty *tty, const struct tty_ctx *ctx)
+@@ -2189,7 +2217,1 @@ tty_cmd_sixelimage()
+-	int			 fallback = 0;
+-
+-	if ((~tty->term->flags & TERM_SIXEL) &&
+-            !tty_term_has(tty->term, TTYC_SXL))
+-		fallback = 1;
+-	if (tty->xpixel == 0 || tty->ypixel == 0)
+-		fallback = 1;
++	int			 fallback = !tty_can_sixel(tty);
+@@ -2197,1 +2219,4 @@ tty_cmd_sixelimage()
 -	sixel_size_in_cells(si, &sx, &sy);
 +	sx = im->sx;
 +	sy = im->sy;
 +	if (im->py < 0)
 +		sy -= (u_int)-im->py;
-@@ -2203,3 +2226,11 @@ tty_cmd_sixelimage()
+@@ -2203,3 +2228,11 @@ tty_cmd_sixelimage()
 -	if (fallback == 1) {
 -		data = xstrdup(im->fallback);
 -		size = strlen(data);
@@ -499,11 +525,11 @@
 +	    sixel_raster_fits(si, (uint64_t)rx * tty->xpixel,
 +	    (uint64_t)ry * tty->ypixel)) {
 +		data = sixel_print(si, NULL, &size);
-@@ -2211,1 +2242,2 @@ tty_cmd_sixelimage()
+@@ -2211,1 +2244,2 @@ tty_cmd_sixelimage()
 -		data = sixel_print(new, si, &size);
 +		data = sixel_print(new, si, &size);
 +		sixel_free(new);
-@@ -2224,5 +2256,2 @@ tty_cmd_sixelimage()
+@@ -2224,5 +2258,2 @@ tty_cmd_sixelimage()
 -
 -	if (fallback == 0)
 -		sixel_free(new);
@@ -558,7 +584,37 @@
 +		resize_pane_pixels(w);
 +	tty_update_window_offset(w);
 +	server_redraw_window(w);
-@@ -389,6 +410,19 @@ recalculate_size()
+@@ -138,1 +159,4 @@ clients_calculate_size()
+-	u_int		 cx, cy, n = 0;
++	u_int		 cx, cy, n = 0;
++#ifdef ENABLE_SIXEL
++	struct tty	*sixel_tty = NULL;
++#endif
+@@ -174,4 +198,10 @@ clients_calculate_size()
+-		if (loop != c && skip_client(loop, type, current, s, w)) {
+-			log_debug("%s: skipping %s (1)", __func__, loop->name);
+-			continue;
+-		}
++		if (loop != c && skip_client(loop, type, current, s, w)) {
++			log_debug("%s: skipping %s (1)", __func__, loop->name);
++			continue;
++		}
++#ifdef ENABLE_SIXEL
++		if (type == WINDOW_SIZE_LATEST && n > 1 &&
++		    (sixel_tty == NULL || loop == w->latest) &&
++		    tty_can_sixel(&loop->tty))
++			sixel_tty = &loop->tty;
++#endif
+@@ -219,1 +249,7 @@ clients_calculate_size()
+-	if (*sx != UINT_MAX && *sy != UINT_MAX)
++#ifdef ENABLE_SIXEL
++	if (sixel_tty != NULL) {
++		*xpixel = sixel_tty->xpixel;
++		*ypixel = sixel_tty->ypixel;
++	}
++#endif
++	if (*sx != UINT_MAX && *sy != UINT_MAX)
+@@ -389,6 +425,19 @@ recalculate_size()
 -		if (!now && changed && w->new_sx == sx && w->new_sy == sy)
 -			changed = 0;
 -	} else {
