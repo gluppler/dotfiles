@@ -18,7 +18,7 @@ these shells.
 | `nix` | nixd for work on flakes and Nix modules. |
 | `kernel` | GCC, binutils, and the build dependencies for a separately supplied Linux source tree. |
 | `wasm` | Clang, LLD, and WABT for WebAssembly object files, disassembly, and interpreter tests. |
-| `rust`, `go`, `python` | Rust with rust-analyzer, Go with gopls, or Python with Pyright. |
+| `rust`, `go`, `python` | Rust with rust-analyzer and GDB, Go with gopls and Delve, or Python with Pyright. |
 | `electronics` | OpenOCD and Sigrok's CLI for attached debug adapters and instruments. |
 | `embedded` | Arm GNU Toolchain (`arm-none-eabi-gcc` and its GDB), the RISC-V `riscv32-none-elf-gcc`, OpenOCD, probe-rs, dfu-util and picocom for bare-metal C and assembly on Cortex-M and RISC-V boards. |
 | `rust-embedded` | Stable Rust from the pinned [rust-overlay](https://github.com/oxalica/rust-overlay) with the `thumbv6m`, `thumbv7m`, `thumbv7em` (soft and hard float), `thumbv8m.main` and `riscv32imc`/`riscv32imac` targets, plus probe-rs, flip-link, cargo-binutils and elf2uf2-rs. |
@@ -42,7 +42,7 @@ nix develop /path/to/dotfiles#go --command nvim main.go
 The [Neovim configuration](../../config/neovim/default.nix) looks for
 the server on the shell's path and a matching project file. Use
 `:checkhealth vim.lsp` to inspect the attached client. Press `gd` to follow
-a definition, `Ctrl+o` to return, or `Space d` to read a diagnostic.
+a definition, `Ctrl+o` to return, or `Space c d` to read a diagnostic.
 [Neovim's LSP manual](https://neovim.io/doc/user/lsp.html) covers the
 other mappings.
 
@@ -71,11 +71,78 @@ Nix, so nothing downloads on first start.
 | `K` | Show documentation for the symbol under the cursor |
 | `Space c a`, `Space c r` | Code action, rename |
 | `Space c f` | Format. C, C++, Go and Rust also format on save |
+| `Space c d` | Read diagnostics on the current line |
 | `Space s d`, `Space x x` | List diagnostics |
 | `Space g g` | Open Lazygit |
 | `]h`, `[h`, `Space g h p` | Next or previous change, preview it |
 | `Shift+h`, `Shift+l` | Previous or next buffer |
-| `Ctrl+h`, `j`, `k`, `l` | Move between splits |
+| `Ctrl+h`, `Ctrl+j`, `Ctrl+k`, `Ctrl+l` | Move between splits |
 
 The completion menu opens while you type. Press `Enter` to accept an
 item and `Ctrl+n` or `Ctrl+p` to move through the list.
+
+### Debug a local program
+
+Nix supplies [nvim-dap](https://github.com/mfussenegger/nvim-dap)
+and [its panels](https://github.com/rcarriga/nvim-dap-ui). They load
+on the first debugger command. The stock editor calls GDB and
+[Delve](https://github.com/go-delve/delve/blob/master/Documentation/api/dap/README.md)
+directly from the Nix store. If you set `workstation.development.enable = false;`,
+start Neovim in the matching `native`, `rust`, `go`, `embedded` or
+`zephyr` shell to put the debugger on its path.
+
+Start Neovim in the project directory and open a source file. For C or
+C++, build with `-g -O0`. For Rust, build with `cargo build` and use the
+binary in `target/debug/`. For Go, open a file in the `main` package.
+Delve builds the package containing that file with debug information.
+
+Set a breakpoint with `Space d b` and start with `Space d c`. For C, C++,
+and Rust, enter the path to the executable when GDB prompts for it.
+Inspect the stack and variables in the debugger panels. Press `Space d c`
+again to resume.
+
+| Keys | Action |
+| --- | --- |
+| `Space d b`, `Space d B` | Toggle a breakpoint or set a conditional breakpoint |
+| `Space d c`, `Space d a`, `Space d l` | Run or continue, run with arguments, or repeat the last session |
+| `Space d i`, `Space d O`, `Space d o` | Step into, over, or out |
+| `Space d j`, `Space d k` | Move down or up the call stack |
+| `Space d P`, `Space d t` | Pause or end the session |
+| `Space d C`, `Space d g` | Run to the cursor or jump without executing, if the adapter supports it |
+| `Space d s`, `Space d w` | Show the session name or inspect the value under the cursor |
+| `Space d u`, `Space d r`, `Space d e` | Toggle panels, toggle the debugger REPL, or evaluate an expression |
+
+With `Space d a`, press `Enter` at the empty prompt to keep the project's
+arguments. Type a replacement such as `--name "two words"` or press `Esc`
+to cancel. The debugger still resolves the project's launch inputs.
+While a session is active, `Space d a` leaves it alone. Use `Space d c`
+to continue it or `Space d t` to finish it before changing arguments.
+
+Use `Space d` to see all debugger keys. Use `:DapShowLog` after trying
+a debug session to inspect the adapter log.
+
+### Attach to an Arm board
+
+Use a board and probe supported by OpenOCD. Keep the exact, unstripped ELF
+for the firmware on the board. From the `embedded` development shell,
+start `openocd -f /path/to/board.cfg` with your board configuration.
+
+For a Zephyr board that supports the OpenOCD runner, enter the `zephyr`
+development shell from the Zephyr application directory. Use the board's
+configured runner to build and flash the firmware when needed. Start its
+local GDB server from the same shell. [Zephyr West debugging](https://docs.zephyrproject.org/latest/develop/west/build-flash-debug.html#debugging-west-debug-west-debugserver)
+
+```sh
+west debugserver -d build -r openocd
+```
+
+1. Leave the GDB server running and open the firmware source in Neovim.
+2. Set a breakpoint with `Space d b`. Run `:DapAttachArm` and enter the
+   firmware ELF and OpenOCD's GDB port. The default port is `3333`.
+   For a Zephyr build in the application directory, the default ELF is
+   `build/zephyr/zephyr.elf`.
+3. Press `Space d c` from the source window to resume the board. Press
+   `Space d t` to detach. Stop OpenOCD in the shell when you finish.
+
+Neovim uses the Nix-managed Python-enabled GDB with Arm target support.
+OpenOCD handles board access. [GDB DAP attach parameters](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Debug-Adapter-Protocol.html)

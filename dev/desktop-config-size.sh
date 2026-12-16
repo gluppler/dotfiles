@@ -7,7 +7,7 @@ cursor_index="$home_files/.local/share/icons/default/index.theme"
 export LC_ALL=C
 
 modules=(home-quickshell kh-launcher workspace-calendar wallpaper-gallery quickshell-shotlock quickshell-pause quickshell-notifications quickshell-workspace-chrome compositor-niri
-  home-shell home-kh-theme home-kh-assets librewolf-journal desktop-language)
+  home-shell home-neovim home-kh-theme home-kh-assets librewolf-journal desktop-language)
 niri_units=(systemd/user/{polkit-agent,swayidle,swaylock,workstation-awake}.service)
 rendering=fontconfig/conf.d/10-hm-rendering.conf
 optional=()
@@ -56,7 +56,7 @@ for entry in \
   home-shell:imv/config \
   home-shell:lazygit/config.yml \
   home-shell:mpv/mpv.conf \
-  home-shell:nvim/{init.lua,lua/workstation/start.lua} \
+  home-neovim:nvim/{init.lua,lua/workstation/{start,debugger}.lua} \
   home-shell:tmux/tmux.conf \
   home-shell:yazi/{keymap,theme}.toml \
   home-shell:zathura/zathurarc \

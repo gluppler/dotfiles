@@ -106,6 +106,7 @@ in {
           extraModules = [
             {
               hardware.cpu.amd.updateMicrocode = true;
+              workstation.development.enable = false;
               boot.loader.limine.enable = false;
               boot.loader.systemd-boot.enable = true;
               networking.networkmanager.enable = true;
@@ -146,6 +147,7 @@ in {
       assert home.xdg.configFile ? "niri/config.kdl";
       assert amdCfg.networking.hostName == "workstation-amd";
       assert amdCfg.hardware.cpu.amd.updateMicrocode;
+      assert lib.hasInfix ''require("workstation.debugger").setup("gdb", "dlv")'' amdCfg.home-manager.users.sam.programs.neovim.initLua;
       assert amdCfg.hardware.enableRedistributableFirmware;
       assert amdCfg.boot.loader.systemd-boot.enable && !amdCfg.boot.loader.limine.enable;
       assert amdCfg.networking.networkmanager.enable && !amdCfg.networking.wireless.iwd.enable;
@@ -172,20 +174,58 @@ in {
         home = profile.config.home-manager.users.${desktopUser};
         palette = import ../theme/kingdom-hearts/palette.nix;
       in profile.pkgs.runCommand "editor-workflows" {
-        nativeBuildInputs = [ home.programs.neovim.finalPackage profile.pkgs.go profile.pkgs.gopls ];
+        nativeBuildInputs = [ home.programs.neovim.finalPackage ] ++ (with profile.pkgs; [ stdenv.cc rustc go gopls ]);
       } ''
-        export HOME="$TMPDIR" GOPROXY=off GOTOOLCHAIN=local
-        mkdir -p "$TMPDIR/rtp/lua/workstation"
-        cp ${home.xdg.configFile."nvim/lua/workstation/start.lua".source} "$TMPDIR/rtp/lua/workstation/start.lua"
+        export HOME="$TMPDIR" GOPROXY=off GOTOOLCHAIN=local XDG_CONFIG_HOME="$TMPDIR/config"
+        mkdir -p "$XDG_CONFIG_HOME/gdb"
+        printf 'set disable-randomization off\n' > "$XDG_CONFIG_HOME/gdb/gdbinit"
         mkdir project
         cd project
         printf 'module example.org/editor\n\ngo 1.22\n' > go.mod
         printf 'package main\nvar value int = "invalid"\nfunc main() {}\n' > main.go
+        mkdir native go-debug
+        cat > native/main.c <<'EOF'
+        int main(void)
+        {
+          int value = 40;
+          value += 2;
+          return value == 42 ? 0 : 1;
+        }
+        EOF
+        cc -g -O0 native/main.c -o native/debuggee
+        cp native/main.c native/main.cpp
+        c++ -g -O0 native/main.cpp -o "native/cpp example"
+        cat > native/main.rs <<'EOF'
+        fn main() {
+            let mut value = 40;
+            value += 2;
+            assert_eq!(value, 42);
+        }
+        EOF
+        rustc -g -C opt-level=0 native/main.rs -o native/rust-example
+        ${lib.getExe profile.pkgs.gdb} -nx --batch -ex 'set architecture arm' -ex 'python import gdb.dap'
+        cat > go-debug/main.go <<'EOF'
+        package main
+
+        func main() {
+          value := 40
+          value += 2
+          if value != 42 {
+            panic(value)
+          }
+        }
+        EOF
         export XDG_DATA_HOME="${home.home-files}/.local/share"
-        nvim --headless -i NONE --cmd 'set loadplugins' --cmd "set rtp^=$TMPDIR/rtp" -u ${home.xdg.configFile."nvim/init.lua".source} \
-          -l ${./tests/editor.lua} ${lib.escapeShellArg palette.accentGold} > "$out" 2>&1 || { cat "$out"; exit 1; }
+        if ! nvim --headless -i NONE --cmd 'set loadplugins' --cmd 'set rtp^=${home.home-files}/.config/nvim' \
+          -u ${home.xdg.configFile."nvim/init.lua".source} \
+          -l ${./tests/editor.lua} ${lib.escapeShellArg palette.accentGold} > "$out" 2>&1; then
+          cat "$out"
+          if test -f "$HOME/.local/state/nvim/dap.log"; then tail -100 "$HOME/.local/state/nvim/dap.log"; fi
+          exit 1
+        fi
         if grep -iE 'deprecat|error detected|warning:' "$out"; then exit 1; fi
         grep -F 'live Go diagnostics passed' "$out"
+        grep -F 'C, C++, Rust and Go stopped at source breakpoints' "$out"
       '';
     media-playback =
       let

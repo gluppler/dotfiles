@@ -213,14 +213,12 @@
     },
     {
       "id": "home-shell",
-      "responsibility": "Shared Home Manager keyboard-first environment: zsh, tmux, foot, yazi, neovim, and LibreWolf.",
+      "responsibility": "Shared Home Manager keyboard-first environment with zsh, tmux, foot and yazi.",
       "interface": "Home Manager module consuming khPalette.",
       "tests": [
-        "dev/tests/editor.lua",
         "dev/tests/mpv.py",
         "dev/tests/fastfetch_tmux.py",
-        "dev/tests/test_home_shell.py",
-        "dev/tests/test_neovim_start.py"
+        "dev/tests/test_home_shell.py"
       ],
       "source": [
         "config/default.nix",
@@ -230,8 +228,6 @@
         "pkgs/tmux-3.8-sixel-resize.patch",
         "config/tmux/default.nix",
         "config/yazi/default.nix",
-        "config/neovim/default.nix",
-        "config/neovim/start.lua",
         "config/git/default.nix",
         "config/fastfetch/terminal.c",
         "config/fastfetch/default.nix",
@@ -242,6 +238,7 @@
       "dependencies": {
         "first_party": [
           "theme-kingdom-hearts",
+          "home-neovim",
           "recollection-yazi-icons",
           "librewolf-journal",
           "home-kh-assets",
@@ -255,6 +252,36 @@
           "mpv",
           "mpv-mpris",
           "nixpkgs"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "home-neovim",
+      "responsibility": "Configure the workstation editor, start screen, navigation, language services and on-demand debugger.",
+      "interface": "Home Manager Neovim package, init.lua and workstation Lua modules.",
+      "tests": [
+        "dev/tests/editor.lua",
+        "dev/tests/test_neovim_start.py"
+      ],
+      "source": [
+        "config/neovim/default.nix",
+        "config/neovim/start.lua",
+        "config/neovim/debugger.lua"
+      ],
+      "dependencies": {
+        "first_party": [
+          "theme-kingdom-hearts"
+        ],
+        "upstream": [
+          "home-manager",
+          "nixpkgs",
+          "neovim",
+          "nvim-dap",
+          "nvim-dap-ui",
+          "nvim-nio",
+          "gdb",
+          "delve"
         ]
       },
       "outputs": []

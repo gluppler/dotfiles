@@ -27,12 +27,15 @@ APP_FILES = {
         ".config/imv/config",
         ".config/lazygit/config.yml",
         ".config/mpv/mpv.conf",
-        ".config/nvim/init.lua",
-        ".config/nvim/lua/workstation/start.lua",
         ".config/tmux/tmux.conf",
         ".config/yazi/keymap.toml",
         ".config/yazi/theme.toml",
         ".config/zathura/zathurarc",
+    ],
+    "home-neovim": [
+        ".config/nvim/init.lua",
+        ".config/nvim/lua/workstation/debugger.lua",
+        ".config/nvim/lua/workstation/start.lua",
     ],
     "home-kh-theme": [
         ".gtkrc-2.0",
@@ -256,6 +259,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
     def test_caps_aggregate_app_config_and_journal_bytes(self):
         cases = [
             ("home-shell", self.deployed / "yazi/theme.toml", len(APP_FILES["home-shell"]) + 1),
+            ("home-neovim", self.deployed / "nvim/init.lua", len(APP_FILES["home-neovim"])),
             ("home-kh-theme", self.settings / "hm-dconf.ini", len(APP_FILES["home-kh-theme"]) + 1),
             ("librewolf-journal", self.journal / "journal.js",
              len(APP_FILES["librewolf-journal"]) + len(JOURNAL_FILES) + 1),

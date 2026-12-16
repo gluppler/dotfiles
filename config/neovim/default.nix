@@ -1,7 +1,12 @@
-{ khPalette, pkgs, ... }:
+{ khPalette, lib, osConfig, pkgs, ... }:
 
+let
+  adapter = package: name:
+    if osConfig.workstation.development.enable then lib.getExe' package name else name;
+in
 {
   xdg.configFile."nvim/lua/workstation/start.lua".source = ./start.lua;
+  xdg.configFile."nvim/lua/workstation/debugger.lua".source = ./debugger.lua;
 
   programs.neovim = {
     enable = true;
@@ -23,7 +28,7 @@
         p.bash p.c p.cmake p.cpp p.devicetree p.diff p.gitcommit p.go p.json p.kconfig
         p.lua p.make p.markdown p.markdown_inline p.nix p.python p.rust p.toml p.vimdoc p.yaml
       ]))
-    ];
+    ] ++ map (plugin: { inherit plugin; optional = true; }) [ nvim-dap nvim-nio nvim-dap-ui ];
     extraPackages = with pkgs; [ git fzf ripgrep fd lazygit ];
     initLua = ''
       vim.g.mapleader = " "
@@ -61,7 +66,6 @@
         { "<leader>cr", vim.lsp.buf.rename, "Rename symbol" },
         { "<leader>cf", function() require("conform").format({ lsp_format = "fallback" }) end, "Format buffer" },
         { "<leader>cd", vim.diagnostic.open_float, "Line diagnostics" },
-        { "<leader>d", vim.diagnostic.open_float, "Line diagnostics" },
         { "<leader>xx", vim.diagnostic.setloclist, "Diagnostics list" },
         { "<leader>xq", "<cmd>copen<CR>", "Quickfix list" },
         { "<leader>gg", function() vim.cmd("tabnew | terminal lazygit") vim.cmd.startinsert() end, "Lazygit" },
@@ -144,7 +148,8 @@
       })
       require("which-key").setup({
         spec = {
-          { "<leader>b", group = "buffer" }, { "<leader>c", group = "code" }, { "<leader>f", group = "file" },
+          { "<leader>b", group = "buffer" }, { "<leader>c", group = "code" }, { "<leader>d", group = "debug" },
+          { "<leader>f", group = "file" },
           { "<leader>g", group = "git" }, { "<leader>gh", group = "hunks" }, { "<leader>s", group = "search" },
           { "<leader>x", group = "lists" },
         },
@@ -177,6 +182,7 @@
       hi(0, "WorkstationStartLabel", { fg = "${khPalette.textPrimary}" })
       hi(0, "WorkstationStartHint", { fg = "${khPalette.textMuted}" })
       require("workstation.start").setup()
+      require("workstation.debugger").setup("${adapter pkgs.gdb "gdb"}", "${adapter pkgs.delve "dlv"}")
 
       local group = vim.api.nvim_create_augroup("Workstation", { clear = true })
       vim.api.nvim_create_autocmd("FileType", {

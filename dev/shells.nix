@@ -25,8 +25,8 @@ lib.mapAttrs shell {
   nix = [ nixd ];
   kernel = [ gcc binutils gnumake bc bison flex openssl pkg-config elfutils pahole ncurses perl ];
   wasm = [ llvmPackages.clang llvmPackages.lld wabt ];
-  rust = [ rustc cargo rustfmt clippy rust-analyzer ];
-  go = [ pkgs.go gopls ];
+  rust = [ rustc cargo rustfmt clippy rust-analyzer gdb ];
+  go = [ pkgs.go gopls delve ];
   python = [ python3 pyright ];
   electronics = [ openocd sigrok-cli ];
   embedded = [
@@ -39,7 +39,7 @@ lib.mapAttrs shell {
 } // {
   zephyr = mkShellNoCC {
     name = "zephyr";
-    packages = [ zephyrPython cmake ninja dtc gperf ccache gcc-arm-embedded openocd dfu-util picocom ];
+    packages = [ zephyrPython cmake ninja dtc gperf ccache gcc-arm-embedded gdb openocd dfu-util picocom ];
     ZEPHYR_TOOLCHAIN_VARIANT = "gnuarmemb";
     GNUARMEMB_TOOLCHAIN_PATH = "${gcc-arm-embedded}";
   };

@@ -62,7 +62,12 @@ nix build --no-link -L .#checks.x86_64-linux.media-playback
 
 The editor check runs the configured Neovim with the installed palette
 and parsers. It waits for gopls to diagnose an invalid Go declaration,
-fixes the declaration, and verifies that the error clears.
+fixes the declaration, and verifies that the error clears. It sets source
+breakpoints with the editor keys, stops C, C++ and Rust programs in GDB and
+a Go program in Delve, then checks the frame, exit status and panel cleanup
+for each session. The check verifies Arm support in GDB and inspects the
+OpenOCD attachment request without opening a connection. A real board needs
+a separate [hardware check](../docs/guides/development.md#attach-to-an-arm-board).
 
 The QML check runs the target model and dashboard calculations in Qt.
 It rejects window scans without a lock and cancels a pending move if

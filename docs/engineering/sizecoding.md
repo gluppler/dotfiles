@@ -52,7 +52,7 @@ The check reads the stock Home Manager `home-files` output shared by the
 The report lists each file in bytes and gives totals for
 `home-quickshell`, `kh-launcher`, `workspace-calendar`, `wallpaper-gallery`, `quickshell-pause`, `quickshell-shotlock`,
 `quickshell-notifications`, `desktop-language`,
-`quickshell-workspace-chrome`, `compositor-niri`, `home-shell`,
+`quickshell-workspace-chrome`, `compositor-niri`, `home-shell`, `home-neovim`,
 `home-kh-theme`, `home-kh-assets`, and `librewolf-journal`. The launcher total
 counts the Command Menu and both generated executables, `kh-packages` and
 `kh-workstation-update`. The workspace total
@@ -60,8 +60,10 @@ includes the final `workstation-network-status` executable, which also has its
 own build-time size check. The assets module measures the deployed
 `kh-stage-assets` helper. The shell total covers the
 deployed environment file, Zsh, SSH, btop, direnv, Fastfetch, Fontconfig, foot, Git, imv,
-Lazygit, mpv, Neovim, tmux, Yazi, and Zathura configuration. It also counts
-the Fastfetch launcher. The generated SIXEL emblem has a separate 16 KiB
+Lazygit, mpv, tmux, Yazi, and Zathura configuration. It also counts
+the Fastfetch launcher. The editor total covers the generated Neovim
+`init.lua`, the start screen and the debugger together.
+The generated SIXEL emblem has a separate 16 KiB
 asset limit. The theme total includes GTK settings, the dconf input used at activation, the Qt
 stylesheet, the cursor configuration and the LibreWolf stylesheets. Both
 cursor paths must resolve to the same file, which counts once. The LibreWolf
