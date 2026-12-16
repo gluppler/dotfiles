@@ -98,6 +98,48 @@ the running application.
 | systemd 262.2 | List running user services and active VPN units. Neither query should include a heading or footer. Check that each VPN row begins with the service name. [Option handling](https://github.com/systemd/systemd/blob/v262.2/src/systemctl/systemctl.c) · [Current systemctl manual](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html#--legend=BOOL) |
 | LibreWolf 161.0-1 | Compare the toolbar and adjacent tabs in the installed browser. The selected tab should show pale text and a gold outline. Recheck these internal CSS variables on every update against the [161 toolbar](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/toolkit/themes/shared/design-system/src/toolbar.css), [161 tabs](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/browser/themes/shared/tabbrowser/tab.tokens.css), [current toolbar](https://github.com/mozilla-firefox/firefox/blob/main/toolkit/themes/shared/design-system/src/toolbar.css) and [current tabs](https://github.com/mozilla-firefox/firefox/blob/main/browser/themes/shared/tabbrowser/tab.tokens.css). |
 
+### Launcher and package checks
+
+Use a keyboard and a pointer. In a Niri session open the launcher with
+`Super+Space`. Try a query with no matches, then launch Foot by name.
+Close the new terminal, reopen the launcher, press `Esc` and type into
+the previous window. Check that Niri released exclusive keyboard focus.
+On the last six rows, hover the first visible app, then click it without
+moving. The label under the pointer must stay put. Check the same path
+after scrolling from the first row. The movement and selection cues each
+play once and both respect Do Not Disturb.
+
+Enable reduced motion. Opening and closing must set the final opacity
+immediately. Closing must signal dismissal once. The pointer checks wait
+for Qt to render the rows before measuring the clickable area.
+
+Remove a selected app from the test catalog and press `Enter`. Replace an
+app between [pointer press](https://doc.qt.io/qt-6/qml-qtquick-taphandler.html#pressed-prop)
+and release. Neither action may launch the replacement. With a missing executable, the attempted row
+stays selected and the description reports the failure. Qt checks the
+[executable path](https://doc.qt.io/qt-6/qml-qtcore-standardpaths.html#findExecutable-method)
+before dispatch. Quickshell's [detached launches](https://quickshell.org/docs/v0.3.2/types/Quickshell/Quickshell/)
+provide no application exit status.
+
+| Interface | Check |
+| --- | --- |
+| Quickshell 0.3.2 | [DesktopEntries](https://quickshell.org/docs/v0.3.2/types/Quickshell/DesktopEntries/) supplies applications. Resolve the ID again before execution. A [terminal entry](https://quickshell.org/docs/v0.3.2/types/Quickshell/DesktopEntry/) needs Foot and its own working directory. |
+| Qt Quick | Test [ListView](https://doc.qt.io/qt-6/qml-qtquick-listview.html) at 100%, 125% and 150%. The offscreen input test uses the real menu and a substitute app list. It cannot establish Wayland focus restoration. |
+| Nix 2.35.6 | Use a temporary profile for [add](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-profile-add), [list](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-profile-list) and [remove](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-profile-remove). Confirm the selected executable works before removal. Use an exact name, never a numeric index or wildcard. Change the entry while the prompt is open and confirm the replacement survives. |
+| System update | Verify a missing installation stops before [sudo](https://man7.org/linux/man-pages/man8/sudo.8.html). Stage the lock, [build](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-build) once and check that [nixos-rebuild](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd) receives the built path. Check that a failed switch retains both old systems and blocks a retry. An identical update must preserve the last distinct backup. |
+| Home Manager | Run strict flake evaluation. The [user directory option](https://github.com/nix-community/home-manager/blob/782454e2b534532bf0dfbd23227cd9c98a7a7f28/modules/misc/xdg/user-dirs.nix) now has a version-dependent default. The workstation retains the session variables explicitly. |
+
+Run `python3 -B -m unittest discover -s dev/tests -p 'test_launcher_packages.py'`
+for simulated updates. The flake check `checks.x86_64-linux.quickshell-qml`
+runs the offscreen input test. The separate `desktop-config-size` check
+counts the menu together with both generated helpers. Simulate an interruption,
+a concurrent lock edit and a failure of each lock rename. Confirm the
+[recovery inputs](../guides/maintenance-and-recovery.md#interrupted-launcher-update)
+survive and the next update refuses to overwrite them.
+Check that the installer honors the same directory lock and pending
+recovery state. A successful update must preserve the original permissions
+of a private lock. The Search action must never offer to install a package.
+
 ### Dashboard and multi-display checks
 
 Start the installed session with the Pause Menu closed. Compare the two

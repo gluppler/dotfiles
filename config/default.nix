@@ -21,6 +21,7 @@
   xdg.userDirs = {
     enable = true;
     createDirectories = true;
+    setSessionVariables = true;
   };
 
   home.packages = with pkgs; [
@@ -29,6 +30,7 @@
     keepassxc
     restic
     (callPackage ../pkgs/file-roller.nix { })
+    (callPackage ../pkgs/kh-packages { })
     ripgrep
     fd
     jq

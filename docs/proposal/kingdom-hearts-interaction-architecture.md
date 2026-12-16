@@ -39,12 +39,12 @@
 ### 1. Command Menu (KH1 / KH2 / KH3)
 - **Original game & behavior:** Bottom-left 4-slot vertical list (`Attack`, `Magic`, `Item`, `Party`/`Link`) with a gloved cursor, highlighted active row, dimmed unavailable commands, and (KH3) a lower description strip.
 - **Verified reference material:** `Opening_Menu_KH.png`, `Opening_Menu_KHFM.png`, `kh-menu-reference.jpg`, `Fonts/KHMenu.otf`.
-- **Desktop equivalent:** Primary keyboard-triggered overlay (`Super+Space`) presenting top-level desktop categories (`Launch`, `Windows`, `Workspaces`, `System`) with submenus and a bottom description strip showing the exact action and keybinding.
+- **Desktop equivalent:** A six-row page stays at the lower left. The four original command groups keep their order, followed by Packages and the installed app list. Typing filters by name, generic name or keywords. A glove marks the selection and the bottom strip describes it.
 - **Practical productivity value:** Replaces separate launcher, window switcher, and power/settings menus with one consistent spatial-memory menu.
-- **Input requirements:** `Super+Space` opens/closes; `j`/`k` or `Down`/`Up` moves cursor; `l`/`Enter` confirms or descends; `h`/`Esc` ascends or cancels; `1`–`4` direct slot jump.
-- **State transitions:** `CLOSED -> ROOT -> SUBMENU(category) -> EXECUTING -> CLOSED` (or `-> CLOSED` on cancel).
+- **Input requirements:** Open with `Super+Space`. At the root, text goes to the search field. Arrows select and `Enter` confirms. In a group, `h` returns to the root and `1`–`4` select a command. See [launcher keys](../guides/keyboard.md#launchers).
+- **State transitions:** Opening resets the query. Choose an app to launch it directly or open a group to choose an action. `Esc` dismisses the held shortcut strip first, then closes the menu. Removing a selected app invalidates its selection.
 - **Required compositor functionality:** Layer-shell exclusive keyboard focus while open; reliable focus restoration to previous surface on close.
-- **Required Quickshell functionality:** `WlrLayershell` overlay (`KeyboardFocus.Exclusive` only while open), `ListView` bound to `CommandRegistry`, lazy-loaded submenu view.
+- **Required Quickshell functionality:** `WlrLayershell` holds exclusive focus while open. A lazy loader creates the search field and visible rows. [DesktopEntries](https://quickshell.org/docs/v0.3.2/types/Quickshell/DesktopEntries/) supplies the app list. The menu resolves the selection by ID again before launching.
 - **Runtime resource costs:** Negligible when `CLOSED` (surface hidden/unloaded); target `< 15 MiB` delta when open.
 - **Accessibility & reduced-motion:** High-contrast gold `#f4cf70` border + text indicator (`>`), no reliance on sound or slide animation, instant transitions when reduced motion is enabled.
 - **Failure & recovery behavior:** If command execution fails, surface a non-blocking alert in the lower strip and return focus cleanly to the prior window on `Esc`.

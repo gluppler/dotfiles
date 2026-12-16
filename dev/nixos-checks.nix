@@ -234,6 +234,7 @@ in {
         network = packageNamed "workstation-network-status" home.home.packages;
         stageAssets = packageNamed "kh-stage-assets" home.home.packages;
         language = packageNamed "workstation-language" home.home.packages;
+        launcher = packageNamed "kh-packages" home.home.packages;
       in profile.pkgs.runCommand "desktop-config-size" {
         dconfSettings = home.home.activation.dconfSettings.data;
       } ''
@@ -246,6 +247,8 @@ in {
         ln -s ${network}/bin/workstation-network-status settings/bin/workstation-network-status
         ln -s ${stageAssets}/bin/kh-stage-assets settings/bin/kh-stage-assets
         ln -s ${language}/bin/workstation-language settings/bin/workstation-language
+        ln -s ${launcher}/bin/kh-packages settings/bin/kh-packages
+        ln -s ${launcher.update}/bin/kh-workstation-update settings/bin/kh-workstation-update
         ln -s ${home.programs.librewolf.finalPackage}/lib/librewolf/distribution/policies.json settings/policies.json
         ${profile.pkgs.python3}/bin/python3 -IB - ${yaziPreset} ${configFiles}/yazi/theme.toml <<'PYTHON'
         import ctypes, json, sys, tomllib
@@ -275,6 +278,7 @@ in {
         qmlImportPath = "${pkgs.qt6.qtdeclarative}/${pkgs.qt6.qtbase.qtQmlPrefix}";
       in pkgs.runCommand "quickshell-qml" {
         nativeBuildInputs = [ pkgs.qt6.qtdeclarative pkgs.python3 ];
+        LC_ALL = "C.UTF-8";
         FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ fonts ]; };
         QT_PLUGIN_PATH = "${pkgs.qt6.qtbase}/${pkgs.qt6.qtbase.qtPluginPrefix}";
         QML_DISABLE_DISK_CACHE = 1;
@@ -295,10 +299,13 @@ in {
         done > config/quickshell/qmldir
         timeout 30 qml -a core -I ${qmlImportPath} dev/tests/WorkspaceChecks.qml
         cp ${./tests/WorkspaceStatusChecks.qml} dev/tests/WorkspaceStatusChecks.qml
+        cp ${./tests/command-menu-input.py} dev/tests/command-menu-input.py
+        cp ${./tests/tst_CommandMenuInput.qml} dev/tests/tst_CommandMenuInput.qml
         ln -s ${fonts}/share/fonts/opentype/KHData.otf dev/tests/KHData.otf
         export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
         for scale in 1 1.25 1.5; do
           QT_SCALE_FACTOR="$scale" timeout 30 qml -a gui -I ${qmlImportPath} dev/tests/WorkspaceStatusChecks.qml
+          QT_SCALE_FACTOR="$scale" python3 -IB dev/tests/command-menu-input.py config/quickshell -I ${qmlImportPath}
         done
         cp ${./tests/notification-countdowns.py} dev/tests/notification-countdowns.py
         cp ${./tests/tst_NotificationCountdowns.qml} dev/tests/tst_NotificationCountdowns.qml

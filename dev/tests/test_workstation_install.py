@@ -13,6 +13,7 @@ STUB = """#!/bin/sh
 printf '%s\\n' "$(basename "$0") $*" >> "$TRACE"
 [ "$(basename "$0")" = nix ] && printf '%s' "$NIX_CONFIG" > "$TRACE.nix-config"
 case "$(basename "$0") $1" in
+  "flock -n") [ "$2" = 9 ] && [ -d /dev/fd/9 ] && [ -z "$BUSY" ] || exit 1 ;;
   "id -u") echo "$ID_U" ;;
   "uname -m") echo "$ARCH" ;;
   "systemctl is-active") case "$*" in *NetworkManager*) [ "$MANAGER" = 1 ] ;; *sshd*) [ "$SSHD" = 1 ] ;; *) exit 1 ;; esac ;;
@@ -50,7 +51,7 @@ class WorkstationInstallTests(unittest.TestCase):
         self.gpu("0x030000", "0x1002")
         self.stubs = self.temp / "bin"
         self.stubs.mkdir()
-        for name in ("id", "uname", "systemctl", "nix", "nixos-rebuild", "passwd"):
+        for name in ("id", "uname", "systemctl", "nix", "nixos-rebuild", "passwd", "flock"):
             stub = self.stubs / name
             stub.write_text(STUB)
             stub.chmod(0o755)
@@ -104,7 +105,7 @@ class WorkstationInstallTests(unittest.TestCase):
             capture_output=True, text=True, cwd=self.temp)
 
     def calls(self) -> list[str]:
-        return [line for line in self.trace.read_text().splitlines() if not line.startswith(("id ", "uname ", "systemctl "))]
+        return [line for line in self.trace.read_text().splitlines() if not line.startswith(("id ", "uname ", "systemctl ", "flock "))]
 
     def target(self, name: str) -> str:
         return (self.root / "etc/nixos-workstation" / name).read_text()
@@ -133,6 +134,7 @@ class WorkstationInstallTests(unittest.TestCase):
             "nixos-rebuild test --no-update-lock-file --flake .#workstation",
         ])
         self.assertIn("Not switched", result.stdout)
+        self.assertNotIn("sudo nixos-rebuild switch", result.stdout)
         self.assertNotIn("reconnect with Super+Alt+W", result.stdout)
         self.assertEqual((self.root / "etc/nixos/configuration.nix").read_text().count("24.11"), 1)
 
@@ -251,6 +253,18 @@ class WorkstationInstallTests(unittest.TestCase):
         result = self.install("25.05\n\n\n\n\nn\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('systemStateVersion = "25.05";', self.target("flake.nix"))
+
+    def test_installer_respects_in_progress_and_interrupted_updates(self) -> None:
+        self.assertEqual(self.install("\n\n\n\nn\n").returncode, 0)
+        self.assertNotEqual(self.install("y\n", BUSY="1").returncode, 0)
+        self.assertEqual(self.calls(), [])
+        pending = self.root / "etc/nixos-workstation/.update.pending"
+        pending.mkdir()
+        result = self.install("y\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(".update.pending", result.stderr)
+        self.assertEqual(self.calls(), [])
+        self.assertTrue(pending.is_dir())
 
     def test_rerun_reuses_the_configuration_and_its_lock(self) -> None:
         self.assertEqual(self.install("\n\n\n\nn\n").returncode, 0)

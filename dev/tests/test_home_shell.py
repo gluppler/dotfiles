@@ -174,6 +174,6 @@ if __name__ == "__main__":
 class UserDirectoryTests(unittest.TestCase):
     def test_standard_home_folders_exist_for_screenshots_and_recordings(self) -> None:
         home = (ROOT / "config/default.nix").read_text("utf-8")
-        self.assertRegex(home, r"xdg\.userDirs = \{\s*enable = true;\s*createDirectories = true;\s*\};")
+        self.assertRegex(home, r"xdg\.userDirs = \{\s*enable = true;\s*createDirectories = true;\s*setSessionVariables = true;\s*\};")
         niri = (ROOT / "config/niri/default.nix").read_text("utf-8")
         self.assertIn('dir="$HOME/Videos/Recordings"', niri)

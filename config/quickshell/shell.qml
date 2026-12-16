@@ -458,15 +458,15 @@ ShellRoot {
             left: true
         }
         margins {
-            bottom: Math.round(16 * root.commandScale)
-            left: Math.round(16 * root.commandScale)
+            bottom: Math.round(24 * root.commandScale)
+            left: Math.round(24 * root.commandScale)
         }
         screen: root.commandScreen
         visible: root.commandScreen !== null && root.paletteReady && root.cmdShowing
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: compositorAdapter.commandMenuOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        implicitWidth: Math.round(268 * root.commandScale)
-        implicitHeight: commandMenuLoader.item?.implicitHeight ?? Math.round(226 * root.commandScale)
+        implicitWidth: Math.round(352 * root.commandScale)
+        implicitHeight: commandMenuLoader.item?.implicitHeight ?? Math.round(372 * root.commandScale)
         color: "transparent"
 
         Loader {

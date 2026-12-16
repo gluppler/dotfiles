@@ -6,7 +6,7 @@ settings=$4
 cursor_index="$home_files/.local/share/icons/default/index.theme"
 export LC_ALL=C
 
-modules=(home-quickshell quickshell-shotlock quickshell-pause quickshell-notifications quickshell-workspace-chrome compositor-niri
+modules=(home-quickshell kh-launcher quickshell-shotlock quickshell-pause quickshell-notifications quickshell-workspace-chrome compositor-niri
   home-shell home-kh-theme home-kh-assets librewolf-journal desktop-language)
 niri_units=(systemd/user/{polkit-agent,swayidle,swaylock,workstation-awake}.service)
 rendering=fontconfig/conf.d/10-hm-rendering.conf
@@ -14,7 +14,10 @@ optional=()
 if [[ -e "$rendering" || -L "$rendering" ]]; then optional+=("home-shell:$rendering"); fi
 declare -A owners totals
 for entry in \
-  home-quickshell:quickshell/{CommandMenu,HudGauges,SituationCommand,SoundCue,TargetModel,shell}.qml \
+  kh-launcher:quickshell/CommandMenu.qml \
+  kh-launcher:"$settings/bin/kh-packages" \
+  kh-launcher:"$settings/bin/kh-workstation-update" \
+  home-quickshell:quickshell/{HudGauges,SituationCommand,SoundCue,TargetModel,shell}.qml \
   home-quickshell:quickshell/palette.json \
   desktop-language:quickshell/{Lang.qml,strings-en.json} \
   desktop-language:"$settings/bin/workstation-language" \

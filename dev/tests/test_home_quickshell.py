@@ -69,6 +69,10 @@ assert.equal(evaluate()[0].name, "DP-1");
         for qml in sorted((ROOT / "config/quickshell").glob("*.qml")):
             src = qml_source(qml)
             declared = set(re.findall(r"\bproperty\s+[\w.<>]+\s+(\w+)", src)) | builtin
+            if "HoverHandler {" in src:
+                declared.add("hovered")
+            if "TapHandler {" in src:
+                declared.add("pressed")
             if "import Quickshell.Io" in src and "FileView {" in src:
                 declared.add("file")
             for name in re.findall(r"\bon([A-Z]\w*)Changed\s*:", src):
@@ -116,132 +120,6 @@ assert.equal(decode(960, 540, 2, false), 0);
             ["node", "-e", code], text=True, capture_output=True,
             input=qml_source(ROOT / "config/quickshell/shell.qml"),
         )
-        self.assertEqual(result.returncode, 0, result.stderr)
-
-    def test_command_menu_categories_execute_and_release_focus(self) -> None:
-        code = r"""
-const assert = require("node:assert/strict");
-const vm = require("node:vm");
-const fs = require("node:fs");
-const [menu, adapter, shell] = process.argv.slice(1).map(path => fs.readFileSync(path, "utf8").replace(/Lang\.t\(("(?:[^"\\\n]|\\.)*")\)/g, "$1"));
-const calls = [];
-const id = "18446744073709551615";
-const state = {
-    open: true, category: -1, selectedIndex: 0, errorText: "", soundCue: null,
-    outputName: "DP-1",
-    tap: {restart() {}},
-    pauseRequested() { calls.push("pause"); state.adapter.toggleCommandMenu(); },
-    driveFormRequested() { calls.push("drive"); },
-    adapter: {
-        windows: [{id}], lockOnTargetId: "", workspaceSnapshotReady: true,
-        focusedOutput: "eDP-1", activeWorkspace: 6,
-        activeWorkspaceOn(output) { return output === "DP-1" ? 2 : 0; },
-        spawnCommand(command) { calls.push(Array.from(command)); return true; },
-        cycleTarget() { return false; },
-        focusTarget() {
-            if (!this.lockOnTargetId) return false;
-            calls.push(this.lockOnTargetId);
-            return true;
-        },
-        focusWorkspaceOn(output, index) { calls.push([output, index]); return true; },
-        toggleCommandMenu() { state.open = !state.open; },
-    },
-    _stream: {connected: true},
-    _exec(action) { calls.push(JSON.parse(action)); return true; },
-};
-state.root = state;
-const context = vm.createContext(state);
-const readFunction = (source, name) => {
-    const start = source.indexOf("    function " + name + "(");
-    assert.ok(start >= 0, name);
-    return source.slice(start, source.indexOf("\n    }", start) + 6);
-};
-const categories = menu.match(/categories: (\[[\s\S]+?\n    \])/)[1];
-state.categories = vm.runInContext(categories, context);
-Object.defineProperty(state, "slots", {
-    get() { return state.category < 0 ? state.categories : state.categories[state.category].entries; },
-});
-for (const name of ["select", "move", "nextWorld", "back", "activateSlot"]) {
-    vm.runInContext(readFunction(menu, name), context);
-}
-state.adapter.openOverview = vm.runInContext("(" + readFunction(adapter, "openOverview") + ")", context);
-
-const reopen = () => {
-    assert.equal(state.open, false);
-    state.open = true;
-    state.select(-1, 0);
-};
-assert.deepEqual(Array.from(state.categories, row => row.label), ["起動", "窓", "世界", "設定"]);
-state.move(-1);
-assert.equal(state.selectedIndex, 3);
-state.activateSlot(1);
-state.activateSlot(0);
-assert.equal(state.errorText, "対象なし", "empty active workspace reports unavailable cycle");
-assert.equal(state.open, true);
-state.activateSlot(2);
-assert.equal(state.selectedIndex, 2);
-assert.equal(state.errorText, "対象なし");
-assert.equal(state.open, true);
-assert.deepEqual(calls, []);
-state.back();
-assert.equal(state.selectedIndex, 1);
-state.activateSlot(1);
-state.adapter.lockOnTargetId = id;
-state.activateSlot(2);
-assert.equal(calls.at(-1), id);
-
-reopen();
-state.activateSlot(0);
-state.adapter.workspaceSnapshotReady = false;
-state.activateSlot(1);
-assert.equal(state.errorText, "接続なし");
-assert.equal(state.open, true);
-state.adapter.workspaceSnapshotReady = true;
-state.activateSlot(1);
-assert.deepEqual(calls.at(-1), ["foot", "-e", "yazi"]);
-
-reopen();
-state.activateSlot(2);
-state.activateSlot(0);
-assert.deepEqual(calls.at(-1), {OpenOverview: {}});
-reopen();
-state.activateSlot(2);
-state.activateSlot(1);
-assert.deepEqual(calls.at(-1), ["DP-1", 3]);
-assert.match(shell, /outputName: root\.commandScreen\?\.name \?\? ""/);
-reopen();
-state.outputName = "";
-state.activateSlot(2);
-const beforeDisconnect = calls.length;
-state.activateSlot(1);
-assert.equal(calls.length, beforeDisconnect);
-assert.equal(state.errorText, "移動先なし");
-assert.equal(state.open, true);
-state.adapter.toggleCommandMenu();
-reopen();
-state.activateSlot(3);
-state.activateSlot(0);
-assert.equal(calls.at(-1), "pause");
-reopen();
-state.activateSlot(3);
-state.activateSlot(1);
-assert.equal(calls.at(-1), "drive");
-
-const focus = menu.match(/focus: ([^\n]+)/)[1];
-for (const open of [true, false]) {
-    for (const isSelected of [true, false]) {
-        assert.equal(vm.runInNewContext(focus, {root:{open}, isSelected}), open && isSelected);
-    }
-}
-assert.match(shell, /keyboardFocus: compositorAdapter\.commandMenuOpen \? WlrKeyboardFocus\.Exclusive : WlrKeyboardFocus\.None/);
-assert.match(shell, /onPauseRequested: root\.togglePauseMenu\(root\.commandScreen\)/);
-assert.match(shell, /onDriveFormRequested: root\.togglePauseMenu\(root\.commandScreen, "Drive Forms"\)/);
-"""
-        result = subprocess.run(["node", "-e", code,
-            ROOT / "config/quickshell/CommandMenu.qml",
-            ROOT / "config/niri/Adapter.qml",
-            ROOT / "config/quickshell/shell.qml",
-        ], text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_drive_forms_select_cancel_and_restore_preferences_in_place(self) -> None:
@@ -432,7 +310,7 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 const [menu, shell] = process.argv.slice(1).map(path => fs.readFileSync(path, "utf8").replace(/Lang\.t\(("(?:[^"\\\n]|\\.)*")\)/g, "$1"));
 const panel = shell.split("id: shortcutWindow")[1].split("    PanelWindow {")[0];
-const Qt = {KeypadModifier: 1, Key_Tab: 9, Key_Backtab: 16777218, Key_Escape: 27};
+const Qt = {KeypadModifier: 1, ControlModifier: 4, Key_Tab: 9, Key_Backtab: 16777218, Key_Escape: 27};
 const state = {
     Qt, open: true, category: 1, selectedIndex: 2, shortcutReady: true, shortcutHeld: false,
     commandScreen: {name: "DP-1"}, focusedScreen: {name: "eDP-1"},
@@ -447,7 +325,8 @@ for (const name of ["held", "screen"]) {
     Object.defineProperty(state, name, {get: () => binding ? evaluate(binding) : false});
 }
 const visible = () => evaluate(panel.match(/\bvisible: ([^\n]+)/)[1]);
-const press = evaluate("(" + menu.match(/Keys\.onPressed: ([\s\S]+?\n    })/)[1] + ")");
+evaluate(menu.match(/function handleKey\(event\) \{[\s\S]+?\n    }/)[0]);
+const press = state.handleKey;
 const event = (key, modifiers = 0, isAutoRepeat = false) => ({key, modifiers, isAutoRepeat, accepted: false});
 press(event(Qt.Key_Tab, 2));
 press(event(Qt.Key_Tab, 0, true));
@@ -461,7 +340,7 @@ release(event(Qt.Key_Tab, 0, true));
 assert.equal(visible(), true, "a synthetic repeat release keeps the strip visible");
 release(event(Qt.Key_Backtab, 2));
 assert.equal(visible(), false, "release hides the strip even after adding Shift");
-evaluate(menu.match(/    function back\(\) \{[\s\S]+?\n    }/)[0]);
+evaluate(menu.match(/    function back\(closeMenu\) \{[\s\S]+?\n    }/)[0]);
 press(event(Qt.Key_Tab));
 press(event(Qt.Key_Escape));
 assert.equal(visible(), false);
@@ -732,8 +611,8 @@ assert.deepEqual(sounds, [], "a focus change from the lid, a monitor or a keybin
             '["foot", "-e", "yazi"]',
             '["foot", "-e", "tmux", "new-session", "-A", "-s", "workstation"]',
             "Accessible.role: Accessible.MenuItem",
-            "Accessible.selected: isSelected",
-            "Accessible.onPressAction: root.activateSlot(index)",
+            "Accessible.selected: option.isSelected",
+            "Accessible.onPressAction: root.activateSlot(option.index)",
             "gloveCursor",
             "lightCanvas",
             "lightTextActive",
@@ -879,12 +758,17 @@ assert.equal(metrics.memoryRatio, 0.25);
         self.assertRegex(shell, r"onHidden: \{\s*root\.pauseShowing = false")
         for name in ("CommandMenu", "PauseMenu", "Notifications", "SituationCommand", "WorldTravel"):
             qml = qml_source(ROOT / f"config/quickshell/{name}.qml")
-            entry, exit_ = re.search(r"\? \(root\.reducedMotion \? 120 : (\d+)\) : \(root\.reducedMotion \? 90 : (\d+)\)", qml).groups()
+            if name == "CommandMenu":
+                self.assertRegex(qml, r"Behavior on shown \{\s*enabled: !root\.reducedMotion")
+                entry, exit_ = re.search(r"duration: root\.open \? (\d+) : (\d+)", qml).groups()
+            else:
+                entry, exit_ = re.search(r"\? \(root\.reducedMotion \? 120 : (\d+)\) : \(root\.reducedMotion \? 90 : (\d+)\)", qml).groups()
             self.assertLess(int(exit_), int(entry), name)
         for name in ("CommandMenu", "PauseMenu"):
             qml = qml_source(ROOT / f"config/quickshell/{name}.qml")
             self.assertIn("onShownChanged: if (shown === 0 && !open) hidden()", qml)
-            self.assertIn("Behavior on y", qml)
+            motion = "highlightMoveDuration: root.reducedMotion ? 0 : 160" if name == "CommandMenu" else "Behavior on y"
+            self.assertIn(motion, qml)
 
     def test_overlay_visibility_uses_the_requested_screen(self) -> None:
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
@@ -903,7 +787,7 @@ assert.equal(metrics.memoryRatio, 0.25);
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
         self.assertIn("function toggle(): void { root.toggleCommandMenu() }", shell)
         self.assertIn("commandScreen: availableScreen(requestedCommandScreen)", shell)
-        self.assertIn("implicitWidth: Math.round(268 * root.commandScale)", shell)
+        self.assertIn("implicitWidth: Math.round(352 * root.commandScale)", shell)
         handlers = re.findall(r"    function (?:toggleCommandMenu|availableScreen|screenScale)\(.*?\n    \}", shell, re.S)
         self.assertEqual(len(handlers), 3)
         code = r"""

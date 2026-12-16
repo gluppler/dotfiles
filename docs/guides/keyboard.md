@@ -12,13 +12,15 @@ topics and `Esc` to return to your previous view.
 
 | Keys | Action |
 | --- | --- |
-| `Super+Space` | Open the Command Menu. Select with `↑`/`↓` or `j`/`k`, confirm with `Enter`, `→`, or `l`, and go back with `Escape`, `←`, or `h`. Use `1`–`4` for direct selection. |
+| `Super+Space` | Open the Command Menu on the active display. Type part of an app name, category or keyword. Use `↑` and `↓` to select, `Enter` to open and `Esc` to close. |
+| Empty search | `Ctrl+J` and `Ctrl+K` move down and up. `Ctrl+1` through `Ctrl+4` open the original four command groups. Type `nix` for Packages. |
+| Inside a group | `j` and `k` select. `Enter`, `→` or `l` runs the selected command. `1` through `4` run a numbered command. `←` or `h` returns to search. |
 | `Super+Enter` or `Super+Alt+1` | Open Foot. |
 | `Super+Alt+2` / `Super+Alt+3` | Open Yazi / LibreWolf. |
 | `Super+J` | Open the offline Journal in LibreWolf. |
 | `Super+Alt+4` | Mute or unmute audio. |
 | `Super+Alt+Space` | Show or hide the shortcut strip on the focused display. |
-| Hold `Tab` in the Command Menu | See the shortcut strip above the menu. Release `Tab` or press `Esc`, `h` or `←` to hide it without leaving the menu. |
+| Hold `Tab` in the Command Menu | See the shortcut strip above the menu. Release `Tab` or press `Esc` to hide it without leaving the menu. |
 | `Super+Alt+E` / `Super+Alt+T` | Open Neovim or attach to the workstation tmux session. |
 | `Super+Alt+K` | Open KeePassXC. |
 | `Super+Alt+A` | List audio devices and streams. |
@@ -29,6 +31,42 @@ topics and `Esc` to return to your previous view.
 | `Super+Alt+V` | Open the VPN menu. |
 | `Super+Alt+L` | Lock this computer, even if an application has requested the keyboard. |
 | `Super+Alt+U` | Open the one-time USB boot prompt. Read the [device and restart checks](installation-and-provisioning.md#boot-an-attached-live-usb-from-the-desktop) before confirming. |
+
+Moving the pointer onto a row plays the same cue as moving the selection
+with the keyboard. A click runs the same action as `Enter`. Do Not Disturb
+silences both cues.
+
+### Packages
+
+Press `Super+Space`, type `nix` and press `Enter`. Select a task to open it in Foot.
+
+| Action | What happens |
+| --- | --- |
+| Search | Type a top-level Nixpkgs name such as `jq`. Press `Enter` to see its version and description. Search leaves the profile unchanged. |
+| Install | Pick a package, review its version and description, then press `y` to add it to your [personal profile](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-profile-add). |
+| Remove | Pick a [profile entry](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-profile-remove) and confirm with `y`. Programs declared by NixOS or Home Manager stay installed. |
+| Update | Type `update` and authenticate with sudo. The helper [updates the inputs](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake-update) of `/etc/nixos-workstation`, builds the system and switches to it. The stock generation policy keeps one generation. |
+
+The update action requires the installer’s `/etc/nixos-workstation` flake.
+If you use a checkout, update and rebuild from that checkout. The menu
+checks for the installer files before requesting a password.
+
+Press `Esc` in the package list or leave a confirmation empty to cancel.
+The picker [resolves Nixpkgs once](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake-metadata.html)
+and uses that store path for the list, preview and install. A name may refer to an
+attribute that cannot be installed. The picker reports the error before
+changing your profile. The launcher serializes installs and removals for
+your account. If the chosen profile entry changes before confirmation,
+choose it again. Separate Nix commands outside the launcher do not take
+this lock. Personal installs belong to this account. To reproduce
+a package on another machine, declare it in the workstation configuration.
+
+The updater builds with a staged lock. It passes [the built system path](https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd)
+to `nixos-rebuild switch` and saves the new lock only after success. The
+last distinct inputs remain in `/etc/nixos-workstation/flake.lock.previous`.
+If activation fails, check the running generation before retrying. The
+`.update.pending` link blocks further updates until you
+[reconcile the inputs](maintenance-and-recovery.md#interrupted-launcher-update).
 
 ## Windows and workspaces
 

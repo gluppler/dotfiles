@@ -110,6 +110,8 @@ class DesktopConfigSizeTests(unittest.TestCase):
         self.link(self.settings / "bin/workstation-network-status")
         self.link(self.settings / "bin/kh-stage-assets")
         self.link(self.settings / "bin/workstation-language")
+        self.link(self.settings / "bin/kh-packages")
+        self.link(self.settings / "bin/kh-workstation-update")
 
         cursor_alias = self.home / ".icons/default/index.theme"
         cursor_alias.parent.mkdir(parents=True)
@@ -131,6 +133,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
         self.assertIn("quickshell-workspace-chrome\t65536\ttotal\n", result.stdout)
         self.assertIn("quickshell-workspace-chrome\t1\tbin/workstation-network-status\n", result.stdout)
         self.assertIn("home-kh-assets\t1\ttotal\n", result.stdout)
+        self.assertIn("kh-launcher\t3\ttotal\n", result.stdout)
         self.assertIn("quickshell-pause\t1\ttotal\n", result.stdout)
         self.assertIn("compositor-niri\t1\txdg-desktop-portal-wlr/config\n", result.stdout)
         self.assertIn("compositor-niri\t1\txdg-desktop-portal-wlr/picker.ini\n", result.stdout)

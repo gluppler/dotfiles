@@ -120,7 +120,10 @@ configuration.
    it, keep your existing bootloader configuration in `machine.nix` and set
    `boot.loader.limine.enable = false;` before building.
 
-3. **Carry over `/etc/nixos` settings (`machine.nix`).** The installer and
+3. **Carry over `/etc/nixos` settings (`machine.nix`).** Keep the
+   [workstation directory lock](../../README.md#edit-an-installed-workstation)
+   from before editing through the final rebuild. The manual installation
+   steps already hold this lock. The installer and
    the [workstation template](../../templates/workstation/) keep
    `hardwareModule = ./hardware-configuration.nix;`. Add extra host settings
    in `/etc/nixos-workstation/machine.nix` and include it via

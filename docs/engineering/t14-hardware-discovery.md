@@ -123,10 +123,26 @@ The saved ThinkPad inspection identified an attached Kali Live USB with
 an ISO filesystem and one FAT EFI partition. It found one matching Lenovo
 USB firmware entry and no pending one-time boot. The released USB helper
 identified the same media and partition in the saved block layout. The
-saved live picker output confirms discovery of the firmware entry. The
-physical reboot into the USB bootloader and return to the usual boot order
-remain pending. [UEFI boot manager specification](https://uefi.org/specs/UEFI/2.11/03_Boot_Manager.html)
+saved live picker output confirms discovery of the firmware entry. On
+14 December the owner booted the USB and returned to NixOS. The journal
+recorded the request at 17:18:24 UTC and the NixOS start at 17:21:19.
+`BootNext` was clear, `BootCurrent` pointed to Limine and `BootOrder`
+was unchanged. [UEFI boot manager specification](https://uefi.org/specs/UEFI/2.11/03_Boot_Manager.html)
 
 The original block layout and firmware entries stay local under
 `daily-driver-state/validation/thinkpad-removable-boot/`. See the
 [desktop live USB procedure](../guides/installation-and-provisioning.md#boot-an-attached-live-usb-from-the-desktop).
+
+## 6. Installed workstation on 16 December 2026
+
+A read-only SSH inspection found NixOS `27.05.20261201.c555305`, kernel
+`6.18.66` on x86-64, Nix `2.35.6` and Niri `26.04`. The root-owned
+`/etc/nixos-workstation/flake.lock` pinned the dotfiles at
+`5a3a0dcf4d5cb6a9efcc3d2d145a09f37f1f0ab5`. The installed Command Menu
+matched the file on `59ba9bab3` before the search and package changes.
+
+NetworkManager, Bluetooth and the display manager were active.
+`systemd-networkd` and `tailscaled` were inactive. The internal panel was
+connected and the external connectors were disconnected. The USB inventory
+included `27c6:6584`. Detection alone does not establish driver or passkey
+support. No activation, boot change or interactive test took place.

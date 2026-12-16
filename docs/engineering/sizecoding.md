@@ -50,9 +50,12 @@ On x86-64 Linux, run `nix build .#checks.x86_64-linux.desktop-config-size`.
 The check reads the stock Home Manager `home-files` output shared by the
 `niri` and `nixos` targets and follows its symlinks to measure file contents.
 The report lists each file in bytes and gives totals for
-`home-quickshell`, `quickshell-pause`, `quickshell-shotlock`, `quickshell-notifications`,
+`home-quickshell`, `kh-launcher`, `quickshell-pause`, `quickshell-shotlock`,
+`quickshell-notifications`, `desktop-language`,
 `quickshell-workspace-chrome`, `compositor-niri`, `home-shell`,
-`home-kh-theme`, `home-kh-assets`, and `librewolf-journal`. The workspace total
+`home-kh-theme`, `home-kh-assets`, and `librewolf-journal`. The launcher total
+counts the Command Menu and both generated executables, `kh-packages` and
+`kh-workstation-update`. The workspace total
 includes the final `workstation-network-status` executable, which also has its
 own build-time size check. The assets module measures the deployed
 `kh-stage-assets` helper. The shell total covers the

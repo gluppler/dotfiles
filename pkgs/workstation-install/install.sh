@@ -30,6 +30,13 @@ valid() {
   [[ $2 =~ $3 ]] || fail "$1 '$2' is not valid"
 }
 
+lock_workstation() {
+  exec 9< "$target"
+  flock -n 9 || fail "a workstation install or update is in progress"
+  [[ ! -e $target/.update.pending && ! -L $target/.update.pending ]] ||
+    fail "reconcile $target/.update.pending before installing"
+}
+
 [[ $(id -u) == 0 ]] || fail "run as root: $command"
 [[ -e $root/etc/NIXOS ]] || fail "this installer needs an installed NixOS system"
 [[ $(uname -m) == x86_64 ]] || fail "the desktop supports x86-64 only"
@@ -37,6 +44,7 @@ valid() {
 [[ -f $legacy/hardware-configuration.nix ]] || fail "$legacy/hardware-configuration.nix is missing; run nixos-generate-config first"
 
 if [[ -f $target/flake.nix ]]; then
+  lock_workstation
   say "Reusing the existing configuration in $target."
   login=$(sed -n 's/^ *login = "\([^"]*\)";.*/\1/p' "$target/flake.nix")
   [[ -n $login ]] || fail "$target/flake.nix has no login; finish editing it or move it aside"
@@ -133,6 +141,8 @@ else
   confirm "Continue?" Y || fail "stopped before writing anything"
 
   mkdir -p "$target"
+  lock_workstation
+  [[ ! -e $target/flake.nix ]] || fail "another installer created this configuration; run again to reuse it"
   cp "$legacy/hardware-configuration.nix" "$target/hardware-configuration.nix"
   {
     say "{ ... }:" "{"
@@ -180,10 +190,9 @@ say "" "The desktop runs until the next reboot. Your boot menu has not changed."
 if ((!keepManager)); then
   say "Wi-Fi now uses iwd. If it drops, reconnect with Super+Alt+W."
 fi
-switch=(nixos-rebuild switch --no-update-lock-file --flake "$target#workstation")
 if confirm "Make the desktop the boot default now?" N; then
-  "${switch[@]}"
-  say "" "Done. Later updates: cd $target && sudo nix flake update && sudo ${switch[*]}"
+  nixos-rebuild switch --no-update-lock-file --flake "$target#workstation"
+  say "" "Done. For later updates, run kh-packages update."
 else
-  say "" "Not switched. Reboot to return to your previous system, or keep the desktop later with:" "  sudo ${switch[*]}"
+  say "" "Not switched. Reboot to return to your previous system. To keep the desktop later, rerun the installer."
 fi

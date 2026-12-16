@@ -1,8 +1,9 @@
 # Kingdom Hearts · NixOS dotfiles
 
 A keyboard-driven x86-64 desktop with [Niri](config/niri/),
-[Quickshell](config/quickshell/) and Home Manager. The Command Menu launches
-apps, the Pause Menu controls the system and the Journal opens in LibreWolf.
+[Quickshell](config/quickshell/) and Home Manager. Press `Super+Space` to
+search installed apps, run a command or [manage Nix packages](docs/guides/keyboard.md#packages).
+The Pause Menu controls the system and the Journal opens in LibreWolf.
 
 [Install](#install) · [Keyboard shortcuts](docs/guides/keyboard.md) ·
 [Configuration](#configuration) · [Recovery](docs/guides/maintenance-and-recovery.md)
@@ -156,15 +157,11 @@ with `Super+Alt+W`. Run the same command again to resume after an
 interrupted build. It reuses `/etc/nixos-workstation` and its lock file.
 
 The desktop builds from the GitHub revision pinned in
-`/etc/nixos-workstation/flake.lock`, not from a local clone. To take newer
-desktop changes, including the Journal on `Super+J`, update that pin and
-rebuild:
-
-```sh
-cd /etc/nixos-workstation
-sudo nix flake update
-sudo nixos-rebuild switch --no-update-lock-file --flake .#workstation
-```
+`/etc/nixos-workstation/flake.lock`. To update, press `Super+Space`, type
+`nix`, press `Enter` and choose **Update**. In a terminal, run
+`kh-packages update`. Both paths ask for confirmation and authentication.
+For older installs or an interrupted update, follow the
+[maintenance guide](docs/guides/maintenance-and-recovery.md).
 
 The [offline library](library/README.md) is not part of the system. Its pages
 are prebuilt and committed, so `git pull` in a clone updates it without a
@@ -195,11 +192,18 @@ the **Hardware options** below.
    always boot back to it.
 
    ```sh
-   nix flake new /etc/nixos-workstation --template github:gluppler/dotfiles#workstation
-   cd /etc/nixos-workstation
+   nix flake new /etc/nixos-workstation --template github:gluppler/dotfiles#workstation || exit 1
+   cd /etc/nixos-workstation || exit 1
+   exec 9< .
+   flock -n 9 || exit 1
+   test ! -e .update.pending && test ! -L .update.pending || exit 1
    cp /etc/nixos/hardware-configuration.nix .
    grep stateVersion /etc/nixos/configuration.nix
    ```
+
+   This shell holds the installer lock until you close it. If it exits,
+   check for an installer or a [pending update](docs/guides/maintenance-and-recovery.md#interrupted-launcher-update)
+   before continuing.
 
 3. **Fill in the two required values.** Run `nano flake.nix` and replace
    both `throw "..."` lines with quoted values:
@@ -246,14 +250,35 @@ the **Hardware options** below.
 
    ```sh
    nixos-rebuild switch --no-update-lock-file --flake /etc/nixos-workstation#workstation
+   exit
    ```
 
 </details>
 
+### Edit an installed workstation
+
+Keep a single root shell open while editing and rebuilding. The installer
+and the launcher use the same directory lock. If it is busy, let the other
+operation finish. If an update is pending, follow the
+[recovery guide](docs/guides/maintenance-and-recovery.md#interrupted-launcher-update).
+
+```sh
+sudo -i
+cd /etc/nixos-workstation || exit 1
+exec 9< .
+flock -n 9 || exit 1
+test ! -e .update.pending && test ! -L .update.pending || exit 1
+nano machine.nix
+```
+
+Manual installations can edit `flake.nix` in this shell if they have no
+`machine.nix`. Keep the lock through the [rebuild](#rebuild-after-editing).
+Close the shell to release it if you decide to cancel.
+
 ### Hardware options (`extraModules`)
 
-Add machine-specific NixOS settings to `/etc/nixos-workstation/machine.nix`,
-which the installer creates, then rebuild with the update commands above. The
+Use the [locked editing session](#edit-an-installed-workstation) to add
+machine-specific NixOS settings to `/etc/nixos-workstation/machine.nix`. The
 installer already sets CPU microcode and keeps a running NetworkManager. If
 you installed by hand, add them to `extraModules` in
 `/etc/nixos-workstation/flake.nix`, for example as an inline module
@@ -289,7 +314,7 @@ nix shell nixpkgs#ripgrep
 nix run nixpkgs#cowsay -- hello
 ```
 
-To install a program for every account, list it in
+To install a program for every account, [take the editing lock](#edit-an-installed-workstation) and list it in
 `/etc/nixos-workstation/machine.nix`. Change the first line to `{ pkgs, ... }:`
 so the file can name packages:
 
@@ -308,15 +333,18 @@ replace `gluppler` with your login:
   home-manager.users.gluppler.home.packages = with pkgs; [ ripgrep gimp ];
 ```
 
-Then rebuild. Installed packages come from the nixpkgs revision in
-`flake.lock`, so they update together with the desktop:
+Remove a package by deleting it from the list and rebuilding.
+
+### Rebuild after editing
+
+In the same locked root shell, rebuild with the Nixpkgs revision in
+`flake.lock`. Exit the shell after the rebuild succeeds.
 
 ```sh
-cd /etc/nixos-workstation
-sudo nixos-rebuild switch --no-update-lock-file --flake .#workstation
+nixos-rebuild switch --no-update-lock-file --flake .#workstation && exit
 ```
 
-Remove a package by deleting it from the list and rebuilding. For compilers
+For compilers
 and libraries that belong to one project, prefer a
 [development shell](docs/guides/development.md) over a global install.
 Unfree packages such as Steam or Discord also need
@@ -351,7 +379,7 @@ only on [that machine](docs/guides/installation-and-provisioning.md#apply-to-an-
 
 | Keys | Action |
 | --- | --- |
-| `Super+Space` | Open the Command Menu. Use arrows, `Enter` and `Esc`. |
+| `Super+Space` | Type an app name or `nix` in the Command Menu. Choose with `↑` or `↓`, press `Enter` to open or `Esc` to cancel. |
 | `Super+Esc` / `Super+F1` | Open Pause / show the Key Map. |
 | `Super+Enter` | Start foot with Zsh. |
 | `Super+Alt+2` / `Super+Alt+3` | Open Yazi / LibreWolf. |

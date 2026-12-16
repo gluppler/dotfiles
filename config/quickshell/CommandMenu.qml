@@ -1,5 +1,7 @@
+import QtCore
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 
 Rectangle {
     id: root
@@ -8,12 +10,17 @@ Rectangle {
     required property string outputName
     property var soundCue: null
     property bool reducedMotion: false
-    property int selectedIndex: 0
+    property var selectedKey: null
+    property string query: ""
+    readonly property int selectedIndex: slots.findIndex(row => row.key === selectedKey)
+    readonly property int pageSize: 6
+    readonly property int visibleRows: Math.min(pageSize, slots.length)
+    property real tapOffset: 0
     property int category: -1
     property string errorText: ""
     readonly property bool open: adapter ? adapter.commandMenuOpen : false
-    readonly property real unit: width / 268
-    readonly property real rowPitch: 38 * unit
+    readonly property real unit: width / 352
+    readonly property real rowPitch: 42 * unit
     property bool shortcutReady: false
     property bool shortcutHeld: false
     property real shown: 0
@@ -22,31 +29,43 @@ Rectangle {
     signal driveFormRequested()
 
     readonly property var categories: [
-        { label: Lang.t("起動"), desc: Lang.t("起動先を選択"), entries: [
+        { label: Lang.t("起動"), error: Lang.t("起動失敗"), desc: Lang.t("起動先を選択"), entries: [
             { label: Lang.t("端末"), desc: Lang.t("Foot を起動"), command: ["foot"] },
             { label: Lang.t("書類"), desc: Lang.t("Yazi を起動"), command: ["foot", "-e", "yazi"] },
             { label: Lang.t("閲覧"), desc: Lang.t("LibreWolf を起動"), command: ["librewolf"] },
             { label: "tmux", desc: Lang.t("作業を再開"), command: ["foot", "-e", "tmux", "new-session", "-A", "-s", "workstation"] }
         ] },
-        { label: Lang.t("窓"), desc: Lang.t("操作対象を選択"), entries: [
+        { label: Lang.t("窓"), error: Lang.t("対象なし"), desc: Lang.t("操作対象を選択"), entries: [
             { label: Lang.t("次の対象"), desc: Lang.t("次の窓へ移動"), run: () => adapter.cycleTarget(1) },
             { label: Lang.t("前の対象"), desc: Lang.t("前の窓へ移動"), run: () => adapter.cycleTarget(-1) },
             { label: Lang.t("対象へ"), desc: Lang.t("選択対象に移動"), run: () => adapter.focusTarget() }
         ] },
-        { label: Lang.t("世界"), desc: Lang.t("移動先を選択"), entries: [
+        { label: Lang.t("世界"), error: Lang.t("移動先なし"), desc: Lang.t("移動先を選択"), entries: [
             { label: Lang.t("世界地図"), desc: Lang.t("作業環境の一覧"), run: () => adapter.openOverview() },
             { label: Lang.t("次の世界"), desc: Lang.t("下の世界へ移動"), run: () => nextWorld() }
         ] },
-        { label: Lang.t("設定"), desc: Lang.t("操作を選択"), entries: [
+        { label: Lang.t("設定"), local: true, error: Lang.t("操作失敗"), desc: Lang.t("操作を選択"), entries: [
             { label: Lang.t("一時停止"), desc: Lang.t("設定を開く"), run: () => pauseRequested() },
             { label: Lang.t("形態切替"), desc: Lang.t("作業環境を変更"), run: () => driveFormRequested() }
+        ] },
+        { label: Lang.t("Nix 操作"), local: true, error: Lang.t("起動失敗"), desc: Lang.t("Nix の操作を選択"),
+          keywords: "packages nix search install add remove uninstall update upgrade", entries: [
+            { label: Lang.t("検索"), desc: Lang.t("Nix で名前を検索"), run: () => launchPackage("search") },
+            { label: Lang.t("追加"), desc: Lang.t("Nix に追加"), run: () => launchPackage("install") },
+            { label: Lang.t("削除"), desc: Lang.t("Nix から削除"), run: () => launchPackage("remove") },
+            { label: Lang.t("入替"), desc: Lang.t("NixOS を入替"), run: () => launchPackage("update") }
         ] }
-    ]
-    readonly property var slots: category < 0 ? categories : categories[category].entries
-    readonly property string description: errorText || ((slots[selectedIndex]?.desc ?? "") + " · Enter")
+    ].map((group, key) => Object.assign(group, {
+        key, entries: group.entries.map((row, index) => Object.assign(row, { key: index }))
+    }))
+    readonly property var applications: applicationRows(DesktopEntries.applications.values)
+    readonly property var slots: category < 0 ? matchingRows(query) : categories[category].entries
+    readonly property string searchLabel: Lang.t("名前で検索")
+    readonly property string description: errorText || (slots.length === 0 ? Lang.t("結果なし")
+        : selectedIndex < 0 ? Lang.t("上・下 · 項目選択") : slots[selectedIndex].desc + " · Enter")
 
     enabled: open
-    implicitHeight: Math.round((74 + 38 * slots.length) * unit)
+    implicitHeight: Math.round((84 + (category < 0 ? 36 : 0) + 42 * visibleRows) * unit)
     color: theme.surface1
     border.color: theme.accentGold
     border.width: theme.borderWidth
@@ -56,8 +75,9 @@ Rectangle {
     transform: Translate { x: root.reducedMotion ? 0 : (root.shown - 1) * 28 * root.unit }
 
     Behavior on shown {
+        enabled: !root.reducedMotion
         NumberAnimation {
-            duration: root.open ? (root.reducedMotion ? 120 : 220) : (root.reducedMotion ? 90 : 140)
+            duration: root.open ? 220 : 140
             easing.type: root.open ? Easing.OutExpo : Easing.InCubic
         }
     }
@@ -65,15 +85,16 @@ Rectangle {
     onShortcutReadyChanged: if (!shortcutReady) shortcutHeld = false
     onShownChanged: if (shown === 0 && !open) hidden()
     onOpenChanged: {
-        if (open) select(-1, 0)
-        else if (shown === 0) hidden()
+        if (open && searchField) select(-1, 0)
+        else if (!open && shown === 0) hidden()
     }
     onDescriptionChanged: if (open) descSwap.restart()
 
     Component.onCompleted: {
         descText.text = description
         shown = Qt.binding(function() { return root.open ? 1 : 0 })
-        if (!open) hidden()
+        if (open) select(-1, 0)
+        else hidden()
     }
 
     SequentialAnimation {
@@ -85,21 +106,63 @@ Rectangle {
 
     SequentialAnimation {
         id: tap
-        NumberAnimation { target: gloveCursor; property: "tapOffset"; to: 6; duration: root.reducedMotion ? 0 : 70; easing.type: Easing.OutCubic }
-        NumberAnimation { target: gloveCursor; property: "tapOffset"; to: 0; duration: root.reducedMotion ? 0 : 70; easing.type: Easing.InCubic }
+        NumberAnimation { target: root; property: "tapOffset"; to: 6; duration: root.reducedMotion ? 0 : 70; easing.type: Easing.OutCubic }
+        NumberAnimation { target: root; property: "tapOffset"; to: 0; duration: root.reducedMotion ? 0 : 70; easing.type: Easing.InCubic }
+    }
+
+    function searchText(text) {
+        return text.normalize("NFC").toLowerCase()
+    }
+
+    function applicationRows(entries) {
+        return Array.from(entries, entry => ({
+            key: entry.id,
+            appId: entry.id,
+            label: entry.name,
+            desc: entry.genericName || entry.comment || entry.name,
+            search: searchText([entry.name, entry.genericName, ...entry.keywords].join("\n"))
+        })).sort((first, second) => first.label.localeCompare(second.label) || first.appId.localeCompare(second.appId))
+    }
+
+    function matchingRows(value) {
+        const rows = categories.concat(applications)
+        const words = searchText(value.trim()).split(/\s+/)
+        if (!words[0]) return rows
+        return rows.filter(item => {
+            const text = item.search ?? searchText([item.label, item.desc, item.keywords].join("\n"))
+            return words.every(word => text.includes(word))
+        })
+    }
+
+    function updateQuery(text) {
+        query = text
+        choose(0)
     }
 
     function select(level, index) {
-        selectedIndex = 0
         category = level
-        selectedIndex = index
+        query = ""
+        searchField?.clear()
+        choose(index)
+        if (level < 0) searchField?.forceActiveFocus()
+        else root.forceActiveFocus()
+    }
+
+    function choose(index) {
+        selectedKey = slots?.[index]?.key ?? null
         errorText = ""
     }
 
+    function highlight(index) {
+        if (!open || !slots[index]) return
+        choose(index)
+        soundCue?.play("menu-move")
+    }
+
     function move(step) {
-        selectedIndex = (selectedIndex + step + slots.length) % slots.length
-        if (soundCue) soundCue.play("menu-move")
-        errorText = ""
+        if (!slots.length) return
+        const index = selectedIndex < 0 && step < 0 ? 0 : selectedIndex
+        highlight((index + step + slots.length) % slots.length)
     }
 
     function nextWorld() {
@@ -107,65 +170,102 @@ Rectangle {
         return current > 0 && adapter.focusWorkspaceOn(root.outputName, current + 1)
     }
 
-    function back() {
+    function back(closeMenu) {
         if (root.shortcutHeld) shortcutHeld = false
-        else if (category >= 0) select(-1, category)
+        else if (!closeMenu && category >= 0) select(-1, category)
         else adapter.toggleCommandMenu()
+    }
+
+    function available(program) {
+        return !!program && StandardPaths.findExecutable(program, []).toString() !== ""
+    }
+
+    function launchPackage(action) {
+        if (!available("foot") || !available("kh-packages")) return false
+        Quickshell.execDetached(["foot", "--app-id=kh-packages", "-e", "kh-packages", action])
+        return true
+    }
+
+    function launchApp(id) {
+        const entry = DesktopEntries.byId(id)
+        if (!entry || entry.noDisplay || !available(entry.command[0])) return false
+        if (entry.runInTerminal) {
+            if (!available("foot")) return false
+            Quickshell.execDetached({
+                command: ["foot", "--", ...entry.command],
+                workingDirectory: entry.workingDirectory
+            })
+        } else {
+            entry.execute()
+        }
+        return true
     }
 
     function activateSlot(index) {
         if (!open || index < 0 || index >= slots.length) return
         if (soundCue) soundCue.play("button-pressed")
         tap.restart()
-        if (category < 0) {
-            select(index, 0)
+        const item = slots[index]
+        if (item.entries) {
+            select(item.key, 0)
             return
         }
-        selectedIndex = index
-        const item = slots[index]
-        if (category !== 3 && !adapter.workspaceSnapshotReady) {
+        choose(index)
+        const group = categories[category]
+        if (group && !group.local && !adapter.workspaceSnapshotReady) {
             errorText = Lang.t("接続なし")
             return
         }
-        const outcome = item.run ? item.run() : adapter.spawnCommand(item.command)
+        const outcome = item.appId ? launchApp(item.appId)
+            : item.run ? item.run() : adapter.spawnCommand(item.command)
         if (outcome === false) {
-            errorText = [Lang.t("起動失敗"), Lang.t("対象なし"), Lang.t("移動先なし"), Lang.t("操作失敗")][category]
+            errorText = group?.error ?? Lang.t("起動失敗")
         } else if (open) {
             adapter.toggleCommandMenu()
         }
     }
 
-    Keys.onPressed: function(event) {
-        if (!open || (event.modifiers & ~Qt.KeypadModifier)) return
-        switch (event.key) {
+    function handleKey(event) {
+        if (!open || (category < 0 && searchField.inputMethodComposing)) return
+        const modifiers = event.modifiers & ~Qt.KeypadModifier
+        const shortcuts = category >= 0 ? !modifiers : !query && modifiers === Qt.ControlModifier
+        let key = event.key
+        if (shortcuts) {
+            switch (key) {
+            case Qt.Key_H: key = Qt.Key_Left; break
+            case Qt.Key_J: key = Qt.Key_Down; break
+            case Qt.Key_K: key = Qt.Key_Up; break
+            case Qt.Key_L: key = Qt.Key_Right; break
+            }
+        }
+        const numbered = shortcuts && key >= Qt.Key_1 && key <= Qt.Key_4
+        if (modifiers && key === event.key && !numbered) return
+        switch (key) {
         case Qt.Key_Tab:
             if (shortcutReady && !event.isAutoRepeat) shortcutHeld = true
             break
-        case Qt.Key_Up:
-        case Qt.Key_K:
-            move(-1)
-            break
-        case Qt.Key_Down:
-        case Qt.Key_J:
-            move(1)
-            break
+        case Qt.Key_Up: move(-1); break
+        case Qt.Key_Down: move(1); break
+        case Qt.Key_Right:
+            if (query) return
         case Qt.Key_Return:
         case Qt.Key_Enter:
-        case Qt.Key_L:
-        case Qt.Key_Right:
             if (!event.isAutoRepeat) activateSlot(selectedIndex)
             break
-        case Qt.Key_Escape:
-        case Qt.Key_H:
         case Qt.Key_Left:
-            if (!event.isAutoRepeat) back()
+            if (query) return
+        case Qt.Key_Escape:
+            if (!event.isAutoRepeat) back(key === Qt.Key_Escape)
             break
         default:
-            if (event.key < Qt.Key_1 || event.key > Qt.Key_4) return
-            if (!event.isAutoRepeat) activateSlot(event.key - Qt.Key_1)
+            if (!numbered) return
+            const index = key - Qt.Key_1
+            if (!event.isAutoRepeat && (category >= 0 || index < categories.length)) activateSlot(index)
         }
         event.accepted = true
     }
+
+    Keys.onPressed: event => handleKey(event)
 
     Keys.onReleased: event => {
         if (!shortcutHeld || (event.key !== Qt.Key_Tab && event.key !== Qt.Key_Backtab)) return
@@ -175,7 +275,7 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 10 * root.unit
+        anchors.margins: 14 * root.unit
         spacing: 4 * root.unit
 
         Text {
@@ -183,21 +283,36 @@ Rectangle {
             text: root.category < 0 ? Lang.t("指令") : root.categories[root.category].label
             color: root.theme.accentGold
             font.family: root.theme.fontData || root.theme.fontUi
-            font.pixelSize: 12 * root.unit
+            font.pixelSize: 15 * root.unit
             font.bold: true
             font.letterSpacing: 2.0 * root.unit
+
+            Text {
+                anchors.right: parent.right
+                visible: root.slots.length > root.pageSize
+                text: (root.selectedIndex + 1) + " / " + root.slots.length
+                color: root.theme.textMuted
+                font.family: root.theme.fontUi
+                font.pixelSize: 13 * root.unit
+            }
         }
 
-        Item {
+        ListView {
             id: list
             Layout.fillWidth: true
-            Layout.preferredHeight: root.slots.length * root.rowPitch - 4 * root.unit
+            Layout.preferredHeight: root.visibleRows * root.rowPitch - 4 * root.unit
+            visible: root.visibleRows > 0
+            clip: true
+            model: root.slots.length
+            currentIndex: root.selectedIndex
+            keyNavigationEnabled: false
+            spacing: 4 * root.unit
+            boundsBehavior: Flickable.StopAtBounds
+            snapMode: ListView.SnapToItem
+            highlightMoveDuration: root.reducedMotion ? 0 : 160
+            highlightMoveVelocity: -1
 
-            Rectangle {
-                id: slab
-                width: parent.width
-                height: 34 * root.unit
-                y: root.selectedIndex * root.rowPitch
+            highlight: Rectangle {
                 radius: root.theme.radius
                 border.color: root.theme.lightCanvas
                 border.width: 2
@@ -207,63 +322,103 @@ Rectangle {
                     GradientStop { position: 0.55; color: root.theme.lightSelectBarStart }
                     GradientStop { position: 1.0; color: root.theme.gaugeMpCobalt }
                 }
-                Behavior on y {
-                    NumberAnimation { duration: root.reducedMotion ? 0 : 160; easing.type: Easing.OutExpo }
+                Image {
+                    id: gloveCursor
+                    x: (4 + root.tapOffset) * root.unit
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 24 * root.unit
+                    height: width * 0.75
+                    source: root.theme.menuGlove ?? ""
+                    fillMode: Image.PreserveAspectFit
+                    mipmap: true
+                    sourceSize.width: Math.ceil(width * 2)
+                }
+                Text {
+                    visible: gloveCursor.status !== Image.Ready
+                    anchors.centerIn: gloveCursor
+                    text: ">"
+                    color: root.theme.lightTextActive
+                    font.family: root.theme.fontData || root.theme.fontUi
+                    font.pixelSize: 18 * root.unit
                 }
             }
 
-            Column {
+            delegate: Rectangle {
+                id: option
+                required property int index
+                readonly property var row: root.slots[index]
+                readonly property bool isSelected: index === root.selectedIndex
+                width: list.width
+                height: 38 * root.unit
+                radius: root.theme.radius
+                color: isSelected ? "transparent" : root.theme.surface2
+                border.color: root.theme.border
+                border.width: isSelected ? 0 : 1
+                Behavior on color {
+                    ColorAnimation { duration: root.reducedMotion ? 0 : 120 }
+                }
+                HoverHandler { onHoveredChanged: if (hovered && !list.moving) root.highlight(option.index) }
+                TapHandler {
+                    property var pressedRow: null
+                    onPressedChanged: if (pressed) pressedRow = option.row
+                    onTapped: if (pressedRow === root.slots[option.index]) root.activateSlot(option.index)
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width
+                    leftPadding: 32 * root.unit
+                    rightPadding: 8 * root.unit
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                    text: (root.category >= 0 ? (option.index + 1) + "  " : "") + (option.row?.label ?? "")
+                    Accessible.role: Accessible.MenuItem
+                    Accessible.name: text
+                    Accessible.selectable: true
+                    Accessible.selected: option.isSelected
+                    Accessible.onPressAction: root.activateSlot(option.index)
+                    color: option.isSelected ? root.theme.lightTextActive : root.theme.textPrimary
+                    font.family: root.theme.fontData || root.theme.fontUi
+                    font.pixelSize: 17 * root.unit
+                    font.bold: option.isSelected
+                    font.letterSpacing: 1.0 * root.unit
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 32 * root.unit
+            visible: root.category < 0
+            radius: 2
+            color: root.theme.surface0
+            border.color: searchField.activeFocus ? root.theme.accentInfo : root.theme.border
+            border.width: 1
+
+            Text {
+                anchors.fill: searchField
+                visible: !searchField.displayText
+                verticalAlignment: Text.AlignVCenter
+                text: root.searchLabel
+                color: root.theme.textMuted
+                font: searchField.font
+            }
+
+            TextInput {
+                id: searchField
                 anchors.fill: parent
-                spacing: root.rowPitch - 34 * root.unit
-
-                Repeater {
-                    model: root.slots
-                    delegate: Rectangle {
-                        required property var modelData
-                        required property int index
-                        readonly property bool isSelected: index === root.selectedIndex
-                        width: list.width
-                        height: 34 * root.unit
-                        radius: root.theme.radius
-                        color: isSelected ? "transparent" : root.theme.surface2
-                        border.color: root.theme.border
-                        border.width: isSelected ? 0 : 1
-                        Behavior on color {
-                            ColorAnimation { duration: root.reducedMotion ? 0 : 120 }
-                        }
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            leftPadding: 32 * root.unit
-                            text: (index + 1) + "  " + modelData.label
-                            focus: root.open && isSelected
-                            onFocusChanged: if (focus) root.selectedIndex = index
-                            Accessible.role: Accessible.MenuItem
-                            Accessible.name: text
-                            Accessible.selectable: true
-                            Accessible.selected: isSelected
-                            Accessible.onPressAction: root.activateSlot(index)
-                            color: isSelected ? root.theme.lightTextActive : root.theme.textPrimary
-                            font.family: root.theme.fontData || root.theme.fontUi
-                            font.pixelSize: 13 * root.unit
-                            font.bold: isSelected
-                            font.letterSpacing: 1.0 * root.unit
-                        }
-                    }
-                }
-            }
-
-            Image {
-                id: gloveCursor
-                property real tapOffset: 0
-                x: (4 + tapOffset) * root.unit
-                y: slab.y + (slab.height - height) / 2
-                width: 24 * root.unit
-                height: width * 0.75
-                source: root.theme.menuGlove ?? ""
-                fillMode: Image.PreserveAspectFit
-                mipmap: true
-                sourceSize.width: Math.ceil(width * 2)
+                anchors.leftMargin: 8 * root.unit
+                anchors.rightMargin: 8 * root.unit
+                verticalAlignment: TextInput.AlignVCenter
+                clip: true
+                color: root.theme.textPrimary
+                selectionColor: root.theme.gaugeMpCobalt
+                selectedTextColor: root.theme.textPrimary
+                font.family: root.theme.fontUi
+                font.pixelSize: 16 * root.unit
+                Accessible.name: root.searchLabel
+                onTextEdited: root.updateQuery(text)
+                Keys.onPressed: event => root.handleKey(event)
             }
         }
 
@@ -282,9 +437,10 @@ Rectangle {
                 anchors.rightMargin: 8 * root.unit
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
                 color: root.theme.accentInfo
                 font.family: root.theme.fontUi
-                font.pixelSize: 11 * root.unit
+                font.pixelSize: 14 * root.unit
             }
         }
     }
