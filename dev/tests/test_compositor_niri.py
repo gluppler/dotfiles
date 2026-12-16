@@ -206,6 +206,8 @@ check_unit() {
 
     def test_every_shell_command_has_a_key_or_a_documented_route(self) -> None:
         reached_without_a_key = {
+            ("workstationConfig", "stamp"): "Home Manager checks the new shell is ready",
+            ("workstationConfig", "reload"): "Home Manager refreshes changed configuration links",
             ("commandMenu", "searchReady"): "read-only focus check for scripted launcher input",
             ("worldTravel", "banner"): "shown automatically on every world switch",
             ("lockOn", "focus"): "Command Menu 窓 → 対象へ",

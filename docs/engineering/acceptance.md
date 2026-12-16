@@ -258,7 +258,8 @@ the new configuration without losing focus or reporting missing types,
 settings errors or binding loops. Keep the inline component names from
 `391a46e7c` in Pause and WorkspaceBar. Use an explicit local import for new types that
 an existing shell may have missed when it scanned the directory.
-Wait for the shell to answer the read-only `commandMenu searchReady` query.
+Confirm that `quickshell ipc show` lists `dashboard` under `workspaceStatus`.
+The earlier releases also answer `commandMenu searchReady`.
 Toggle the dashboard through the new IPC target and verify the reserved
 width changes before opening settings. A partially updated Pause must
 leave the keyboard available until it can display its content.
@@ -270,6 +271,45 @@ and verify that the player selection survives. Test a state directory
 containing spaces, non-ASCII characters and literal `#`, `?` and `%`.
 On the top bar, verify the icon and text move together without changing
 the clickable width when battery, volume and interface labels change.
+
+### Updating a running shell
+
+Home Manager replaces links to the Nix store. The running shell can keep
+watching the old files. After `linkGeneration`, an active Niri session
+runs a short [user service](https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html).
+It compares the two managed configuration directories and checks that the
+new files match the links in the home directory. Unchanged files, other
+configurations and ambiguous instance lists must leave the session alone.
+
+A shell with the [configuration IPC target](https://quickshell.org/docs/v0.3.2/types/Quickshell.Io/IpcHandler/)
+does a [soft reload](https://quickshell.org/docs/v0.3.2/types/Quickshell/Quickshell/).
+Check that the process stays the same and the readiness stamp changes.
+Switch between the English and Japanese Home Manager links and confirm
+that Pause shows the second language. Check Do Not Disturb, Drive Form
+and a manual motion override. These [session properties](https://quickshell.org/docs/v0.3.2/types/Quickshell/PersistentProperties/)
+survive a soft reload and reset at sign-out.
+
+Leave a critical notification with a default action pending. Replay it
+before the palette and lock check finish, with Do Not Disturb both on
+and off. The prompt must stay hidden until the session is ready. Then
+its action must work once. Repeat after dismissing the banner and after
+invoking a resident action. Both messages must stay in the inbox without
+a new prompt. Retain ordinary inbox items quietly and discard transient
+messages. Quickshell reissues retained messages, so expiry timers restart.
+
+An older shell lacks that target. Its replacement starts in a transient
+unit tied to the graphical session. Only retire the previous instance
+after the new process has loaded the palette and received its workspace
+list. The notification service transfers to the new process. Pending
+messages belong to the old process and cannot transfer on this first
+upgrade. If readiness fails, remove the replacement and keep the old shell.
+Signing out and back in loads the installed configuration.
+
+Test the symlink swap separately from regular file replacement. Check
+that exactly one instance remains, that it owns desktop notifications,
+and that Pause returns keyboard focus. A private display with a simulated
+service manager checks the shell transition. The next owner update must
+still verify the Home Manager hook in the actual login session.
 
 ### Clock calendar
 

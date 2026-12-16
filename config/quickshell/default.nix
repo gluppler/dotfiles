@@ -2,6 +2,7 @@
 
 let
   cfg = config.workstation.quickshell;
+  refreshShell = pkgs.callPackage ./refresh.nix { };
   defaultWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
   menuGlove = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove.nix { };
   workspaceEmblem = pkgs.callPackage ../../theme/kingdom-hearts/workspace-emblem.nix { };
@@ -47,6 +48,20 @@ in
 
   config = {
     home.packages = [ pkgs.quickshell ];
+
+    home.activation.refreshQuickshell = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      if [[ -v oldGenPath && "$oldGenPath" != "$newGenPath" ]]; then
+        runtime="XDG_RUNTIME_DIR=''${XDG_RUNTIME_DIR:-/run/user/$UID}"
+        if env "$runtime" ${pkgs.systemd}/bin/systemctl --user is-active --quiet niri.service; then
+          relative=${lib.escapeShellArg (lib.removePrefix "${config.home.homeDirectory}/" config.xdg.configHome + "/quickshell")}
+          run env "$runtime" ${pkgs.systemd}/bin/systemd-run --user --quiet --wait --collect \
+            --unit=workstation-quickshell-refresh -- ${lib.getExe refreshShell} \
+            ${lib.escapeShellArg (config.xdg.configHome + "/quickshell")} \
+            "$oldGenPath/home-files/$relative" "$newGenPath/home-files/$relative" \
+            || warnEcho "Quickshell refresh failed. Sign out and back in to load the new shell."
+        fi
+      fi
+    '';
 
     xdg.configFile = lib.genAttrs' [
       ./CommandMenu.qml

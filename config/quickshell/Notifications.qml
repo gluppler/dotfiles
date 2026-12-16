@@ -27,6 +27,12 @@ Scope {
         }
     }
     property Notification latest: null
+    property alias activeCriticalId: history.criticalId
+    PersistentProperties {
+        id: history
+        reloadableId: "workstationCriticalBanner"
+        property double criticalId: -1
+    }
     property Notification selected: null
     readonly property var pending: Array.from(server.trackedNotifications.values)
     readonly property var inbox: open ? pending.filter(message => !message.transient).reverse() : []
@@ -40,8 +46,8 @@ Scope {
         selected = null
         clearBanner()
     }
-    onDndChanged: if (dnd && !critical) clearBanner()
-    onMenuOpenChanged: if (menuOpen && !critical) clearBanner()
+    onDndChanged: if (dnd && latest && !critical) clearBanner()
+    onMenuOpenChanged: if (menuOpen && latest && !critical) clearBanner()
     onReadyChanged: if (!ready) clearBanner()
 
     function isCritical(message) {
@@ -54,6 +60,7 @@ Scope {
 
     function clearBanner() {
         ttlCountdown.stop()
+        root.activeCriticalId = -1
         latest = null
         ttlLeft = 0
     }
@@ -66,22 +73,27 @@ Scope {
 
     NotificationServer {
         id: server
-        keepOnReload: false
+        keepOnReload: true
         actionsSupported: true
         onNotification: message => {
+            if (message.lastGeneration && message.transient) return
             if (root.pending.length >= root.limit) {
                 root.pending[0].expire()
             }
             message.tracked = true
             const urgent = root.isCritical(message)
-            if (root.ready && !root.open && (urgent || !root.menuOpen && !root.dnd && !root.critical)) {
-                root.latest = message
-                if (urgent) {
-                    ttlCountdown.stop()
-                    root.ttlLeft = 1
-                } else {
-                    ttlCountdown.restart()
-                }
+            if (message.lastGeneration) {
+                if (!urgent || message.id !== root.activeCriticalId) return
+            } else if (!root.ready || root.open || !urgent && (root.menuOpen || root.dnd || root.critical)) {
+                return
+            }
+            root.latest = message
+            root.activeCriticalId = urgent ? message.id : -1
+            if (urgent) {
+                ttlCountdown.stop()
+                root.ttlLeft = 1
+            } else {
+                ttlCountdown.restart()
             }
         }
     }

@@ -8,6 +8,11 @@ import tempfile
 
 
 FIXTURES = {
+    "PersistentProperties.qml": """import QtQml
+QtObject {
+    property string reloadableId
+}
+""",
     "Scope.qml": """import QtQml
 QtObject {
     default property list<QtObject> objects
@@ -34,6 +39,8 @@ Window {
     "Notification.qml": """import QtQml
 QtObject {
     property bool tracked: false
+    property bool lastGeneration: false
+    property int notificationId: 42
     property bool isTransient: false
     property int expireTimeout: 0
     property int urgency: 1
@@ -68,6 +75,7 @@ def adapt(source):
     source = re.sub(r"^import Quickshell(?:\.(?:Services\.Notifications|Wayland))?\n",
                     "", source, flags=re.MULTILINE)
     source = re.sub(r"\.transient\b", ".isTransient", source)
+    source = re.sub(r"\bmessage\.id\b", "message.notificationId", source)
     source = source.replace("NotificationUrgency.Critical", "2").replace("NotificationUrgency.Low", "0")
     return re.sub(
         r"^        (?:screen: root\.screen|anchors \{[^\n]*\}|margins \{[^\n]*\}"

@@ -79,6 +79,8 @@ Item {
             fixture.spawned = []
             for (const notification of [earlier, latest, alarm]) {
                 notification.tracked = false
+                notification.lastGeneration = false
+                notification.isTransient = false
                 notification.actions = [action(notification, "other"), action(notification, "default")]
             }
         }
@@ -91,6 +93,67 @@ Item {
             banners.menuOpen = false
             fixture.unlocked = true
             fixture.server.trackedNotifications.clear()
+        }
+
+        function test_reload_keeps_inbox_and_critical_action_without_replaying_routine_banners() {
+            verify(fixture.server.keepOnReload)
+            earlier.lastGeneration = true
+            latest.lastGeneration = true
+            alarm.lastGeneration = true
+            latest.isTransient = true
+            fixture.server.publish(earlier)
+            verify(earlier.tracked && !banners.wanted)
+            fixture.server.publish(latest)
+            verify(!latest.tracked && !banners.wanted)
+            banners.activeCriticalId = alarm.notificationId
+            fixture.server.publish(alarm)
+            verify(banners.critical && prompt.active)
+            prompt.trigger()
+            compare(fixture.invoked, ["Battery low default"])
+            compare(banners.activeCriticalId, -1)
+            fixture.server.trackedNotifications.clear()
+            alarm.tracked = false
+            fixture.server.publish(alarm)
+            verify(!banners.wanted && !prompt.active)
+            prompt.trigger()
+            compare(fixture.invoked, ["Battery low default"])
+            banners.open = true
+            verify(banners.inbox.includes(alarm))
+        }
+
+        function test_replay_before_readiness_data() {
+            return [{tag: "ordinary", dnd: false}, {tag: "quiet", dnd: true}]
+        }
+
+        function test_replay_before_readiness(row) {
+            fixture.unlocked = false
+            alarm.lastGeneration = true
+            banners.activeCriticalId = alarm.notificationId
+            banners.dnd = row.dnd
+            fixture.server.publish(alarm)
+            verify(alarm.tracked && !banners.wanted && !prompt.active)
+            prompt.trigger()
+            compare(fixture.invoked, [])
+            fixture.unlocked = true
+            verify(banners.wanted && prompt.active)
+            prompt.trigger()
+            prompt.trigger()
+            compare(fixture.invoked, ["Battery low default"])
+            verify(!banners.wanted && !prompt.active)
+        }
+
+        function test_dismissed_critical_stays_only_in_the_inbox_on_reload() {
+            fixture.server.publish(alarm)
+            verify(prompt.active)
+            prompt.dismiss()
+            compare(banners.activeCriticalId, -1)
+            fixture.server.trackedNotifications.clear()
+            alarm.lastGeneration = true
+            alarm.tracked = false
+            fixture.server.publish(alarm)
+            verify(!banners.wanted && !prompt.active)
+            banners.open = true
+            verify(banners.inbox.includes(alarm))
         }
 
         function test_banner_restarts_and_expires_without_discarding_history() {

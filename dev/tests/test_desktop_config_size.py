@@ -108,6 +108,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
             self.link(self.settings / file)
 
         self.link(self.settings / "bin/workstation-network-status")
+        self.link(self.settings / "bin/workstation-refresh-quickshell")
         self.link(self.settings / "bin/workstation-keep-awake")
         self.link(self.settings / "bin/kh-stage-assets")
         self.link(self.settings / "bin/workstation-language")
@@ -133,6 +134,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("quickshell-workspace-chrome\t65536\ttotal\n", result.stdout)
         self.assertIn("quickshell-workspace-chrome\t1\tbin/workstation-network-status\n", result.stdout)
+        self.assertIn("home-quickshell\t1\tbin/workstation-refresh-quickshell\n", result.stdout)
         self.assertIn("home-kh-assets\t1\ttotal\n", result.stdout)
         self.assertIn("kh-launcher\t3\ttotal\n", result.stdout)
         self.assertIn("workspace-calendar\t1\ttotal\n", result.stdout)

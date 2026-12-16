@@ -8,6 +8,14 @@ import "." as UI
 ShellRoot {
     id: root
 
+    PersistentProperties {
+        id: preferences
+        reloadableId: "workstationPreferences"
+        property var motionOverride: null
+        property bool dnd: false
+        property int driveFormIndex: -1
+    }
+
     property var palette: ({})
     property bool paletteReady: false
     readonly property real rightInset: dashboardState.active ? 0.1925 : 0.009
@@ -29,11 +37,11 @@ ShellRoot {
     readonly property bool activeMenu: pauseMenuOpen || shortcutMenuOpen || compositorAdapter.commandMenuOpen || compositorAdapter.targetModel?.open === true
     readonly property bool shortcutMenuBlocked: !paletteReady || !compositorAdapter.workspaceSnapshotReady
         || focusedScreen === null || pauseShowing || cmdShowing || notifications.open || compositorAdapter.targetModel?.open === true
-    property bool preferredReducedMotion: false
-    property bool preferredDnd: false
+    readonly property bool preferredReducedMotion: preferences.motionOverride ?? (root.palette.reducedMotion === true)
+    property alias preferredDnd: preferences.dnd
     readonly property bool reducedMotion: preferredReducedMotion || driveForm?.motion === true
     readonly property bool dnd: preferredDnd || driveForm?.dnd === true
-    property int driveFormIndex: -1
+    property alias driveFormIndex: preferences.driveFormIndex
     readonly property var driveForm: driveFormProfiles[driveFormIndex]
     readonly property var driveFormProfiles: [
         { name: "ENGINEERING", title: Lang.t("開発"), desc: Lang.t("開発領域へ移動") },
@@ -56,7 +64,6 @@ ShellRoot {
         onLoaded: {
             try {
                 root.palette = JSON.parse(text())
-                root.preferredReducedMotion = root.palette.reducedMotion === true
                 root.paletteReady = true
             } catch (e) {
             }
@@ -111,6 +118,13 @@ ShellRoot {
         if (!compositorAdapter.commandMenuOpen) root.requestedCommandScreen = screen ?? null
         compositorAdapter.toggleCommandMenu()
         if (!fromBar && compositorAdapter.commandMenuOpen) menuSounds.play("window-attention")
+    }
+
+    IpcHandler {
+        target: "workstationConfig"
+        readonly property string loaded: String(Date.now())
+        function stamp(): string { return root.paletteReady && compositorAdapter.workspaceSnapshotReady ? loaded : "" }
+        function reload(): void { Qt.callLater(() => Quickshell.reload(false)) }
     }
 
     IpcHandler {
@@ -198,7 +212,7 @@ ShellRoot {
     IpcHandler {
         target: "motion"
         function toggle(): void {
-            root.preferredReducedMotion = !root.preferredReducedMotion
+            preferences.motionOverride = !root.preferredReducedMotion
         }
     }
 
@@ -326,7 +340,7 @@ ShellRoot {
             onDndToggled: root.preferredDnd = !root.preferredDnd
             onCloseRequested: root.pauseMenuOpen = false
             onDriveFormSelected: index => root.applyDriveForm(index)
-            onMotionToggled: root.preferredReducedMotion = !root.preferredReducedMotion
+            onMotionToggled: preferences.motionOverride = !root.preferredReducedMotion
             onHidden: {
                 root.pauseShowing = false
                 root.requestedPauseScreen = null

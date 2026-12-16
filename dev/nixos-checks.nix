@@ -343,6 +343,7 @@ in {
         archive = packageNamed profile.pkgs.file-roller.name home.home.packages;
         archiveClosure = profile.pkgs.closureInfo { rootPaths = [ archive ]; };
         network = packageNamed "workstation-network-status" home.home.packages;
+        refresh = profile.pkgs.callPackage ../config/quickshell/refresh.nix { };
         keepAwake = packageNamed "workstation-keep-awake" home.home.packages;
         stageAssets = packageNamed "kh-stage-assets" home.home.packages;
         language = packageNamed "workstation-language" home.home.packages;
@@ -357,6 +358,7 @@ in {
         ln -s "$ini" settings/hm-dconf.ini
         ln -s ${home.programs.fastfetch.package}/bin/fastfetch settings/bin/fastfetch
         ln -s ${network}/bin/workstation-network-status settings/bin/workstation-network-status
+        ln -s ${lib.getExe refresh} settings/bin/workstation-refresh-quickshell
         ln -s ${keepAwake}/bin/workstation-keep-awake settings/bin/workstation-keep-awake
         ln -s ${stageAssets}/bin/kh-stage-assets settings/bin/kh-stage-assets
         ln -s ${language}/bin/workstation-language settings/bin/workstation-language

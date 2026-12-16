@@ -20,6 +20,7 @@ for entry in \
   kh-launcher:"$settings/bin/kh-workstation-update" \
   home-quickshell:quickshell/{HudGauges,SituationCommand,SoundCue,TargetModel,shell}.qml \
   home-quickshell:quickshell/palette.json \
+  home-quickshell:"$settings/bin/workstation-refresh-quickshell" \
   desktop-language:quickshell/{Lang.qml,strings-en.json} \
   desktop-language:"$settings/bin/workstation-language" \
   quickshell-shotlock:quickshell/Shotlock.qml \
