@@ -317,7 +317,7 @@ in
       default-column-width { proportion 0.5; }
       focus-ring {
         width ${toString khPalette.borderWidth}
-        active-gradient from="${khPalette.accentGold}" to="${khPalette.accentInfo}" angle=45
+        active-color "${khPalette.accentMutedGold}"
         inactive-color "${khPalette.border}"
       }
       shadow {

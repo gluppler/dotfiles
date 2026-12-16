@@ -36,6 +36,17 @@ ADAPTER_METHODS = (
 
 
 class CompositorNiriTests(unittest.TestCase):
+    def test_focused_window_uses_the_world_pill_gold_on_every_edge(self):
+        bar = (ROOT / "config/quickshell/WorkspaceBar.qml").read_text()
+        world = bar.split("id: worldTriggerHover", 1)[0].rsplit("Plate {", 1)[1]
+        self.assertIn("border.color: root.theme.accentMutedGold", world)
+        config = (ROOT / "config/niri/default.nix").read_text()
+        ring = config.split("focus-ring {", 1)[1].split("\n      }", 1)[0]
+        settings = [line.strip() for line in ring.splitlines()]
+        self.assertIn('active-color "${khPalette.accentMutedGold}"', settings)
+        self.assertIn('inactive-color "${khPalette.border}"', settings)
+        self.assertNotIn("active-gradient", ring)
+
     def test_sharing_requires_an_explicit_choice_in_the_keyboard_picker(self):
         config = (ROOT / "config/niri/default.nix").read_text()
         portal = config.split('"xdg-desktop-portal-wlr/config".text = ', 1)

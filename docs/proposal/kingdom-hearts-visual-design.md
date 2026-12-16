@@ -186,8 +186,8 @@ Used for **Quickshell Desktop Shell** (HUD Gauges, Command Menu, Shortcut Deck, 
 | `textPrimary` | `#f3f1e8` | Warm cream primary text |
 | `textHighlight` | `#fff5cd` | Active/focused item text |
 | `textMuted` | `#8f9bb8` | Disabled / unavailable command slot text |
-| `accentGold` | `#f4cf70` | Active window focus ring, glowing selection border, Keyblade/Crown accent |
-| `accentMutedGold` | `#c5a659` | Secondary gold rules, keycap badges, borders |
+| `accentGold` | `#f4cf70` | Selection glow, Keyblade and crown accents |
+| `accentMutedGold` | `#c5a659` | World pill outline, focused window ring, gold rules and keycap badges |
 | `accentInfo` | `#76b5ed` | Selection bar, info highlights, Situation Command accent |
 | `gaugeHpEmerald` | `#46d66d` | **HP Gauge** (Battery / System health) |
 | `gaugeMpCobalt` | `#3b82f6` | **MP Gauge** (Available MiB RAM vs `D0017` budget) |
@@ -309,7 +309,7 @@ All desktop UI sounds play on a **dedicated PipeWire/libcanberra stream** with a
 | **Limine / GRUB** | System A (Light) | `KHMenu` / `KHTitle` | Static pre-scaled bitmap; theme-free recovery entry included |
 | **Plymouth (LUKS)** | System A (Light) | `KHMenu` | Minimal framebuffer script; `Esc` falls back to text |
 | **SDDM Greeter** | System A (Light) | `KHTitle` heading, `KHData` controls with `Datascape JP` fallback | Standalone lightweight compositor; zero background animations |
-| **Niri** | System B (Dark) | Borders from `palette.nix` (`accentGold` / `border`) | Approved primary compositor (`D18`), tear-free spring animations + gradient rings within MiB ceiling |
+| **Niri** | System B (Dark) | `accentMutedGold` for focus and `border` for inactive windows | The focused frame uses the World pill colour on all four edges. True fullscreen has no frame. |
 | **Quickshell UI** | System B (Dark) | `KHMenu`, `KHGummi`, `KHData`, `Inter` | Single QML process; `Loader { active: false }` when overlays closed; zero polling |
 | **Lock Screen (`swaylock-effects`)** | System B (Dark) | `KHTitle` + `KHData` + `Datascape JP` | Pre-rendered Re:Collection backdrop + live clock medallion (`ext-session-lock-v1`); exits cleanly on unlock |
 | **Terminal (`foot` + `tmux` + `Zsh`)** | System B (Dark) | **OpenMono Nerd Font + Symbols Nerd Font Mono** | `foot` single-instance/lightweight client; visual bell; fast Zsh prompt (`hyperfine`) |
