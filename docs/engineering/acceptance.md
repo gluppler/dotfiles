@@ -82,6 +82,27 @@ the old default emits no evaluation warning. Retest normal boot and the
 recovery entry after changing the installer. [Pinned NixOS Limine module](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/system/boot/loader/limine/limine.nix),
 [current NixOS Limine module](https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/system/boot/loader/limine/limine.nix).
 
+### Limine menu
+
+Run `nix build --no-link .#checks.x86_64-linux.limine-menu .#checks.x86_64-linux.system-artifact-size`.
+The checks read the generated installer and its JSON without running them.
+They verify the font destination and digest, the printable characters and
+tree glyphs, the JPEG format and the size budgets.
+
+The [NixOS installer](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/pkgs/by-name/li/limine-install-ng/src/install/conf.rs)
+supplies the actual generation list and wallpaper path.
+[Limine 12.11.3](https://github.com/Limine-Bootloader/Limine/blob/v12.11.3/CONFIG.md#graphical-terminal-configuration)
+centers the entries, reverses the selected text and scales the bitmap font.
+The title and localized caption belong to the background. Only the entries
+that Limine draws are selectable.
+
+For visual review, check the countdown and a selected recovery row with
+the built font, backdrop and generated global configuration. Keep both
+labels readable over the artwork at 1920×1080 and 2560×1440. A host
+framebuffer render with sample entries checks layout. Firmware mode
+selection, loading the files from the EFI partition, keyboard navigation
+and normal and recovery boots still need an owner-authorized boot test.
+
 ### Desktop interface checks
 
 These versions come from the x86-64 VM closure for `5c1c433a4`. Repeat the

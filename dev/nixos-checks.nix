@@ -206,6 +206,47 @@ in {
       in pkgs.runCommand "removable-boot-lsblk" { } ''
         ${pkgs.python3}/bin/python3 -IB ${./check-removable-boot.py} ${pkgs.util-linux}/bin/lsblk ${../modules/system/removable-boot.py} --columns-only > "$out"
       '';
+    limine-menu =
+      let
+        inherit (nixosConfigurations.niri) pkgs config;
+        limine = config.boot.loader.limine;
+        font = limine.additionalFiles."limine/kh-menu.f16";
+        wallpaper = builtins.head limine.style.wallpapers;
+      in pkgs.runCommand "limine-menu" {
+        nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.pillow ])) ];
+      } ''
+        python3 -IB - > "$out" <<'PY'
+        import hashlib, json, runpy
+        from pathlib import Path
+        from PIL import Image
+
+        launcher = Path("${config.system.build.installBootLoader}")
+        settings = runpy.run_path("${./system-artifact-size.py}")["installer_settings"](launcher)
+        menu = json.loads(settings.read_bytes())
+        assert menu["validateChecksums"]
+        assert menu["additionalFiles"]["limine/kh-menu.f16"] == "${font}"
+        assert menu["wallpapers"] == ["${wallpaper}"]
+        font = Path("${font}").read_bytes()
+        digest = hashlib.blake2b(font).hexdigest()
+        settings = dict(line.split(": ", 1) for line in menu["globalConfig"].splitlines() if line)
+        assert settings["term_font"] == f"boot():/limine/kh-menu.f16#{digest}"
+        assert settings["term_font_spacing"] == "1" and "term_font_scale" not in settings
+        assert settings["term_margin"] == "32" and settings["term_margin_gradient"] == "0"
+        assert settings["term_background"] == "ff" + settings["backdrop"]
+        assert settings["default_entry"] == "1" and settings["interface_help_hidden"] == "no"
+        assert len(font) == 4096
+        cells = [font[i:i+16] for i in range(0, len(font), 16)]
+        assert len(set(cells[32:127])) == 95 and not any(cells[32])
+        shortcut, digit = cells[ord("S")], cells[ord("5")]
+        assert sum((a ^ b).bit_count() for a, b in zip(shortcut, digit)) >= 16
+        assert all(any(cells[i]) for i in (179, 192, 195, 196))
+        with Image.open("${wallpaper}") as art:
+            assert art.format == "JPEG" and art.size == (2560, 1440)
+            assert not art.info.get("progressive")
+            art.load()
+        print("Limine menu", len(font), "font bytes", Path("${wallpaper}").stat().st_size, "art bytes")
+        PY
+      '';
     system-artifact-size =
       let
         inherit (nixosConfigurations.niri) pkgs config;

@@ -22,6 +22,19 @@ let
     };
   };
   titleWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
+  menuFontHash = "915c8d812c429b0c72f95d14ba127db1d5cb11ac17b1947c54f02daea8b879adaf35deef3c02f572208783975c5c18c0dd3c9fe8a310a83054171b1364b467e0";
+  limineMenu = pkgs.runCommand "kh-limine-menu" {
+    nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.pillow ])) ];
+  } ''
+    mkdir -p "$out"
+    tar -Oxzf ${pkgs.limine.src} --wildcards '*/common/lib/gterm.c' > gterm.c
+    python3 -IB ${../../theme/kingdom-hearts/limine-menu.py} gterm.c \
+      ${titleWallpaper} ${stockFonts}/share/fonts "$out" ${config.workstation.language} \
+      '${khPalette.lightCanvas}' '${khPalette.lightTextActive}' '${khPalette.accentMutedGold}'
+    test "$(stat -c %s "$out/kh-menu.f16")" = 4096
+    test "$(stat -c %s "$out/wallpaper.jpg")" -le 393216
+    printf '%s  %s\n' '${menuFontHash}' "$out/kh-menu.f16" | b2sum -c -
+  '';
   artworkSource = "https://raw.githubusercontent.com/Televo/kingdom-hearts-recollection/3a712e83ecbb95e871109a52396d3fda8e7cc67a";
   plymouthEnsemble = pkgs.fetchurl {
     url = "${artworkSource}/Wallpapers/KH2FM%20Boxart%20Wallpaper.jpg";
@@ -571,16 +584,28 @@ in
 
   config = lib.mkMerge [
     (lib.mkIf config.boot.loader.limine.enable {
+      boot.loader.limine.additionalFiles."limine/kh-menu.f16" = "${limineMenu}/kh-menu.f16";
+      boot.loader.limine.extraConfig = lib.mkBefore "term_font: boot():/limine/kh-menu.f16#${menuFontHash}";
       boot.loader.limine.style = {
-        interface.branding = lib.mkDefault "Kingdom Hearts NixOS";
+        wallpapers = lib.mkDefault [ "${limineMenu}/wallpaper.jpg" ];
+        wallpaperStyle = lib.mkDefault "stretched";
+        interface = {
+          branding = lib.mkDefault "NixOS";
+          brandingColor = lib.mkDefault (hex khPalette.lightTextActive);
+          helpColor = lib.mkDefault (hex khPalette.lightTextActive);
+          helpColorBright = lib.mkDefault (hex khPalette.gaugeMpCobalt);
+        };
         backdrop = lib.mkDefault (hex khPalette.lightCanvas);
         graphicalTerminal = {
+          font.spacing = lib.mkDefault 1;
+          margin = lib.mkDefault 32;
+          marginGradient = lib.mkDefault 0;
           foreground = lib.mkDefault (hex khPalette.lightTextActive);
-          background = lib.mkDefault (hex khPalette.lightCanvas);
+          background = lib.mkDefault "ff${hex khPalette.lightCanvas}";
           brightForeground = lib.mkDefault (hex khPalette.accentGold);
           brightBackground = lib.mkDefault (hex khPalette.lightDescStrip);
-          palette = lib.mkDefault "${hex khPalette.lightTextActive};${hex khPalette.stateDanger};${hex khPalette.gaugeHpEmerald};${hex khPalette.accentGold};${hex khPalette.gaugeMpCobalt};${hex khPalette.accentMutedGold};${hex khPalette.accentInfo};${hex khPalette.lightCanvas}";
-          brightPalette = lib.mkDefault "${hex khPalette.lightTextMuted};${hex khPalette.stateDanger};${hex khPalette.gaugeHpEmerald};${hex khPalette.lightCursorGlow};${hex khPalette.lightSelectBarStart};${hex khPalette.accentMutedGold};${hex khPalette.gaugeDriveCyan};${hex khPalette.lightCanvas}";
+          palette = lib.mkDefault "${hex khPalette.lightTextActive};${hex khPalette.stateDanger};${hex khPalette.gaugeHpEmerald};${hex khPalette.accentGold};${hex khPalette.gaugeMpCobalt};${hex khPalette.accentMutedGold};${hex khPalette.ansiBlack};${hex khPalette.lightCanvas}";
+          brightPalette = lib.mkDefault "${hex khPalette.lightTextMuted};${hex khPalette.stateDanger};${hex khPalette.gaugeHpEmerald};${hex khPalette.lightCursorGlow};${hex khPalette.lightSelectBarStart};${hex khPalette.accentMutedGold};${hex khPalette.ansiBlack};${hex khPalette.lightCanvas}";
         };
       };
     })

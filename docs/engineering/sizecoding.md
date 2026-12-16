@@ -94,6 +94,13 @@ The report measures the generated
 Python program in `system-removable-boot`. Each module has the same 65,536-byte
 ceiling. Theme artwork has its separate budgets.
 
+The Limine menu uses one 2560×1440 baseline JPEG up to 384 KiB and one
+4,096-byte bitmap font. The generator counts toward `system-kh-boot`.
+Only the artwork and font belong on the EFI partition. The build machine
+rasterizes KHMenu with the pinned Python and FreeType packages. When
+updating those inputs, check the new glyphs and BLAKE2b-512 digest before
+changing `menuFontHash`. Keep the font checksum in the boot configuration.
+
 The Journal counts HTML, CSS and JavaScript recursively and has a separate
 163,840-byte allowance for its three fonts and emblem. The terminal font
 package has a 13 MiB limit. The Re:Collection font tree has a 512 KiB limit
