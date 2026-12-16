@@ -50,7 +50,7 @@ On x86-64 Linux, run `nix build .#checks.x86_64-linux.desktop-config-size`.
 The check reads the stock Home Manager `home-files` output shared by the
 `niri` and `nixos` targets and follows its symlinks to measure file contents.
 The report lists each file in bytes and gives totals for
-`home-quickshell`, `kh-launcher`, `workspace-calendar`, `quickshell-pause`, `quickshell-shotlock`,
+`home-quickshell`, `kh-launcher`, `workspace-calendar`, `wallpaper-gallery`, `quickshell-pause`, `quickshell-shotlock`,
 `quickshell-notifications`, `desktop-language`,
 `quickshell-workspace-chrome`, `compositor-niri`, `home-shell`,
 `home-kh-theme`, `home-kh-assets`, and `librewolf-journal`. The launcher total
@@ -109,14 +109,29 @@ walk fails the build even when the partial count falls below its limit.
 
 Use `tools/check_size.py --mode head` for the separate authored-source check.
 
+## Wallpaper budget
+
+The [stock catalogue](../../theme/kingdom-hearts/wallpapers.nix) shares
+the boot theme's Boxart source and caps the 16 patterned JPEGs at 2 MiB
+each. The total limit including Boxart is 22 MiB. The x86-64 derivation
+produced 21,066,501 bytes. The existing default Title source is separate.
+The desktop's Qt build could not decode WebP. JPEG at quality 92 with
+4:4:4 sampling keeps the fine coloured shapes and uses the existing decoder.
+
+The picker loads a single preview on demand. The desktop shares equal-size
+stock images across screens and bypasses the cache for personal images.
+The [Qt Image sizing rules](https://doc.qt.io/qt-6/qml-qtquick-image.html#sourceSize-prop)
+let the renderer request enough source pixels for the physical display
+and its aspect crop. The compressed file budget measures disk usage.
+
 ## Boot artwork
 
-The Plymouth builder limits each of the two stock colour illustrations to
+The Plymouth builder limits each of the four stock colour illustrations to
 768 × 896 and 256 KiB. Each pencil detail and the shared crest can use up to
 64 KiB apiece. The Wayfinder can use 24 KiB and the two progress strips
 can use 1 KiB each. Two optional local illustrations have the same limits
-as the stock pair. The maximum encoded artwork is 730 KiB by default and
-1,370 KiB with local art. The script replaces the
+as the stock set. The maximum encoded artwork is 1,370 KiB by default and
+2,010 KiB with local art. The script replaces the
 visible illustration at each transition and bounds its display size at
 1,536 × 1,440. These limits do not measure the renderer's peak memory.
 

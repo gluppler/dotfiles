@@ -251,6 +251,7 @@ in {
       let
         inherit (nixosConfigurations.niri) pkgs config;
         theme = packageNamed "kh-plymouth-theme" config.boot.plymouth.themePackages;
+        initrdThemes = config.boot.initrd.systemd.contents."/etc/plymouth/themes".source;
         ply = config.boot.plymouth.package;
         fonts = pkgs.callPackage ../pkgs/recollection-stock-typography { };
       in pkgs.runCommandCC "plymouth-scene" {
@@ -260,7 +261,15 @@ in {
         preferLocalBuild = true;
       } ''
         src=${ply.src}/src
-        dir=${theme}/share/plymouth/themes/kingdom-hearts
+        dir=${initrdThemes}/kingdom-hearts
+        for root in ${config.environment.etc."plymouth/themes".source} ${initrdThemes}; do
+          descriptor="$root/kingdom-hearts/kingdom-hearts.plymouth"
+          imageDir=$(sed -n 's/^ImageDir=//p' "$descriptor")
+          cmp "$imageDir/emblem.png" "$root/kingdom-hearts/emblem.png"
+          grep -Fxq 'ScriptFile=/etc/plymouth/themes/kingdom-hearts/kingdom-hearts.script' "$descriptor"
+          cmp "$root/kingdom-hearts/kingdom-hearts.script" ${theme}/share/plymouth/themes/kingdom-hearts/kingdom-hearts.script
+        done
+        grep -Fxq "ImageDir=$dir" "$dir/kingdom-hearts.plymouth"
         cc -Os -s -Wall -Werror -I"$src" -I"$src/plugins/splash/script" \
           -I"$src/libply" -I"$src/libply-splash-core" -I"$src/libply-splash-graphics" \
           -D_GNU_SOURCE -DPLYMOUTH_PLUGIN_PATH='"${ply}/lib/plymouth/"' -Wl,--export-dynamic \
@@ -282,7 +291,7 @@ in {
         output = Path(sys.argv[1])
         illustrations = set()
         for name, progress in (("initial", 0), ("launch", .38), ("second", .82),
-                               ("prompt", None), ("ready", 1)):
+                               ("third", .88), ("fourth", .94), ("prompt", None), ("ready", 1)):
             data = Path(name).read_bytes()
             assert len(data) == 2560 * 1440 * 4
             frame = Image.frombytes("RGB", (2560, 1440), data, "raw", "BGRX")
@@ -297,11 +306,13 @@ in {
                 illustrations.add(sha256(plate.tobytes()).digest())
                 x = 269 + int(844 * progress)
                 assert frame.crop((x - 36, 920, x + 36, 948)).convert("L").getextrema()[0] < 130
-                for offset in (86, 448, 769):
+                for offset in (86, 448, 620, 769):
+                    if abs(269 + offset - x) <= 45:
+                        continue
                     red, _, blue = frame.getpixel((269 + offset, 955))
-                    assert (blue - red > 85) == (offset < 844 * progress)
+                    assert (blue - red > 85) == (offset < 844 * progress), (name, offset, red, blue)
             frame.save(output / (name + ".png"))
-        assert len(illustrations) == 3
+        assert len(illustrations) == 5
         PY
       '';
     system-artifact-size =
@@ -417,6 +428,9 @@ in {
         cp ${./tests/command-menu-input.py} dev/tests/command-menu-input.py
         cp ${./tests/tst_CommandMenuInput.qml} dev/tests/tst_CommandMenuInput.qml
         cp ${./tests/tst_DashboardState.qml} config/quickshell/tst_DashboardState.qml
+        cp ${./tests/tst_Wallpaper.qml} config/quickshell/tst_Wallpaper.qml
+        ln -s ${pkgs.callPackage ../theme/kingdom-hearts/wallpapers.nix { }} config/quickshell/wallpapers
+        ln -s ${pkgs.callPackage ../theme/kingdom-hearts/workspace-wallpaper.nix { }} config/quickshell/title.jpg
         cp ${./tests/tst_WorkspaceBar.qml} config/quickshell/tst_WorkspaceBar.qml
         cp ${./tests/tst_WorkspaceCalendar.qml} config/quickshell/tst_WorkspaceCalendar.qml
         ln -s ${fonts}/share/fonts/opentype/KHData.otf dev/tests/KHData.otf
@@ -424,7 +438,7 @@ in {
         for scale in 1 1.25 1.5; do
           QT_SCALE_FACTOR="$scale" timeout 30 qml -a gui -I ${qmlImportPath} dev/tests/WorkspaceStatusChecks.qml
           QT_SCALE_FACTOR="$scale" python3 -IB dev/tests/command-menu-input.py config/quickshell -I ${qmlImportPath}
-          for test in DashboardState WorkspaceBar WorkspaceCalendar; do
+          for test in DashboardState Wallpaper WorkspaceBar WorkspaceCalendar; do
             QT_SCALE_FACTOR="$scale" timeout 30 qmltestrunner -input "config/quickshell/tst_$test.qml" -import ${qmlImportPath}
           done
         done

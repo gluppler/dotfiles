@@ -56,9 +56,14 @@ let
     printf '%s  %s\n' '${menuFontHash}' "$out/kh-menu.f16" | b2sum -c -
   '';
   artworkSource = "https://raw.githubusercontent.com/Televo/kingdom-hearts-recollection/3a712e83ecbb95e871109a52396d3fda8e7cc67a";
-  plymouthEnsemble = pkgs.fetchurl {
-    url = "${artworkSource}/Wallpapers/KH2FM%20Boxart%20Wallpaper.jpg";
-    hash = "sha256-90ceXesy1/mEOJft6CQ8/iiHNtusR5h7dO/1v2oaKkA=";
+  plymouthEnsemble = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { boxart = true; };
+  plymouthDive = pkgs.fetchurl {
+    url = "${artworkSource}/Detailed/Worlds/No%20Logo%20Versions/Dive%20to%20the%20Heart%20No%20Logo.png";
+    hash = "sha256-3a5XVClvHQA/kAAx4RVyjz9hxO52Q0UFe7tObZcOB+M=";
+  };
+  plymouthTwilight = pkgs.fetchurl {
+    url = "${artworkSource}/Detailed/Worlds/No%20Logo%20Versions/Twilight%20Town%20KH2%20No%20Logo.png";
+    hash = "sha256-UmnxbMGqHRL3khZDfg/oJptB0/jVOacQ2l8YE3p2RLI=";
   };
   titleHeart = pkgs.fetchurl {
     url = "${artworkSource}/Detailed/Logos/Kingdom%20Hearts%20I%20Logo.png";
@@ -83,6 +88,7 @@ let
       ${bootEmblem} ${wayfinder} \
       "${titleWallpaper}" "${plymouthEnsemble}" \
       ${../../theme/kingdom-hearts/greeter-title-mask.svg} ${../../theme/kingdom-hearts/plymouth-ensemble-mask.svg} \
+      ${plymouthDive} ${plymouthTwilight} \
       ${if config.workstation.khBoot.enableIllustrationReveal then "1" else "0"} ${lib.escapeShellArgs (map toString privatePlates)}
     cat > "$dir/kingdom-hearts.plymouth" <<EOF
     [Plymouth Theme]
@@ -92,7 +98,7 @@ let
 
     [script]
     ImageDir=$dir
-    ScriptFile=$dir/kingdom-hearts.script
+    ScriptFile=/etc/plymouth/themes/kingdom-hearts/kingdom-hearts.script
     EOF
     cat > "$dir/kingdom-hearts.script" <<'EOF'
     Window.SetBackgroundTopColor(0.973, 0.976, 0.984);
@@ -109,7 +115,7 @@ let
                          Math.Max(1, Math.Int(image.GetHeight() * local.scale)));
     }
 
-    count = ${toString (2 + builtins.length privatePlates)};
+    count = ${toString (4 + builtins.length privatePlates)};
     first = Math.Clamp(Math.Int(Math.Random() * count), 0, count - 1);
     state.index = -1;
     reveal = ${if config.workstation.khBoot.enableIllustrationReveal then "1" else "0"};

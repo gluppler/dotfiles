@@ -65,10 +65,14 @@ int main(int argc, char **argv) {
     capture(buffer, sprites, "launch");
     script_lib_plymouth_on_boot_progress(state, ply, 13, .82);
     capture(buffer, sprites, "second");
+    script_lib_plymouth_on_boot_progress(state, ply, 24, .88);
+    capture(buffer, sprites, "third");
+    script_lib_plymouth_on_boot_progress(state, ply, 36, .94);
+    capture(buffer, sprites, "fourth");
     script_lib_plymouth_on_display_password(state, ply, "Unlock disk", 5);
     capture(buffer, sprites, "prompt");
     script_lib_plymouth_on_display_normal(state, ply);
-    script_lib_plymouth_on_boot_progress(state, ply, 14, 1);
+    script_lib_plymouth_on_boot_progress(state, ply, 37, 1);
     capture(buffer, sprites, "ready");
     ply_renderer_close(renderer);
     return 0;

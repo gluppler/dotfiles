@@ -7,8 +7,10 @@ duo=$5
 ensemble=$6
 duo_mask=$7
 ensemble_mask=$8
-reveal=$9
-shift 9
+dive=$9
+twilight=${10}
+reveal=${11}
+shift 11
 
 cp "$emblem" "$dest/emblem.png"
 magick "$wayfinder" -resize 96x96 -strip PNG32:"$dest/wayfinder.png"
@@ -50,13 +52,20 @@ illustration() {
 illustration "$duo" 1240x1600+2320+600 651x840 "$duo_mask" 0
 illustration "$ensemble" 1625x2060+1588+273 650x824 "$ensemble_mask" 1
 
+world() {
+  magick "$1" -resize '500x500>' -background "$canvas" -alpha remove -alpha off \
+    -define png:compression-level=9 -strip PNG24:"$dest/plate-$2.png"
+}
+world "$dive" 2
+world "$twilight" 3
+
 if [ "$#" -eq 2 ]; then
   plate "$1" 1438x1080 \
     '819,858 827,799 1013,584 1045,463 1053,391 1050,334 1080,274 1090,147 1077,97 1095,2 1354,2 1385,193 1333,321 1367,555 1381,677 1422,804 1429,855' \
-    8 650x866+788+0 2
+    8 650x866+788+0 4
   plate "$2" 568x425 \
     '317,301 333,279 380,252 406,230 423,198 421,172 418,141 416,115 413,73 399,62 351,61 326,53 370,38 422,13 468,0 548,0 567,13 567,309 539,310 419,310' \
-    3 267x311+301+0 3
+    3 267x311+301+0 5
 fi
 if [ "$reveal" = 1 ]; then
   for full in "$dest"/plate-*.png; do
@@ -64,8 +73,10 @@ if [ "$reveal" = 1 ]; then
     case "$index" in
       0.png) crop=440x380+145+35 ;;
       1.png) crop=404x355+190+145 ;;
-      2.png) crop=470x415+132+12 ;;
-      3.png) crop=201x187+65+6 ;;
+      2.png) crop=352x358+75+74 ;;
+      3.png) crop=347x340+95+48 ;;
+      4.png) crop=470x415+132+12 ;;
+      5.png) crop=201x187+65+6 ;;
     esac
     magick -respect-parentheses "$full" -crop "$crop" +repage -resize '640x510>' \
       -colorspace Gray \( +clone -negate -blur 0x4 \) -compose ColorDodge -composite \

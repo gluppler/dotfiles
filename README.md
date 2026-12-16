@@ -28,7 +28,7 @@ Run `fastfetch` in Foot. The hardware and memory readings describe the capture s
 
 [![Japanese sign-in screen with the password field selected](docs/images/sign-in-x86.png)](docs/images/sign-in-x86.png)
 
-**Boot splash**
+**Boot splash** · Earlier crest. The current [Plymouth gallery](docs/engineering/acceptance.md#plymouth-launch) has four illustrations.
 
 [![Plymouth boot artwork and progress bar](docs/images/splash-x86.png)](docs/images/splash-x86.png)
 
@@ -381,6 +381,8 @@ only on [that machine](docs/guides/installation-and-provisioning.md#apply-to-an-
 | --- | --- |
 | `Super+Space` | Type an app name or `nix` in the Command Menu. Choose with `↑` or `↓`, press `Enter` to open or `Esc` to cancel. |
 | `Super+Esc` / `Super+F1` | Open Pause / show the Key Map. |
+| `Super+Esc` → `5` → Wallpaper | Preview 18 backgrounds using the arrows or scroll wheel. Press `Enter` to apply or `Esc` to cancel. |
+| `Super+I` / `Super+Shift+I` | Hide or restore the dashboard / choose which sections appear. |
 | `Super+Enter` | Start foot with Zsh. |
 | `Super+Alt+2` / `Super+Alt+3` | Open Yazi / LibreWolf. |
 | `Super+Alt+E` / `Super+Alt+T` | Open Neovim / attach to tmux. |

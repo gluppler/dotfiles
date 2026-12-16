@@ -159,7 +159,10 @@ seconds or 99% completion reveals the colour artwork. Longer boots change
 illustrations every 12 seconds. Progress callbacks drive the changes so
 startup never waits for the gallery. Setting
 `workstation.khBoot.enableIllustrationReveal = false;` keeps one still.
-The two stock illustrations come from pinned Re:Collection wallpapers.
+The stock set pairs the KH2FM Title and Boxart illustrations in
+`Wallpapers/` with Dive to the Heart and Twilight Town KH2 from
+`Detailed/Worlds/No Logo Versions/` in the owner's Re:Collection folder.
+The build uses [Televo's pinned public art](https://github.com/Televo/kingdom-hearts-recollection/tree/3a712e83ecbb95e871109a52396d3fda8e7cc67a).
 The local-only `workstation.khBoot.usePrivateOpeningArt` option adds both
 opening portraits from the owner's reference folder. Keep those originals
 and any resulting initrd out of published artifacts. The [artwork limits](../engineering/sizecoding.md#boot-artwork)
@@ -290,8 +293,9 @@ All desktop UI sounds play on a **dedicated PipeWire/libcanberra stream** with a
 | VPN / service toggle (`vpn-switch`) | `Sound Effects/Menu/Computer On.wav` / `Computer Off.wav` |
 
 ### Wallpapers (`Wallpapers/`) & Runtime Overrides (`M11`)
-- Supported Re:Collection wallpapers include `KH2FM Title Wallpaper.jpg`, `Classic Style Wallpaper.jpg`, `ReMix Style Wallpaper.jpg`, `Dream Drop Style Wallpaper.jpg`, `Sleep Style Wallpaper.jpg`, `Tres Style Wallpaper.jpg`, and `Anniversary Style Wallpaper.jpg` (plus `* Rando Wallpaper.jpg` variants).
-- **Pre-scaled to display panel resolution** during Nix asset-pack derivation build (avoiding decoding oversized multi-MiB textures into compositor/Quickshell RAM at idle).
+- Match the 18 images in `kingdom-hearts/Kingdom Hearts ReCollection/Wallpapers/`. Keep KH2FM Title as the default, Boxart second, then Style and Rando variants of Classic, ReMix, Dream Drop, Sleep, Tres, Anniversary, Elaborate and Melody.
+- Pre-scale the patterns to 2560 × 1536 at build time. Share the two existing illustration sources. Decode to the physical output size with the same aspect crop and tint in preview and on the desktop.
+- Enter the gallery through Pause → Display. Preview one image over Pause, restore the same row on cancel and close Pause on confirmation. Persist only a known image key. Leave the local file and all boot and authentication surfaces unchanged.
 - Active wallpaper, monitor arrangement, and `Lightweight` / `Balanced` / `Cinematic` visual profile live in a **writable user override include** so changes apply immediately without `nixos-rebuild`.
 
 ### Asset Lifecycle & Stand-In Pack (`B1`)

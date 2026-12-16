@@ -185,15 +185,18 @@ assert.equal(evaluate()[0].name, "DP-1");
         stock_name = re.search(r'/Wallpapers/([^"]+\.jpg)"', artwork)[1]
         self.assertEqual(unquote(stock_name), "KH2FM Title Wallpaper.jpg")
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
-        self.assertIn("onStatusChanged: if (status === Image.Error) useDefaultWallpaper = true", shell)
+        view = qml_source(ROOT / "config/quickshell/WallpaperView.qml")
+        self.assertIn("status === Image.Error && !root.unavailable", view)
+        self.assertIn('root.unavailable ? (root.preview ? "" : root.gallery.title)', view)
         self.assertIn("root.palette.defaultWallpaper", shell)
 
     def test_missing_personal_wallpaper_uses_packaged_image_on_first_load(self) -> None:
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
-        wallpaper = shell.split("id: wallpaper\n", 1)[1].split("fillMode:", 1)[0]
+        state = qml_source(ROOT / "config/quickshell/WallpaperState.qml")
         self.assertIn('StandardPaths.locate(StandardPaths.GenericDataLocation, "backgrounds/kingdom-hearts/active.jpg")', shell)
-        self.assertIn('property bool useDefaultWallpaper: root.customWallpaper.toString() === ""', wallpaper)
-        self.assertIn(": root.customWallpaper", wallpaper)
+        self.assertIn('personal.toString() ? "personal" : "title"', state)
+        self.assertIn("personal: root.customWallpaper", shell)
+        self.assertIn("selection: wallpaperState.selected", shell)
 
     def test_wallpaper_decodes_to_physical_output_coverage(self) -> None:
         code = r"""
@@ -202,18 +205,25 @@ const vm = require("node:vm");
 const text = require("node:fs").readFileSync(0, "utf8");
 const expression = text.match(/sourceSize\.width:\s*([\s\S]*?)\n\s*asynchronous:/)[1];
 const cache = text.match(/id: wallpaper\n[\s\S]*?\bcache:\s*([^\n]+)/)[1];
-for (const useDefaultWallpaper of [false, true])
-    assert.equal(vm.runInNewContext(cache, {useDefaultWallpaper}), useDefaultWallpaper);
-const decode = (width, height, devicePixelRatio, useDefaultWallpaper = true) =>
-    vm.runInNewContext(expression, {width, height, wallpaperWindow: {devicePixelRatio}, useDefaultWallpaper});
+for (const packaged of [false, true])
+    for (const preview of [false, true])
+        for (const selection of ["title", "boxart"]) {
+            const root = {preview, selection, gallery: {selected: "title"}};
+            assert.equal(vm.runInNewContext(cache, {packaged, root}), packaged && (!preview || selection === "title"));
+        }
+const decode = (width, height, pixelRatio, packaged = true) =>
+    vm.runInNewContext(expression, {width, height, root: {pixelRatio}, packaged});
 assert.equal(decode(960, 540, 2), 1920, "a 2x 1080p output must not load half-width wallpaper");
 assert.equal(decode(1707, 960, 1.5), 2561);
 assert.equal(decode(900, 1600, 1), 2667);
-assert.equal(decode(960, 540, 2, false), 0);
+assert.equal(decode(960, 540, 2, false), 1920);
+const height = text.match(/sourceSize\.height:\s*([^\n]+)/)[1];
+assert.equal(vm.runInNewContext(height, {height: 540, root: {pixelRatio: 2}, packaged: false}), 1080);
+assert.equal(vm.runInNewContext(height, {height: 540, root: {pixelRatio: 2}, packaged: true}), 0);
 """
         result = subprocess.run(
             ["node", "-e", code], text=True, capture_output=True,
-            input=qml_source(ROOT / "config/quickshell/shell.qml"),
+            input=qml_source(ROOT / "config/quickshell/WallpaperView.qml"),
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -248,6 +258,7 @@ const root = {
 };
 const state = vm.createContext({
     root, compositorAdapter: adapter, notifications: {open: true}, menuSounds: {play() {}},
+    wallpaperPicker: {active: false},
 });
 root.driveFormProfiles = vm.runInContext(shell.match(/driveFormProfiles: (\[[\s\S]+?\n    \])/)[1], state);
 for (const property of ["driveForm", "reducedMotion", "dnd"]) {
@@ -381,6 +392,13 @@ menu.selectedIndex = menu.pendingConfirmIndex = 2;
 root.togglePauseMenu("DP-3", "Power", true);
 assert.equal(menu.pendingConfirmIndex, -1, "a fresh request cannot carry a Power confirmation");
 assert.equal(menu.selectedIndex, 0);
+root.togglePauseMenu(null, "Save Point");
+menu.requestedSection = root.requestedPauseSection;
+menu.selectSection(4);
+state.wallpaperPicker.active = true;
+root.togglePauseMenu(null, "Save Point");
+assert.equal(state.wallpaperPicker.active, false);
+assert.equal(menu.sections[menu.sectionIndex].label, "Save Point");
 root.togglePauseMenu();
 """
         result = subprocess.run(["node", "-e", code,
@@ -680,9 +698,11 @@ assert.deepEqual(sounds, [], "a focus change from the lid, a monitor or a keybin
 
     def test_quickshell_loader_components_focus_and_no_hex(self) -> None:
         shell_src = qml_source(ROOT / "config/quickshell/shell.qml")
-        for component in ("pauseMenuComp", "cmdMenuComp"):
+        for component, focus in (("pauseMenuComp", "!wallpaperPicker.active"), ("cmdMenuComp", "true"),
+                                 ("UI.WallpaperPicker", "active")):
             loader = shell_src.split(f"sourceComponent: {component}", 1)[0].rsplit("Loader {", 1)[1]
-            self.assertIn("focus: true", loader, component)
+            self.assertIn("focus: " + focus, loader, component)
+        self.assertIn("enabled: !wallpaperPicker.active", shell_src)
         for token in (
             "IpcHandler",
             'target: "commandMenu"',
@@ -858,11 +878,11 @@ assert.equal(metrics.memoryRatio, 0.25);
         sys.path.insert(0, str(ROOT / "tools"))
         import check_design
         for name in ("shell", "CommandMenu", "HudGauges", "Notifications", "PauseMenu",
-                     "SituationCommand", "WorkspaceCalendar", "WorldTravel"):
+                     "SituationCommand", "WorkspaceCalendar", "WorldTravel", "WallpaperView", "WallpaperPicker"):
             qml = qml_source(ROOT / f"config/quickshell/{name}.qml")
             self.assertEqual(check_design.qml_violations(name, qml), [], name)
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
-        self.assertEqual(shell.count("reducedMotion: root.reducedMotion"), 10)
+        self.assertEqual(shell.count("reducedMotion: root.reducedMotion"), 12)
         self.assertIn("preferences.motionOverride ?? (root.palette.reducedMotion === true)", shell)
         self.assertIn('reloadableId: "workstationPreferences"', shell)
         self.assertIn("property alias preferredDnd: preferences.dnd", shell)

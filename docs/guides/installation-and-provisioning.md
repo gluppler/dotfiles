@@ -372,9 +372,19 @@ with `restic`, see the
 
 ## Stage local theme assets
 
-The flake fetches Televo's approved Re:Collection workspace wallpaper,
+The flake fetches Televo's 18 Re:Collection workspace wallpapers,
 glove pointer artwork, Fastfetch emblem, Yazi icons, and menu sounds at
-pinned revisions. A locally staged wallpaper takes precedence over the default.
+pinned revisions. Open **Pause → Display → Wallpaper** to change the
+desktop immediately. The lock screen, greeter and boot gallery keep their
+own art. The picker writes an image name to
+`${XDG_STATE_HOME:-$HOME/.local/state}/workstation/wallpaper`.
+If the state file cannot be saved, the picker stays open for a retry.
+
+Without a saved choice, the desktop uses your staged `active.jpg` if
+present and the KH2FM title otherwise. After staging an image, sign in
+again to see **Personal image**. The picker leaves the original untouched.
+A missing or unreadable file falls back to the title.
+
 Run `fastfetch` in Foot or in an attached tmux session to see the same
 SIXEL emblem. When terminals share a session, a graphics client sees
 the emblem and a text-only client sees a placeholder. Fastfetch uses
@@ -382,8 +392,8 @@ a character version when tmux has no attached graphics client with
 known cell dimensions. After upgrading tmux, start a new server once
 you have finished your existing sessions.
 Running servers keep their previous image handling.
-[Kingdom Hearts Re:Collection](https://github.com/Televo/kingdom-hearts-recollection)
-Use this optional step to add artwork and sounds from your own copy.
+Use this optional step to add artwork and sounds from your own copy of
+[Kingdom Hearts Re:Collection](https://github.com/Televo/kingdom-hearts-recollection).
 Place Televo's extracted `Kingdom Hearts ReCollection` directory inside
 `kingdom-hearts/`. Run this command from your checkout as your desktop user.
 

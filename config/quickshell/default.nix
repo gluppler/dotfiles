@@ -4,6 +4,7 @@ let
   cfg = config.workstation.quickshell;
   refreshShell = pkgs.callPackage ./refresh.nix { };
   defaultWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
+  wallpapers = pkgs.callPackage ../../theme/kingdom-hearts/wallpapers.nix { };
   menuGlove = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove.nix { };
   workspaceEmblem = pkgs.callPackage ../../theme/kingdom-hearts/workspace-emblem.nix { };
   icon = path: hash: pkgs.fetchurl {
@@ -74,6 +75,9 @@ in
       ./SoundCue.qml
       ./TargetModel.qml
       ./PillInput.qml
+      ./WallpaperPicker.qml
+      ./WallpaperState.qml
+      ./WallpaperView.qml
       ./WorkspaceBar.qml
       ./WorkspaceCalendar.qml
       ./shell.qml
@@ -84,6 +88,8 @@ in
         networkManager = osConfig.networking.networkmanager.enable;
         language = osConfig.workstation.language;
         defaultWallpaper = "file://${defaultWallpaper}";
+        wallpaperDirectory = "file://${wallpapers}/";
+        wallpaperDesigns = wallpapers.designs;
         workspaceEmblem = "file://${workspaceEmblem}";
         workspaceIcons = lib.mapAttrs (name: _: "file://${workspaceArt}/${name}.png") icons;
         workspaceGrain = "file://${workspaceArt}/grain.png";

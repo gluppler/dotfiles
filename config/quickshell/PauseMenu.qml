@@ -183,6 +183,7 @@ Rectangle {
               on: ["setsid", "-f", "screen-record"], off: ["screen-record", "stop"] },
             { label: "Do Not Disturb", title: Lang.t("通知停止"), desc: Lang.t("通知の表示を一時停止。Mod+Shift+Nで切替可"), action: "dnd" },
             { label: "Language", title: Lang.t("言語"), desc: Lang.t("表示言語を切替"), action: "language" },
+            { label: "Wallpaper", title: Lang.t("壁紙"), desc: Lang.t("壁紙を選択"), action: "wallpaper" },
             { label: "Outputs", title: Lang.t("画面情報"), desc: Lang.t("接続画面と設定を確認。Mod+Alt+左・右で画面を選択"), action: "outputs",
               command: ["niri", "msg", "outputs"] }
         ] },
@@ -225,6 +226,7 @@ Rectangle {
     readonly property var action: slots[selectedIndex] ?? slots[0]
     readonly property string selectedDescription: action.part ? Lang.t("表示を切替") : action.desc
     signal closeRequested()
+    signal wallpaperRequested()
     signal driveFormSelected(int index)
     signal motionToggled()
     signal dndToggled()
@@ -542,6 +544,7 @@ Rectangle {
         case "layout": dashboard.show(item.mask); break
         case "card": dashboard.change(item.part); break
         case "motion": motionToggled(); break
+        case "wallpaper": wallpaperRequested(); break
         case "dnd": dndToggled(); break
         case "switch":
             if (switchState === "" || switchRun.running) break

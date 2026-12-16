@@ -20,6 +20,7 @@ ShellRoot {
 
     property var palette: ({})
     property bool paletteReady: false
+    readonly property string loadStamp: String(Date.now())
     readonly property real rightInset: dashboardState.active ? 0.1925 : 0.009
     readonly property url customWallpaper: StandardPaths.locate(StandardPaths.GenericDataLocation, "backgrounds/kingdom-hearts/active.jpg")
     readonly property ShellScreen focusedScreen:
@@ -76,7 +77,10 @@ ShellRoot {
         id: compositorAdapter
     }
 
-    onPauseMenuOpenChanged: if (pauseMenuOpen) pauseShowing = true
+    onPauseMenuOpenChanged: {
+        if (pauseMenuOpen) pauseShowing = true
+        else wallpaperPicker.active = false
+    }
     onCommandScreenChanged: if (commandMenuLoader.item) commandMenuLoader.item.shortcutHeld = false
     onShortcutMenuBlockedChanged: if (shortcutMenuBlocked) shortcutMenuOpen = false
 
@@ -124,8 +128,7 @@ ShellRoot {
 
     IpcHandler {
         target: "workstationConfig"
-        readonly property string loaded: String(Date.now())
-        function stamp(): string { return root.paletteReady && compositorAdapter.workspaceSnapshotReady ? loaded : "" }
+        function stamp(): string { return root.paletteReady && compositorAdapter.workspaceSnapshotReady ? root.loadStamp : "" }
         function reload(): void { Qt.callLater(() => Quickshell.reload(false)) }
     }
 
@@ -143,6 +146,7 @@ ShellRoot {
     }
 
     function togglePauseMenu(screen, section, fromBar) {
+        if (section) wallpaperPicker.active = false
         compositorAdapter.targetModel.dismiss()
         if (compositorAdapter.commandMenuOpen) compositorAdapter.toggleCommandMenu()
         notifications.open = false
@@ -282,6 +286,34 @@ ShellRoot {
             + "/workstation/dashboard.ini"
     }
 
+    FileView {
+        id: wallpaperFile
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
+            + "/workstation/wallpaper"
+        blockAllReads: true
+        blockWrites: true
+        printErrors: false
+        property bool committed: false
+        onSaved: committed = true
+        function saveChoice(key) {
+            reload()
+            const data = key + "\n"
+            if (text() === data) return true
+            committed = false
+            setText(data)
+            return committed
+        }
+    }
+
+    UI.WallpaperState {
+        id: wallpaperState
+        storage: wallpaperFile
+        designs: root.palette.wallpaperDesigns ?? []
+        personal: root.customWallpaper
+        title: root.palette.defaultWallpaper ?? ""
+        directory: root.palette.wallpaperDirectory ?? ""
+    }
+
     WorkspaceMetrics {
         id: workspaceMetrics
         sections: dashboardState.active
@@ -340,6 +372,7 @@ ShellRoot {
             preferredReducedMotion: root.preferredReducedMotion
             preferredDnd: root.preferredDnd
             onDndToggled: root.preferredDnd = !root.preferredDnd
+            onWallpaperRequested: wallpaperPicker.active = true
             onCloseRequested: root.pauseMenuOpen = false
             onDriveFormSelected: index => root.applyDriveForm(index)
             onMotionToggled: preferences.motionOverride = !root.preferredReducedMotion
@@ -365,42 +398,13 @@ ShellRoot {
             mask: Region {}
             color: root.palette.surface0 ?? "black"
 
-            Rectangle {
+            UI.WallpaperView {
                 anchors.fill: parent
-                gradient: Gradient {
-                    GradientStop { position: 0; color: root.palette.surface1 ?? "black" }
-                    GradientStop { position: 1; color: root.palette.surface0 ?? "black" }
-                }
-            }
-
-            Image {
-                id: wallpaper
-                property bool useDefaultWallpaper: root.customWallpaper.toString() === ""
-                anchors.fill: parent
-                source: useDefaultWallpaper
-                    ? (root.palette.defaultWallpaper ?? "")
-                    : root.customWallpaper
-                onStatusChanged: if (status === Image.Error) useDefaultWallpaper = true
-                fillMode: Image.PreserveAspectCrop
-                sourceSize.width: useDefaultWallpaper
-                    ? Math.ceil(Math.max(width, height * 5 / 3) * (wallpaperWindow.devicePixelRatio || 1))
-                    : 0
-                asynchronous: true
-                cache: useDefaultWallpaper
-                opacity: status === Image.Ready ? 1 : 0
-                Behavior on opacity {
-                    NumberAnimation { duration: root.reducedMotion ? 0 : 420; easing.type: Easing.OutCubic }
-                }
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                opacity: wallpaper.opacity
-                gradient: Gradient {
-                    GradientStop { position: 0; color: root.palette.wallpaperTintTop ?? "transparent" }
-                    GradientStop { position: 0.5; color: root.palette.wallpaperTintMiddle ?? "transparent" }
-                    GradientStop { position: 1; color: root.palette.wallpaperTintBottom ?? "transparent" }
-                }
+                gallery: wallpaperState
+                selection: wallpaperState.selected
+                theme: root.palette
+                pixelRatio: wallpaperWindow.devicePixelRatio
+                reducedMotion: root.reducedMotion
             }
         }
     }
@@ -703,6 +707,7 @@ ShellRoot {
     }
 
     PanelWindow {
+        id: pauseWindow
         anchors { top: true; bottom: true; left: true; right: true }
         screen: root.pauseScreen
         visible: root.pauseScreen !== null && root.paletteReady && root.pauseShowing && pauseMenuLoader.status === Loader.Ready
@@ -715,13 +720,31 @@ ShellRoot {
         Loader {
             id: pauseMenuLoader
             active: root.paletteReady && root.pauseShowing
-            focus: true
+            focus: !wallpaperPicker.active
+            enabled: !wallpaperPicker.active
             anchors.fill: parent
             sourceComponent: pauseMenuComp
             onStatusChanged: if (status === Loader.Error) {
                 root.pauseMenuOpen = false
                 root.pauseShowing = false
                 root.requestedPauseScreen = null
+            }
+        }
+        Loader {
+            id: wallpaperPicker
+            anchors.fill: parent
+            active: false
+            focus: active
+            sourceComponent: UI.WallpaperPicker {
+                gallery: wallpaperState
+                theme: root.palette
+                reducedMotion: root.reducedMotion
+                soundCue: menuSounds
+                pixelRatio: pauseWindow.devicePixelRatio
+                onFinished: applied => {
+                    wallpaperPicker.active = false
+                    if (applied) root.pauseMenuOpen = false
+                }
             }
         }
     }

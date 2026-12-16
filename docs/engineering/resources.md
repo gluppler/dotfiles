@@ -102,8 +102,8 @@ has room for the stock icon set without shrinking the output or changing
 the source image sizes. Qt can draw larger images separately. The two
 [Quickshell defaults](https://quickshell.org/docs/v0.3.2/guide/advanced/)
 apply to the shell at process startup. They preserve user overrides and
-leave launched applications alone. A running shell that supports soft
-reload needs a new login to pick up a change to those startup defaults.
+leave launched applications alone. A process restart applies the new
+defaults. A soft reload leaves startup settings unchanged.
 
 The comparison used the ThinkPad on AC, balanced power, Linux 6.18.66,
 Mesa Intel Iris Xe, Niri 26.04, Quickshell 0.3.2 and the original threaded

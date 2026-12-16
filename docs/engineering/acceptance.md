@@ -106,15 +106,23 @@ and normal and recovery boots still need an owner-authorized boot test.
 ### Plymouth launch
 
 Build `nix build --no-link --print-out-paths .#checks.x86_64-linux.plymouth-scene`.
-Open `initial.png`, `launch.png`, `second.png`, `prompt.png` and `ready.png`
+Open `initial.png`, `launch.png`, `second.png`, `third.png`, `fourth.png`, `prompt.png` and `ready.png`
 in the printed directory. The test runs the stock theme in the pinned
 Plymouth script plugin at 2560×1440 on a private X11 display. Its renderer
 and label loaders use the package's plugin directory because a Nix build
-has no system `/run/plymouth/plugins`. The fixture fixes the gallery order
-and supplies progress and password events.
+has no system `/run/plymouth/plugins`. The fixture checks the theme
+descriptor in both NixOS stages, fixes the gallery order and supplies
+progress and password events. It renders the script staged for the initrd.
 
-Check the pencil detail, both colour illustrations and the Wayfinder at
-0, 38, 82 and 100 percent. The password screen must hide the picture and
+NixOS stages the theme at `/etc/plymouth/themes/kingdom-hearts`. Its
+[theme dependency scan](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/system/boot/plymouth.nix#L260-L281)
+interprets paths containing `/share/plymouth/themes/` as directories.
+Point `ImageDir` at the packaged directory and `ScriptFile` at the
+script through the common `/etc` path. Check both the script and all
+12 stock images inside the resulting archive.
+
+Check the pencil detail, four colour illustrations and the Wayfinder at
+0, 38, 82, 88, 94 and 100 percent. The password screen must hide the picture and
 progress, show five masked characters and restore the gallery on dismissal.
 This checks rendering. Only a real boot can confirm the firmware handoff,
 the timing of progress events, Escape diagnostics and the switch to SDDM.
@@ -227,6 +235,26 @@ No device change should affect the next device. Test a continuous scroll
 that begins with no output, then attach an output before the gesture
 ends. Check that each network, Bluetooth, profile and power action opens
 the matching page without changing a setting on entry.
+
+### Desktop wallpapers
+
+Build `nix build --no-link .#checks.x86_64-linux.quickshell-qml` to run the
+catalogue decoder, keyboard, wheel and persistence tests. The decoder
+loads all 18 real assets. A package that produced valid WebP files failed
+this check on stock Qt 6.12.0. The pinned JPEGs passed.
+
+Use a private session with a fresh state directory. Open Pause → Display
+→ Wallpaper. Compare the same central crop in preview and after applying.
+Avoid the live dashboard and clock. Check that the first and last entries
+wrap, Escape returns to the row without writing, and a restart restores
+the chosen image. Verify a staged symlink survives switching to the title
+and back. Missing or corrupt personal images should show the title.
+Repair the same file and reapply it without a restart. The corrected
+image should replace the fallback. Deny a write to the private state
+directory, check that the picker stays open, restore write access and
+retry. The picker waits for [FileView](https://quickshell.org/docs/v0.3.2/types/Quickshell.Io/FileView/)
+to confirm the atomic write. Test again after changing the output scale
+and opening a new display.
 
 ### Dashboard layout
 

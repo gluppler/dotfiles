@@ -35,6 +35,19 @@ class SystemKhBootTests(unittest.TestCase):
         self.assertIn("boot.plymouth.enable = lib.mkForce false", host_src)
         self.assertIn("services.displayManager.sddm.enable = lib.mkForce false", host_src)
 
+    def test_stock_world_illustrations_are_pinned_and_private_portraits_are_opt_in(self) -> None:
+        boot = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
+        for filename, hashed in (
+            ("Dive%20to%20the%20Heart%20No%20Logo.png", "sha256-3a5XVClvHQA/kAAx4RVyjz9hxO52Q0UFe7tObZcOB+M="),
+            ("Twilight%20Town%20KH2%20No%20Logo.png", "sha256-UmnxbMGqHRL3khZDfg/oJptB0/jVOacQ2l8YE3p2RLI="),
+        ):
+            with self.subTest(asset=filename):
+                url = f"${{artworkSource}}/Detailed/Worlds/No%20Logo%20Versions/{filename}"
+                self.assertIn((url, hashed), re.findall(r'url = "([^"]+)";\s*hash = "([^"]+)";', boot))
+        self.assertIn("privateOpening = name: hash: pkgs.requireFile", boot)
+        self.assertIn("lib.optionals config.workstation.khBoot.usePrivateOpeningArt", boot)
+        self.assertIn("options.workstation.khBoot.usePrivateOpeningArt = lib.mkEnableOption", boot)
+
     def test_sddm_and_desktop_share_the_stock_cursor(self) -> None:
         boot = (ROOT / "modules/system/kh-boot.nix").read_text("utf-8")
         home = (ROOT / "theme/kingdom-hearts/default.nix").read_text("utf-8")
