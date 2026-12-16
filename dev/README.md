@@ -56,7 +56,7 @@ NIX_ABORT_ON_WARN=1 nix flake check --no-build --no-write-lock-file
 nix build --no-link .#checks.x86_64-linux.niri .#checks.x86_64-linux.consumer-install
 nix build --no-link -L .#checks.x86_64-linux.quickshell-qml .#checks.x86_64-linux.desktop-config-size
 nix build --no-link -L .#checks.x86_64-linux.system-artifact-size .#checks.x86_64-linux.removable-boot-lsblk
-nix build --no-link -L .#checks.x86_64-linux.editor-workflows
+nix build --no-link -L .#checks.x86_64-linux.editor-workflows .#checks.x86_64-linux.fastfetch-terminal
 nix build --no-link -L .#checks.x86_64-linux.media-playback
 ```
 
@@ -177,10 +177,73 @@ The pictures show the display output, including the curved edges and grain.
 Fastfetch shows the virtual machine model and memory use. The dashboard
 shows CPU load.
 
-- **Fastfetch.** Run `fastfetch` in Foot and again inside an attached tmux
-  session. The command stays above the title. The emblem spans five rows,
-  with two rows above and below. Compare its midpoint with the center of the
-  nine text rows. Redirected output must contain no terminal escapes.
+- **Fastfetch.** Run `fastfetch` in Foot and in a tmux pane at the same
+  font size. The command must sit above the title. Compare lossless captures
+  relative to the title. At the stock 9 × 20 cell size the same 96 × 96
+  SIXEL covers five rows with two spare rows on each side. Repeat in
+  fullscreen, after restoring the window and after reattaching.
+  At 125% scale on the ThinkPad the cells measure 11 × 24. The
+  alternate SIXEL keeps the same emblem and adds nine transparent
+  pixels above it. Check the center of its visible pixels against
+  the midpoint of the title and memory rows, within one pixel.
+  The two canvases share a 16 KiB budget. Attach a text-only client
+  to the same session. Run Fastfetch again while that client is
+  most recent. Foot should still receive the raster, and only the
+  text client should see the placeholder.
+  The [tmux patch](../pkgs/tmux-3.8-sixel-resize.patch) preserves the
+  image while its rows remain intact and it is still in tmux's
+  [server-wide image cache](https://github.com/tmux/tmux/blob/3.8/image.c#L145-L148).
+  Images printed in other panes can evict it. Reduce the height until the title
+  moves into scrollback, then expand the pane. Do this again with more
+  lines of output. Each redraw must show the visible rows of the image,
+  and the full image must return with the title.
+  Enter copy mode in the same pane. Repeat after scrolling the emblem
+  into history and jumping to the top. Check the emblem next to the
+  same text. Change the client width while all rows still fit. Shrink
+  the client height until the title leaves the screen. Jump to the top
+  again. The emblem and title should return together. In a frozen copy,
+  have another process lengthen the line above the title. Narrow the
+  pane until only the live line wraps. The frozen emblem must stay
+  beside its original text. Copy mode shares the cached image but
+  keeps its own position. Repeat with the edit beside the live emblem.
+  If that line wraps or scrolls out of history, the frozen emblem
+  stays until copy mode ends. Check both the main and alternate screens.
+  With the emblem already in history, clear from the start of the
+  screen and jump to the top in copy mode. Its position must still
+  match the text. Check this again after pulling history back with
+  `resize-pane -T`. Clearing history with `clear-history` or `CSI 3 J`
+  must remove both the hidden text and its image.
+  An explicit erase of the shared image or cache eviction releases it.
+  After leaving copy mode, clear the lines below the prompt. The
+  emblem above it must stay visible without a manual refresh.
+  A separate Foot process started from tmux must use its own terminal
+  size, even after detach.
+  If a scroll region separates the hidden rows from the visible rows,
+  only the visible part survives. A larger font must not stretch it.
+  In a narrow split the initial image must stop at the divider. Shrinking
+  an existing pane past the image edge or rewrapping its rows discards
+  that image. Clearing scrollback keeps the visible rows. Clearing the pane
+  itself must keep the image gone.
+  Zoom a narrow split to fill the window. Run Fastfetch, reattach with
+  a larger font and resize the window. The raster should keep its pixel size
+  when it still fits. Switch to a smaller font. If the old image no
+  longer fits, it must shrink in proportion. Rerun Fastfetch to lay
+  it out for the new font.
+  While still attached, scroll a line at a time. With 30-pixel rows a
+  96-pixel image at the top should show 66, 36 and 6 pixels before it
+  disappears on the fourth line. Scrolling a separate region below
+  it must leave the visible crop unchanged.
+  Resize a zoomed pane and immediately return to the previous grid
+  with a different font. Each size reported
+  by the pane terminal must pair a requested grid with its own font.
+  Check the attachment, window and client with
+  `tmux display-message -p '#{session_attached} #{sixel_support} #{window_cell_width} #{window_cell_height} #{client_cell_width} #{client_cell_height} #{client_termfeatures}'`.
+  The six numbers must be positive and the features must include `sixel`.
+  New invocations in detached or unsupported sessions use character art.
+  An unsupported client viewing an earlier image gets a short placeholder
+  confined to the image columns, including after the top row scrolls away.
+  Redirected output
+  must contain no terminal escapes.
 - **Workspace.** Yazi previews `~/.config/quickshell/WorkspaceReadings.js`.
   Neovim opens `~/.config/nvim/init.lua` read-only inside tmux. The two Foot
   windows share a workspace. A single window fills the area beside the dashboard.

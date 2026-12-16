@@ -375,7 +375,13 @@ with `restic`, see the
 The flake fetches Televo's approved Re:Collection workspace wallpaper,
 glove pointer artwork, Fastfetch emblem, Yazi icons, and menu sounds at
 pinned revisions. A locally staged wallpaper takes precedence over the default.
-The Fastfetch emblem uses sixel in Foot.
+Run `fastfetch` in Foot or in an attached tmux session to see the same
+SIXEL emblem. When terminals share a session, a graphics client sees
+the emblem and a text-only client sees a placeholder. Fastfetch uses
+a character version when tmux has no attached graphics client with
+known cell dimensions. After upgrading tmux, start a new server once
+you have finished your existing sessions.
+Running servers keep their previous image handling.
 [Kingdom Hearts Re:Collection](https://github.com/Televo/kingdom-hearts-recollection)
 Use this optional step to add artwork and sounds from your own copy.
 Place Televo's extracted `Kingdom Hearts ReCollection` directory inside

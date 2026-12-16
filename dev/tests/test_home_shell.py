@@ -1,7 +1,11 @@
+import fcntl
+import os
 import re
 import shutil
+import struct
 import subprocess
 import tempfile
+import termios
 import unittest
 from pathlib import Path
 
@@ -9,6 +13,63 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class HomeShellTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("cc"), "requires a C compiler")
+    def test_fastfetch_geometry_tracks_the_terminal_and_own_tmux_session(self):
+        with tempfile.TemporaryDirectory() as folder:
+            wrapper = Path(folder) / "fastfetch"
+            capture = Path(folder) / "capture"
+            capture.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >&2\n')
+            capture.chmod(0o700)
+            mux = Path(folder) / "tmux"
+            mux.write_text(
+                '#!/bin/sh\ntest "$4" = "%3" || exit 1\ntest "$CAPS" != "gone" || exit 1\n'
+                'printf "%s:%s\\n" "$PANE_TTY" "$CAPS"\n'
+            )
+            mux.chmod(0o700)
+            subprocess.run([
+                "cc", "-std=c17", "-Wall", "-Wextra", "-Werror", "-DEMBLEM_SIZE=96", "-DTEXT_ROWS=9",
+                '-DINSET="/shift.sixel"', "-DINSET_TOP=9", "-DINSET_HEIGHT=108",
+                f'-DFASTFETCH="{capture}"', f'-DTMUX_BIN="{mux}"', '-DEMBLEM="/emblem.png"',
+                ROOT / "config/fastfetch/terminal.c", "-o", wrapper,
+            ], check=True)
+
+            def flags(caps, *args, terminal=True, inherited=False, cell=(7, 18)):
+                reader, writer = os.openpty()
+                try:
+                    fcntl.ioctl(writer, termios.TIOCSWINSZ, struct.pack("HHHH", 30, 80, 80 * cell[0], 30 * cell[1]))
+                    result = subprocess.run(
+                        [wrapper, *args], env=dict(os.environ, TMUX="active" if caps else "",
+                                                  TMUX_PANE="%3", CAPS=caps,
+                                                  PANE_TTY="/dev/other" if inherited else os.ttyname(writer)),
+                        stdout=writer if terminal else subprocess.DEVNULL, stderr=subprocess.PIPE,
+                        text=True, check=True, timeout=5,
+                    )
+                    return result.stderr.strip()
+                finally:
+                    os.close(reader)
+                    os.close(writer)
+
+            ready = "1:9:20\n9:20:,RGB,sixel,title,"
+            self.assertEqual(flags(ready), "--logo-width 11 --logo-height 6 --logo-padding-top 2")
+            self.assertEqual(flags(""), "--logo-width 14 --logo-height 6 --logo-padding-top 2")
+            self.assertEqual(flags(ready + "\n9:20:,RGB,"), flags(ready))
+            self.assertEqual(flags("1:9:20\n9:20:,title,\n9:20:,sixel,"), flags(ready))
+            for width, height, columns, rows, pad in ((11, 24, 9, 5, 2), (12, 24, 8, 5, 2), (7, 16, 14, 7, 1)):
+                with self.subTest(width=width, height=height):
+                    for tmux in (False, True):
+                        caps = f"1:{width}:{height}\n9:20:,sixel," if tmux else ""
+                        self.assertEqual(flags(caps, cell=(width, height)),
+                                         f"--logo-width {columns} --logo-height {rows + tmux} "
+                                         f"--logo-padding-top {pad} --logo /shift.sixel")
+            for state in (ready, "1:9:20", "gone"):
+                self.assertEqual(flags(state, inherited=True), flags(""))
+            self.assertEqual(flags(ready, "--logo", "custom"), "--logo custom")
+            self.assertEqual(flags(ready, terminal=False), "--logo-type builtin --logo")
+            for caps in ("missing", "1:9:20", "1:9:20\n0:0:,sixel,", "1:0:0\n9:20:,sixel,",
+                         "0:9:20\n9:20:,sixel,", "1:9:20\n9:20:,nosixel,"):
+                with self.subTest(caps=caps):
+                    self.assertIn("--logo-type chafa --logo /emblem.png", flags(caps))
+
     def test_font_budgets_reject_partial_directory_sizes(self) -> None:
         for folder, limit in (("config/foot", 13 * 1024 * 1024), ("pkgs/recollection-stock-typography", 524288)):
             recipe = (ROOT / folder / "default.nix").read_text()

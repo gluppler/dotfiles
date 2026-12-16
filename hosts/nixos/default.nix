@@ -9,6 +9,9 @@
   nixpkgs.overlays = [
     (_: previous: {
       niri = previous.callPackage ../../pkgs/niri-projection/override.nix { inherit (previous) niri; };
+      tmux = previous.tmux.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ../../pkgs/tmux-3.8-sixel-resize.patch ];
+      });
       quickshell = previous.quickshell.overrideAttrs (old: {
         patches = (old.patches or [ ]) ++ [ ../../pkgs/quickshell-virtual-source.patch ];
       });

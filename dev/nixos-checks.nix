@@ -221,6 +221,19 @@ in {
           ${vpn}/bin/vpn-switch ${removable}/bin/kh-boot-usb ${../modules/system/removable-boot.py} \
           ${config.system.build.installBootLoader} > "$out"
       '';
+    fastfetch-terminal =
+      let
+        inherit (nixosConfigurations.niri) pkgs config;
+        home = config.home-manager.users.${desktopUser};
+        target = lib.removePrefix "${home.home.homeDirectory}/" home.xdg.configHome;
+      in pkgs.runCommand "fastfetch-terminal" {
+        nativeBuildInputs = [
+          pkgs.bashInteractive pkgs.python3 home.programs.fastfetch.package home.programs.tmux.package
+        ];
+        TERMINFO_DIRS = "${pkgs.foot.terminfo}/share/terminfo:${pkgs.ncurses}/share/terminfo";
+      } ''
+        python3 -IB ${./tests/fastfetch_tmux.py} ${lib.escapeShellArg "${home.home-files}/${target}"} > "$out"
+      '';
     desktop-config-size =
       let
         profile = nixosConfigurations.niri;

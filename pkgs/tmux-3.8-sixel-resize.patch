@@ -1,0 +1,780 @@
+--- a/tmux.h
++++ b/tmux.h
+@@ -1033,1 +1033,3 @@ struct image
+-	char			*fallback;
++	struct image		*source;
++	struct image		*copy;
++	u_int			 clipped_rows;
+@@ -1036,1 +1038,1 @@ struct image
+-	u_int			 py;
++	int64_t			 py;
+@@ -1269,1 +1271,3 @@ struct window_pane_resize
+-struct window_pane_resize {
++struct window_pane_resize {
++	u_int				xpixel;
++	u_int				ypixel;
+@@ -1449,1 +1453,2 @@ struct window
+-	struct window_pane	*active;
++	struct window_pane	*active;
++	struct window_pane	*resizing_zoom;
+@@ -3746,1 +3751,2 @@ window_pane_send_resize()
+-void		 window_pane_send_resize(struct window_pane *, u_int, u_int);
++void		 window_pane_send_resize(struct window_pane *,
++		     const struct window_pane_resize *);
+@@ -4247,2 +4253,7 @@ image_free_all()
+-int		 image_free_all(struct screen *);
+-struct image	*image_store(struct screen *, struct sixel_image *);
++int		 image_free_all(struct screen *);
++void		 image_history_change(struct screen *, int64_t);
++void		 image_resize_start(struct screen *, u_int, int);
++void		 image_resize_finish(struct screen *, int);
++struct image	*image_store(struct screen *, struct sixel_image *);
++void		 image_snapshot(struct screen *, struct screen *);
++struct screen	*window_copy_image_screen(struct window_pane *, u_int *, u_int *);
+@@ -4251,1 +4262,1 @@ image_scroll_up()
+-int		 image_scroll_up(struct screen *, u_int);
++int		 image_scroll_up(struct screen *, u_int, u_int, u_int);
+@@ -4258,1 +4269,2 @@ sixel_size_in_cells()
+-void		 sixel_size_in_cells(struct sixel_image *, u_int *, u_int *);
++void		 sixel_size_in_cells(struct sixel_image *, u_int *, u_int *);
++int		 sixel_raster_fits(struct sixel_image *, uint64_t, uint64_t);
+--- a/image.c
++++ b/image.c
+@@ -21,1 +21,2 @@
+-#include <stdlib.h>
++#include <limits.h>
++#include <stdlib.h>
+@@ -40,2 +41,2 @@ image_log()
+-		log_debug("%s: %p (%ux%u %u,%u)", from, im, im->sx, im->sy,
+-		    im->px, im->py);
++		log_debug("%s: %p (%ux%u %u,%lld)", from, im, im->sx, im->sy,
++		    im->px, (long long)im->py);
+@@ -49,2 +50,2 @@ image_log()
+-	log_debug("%s: %p (%ux%u %u,%u): %s", from, im, im->sx, im->sy,
+-	    im->px, im->py, s);
++	log_debug("%s: %p (%ux%u %u,%lld): %s", from, im, im->sx, im->sy,
++	    im->px, (long long)im->py, s);
+@@ -58,6 +59,10 @@ image_free()
+-	TAILQ_REMOVE(&all_images, im, all_entry);
+-	all_images_count--;
+-
+-	TAILQ_REMOVE(im->list, im, entry);
+-	sixel_free(im->data);
+-	free(im->fallback);
++	TAILQ_REMOVE(im->list, im, entry);
++	if (im->source != NULL)
++		im->source->copy = NULL;
++	else {
++		if (im->copy != NULL)
++			image_free(im->copy);
++		TAILQ_REMOVE(&all_images, im, all_entry);
++		all_images_count--;
++		sixel_free(im->data);
++	}
+@@ -80,45 +85,129 @@ image_free_all()
+-/* Create text placeholder for an image. */
+-static void
+-image_fallback(char **ret, u_int sx, u_int sy)
+-{
+-	char	*buf, *label;
+-	u_int	 py, size, lsize;
+-
+-	if (sy == 0) {
+-		*ret = xstrdup("");
+-		return;
+-	}
+-
+-	/* Allocate first line. */
+-	lsize = xasprintf(&label, "SIXEL IMAGE (%ux%u)\r\n", sx, sy) + 1;
+-	if (sx < lsize - 3)
+-		size = lsize - 1;
+-	else
+-		size = sx + 2;
+-
+-	/* Remaining lines. Every placeholder line has \r\n at the end. */
+-	size += (sx + 2) * (sy - 1) + 1;
+-	*ret = buf = xmalloc(size);
+-
+-	/* Render first line. */
+-	if (sx < lsize - 3) {
+-		memcpy(buf, label, lsize);
+-		buf += lsize - 1;
+-	} else {
+-		memcpy(buf, label, lsize - 3);
+-		buf += lsize - 3;
+-		memset(buf, '+', sx - lsize + 3);
+-		buf += sx - lsize + 3;
+-		snprintf(buf, 3, "\r\n");
+-		buf += 2;
+-	}
+-
+-	/* Remaining lines. */
+-	for (py = 1; py < sy; py++) {
+-		memset(buf, '+', sx);
+-		buf += sx;
+-		snprintf(buf, 3, "\r\n");
+-		buf += 2;
+-	}
+-
+-	free(label);
++static void
++image_drop_view(struct image *im)
++{
++	struct image	*copy = im->copy;
++
++	if (copy == NULL) {
++		image_free(im);
++		return;
++	}
++	copy->source = NULL;
++	TAILQ_INSERT_AFTER(&all_images, im, copy, all_entry);
++	TAILQ_REMOVE(&all_images, im, all_entry);
++	TAILQ_REMOVE(im->list, im, entry);
++	free(im);
++}
++
++void
++image_snapshot(struct screen *dst, struct screen *src)
++{
++	struct image	*im, *copy;
++
++	image_free_all(dst);
++	TAILQ_FOREACH(im, &src->images, entry) {
++		if (im->copy != NULL)
++			image_free(im->copy);
++		im->copy = copy = xcalloc(1, sizeof *copy);
++		copy->source = im;
++		copy->data = im->data;
++		copy->s = dst;
++		copy->px = im->px;
++		copy->py = im->py;
++		copy->sx = im->sx;
++		copy->sy = im->sy;
++		copy->clipped_rows = im->clipped_rows;
++		copy->list = &dst->images;
++		TAILQ_INSERT_TAIL(copy->list, copy, entry);
++	}
++}
++
++static void
++image_trim_top(struct image *im, u_int rows)
++{
++	im->clipped_rows += rows;
++	im->sy -= rows;
++	im->py = 0;
++}
++
++void
++image_history_change(struct screen *s, int64_t offset)
++{
++	struct image	*im, *next;
++	int64_t		 first = -(int64_t)s->grid->hsize, end = screen_size_y(s);
++
++	TAILQ_FOREACH_SAFE(im, &s->images, entry, next) {
++		im->py += offset;
++		if (im->py >= end || im->py + im->sy <= first) {
++			image_drop_view(im);
++			continue;
++		}
++		if (im->py < first) {
++			image_trim_top(im, first - im->py);
++			im->py = first;
++		}
++		if (im->py + im->sy > end)
++			im->sy = end - im->py;
++	}
++}
++
++static int
++image_rows_intact(struct grid *gd, u_int top, u_int rows, int reflow)
++{
++	u_int	end = gd->hsize + gd->sy, y;
++
++	if (top >= end || rows > end - top)
++		return (0);
++	if (reflow) {
++		for (y = top ? top - 1 : 0; y < top + rows; y++) {
++			if (gd->linedata[y].flags & GRID_LINE_WRAPPED)
++				return (0);
++		}
++	}
++	return (1);
++}
++
++void
++image_resize_start(struct screen *s, u_int cy, int reflow)
++{
++	struct grid	*gd = s->grid;
++	struct image	*im, *next;
++	int64_t		 top;
++	u_int		 unused, wrapped;
++
++	TAILQ_FOREACH_SAFE(im, &s->images, entry, next) {
++		top = (int64_t)cy - s->cy + im->py;
++		if (top < 0 && top + im->sy > 0) {
++			image_trim_top(im, -top);
++			top = 0;
++		}
++		if (top < 0 || (!(gd->flags & GRID_HISTORY) && top < gd->hsize) ||
++		    im->px >= gd->sx || im->sx > gd->sx - im->px ||
++		    !image_rows_intact(gd, top, im->sy, reflow)) {
++			image_drop_view(im);
++			continue;
++		}
++		if (reflow) {
++			grid_wrap_position(gd, 0, top, &unused, &wrapped);
++			im->py = wrapped;
++		} else
++			im->py = top;
++	}
++}
++
++void
++image_resize_finish(struct screen *s, int reflow)
++{
++	struct grid	*gd = s->grid;
++	struct image	*im, *next;
++	u_int		 top, unused;
++
++	TAILQ_FOREACH_SAFE(im, &s->images, entry, next) {
++		top = im->py;
++		if (reflow)
++			grid_unwrap_position(gd, &unused, &top, UINT_MAX, im->py);
++		if (!image_rows_intact(gd, top, im->sy, reflow) ||
++		    (top < gd->hsize && !(gd->flags & GRID_HISTORY)))
++			image_drop_view(im);
++		else
++			im->py = (int64_t)top - gd->hsize;
++	}
+@@ -138,3 +227,1 @@ image_store()
+-	sixel_size_in_cells(si, &im->sx, &im->sy);
+-
+-	image_fallback(&im->fallback, im->sx, im->sy);
++	sixel_size_in_cells(si, &im->sx, &im->sy);
+@@ -191,1 +278,1 @@ image_scroll_up()
+-image_scroll_up(struct screen *s, u_int lines)
++image_scroll_up(struct screen *s, u_int lines, u_int upper, u_int lower)
+@@ -194,3 +281,1 @@ image_scroll_up()
+-	int			 redraw = 0;
+-	u_int			 sx, sy;
+-	struct sixel_image	*new;
++	int			 redraw = 0;
+@@ -199,1 +284,26 @@ image_scroll_up()
+-		if (im->py >= lines) {
++		if (im->py < 0 && (!(s->grid->flags & GRID_HISTORY) ||
++		    -im->py > s->grid->hsize)) {
++			if (im->py + im->sy <= 0) {
++				image_drop_view(im);
++				continue;
++			}
++			image_trim_top(im, -im->py);
++		}
++		if (im->py + im->sy <= 0) {
++			im->py -= lines;
++			continue;
++		}
++		if (im->py > lower)
++			continue;
++		if (im->py + im->sy <= upper) {
++			if (im->py < 0)
++				image_trim_top(im, -im->py);
++			continue;
++		}
++		if (im->py + im->sy > lower + 1 ||
++		    (upper != 0 && im->py < upper + lines)) {
++			image_drop_view(im);
++			redraw = 1;
++			continue;
++		}
++		if (im->py >= lines || (s->grid->flags & GRID_HISTORY)) {
+@@ -206,3 +316,3 @@ image_scroll_up()
+-			image_log(im, __func__, "2, lines=%u", lines);
+-			image_free(im);
+-			redraw = 1;
++			image_log(im, __func__, "2, lines=%u", lines);
++			image_drop_view(im);
++			redraw = 1;
+@@ -211,13 +321,1 @@ image_scroll_up()
+-		sx = im->sx;
+-		sy = (im->py + im->sy) - lines;
+-		image_log(im, __func__, "3, lines=%u, sy=%u", lines, sy);
+-
+-		new = sixel_scale(im->data, 0, 0, 0, im->sy - sy, sx, sy, 1);
+-		sixel_free(im->data);
+-		im->data = new;
+-
+-		im->py = 0;
+-		sixel_size_in_cells(im->data, &im->sx, &im->sy);
+-
+-		free(im->fallback);
+-		image_fallback(&im->fallback, im->sx, im->sy);
++		image_trim_top(im, lines - im->py);
+--- a/screen.c
++++ b/screen.c
+@@ -378,8 +378,12 @@ screen_resize_cursor()
+-		screen_resize_y(s, sy, eat_empty, &cy);
+-
+-#ifdef ENABLE_SIXEL
+-	image_free_all(s);
+-#endif
+-
+-	if (reflow)
+-		screen_reflow(s, sx, &cx, &cy, cursor);
++		screen_resize_y(s, sy, eat_empty, &cy);
++
++#ifdef ENABLE_SIXEL
++	image_resize_start(s, cy, reflow);
++#endif
++
++	if (reflow)
++		screen_reflow(s, sx, &cx, &cy, cursor);
++
++#ifdef ENABLE_SIXEL
++	image_resize_finish(s, reflow);
++#endif
+@@ -764,2 +768,9 @@ screen_alternate_off()
+-	    s->saved_grid->sy);
+-
++	    s->saved_grid->sy);
++
++#ifdef ENABLE_SIXEL
++	image_free_all(s);
++	TAILQ_CONCAT(&s->images, &s->saved_images, entry);
++	TAILQ_FOREACH(im, &s->images, entry)
++	    im->list = &s->images;
++#endif
++
+@@ -775,8 +786,1 @@ screen_alternate_off()
+-	s->saved_grid = NULL;
+-
+-#ifdef ENABLE_SIXEL
+-	image_free_all(s);
+-	TAILQ_CONCAT(&s->images, &s->saved_images, entry);
+-	TAILQ_FOREACH(im, &s->images, entry)
+-	    im->list = &s->images;
+-#endif
++	s->saved_grid = NULL;
+--- a/image-sixel.c
++++ b/image-sixel.c
+@@ -409,3 +409,15 @@ sixel_size_in_cells()
+-
+-struct sixel_image *
+-sixel_scale(struct sixel_image *si, u_int xpixel, u_int ypixel, u_int ox,
++
++static int
++sixel_has_raster(struct sixel_image *si)
++{
++	return (si->set_ra && si->x == si->ra_x && si->y == si->ra_y);
++}
++
++int
++sixel_raster_fits(struct sixel_image *si, uint64_t width, uint64_t height)
++{
++	return (sixel_has_raster(si) && si->x <= width && si->y <= height);
++}
++
++struct sixel_image *
++sixel_scale(struct sixel_image *si, u_int xpixel, u_int ypixel, u_int ox,
+@@ -415,1 +427,2 @@ sixel_scale()
+-	u_int			 cx, cy, pox, poy, psx, psy, tsx, tsy, px, py;
++	u_int			 cx, cy, pox, poy, psx, psy, tsx, tsy, px, py;
++	u_int			 left = 0, top = 0, width, height;
+@@ -459,2 +472,35 @@ sixel_scale()
+-	new->ra_x = new->ra_x * xpixel / si->xpixel;
+-	new->ra_y = new->ra_y * ypixel / si->ypixel;
++	if (sixel_has_raster(si)) {
++		double scale = 1;
++
++		psx = si->x;
++		psy = si->y;
++		if ((uint64_t)cx * xpixel < psx)
++			scale = (double)cx * xpixel / psx;
++		if ((uint64_t)cy * ypixel < psy * scale)
++			scale = (double)cy * ypixel / psy;
++		width = psx * scale + 0.5;
++		height = psy * scale + 0.5;
++		if (width == 0)
++			width = 1;
++		if (height == 0)
++			height = 1;
++		if ((uint64_t)ox * xpixel >= width ||
++		    (uint64_t)oy * ypixel >= height) {
++			free(new);
++			return (NULL);
++		}
++		pox = poy = 0;
++		left = ox * xpixel;
++		top = oy * ypixel;
++		if ((uint64_t)sx * xpixel > width - left)
++			tsx = width - left;
++		if ((uint64_t)sy * ypixel > height - top)
++			tsy = height - top;
++		new->ra_x = tsx;
++		new->ra_y = tsy;
++	} else {
++		width = tsx;
++		height = tsy;
++		new->ra_x = new->ra_x * xpixel / si->xpixel;
++		new->ra_y = new->ra_y * ypixel / si->ypixel;
++	}
+@@ -464,1 +510,1 @@ sixel_scale()
+-		py = poy + ((double)y * psy / tsy);
++		py = poy + ((double)(top + y) * psy / height);
+@@ -466,1 +512,1 @@ sixel_scale()
+-			px = pox + ((double)x * psx / tsx);
++			px = pox + ((double)(left + x) * psx / width);
+--- a/tty.c
++++ b/tty.c
+@@ -1348,1 +1348,7 @@ tty_clear_area()
+-	char			 tmp[64];
++	char			 tmp[64];
++	int			 can_scroll = tty_term_has(tty->term, TTYC_INDN);
++
++#ifdef ENABLE_SIXEL
++	if (ctx->s != NULL && !TAILQ_EMPTY(&ctx->s->images))
++		can_scroll = 0;
++#endif
+@@ -1387,3 +1393,3 @@ tty_clear_area()
+-		    tty_term_has(tty->term, TTYC_CSR) &&
+-		    tty_term_has(tty->term, TTYC_INDN)) {
+-			tty_region(tty, py, py + ny - 1);
++		    tty_term_has(tty->term, TTYC_CSR) &&
++		    can_scroll) {
++			tty_region(tty, py, py + ny - 1);
+@@ -1402,3 +1408,3 @@ tty_clear_area()
+-		    tty_use_margin(tty) &&
+-		    tty_term_has(tty->term, TTYC_INDN)) {
+-			tty_region(tty, py, py + ny - 1);
++		    tty_use_margin(tty) &&
++		    can_scroll) {
++			tty_region(tty, py, py + ny - 1);
+@@ -1573,2 +1579,4 @@ tty_draw_images()
+-	struct image	*im;
+-	struct tty_ctx	 ttyctx;
++	struct image	*im, view;
++	struct tty_ctx	 ttyctx;
++	struct screen	*s = &wp->base;
++	u_int		 dx = 0, dy = 0;
+@@ -1576,1 +1584,13 @@ tty_draw_images()
+-	TAILQ_FOREACH(im, &wp->screen->images, entry) {
++	if (wp->screen != s)
++		s = window_copy_image_screen(wp, &dx, &dy);
++	if (s == NULL)
++		return;
++	TAILQ_FOREACH(im, &s->images, entry) {
++		view = *im;
++		view.px += dx;
++		view.py += dy;
++		if (view.py + view.sy <= 0 || view.py >= wp->sy ||
++		    view.px >= wp->sx || view.sx > wp->sx - view.px)
++			continue;
++		if (view.py + view.sy > wp->sy)
++			view.sy = wp->sy - view.py;
+@@ -1580,2 +1600,2 @@ tty_draw_images()
+-		ttyctx.ocx = im->px;
+-		ttyctx.ocy = im->py;
++		ttyctx.ocx = view.px;
++		ttyctx.ocy = view.py < 0 ? 0 : view.py;
+@@ -1590,1 +1610,1 @@ tty_draw_images()
+-		ttyctx.image = im;
++		ttyctx.image = &view;
+@@ -2197,1 +2217,4 @@ tty_cmd_sixelimage()
+-	sixel_size_in_cells(si, &sx, &sy);
++	sx = im->sx;
++	sy = im->sy;
++	if (im->py < 0)
++		sy -= (u_int)-im->py;
+@@ -2203,3 +2226,11 @@ tty_cmd_sixelimage()
+-	if (fallback == 1) {
+-		data = xstrdup(im->fallback);
+-		size = strlen(data);
++	j += im->clipped_rows;
++	if (im->py < 0)
++		j += (u_int)-im->py;
++	if (fallback == 1) {
++		size = xasprintf(&data, "SIXEL IMAGE (%ux%u)", im->sx, im->sy);
++		if (size > rx)
++			size = rx;
++	} else if (i == 0 && j == 0 && rx == sx && ry == sy &&
++	    sixel_raster_fits(si, (uint64_t)rx * tty->xpixel,
++	    (uint64_t)ry * tty->ypixel)) {
++		data = sixel_print(si, NULL, &size);
+@@ -2211,1 +2242,2 @@ tty_cmd_sixelimage()
+-		data = sixel_print(new, si, &size);
++		data = sixel_print(new, si, &size);
++		sixel_free(new);
+@@ -2224,5 +2256,2 @@ tty_cmd_sixelimage()
+-
+-	if (fallback == 0)
+-		sixel_free(new);
+-}
+-#endif
++}
++#endif
+--- a/resize.c
++++ b/resize.c
+@@ -41,3 +41,20 @@ resize_fire_window_resized()
+-
+-void
+-resize_window(struct window *w, u_int sx, u_int sy, int xpixel, int ypixel)
++
++static void
++resize_pane_pixels(struct window *w)
++{
++	struct window_pane		*wp;
++	struct window_pane_resize	*r;
++
++	TAILQ_FOREACH(wp, &w->panes, entry) {
++		r = TAILQ_LAST(&wp->resize_queue, window_pane_resizes);
++		if (r == NULL)
++			window_pane_send_resize(wp, NULL);
++		else {
++			r->xpixel = w->xpixel;
++			r->ypixel = w->ypixel;
++		}
++	}
++}
++
++void
++resize_window(struct window *w, u_int sx, u_int sy, int xpixel, int ypixel)
+@@ -46,1 +63,2 @@ resize_window()
+-	u_int			 old_sx = w->sx, old_sy = w->sy;
++	u_int			 old_sx = w->sx, old_sy = w->sy;
++	u_int			 old_xpixel = w->xpixel, old_ypixel = w->ypixel;
+@@ -59,1 +77,1 @@ resize_window()
+-	zwp = window_zoomed_pane(w);
++	w->resizing_zoom = zwp = window_zoomed_pane(w);
+@@ -76,5 +94,8 @@ resize_window()
+-	if (zwp != NULL && window_has_pane(w, zwp))
+-		window_zoom(zwp);
+-
+-	tty_update_window_offset(w);
+-	server_redraw_window(w);
++	w->resizing_zoom = NULL;
++	if (zwp != NULL && window_has_pane(w, zwp) && window_zoom(zwp) != 0)
++		layout_fix_panes(w, NULL);
++
++	if (old_xpixel != w->xpixel || old_ypixel != w->ypixel)
++		resize_pane_pixels(w);
++	tty_update_window_offset(w);
++	server_redraw_window(w);
+@@ -389,6 +410,19 @@ recalculate_size()
+-		if (!now && changed && w->new_sx == sx && w->new_sy == sy)
+-			changed = 0;
+-	} else {
+-		if (!now && changed && w->sx == sx && w->sy == sy)
+-			changed = 0;
+-	}
++		if (!now && changed && w->new_sx == sx && w->new_sy == sy) {
++			if (xpixel && ypixel && (w->new_xpixel != xpixel ||
++			    w->new_ypixel != ypixel)) {
++				w->new_xpixel = xpixel;
++				w->new_ypixel = ypixel;
++			}
++			changed = 0;
++		}
++	} else {
++		if (!now && changed && w->sx == sx && w->sy == sy) {
++			if (xpixel && ypixel && (w->xpixel != xpixel ||
++			    w->ypixel != ypixel)) {
++				window_resize(w, sx, sy, xpixel, ypixel);
++				resize_pane_pixels(w);
++				server_redraw_window(w);
++			}
++			changed = 0;
++		}
++	}
+--- a/layout.c
++++ b/layout.c
+@@ -429,1 +429,2 @@ layout_fix_panes()
+-		if ((lc = wp->layout_cell) == NULL || wp == skip)
++		if ((lc = wp->layout_cell) == NULL || wp == skip ||
++		    wp == w->resizing_zoom)
+--- a/screen-write.c
++++ b/screen-write.c
+@@ -1749,7 +1749,8 @@ screen_write_reverseindex()
+-	}
+-
+-#ifdef ENABLE_SIXEL
+-	if (image_free_all(s) && ctx->wp != NULL)
+-		ctx->wp->flags |= PANE_REDRAW;
+-#endif
+-
++	}
++
++#ifdef ENABLE_SIXEL
++	if (image_check_line(s, s->rupper, s->rlower - s->rupper + 1) &&
++	    ctx->wp != NULL)
++		ctx->wp->flags |= PANE_REDRAW;
++#endif
++
+@@ -1827,4 +1828,1 @@ screen_write_linefeed()
+-	if (rlower == screen_size_y(s) - 1)
+-		redraw = image_scroll_up(s, 1);
+-	else
+-		redraw = image_check_line(s, rupper, rlower - rupper);
++	redraw = image_scroll_up(s, 1, rupper, rlower);
+@@ -1858,3 +1856,3 @@ screen_write_scrollup()
+-#ifdef ENABLE_SIXEL
+-	if (image_scroll_up(s, lines) && ctx->wp != NULL)
+-		ctx->wp->flags |= PANE_REDRAW;
++#ifdef ENABLE_SIXEL
++	if (image_scroll_up(s, lines, s->rupper, s->rlower) && ctx->wp != NULL)
++		ctx->wp->flags |= PANE_REDRAW;
+@@ -1885,7 +1883,8 @@ screen_write_scrolldown()
+-		lines = s->rlower - s->rupper + 1;
+-
+-#ifdef ENABLE_SIXEL
+-	if (image_free_all(s) && ctx->wp != NULL)
+-		ctx->wp->flags |= PANE_REDRAW;
+-#endif
+-
++		lines = s->rlower - s->rupper + 1;
++
++#ifdef ENABLE_SIXEL
++	if (image_check_line(s, s->rupper, s->rlower - s->rupper + 1) &&
++	    ctx->wp != NULL)
++		ctx->wp->flags |= PANE_REDRAW;
++#endif
++
+@@ -1940,5 +1939,11 @@ screen_write_clearendofscreen()
+-	    ctx->wp != NULL &&
+-	    options_get_number(ctx->wp->options, "scroll-on-clear"))
+-		grid_view_clear_history(gd, bg);
+-	else {
+-		if (s->cx <= sx - 1)
++	    ctx->wp != NULL &&
++	    options_get_number(ctx->wp->options, "scroll-on-clear")) {
++#ifdef ENABLE_SIXEL
++		u_int before = gd->scroll_added;
++#endif
++		grid_view_clear_history(gd, bg);
++#ifdef ENABLE_SIXEL
++		image_history_change(s, -(int64_t)(gd->scroll_added - before));
++#endif
++	} else {
++		if (s->cx <= sx - 1)
+@@ -2137,1 +2142,4 @@ screen_write_clearhistory()
+-	grid_clear_history(ctx->s->grid);
++	grid_clear_history(ctx->s->grid);
++#ifdef ENABLE_SIXEL
++	image_history_change(ctx->s, 0);
++#endif
+@@ -3093,3 +3101,5 @@ screen_write_sixelimage()
+-	if (screen_size_y(s) == 1)
+-		return;
+-
++	if (screen_size_y(s) == 1 || cx >= screen_size_x(s)) {
++		sixel_free(si);
++		return;
++	}
++
+@@ -3097,1 +3107,1 @@ screen_write_sixelimage()
+-	if (x > screen_size_x(s) || y > screen_size_y(s) - 1) {
++	if (x > screen_size_x(s) - cx || y > screen_size_y(s) - 1) {
+@@ -3117,1 +3127,2 @@ screen_write_sixelimage()
+-		if (image_scroll_up(s, lines) && ctx->wp != NULL)
++		if (image_scroll_up(s, lines, 0, screen_size_y(s) - 1) &&
++		    ctx->wp != NULL)
+@@ -3164,1 +3175,1 @@ screen_write_alternateon()
+-			window_pane_send_resize(wp, wp->sx, wp->sy);
++			window_pane_send_resize(wp, NULL);
+--- a/window.c
++++ b/window.c
+@@ -597,1 +597,1 @@ window_pane_send_resize()
+-window_pane_send_resize(struct window_pane *wp, u_int sx, u_int sy)
++window_pane_send_resize(struct window_pane *wp, const struct window_pane_resize *r)
+@@ -605,7 +605,7 @@ window_pane_send_resize()
+-	log_debug("%s: %%%u resize to %u,%u", __func__, wp->id, sx, sy);
+-
+-	memset(&ws, 0, sizeof ws);
+-	ws.ws_col = sx;
+-	ws.ws_row = sy;
+-	ws.ws_xpixel = w->xpixel * ws.ws_col;
+-	ws.ws_ypixel = w->ypixel * ws.ws_row;
++	memset(&ws, 0, sizeof ws);
++	ws.ws_col = r ? r->sx : wp->sx;
++	ws.ws_row = r ? r->sy : wp->sy;
++	ws.ws_xpixel = (r ? r->xpixel : w->xpixel) * ws.ws_col;
++	ws.ws_ypixel = (r ? r->ypixel : w->ypixel) * ws.ws_row;
++	log_debug("%s: %%%u resize to %u,%u", __func__, wp->id,
++	    ws.ws_col, ws.ws_row);
+@@ -1716,1 +1716,3 @@ window_pane_resize()
+-	r->sy = sy;
++	r->sy = sy;
++	r->xpixel = wp->window->xpixel;
++	r->ypixel = wp->window->ypixel;
+--- a/server-client.c
++++ b/server-client.c
+@@ -2020,1 +2020,1 @@ server_client_check_pane_resize()
+-		window_pane_send_resize(wp, first->sx, first->sy);
++		window_pane_send_resize(wp, first);
+@@ -2025,1 +2025,1 @@ server_client_check_pane_resize()
+-		window_pane_send_resize(wp, last->sx, last->sy);
++		window_pane_send_resize(wp, last);
+@@ -2036,1 +2036,1 @@ server_client_check_pane_resize()
+-		window_pane_send_resize(wp, r->sx, r->sy);
++		window_pane_send_resize(wp, r);
+--- a/window-copy.c
++++ b/window-copy.c
+@@ -425,1 +425,5 @@ window_copy_clone_screen()
+-	dst->grid->hscrolled = src->grid->hscrolled;
++	dst->grid->hscrolled = src->grid->hscrolled;
++#ifdef ENABLE_SIXEL
++	if (!trim)
++		image_snapshot(dst, src);
++#endif
+@@ -547,1 +551,4 @@ window_copy_sync_backing()
+-	dg->hscrolled = sg->hscrolled;
++	dg->hscrolled = sg->hscrolled;
++#ifdef ENABLE_SIXEL
++	image_snapshot(dst, src);
++#endif
+@@ -5314,3 +5321,21 @@ window_copy_line_number_width()
+-
+-static u_int
+-window_copy_cursor_offset(struct window_mode_entry *wme, u_int cx, u_int sx)
++
++#ifdef ENABLE_SIXEL
++struct screen *
++window_copy_image_screen(struct window_pane *wp, u_int *x, u_int *y)
++{
++	struct window_mode_entry	*wme = TAILQ_FIRST(&wp->modes);
++	struct window_copy_mode_data	*data;
++
++	if (wme == NULL || wme->mode != &window_copy_mode || wme->swp != wp)
++		return (NULL);
++	data = wme->data;
++	if (data == NULL || wp->screen != &data->screen)
++		return (NULL);
++	*x = window_copy_line_number_width(wme);
++	*y = data->oy;
++	return (data->backing);
++}
++#endif
++
++static u_int
++window_copy_cursor_offset(struct window_mode_entry *wme, u_int cx, u_int sx)
+@@ -5422,1 +5447,5 @@ window_copy_write_line()
+-	width  = window_copy_line_number_width(wme);
++#ifdef ENABLE_SIXEL
++	if (py == 0 && !TAILQ_EMPTY(&data->backing->images))
++		wp->flags |= PANE_REDRAW;
++#endif
++	width  = window_copy_line_number_width(wme);
+--- a/cmd-capture-pane.c
++++ b/cmd-capture-pane.c
+@@ -426,1 +426,4 @@ cmd_capture_pane_exec()
+-		grid_clear_history(wp->base.grid);
++		grid_clear_history(wp->base.grid);
++#ifdef ENABLE_SIXEL
++		image_history_change(&wp->base, 0);
++#endif
+--- a/cmd-resize-pane.c
++++ b/cmd-resize-pane.c
+@@ -77,1 +77,4 @@ cmd_resize_pane_exec()
+-		grid_remove_history(gd, adjust);
++		grid_remove_history(gd, adjust);
++#ifdef ENABLE_SIXEL
++		image_history_change(&wp->base, adjust);
++#endif
