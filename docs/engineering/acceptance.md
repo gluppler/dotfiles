@@ -463,6 +463,8 @@ Replace the banner with a message without a default action. Expiry, screen
 lock, Do Not Disturb and opening a menu must also leave no action behind.
 Check an explicit command takes priority over a notification.
 
+#### Screenshots and screen sharing
+
 Start a share in LibreWolf. Leave the browser permission step in place.
 In the [portal's source picker](https://github.com/emersion/xdg-desktop-portal-wlr/blob/v0.9.0/xdg-desktop-portal-wlr.5.scd),
 check that a single available display still requires confirmation. Press
@@ -471,6 +473,14 @@ Esc and verify that no stream starts. Request again, use the
 the source and press Enter. Check motion and orientation against two
 different source frames. Stop sharing, verify node removal, and repeat
 with the same portal backend process. Test a region screenshot separately.
+
+Compare the selected rectangle with both a full capture and an independent
+view of the display before and after capture. Report the number of
+different pixels and the largest channel difference. Keep the
+[private ThinkPad runs](phase-11-session-validation.md#thinkpad-portal-replay-on-december-17)
+separate from tests on the internal panel and external monitors.
+
+#### Network route changes
 
 Check the route listener in the disposable Linux guest. This command
 creates an isolated network namespace with dummy interfaces. The listener

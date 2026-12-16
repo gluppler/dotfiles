@@ -367,7 +367,7 @@ screenshots, and `repeated-browser-result.json`. `check-result.py`
 verifies the screenshots, keyboard actions, and session cleanup without
 launching a VM. Asymmetric frame markers showed vertical inversion in the AArch64 software
 preview. The x86-64 replay sampled center pixels and did not measure
-orientation. ThinkPad capture remains unverified.
+orientation. That run did not include the ThinkPad.
 
 ### Stock x86-64 frame orientation
 
@@ -480,5 +480,53 @@ one line kept the region stable. The guest shut down cleanly.
 The private evidence is in
 `parent-region-20261212/post-eb18b2e61239-replay-151706`. The region PNG
 has SHA-256 `824c0cfda8e2d50a279d5753947cdec9eb02d8cfb4b75c149b896ab6758df830`.
-Repeat both tests on the final package. The physical Intel display is
-still untested.
+The [ThinkPad replay](#thinkpad-portal-replay-on-december-17) covers
+the next round of testing.
+
+### ThinkPad portal replay on December 17
+
+The ThinkPad ran the x86-64 build at `9b088b762` on a private 2560 × 1440
+Niri output at 60 Hz and scale 1. Each session had its own D-Bus, PipeWire
+and browser profile. The test started the built portal binaries directly.
+It left the installed system and the signed-in desktop alone.
+
+The two sessions used Niri 26.04, LibreWolf 161.0-1, xdg-desktop-portal
+1.22.1 and the [workstation build of the wlr backend](../../modules/system/base.nix)
+at 0.9.0. The software session used Xvfb and Weston with Pixman. In the
+second session Weston reported Mesa Intel Iris Xe, and the Niri and
+Quickshell processes each reported an i915 client.
+
+| Private display | Successful browser shares | PipeWire nodes removed | Same wlr backend PID across both shares |
+| --- | ---: | --- | ---: |
+| Software | 2 | 53, 55 | 210162 |
+| Intel graphics | 2 | 53, 55 | 216263 |
+
+Each run followed the [portal acceptance checks](acceptance.md#screenshots-and-screen-sharing).
+
+1. The interactive [Screenshot](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Screenshot.html)
+   picker returned status 0 and a 262 × 142 region with center RGB (255, 0, 0).
+2. A local page requested [ScreenCast](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html)
+   through LibreWolf. The browser permission dialog and the workstation
+   source picker both appeared. Escape in the picker returned
+   `NotAllowedError` with no video node.
+3. After a fresh request and browser consent, Enter selected the only
+   monitor. The visible preview's top left changed from RGB (254, 1, 0)
+   to (254, 2, 253). Green stayed at top right, blue at bottom left and
+   yellow at bottom right. The test read the eight preview images as displayed.
+4. Stopping the track ended it and removed its node while the browser
+   remained open. The next run used a fresh browser profile on the same
+   portal processes.
+
+A separate grim crop at `3,5 1885x1067` matched all 2,011,295 RGB pixels
+in Niri's full capture on both rendering paths. The same rectangle on
+the enclosing display was stable before and after capture. Within it, 912
+pixels differed on the software path and 2,267 on Intel. No channel
+differed by more than one level. The cause is unresolved.
+
+The local evidence directory is
+`stock-x86-native-release/codex-20261216/thinkpad-live/`. The paired logs
+and preview images are in `portal-twice` and `portal-intel-pixels`.
+`portal-sw-pixels` records the additional software crop.
+The checks cover one nested output. Direct display transforms, choosing
+among physical monitors and activation by the signed-in user manager
+still need a test on the installed build.
