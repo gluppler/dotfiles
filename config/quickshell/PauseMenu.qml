@@ -332,28 +332,29 @@ Rectangle {
             return
         }
         const index = sections.findIndex(entry => entry.label === requestedSection)
-        if (index >= 0 && index !== sectionIndex) selectSection(index)
+        if (index >= 0) selectSection(index)
     }
 
-    function selectSection(index) {
+    function selectSection(index, activate) {
+        if (activate) soundCue?.play("button-pressed", true)
         clearSelectionFeedback()
         selectedIndex = 0
         sectionIndex = index
     }
 
-    function stepSection(step) {
+    function stepSection(step, repeated) {
         selectSection((sectionIndex + step + sections.length) % sections.length)
-        if (soundCue) soundCue.play("menu-move")
+        if (soundCue) soundCue.play("menu-move", !repeated)
     }
 
-    function moveSelection(step) {
+    function moveSelection(step, repeated) {
         if (keyMapOpen) {
             work.contentY = Math.max(0, Math.min(work.contentHeight - work.height, work.contentY + step * work.height / 5))
             return
         }
         clearSelectionFeedback()
         selectedIndex = (selectedIndex + step + slots.length) % slots.length
-        if (soundCue) soundCue.play("menu-move")
+        if (soundCue) soundCue.play("menu-move", !repeated)
     }
 
     function nextDevice(items, current, step) {
@@ -366,7 +367,7 @@ Rectangle {
         work.contentY = 0
     }
 
-    function adjustSelection(step) {
+    function adjustSelection(step, repeated) {
         if (keyMapOpen) {
             changeKeyPage(step)
             return
@@ -388,7 +389,7 @@ Rectangle {
             return
         }
         if (action.action !== "volume") {
-            if (!driveSelecting) stepSection(step)
+            if (!driveSelecting) stepSection(step, repeated)
             return
         }
         if (audio) audio.volume = Math.min(1, Math.max(0, audio.volume + step * 0.05))
@@ -514,11 +515,11 @@ Rectangle {
             const state = bluetoothAdapter?.state
             if (state !== BluetoothAdapterState.Enabled && state !== BluetoothAdapterState.Disabled) return
         }
+        if (soundCue) soundCue.play("button-pressed", true)
         if (item.confirm && pendingConfirmIndex !== selectedIndex) {
             pendingConfirmIndex = selectedIndex
             return
         }
-        if (soundCue) soundCue.play("button-pressed")
         switch (item.action) {
         case "keymap": keyMapOpen = !keyMapOpen; break
         case "motion": motionToggled(); break
@@ -574,6 +575,7 @@ Rectangle {
     }
 
     function dismiss() {
+        soundCue?.play("button-pressed", true)
         if (keyMapOpen && requestedSection === "Key Map") {
             closeRequested()
         } else if (keyMapOpen) {
@@ -611,7 +613,7 @@ Rectangle {
         }
         const sectionShortcut = event.key - Qt.Key_1
         if (!keyMapOpen && !driveSelecting && sectionShortcut >= 0 && sectionShortcut < sections.length) {
-            if (!event.isAutoRepeat) selectSection(sectionShortcut)
+            if (!event.isAutoRepeat) selectSection(sectionShortcut, true)
             event.accepted = true
             return
         }
@@ -624,19 +626,19 @@ Rectangle {
         case Qt.Key_Backtab:
             const step = event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) ? -1 : 1
             if (keyMapOpen) changeKeyPage(step)
-            else if (!driveSelecting) stepSection(step)
+            else if (!driveSelecting) stepSection(step, event.isAutoRepeat)
             break
         case Qt.Key_Escape: if (!event.isAutoRepeat) dismiss(); break
-        case Qt.Key_Left: adjustSelection(-1); break
-        case Qt.Key_Right: adjustSelection(1); break
+        case Qt.Key_Left: adjustSelection(-1, event.isAutoRepeat); break
+        case Qt.Key_Right: adjustSelection(1, event.isAutoRepeat); break
         case Qt.Key_Down:
-        case Qt.Key_J: moveSelection(1); break
+        case Qt.Key_J: moveSelection(1, event.isAutoRepeat); break
         case Qt.Key_Up:
-        case Qt.Key_K: moveSelection(-1); break
+        case Qt.Key_K: moveSelection(-1, event.isAutoRepeat); break
         case Qt.Key_H:
         case Qt.Key_L:
             if (!keyMapOpen && ["audio-device", "volume", "bluetooth-device", "wifi"].includes(action.action)) {
-                adjustSelection(event.key === Qt.Key_L ? 1 : -1)
+                adjustSelection(event.key === Qt.Key_L ? 1 : -1, event.isAutoRepeat)
             } else if (!event.isAutoRepeat) {
                 if (event.key === Qt.Key_H) dismiss()
                 else triggerSlot()
@@ -651,13 +653,17 @@ Rectangle {
             keySearching = true
             keyQuery = ""
             work.contentY = 0
-            if (soundCue) soundCue.play("menu-move")
+            if (soundCue) soundCue.play("menu-move", true)
             break
         case Qt.Key_PageUp: work.contentY = Math.max(0, work.contentY - work.height); break
         case Qt.Key_PageDown: work.contentY = Math.max(0, Math.min(work.contentHeight - work.height, work.contentY + work.height)); break
         default: return
         }
         event.accepted = true
+    }
+
+    component MenuHover: HoverHandler {
+        onHoveredChanged: if (hovered && root.open) root.soundCue?.play("menu-move", true)
     }
 
     component MenuLabel: Text {
@@ -776,12 +782,13 @@ Rectangle {
                                 Accessible.focusable: false
                                 Accessible.selectable: true
                                 Accessible.selected: parent.selected
-                                Accessible.onPressAction: root.selectSection(index)
+                                Accessible.onPressAction: root.selectSection(index, true)
                                 color: parent.selected ? root.theme.textHighlight : root.theme.lightTextActive
                             }
+                            MenuHover {}
                             TapHandler {
                                 onTapped: {
-                                    root.selectSection(index)
+                                    root.selectSection(index, true)
                                     list.forceActiveFocus()
                                 }
                             }
@@ -884,11 +891,13 @@ Rectangle {
                                         if (selected) {
                                             root.triggerSlot()
                                         } else {
+                                            root.soundCue?.play("button-pressed", true)
                                             root.clearSelectionFeedback()
                                             root.selectedIndex = index
                                         }
                                         if (!root.keyMapOpen) list.forceActiveFocus()
                                     }
+                                    MenuHover { enabled: !root.keyMapOpen }
                                     TapHandler { onTapped: choose() }
                                 }
                             }
@@ -1063,6 +1072,7 @@ Rectangle {
                     FooterLabel {
                         horizontalAlignment: Text.AlignRight
                         text: root.driveSelecting ? Lang.t("取消 · Esc") : root.keyMapOpen ? Lang.t("戻る · Esc") : Lang.t("復帰 · Esc")
+                        MenuHover {}
                         TapHandler { onTapped: root.dismiss() }
                     }
                 }
@@ -1162,6 +1172,7 @@ Rectangle {
             ["Mod+Alt+U", Lang.t("USB 起動")],
             ["Mod+Alt+L", Lang.t("施錠")],
             ["Mod+Alt+C", Lang.t("起動維持切替")],
+            ["Mod+F6", Lang.t("画面上の操作")],
             ["Mod+Alt+I", Lang.t("稼働状況を再取得")]
         ],
         [

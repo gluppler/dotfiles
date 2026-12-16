@@ -106,19 +106,52 @@ class CompositorNiriTests(unittest.TestCase):
         menu = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         self.assertIn('["Mod+Shift+Esc", "キー入力先を切替"]', menu)
 
-    def test_keep_awake_swaps_the_idle_lock_but_still_locks_before_sleep(self) -> None:
+    def test_keep_awake_gates_only_the_idle_timeout(self) -> None:
         config = (ROOT / "config/niri/default.nix").read_text("utf-8")
         self.assertIn('Mod+Alt+C repeat=false { spawn "${lib.getExe keepAwake}"; }', config)
+        self.assertIn('["Mod+Alt+C", "起動維持切替"]', qml_source(ROOT / "config/quickshell/PauseMenu.qml"))
         awake = config.split("systemd.user.services.workstation-awake = {", 1)[1].split("\n  };", 1)[0]
-        self.assertIn('Conflicts = [ "swayidle.service" ];', awake)
-        self.assertIn('before-sleep \\"${lockSession}\\" lock \\"${lockSession}\\"', awake)
-        self.assertNotIn("timeout", awake)
-        toggle = config.split('keepAwake = pkgs.writeShellScriptBin "workstation-keep-awake"', 1)[1].split("\n  '';", 1)[0]
-        self.assertIn('is-active --quiet workstation-awake.service', toggle)
-        self.assertIn('--user start swayidle.service', toggle)
-        self.assertIn('--user start workstation-awake.service', toggle)
-        menu = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
-        self.assertIn('["Mod+Alt+C", "起動維持切替"]', menu)
+        self.assertNotIn("Conflicts", awake)
+        self.assertNotIn("WantedBy", awake)
+        self.assertIn('PartOf = [ "graphical-session.target" ];', awake)
+        self.assertIn('Requisite = [ "graphical-session.target" ];', awake)
+        self.assertIn('Type = "oneshot";', awake)
+        self.assertIn("RemainAfterExit = true;", awake)
+        self.assertNotIn("swayidle", awake)
+        idle = config.split("services.swayidle = {", 1)[1].split("\n  };", 1)[0]
+        self.assertIn("timeout = 300;", idle)
+        self.assertIn("before-sleep = lockSession;", idle)
+        self.assertIn("lock = lockSession;", idle)
+        command = re.search(r'command = "([^"]+)";', idle)[1]
+        command = command.replace("${pkgs.systemd}/bin/systemctl", "probe").replace("${lockSession}", "echo lock")
+        for status, expected in [(0, ""), (3, "lock"), (1, "lock")]:
+            probe = 'probe() { test "$*" = "--user is-active --quiet workstation-awake.service" || exit 99; return %d; }\n'
+            result = subprocess.run(["sh", "-c", probe % status + command], check=True, capture_output=True, text=True)
+            self.assertEqual(result.stdout.strip(), expected)
+
+    def test_keep_awake_reports_only_successful_changes(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        toggle = config.split('keepAwake = pkgs.writeShellScriptBin "workstation-keep-awake"', 1)[1].split("''", 1)[1].split("\n  '';", 1)[0]
+        toggle = toggle.replace('${pkgs.systemd}/bin/systemctl', 'check_unit')
+        toggle = toggle.replace('${lib.getExe pkgs.libnotify}', 'echo')
+        toggle = re.sub(r'\$\{lib.escapeShellArg \(say (".*?")\)\}', r'\1', toggle)
+        mock = """
+check_unit() {
+    case "$*" in
+        "--user is-active --quiet workstation-awake.service") return "$status" ;;
+        "--user start workstation-awake.service") echo start; return "$change" ;;
+        "--user stop workstation-awake.service") echo stop; return "$change" ;;
+        *) exit 99 ;;
+    esac
+}
+"""
+        for state, action in [(0, "stop"), (3, "start")]:
+            for change in (0, 1):
+                result = subprocess.run(["bash", "-c", f"status={state}; change={change}\n" + mock + toggle],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, change, result.stderr)
+                self.assertEqual(result.stdout.splitlines()[0], action)
+                self.assertEqual("--app-name=Workstation" in result.stdout, change == 0)
 
     def test_screenshots_have_letter_keys_for_keyboards_without_print(self) -> None:
         config = (ROOT / "config/niri/default.nix").read_text("utf-8")

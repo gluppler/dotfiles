@@ -15,14 +15,16 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class HomeQuickshellTests(unittest.TestCase):
     def test_sound_cues_overlap_and_ignore_key_repeat(self) -> None:
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        self.assertIn("coveredScreen: root.pauseShowing ? root.pauseScreen : root.calendarScreen", shell)
         result = subprocess.run(["node", "-e", r"""
 const vm = require("vm"), assert = require("assert");
 const source = require("fs").readFileSync(0, "utf8");
 const calls = [];
 let now = 1000;
-const context = vm.createContext({ muted: false, _lastPlayed: {}, String,
+const context = vm.createContext({ muted: false, _lastPlayed: {}, _pointer: null, _held: null, String,
     Date: { now: () => now }, Quickshell: { execDetached: command => calls.push(command) } });
-vm.runInContext(source.match(/function play\(eventId\) \{[\s\S]+?\n    \}/)[0], context);
+vm.runInContext(source.match(/function play\([^)]*\) \{[\s\S]+?\n    \}/)[0], context);
 context.play("menu-move");
 context.play("button-pressed");
 now += 50;
@@ -31,11 +33,94 @@ now += 60;
 context.play("menu-move");
 assert.deepEqual(calls.map(command => command[2]), ["menu-move", "button-pressed", "menu-move"]);
 assert.deepEqual(calls[0], ["canberra-gtk-play", "-i", "menu-move", "--property=canberra.xdg-theme.name=kingdom-hearts", "--property=canberra.enable=1"]);
+for (const method of ["cover", "uncover", "hover"]) {
+    const body = source.match(new RegExp("function " + method + "\\([^)]*\\) \\{[\\s\\S]+?\\n    \\}"))[0];
+    vm.runInContext(body, context);
+}
+const pause = {hovered: true, point: {position: {x: 2, y: 15}}};
+context.muted = true;
+context.hover(pause);
+context.muted = false;
+now += 500;
+pause.point.position = {x: 21, y: 15};
+context.cover();
+pause.hovered = false;
+context.uncover();
+pause.hovered = true;
+now += 1500;
+context.hover(pause);
+assert.equal(calls.length, 3, "returning to the unchanged pointer stays quiet");
+context.hover(pause);
+assert.equal(calls.at(-1)[2], "menu-move");
+assert.equal(calls.length, 4);
+now += 500;
+context.cover();
+pause.point.position = {x: 23, y: 15};
+context.hover(pause);
+assert.equal(calls.length, 5, "a new position still makes a sound");
+now += 500;
+context.cover();
+context.hover({hovered: true, point: pause.point});
+assert.equal(calls.length, 6, "another control still makes a sound");
+now += 500;
+context._pointer.hovered = false;
+context.cover();
+context.hover(context._pointer);
+assert.equal(calls.length, 7, "a keyboard-opened popup over empty space cannot silence the next hover");
+context._pointer.hovered = true;
+context.cover();
+context.uncover();
+now += 500;
+context.hover(context._pointer);
+assert.equal(calls.length, 8, "a popup on another output never covered this control");
+context.cover();
+context._pointer.hovered = false;
+context.uncover();
+context._pointer.hovered = true;
+now += 5000;
+context.hover(context._pointer);
+assert.equal(calls.length, 9, "a delayed real hover must not consume a stale return");
+now += 500;
+context.cover();
+context.hover(pause);
+context.cover();
+pause.hovered = false;
+context.uncover();
+now += 200;
+pause.hovered = true;
+context.hover(pause);
+assert.equal(calls.length, 10, "retargeting Pause must capture the newly covered control");
 context.muted = true;
 now += 500;
 context.play("button-pressed");
-assert.equal(calls.length, 3);
-"""], input=(ROOT / "config/quickshell/SoundCue.qml").read_text("utf-8"), text=True, capture_output=True)
+assert.equal(calls.length, 10);
+context.muted = false;
+const bar = require("fs").readFileSync(process.argv[1], "utf8");
+const activate = bar.match(/function activate\(\) \{[\s\S]+?\n    \}/)[0];
+let activations = 0;
+const key = vm.createContext({enabled: true, soundCue: context, invoked: () => ++activations});
+vm.runInContext(activate, key);
+context.hover({point: pause.point});
+context.hover(pause);
+key.activate();
+key.activate();
+assert.equal(activations, 2);
+assert.deepEqual(calls.slice(10).map(c => c[2]), ["menu-move", "menu-move", "button-pressed", "button-pressed"]);
+for (const [path, method] of [[2, "stepSection"], [2, "moveSelection"], [3, "moveSelection"]]) {
+    const src = require("fs").readFileSync(process.argv[path], "utf8");
+    const section = src.match(new RegExp("^( +)function " + method + "\\([^)]*\\) \\{[\\s\\S]+?\\n\\1\\}", "m"))[0];
+    const state = vm.createContext({ soundCue: context, keyMapOpen: false, selectedIndex: 0, sectionIndex: 0,
+        clearSelectionFeedback() {}, slots: [0, 1, 2], sections: [0, 1, 2], outputWorlds: () => [0, 1, 2],
+        selectSection(i) { state.sectionIndex = i; } });
+    vm.runInContext(section, state);
+    const before = calls.length;
+    state[method](1, false);
+    state[method](1, false);
+    state[method](1, true);
+    assert.equal(calls.length - before, 2, method + " must distinguish real presses from auto-repeat");
+}
+""", *(ROOT / "config/quickshell" / name for name in ("PillInput.qml", "PauseMenu.qml", "WorldTravel.qml"))],
+            input=(ROOT / "config/quickshell/SoundCue.qml").read_text("utf-8"), text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_items_do_not_override_the_qt_palette(self) -> None:
@@ -65,7 +150,7 @@ assert.equal(evaluate()[0].name, "DP-1");
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_change_handlers_name_properties_or_framework_signals(self) -> None:
-        builtin = {"running", "visible", "width", "height", "opacity", "text", "x", "y", "enabled", "focus", "status"}
+        builtin = {"running", "visible", "width", "height", "opacity", "text", "x", "y", "enabled", "focus", "activeFocus", "status"}
         for qml in sorted((ROOT / "config/quickshell").glob("*.qml")):
             src = qml_source(qml)
             declared = set(re.findall(r"\bproperty\s+[\w.<>]+\s+(\w+)", src)) | builtin
@@ -175,7 +260,7 @@ const hud = shell.match(/\bHudGauges \{([\s\S]+?)\n\s+\}/)[1];
 const hudForm = () => vm.runInContext(hud.match(/driveForm: ([^\n]+)/)[1], state);
 const keys = {NoModifier: 0, KeypadModifier: 1, ShiftModifier: 2, Key_1: 49, Key_4: 52, Key_Return: 13, Key_Escape: 27};
 const menu = vm.createContext({
-    Qt: keys, driveSelecting: true, selectedIndex: 0, currentDriveForm: -1,
+    Qt: keys, driveSelecting: true, selectedIndex: 0, currentDriveForm: -1, soundCue: null,
     keyMapOpen: false, keySearching: false, keyQuery: "", pendingConfirmIndex: -1, sectionIndex: 0,
     sections: vm.runInNewContext(pause.match(/property var sections: (\[[\s\S]+?\n    \])/)[1]),
     selectSection(index) { menu.sectionIndex = index; menu.selectedIndex = 0; },
@@ -273,6 +358,22 @@ assert.equal(menu.sections[menu.sectionIndex].label, "Power");
 menu.keyMapOpen = true;
 assert.equal(press(50), false);
 assert.equal(menu.sections[menu.sectionIndex].label, "Power");
+root.togglePauseMenu("eDP-1", "Network", true);
+root.togglePauseMenu("DP-3", "Bluetooth", true);
+assert.equal(root.requestedPauseScreen, "DP-3");
+assert.equal(root.requestedPauseSection, "Bluetooth");
+state.pauseMenuLoader = {item: menu};
+menu.selectSection = load(pause, "selectSection", menu);
+menu.clearSelectionFeedback = load(pause, "clearSelectionFeedback", menu);
+menu.work = {contentY: 0};
+root.togglePauseMenu("eDP-1", "Power", true);
+menu.requestedSection = root.requestedPauseSection;
+menu.keyMapOpen = false;
+menu.selectedIndex = menu.pendingConfirmIndex = 2;
+root.togglePauseMenu("DP-3", "Power", true);
+assert.equal(menu.pendingConfirmIndex, -1, "a fresh request cannot carry a Power confirmation");
+assert.equal(menu.selectedIndex, 0);
+root.togglePauseMenu();
 """
         result = subprocess.run(["node", "-e", code,
             ROOT / "config/quickshell/shell.qml",

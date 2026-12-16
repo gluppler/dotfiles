@@ -14,6 +14,7 @@ topics and `Esc` to return to your previous view.
 | --- | --- |
 | `Super+Space` | Open the Command Menu on the active display. Type part of an app name, category or keyword. Use `↑` and `↓` to select, `Enter` to open and `Esc` to close. |
 | Empty search | `Ctrl+J` and `Ctrl+K` move down and up. `Ctrl+1` through `Ctrl+4` open the original four command groups. Type `nix` for Packages. |
+| `Super+F6` | Focus the active display’s [top bar](#top-bar). Repeat to leave. |
 | `Super+Shift+C` | Open the calendar below the active display’s clock. Click a clock to open it on that display. |
 | Inside a group | `j` and `k` select. `Enter`, `→` or `l` runs the selected command. `1` through `4` run a numbered command. `←` or `h` returns to search. |
 | `Super+Enter` or `Super+Alt+1` | Open Foot. |
@@ -36,6 +37,22 @@ topics and `Esc` to return to your previous view.
 Moving the pointer onto a row plays the same cue as moving the selection
 with the keyboard. A click runs the same action as `Enter`. Do Not Disturb
 silences both cues.
+
+### Top bar
+
+Press `Super+F6`. Use `Tab` or `→` to move forward, `Shift+Tab` or `←` to
+go back. Press `Enter` or `Space` to choose, or `Esc` to return to the
+previous window. Hovering and clicking use the keyboard movement and
+selection sounds. Do Not Disturb silences both.
+
+| Control | Action |
+| --- | --- |
+| World name and numbers | Open the world selector or switch to a workspace on that display. |
+| Date and time | Open the calendar below that clock. |
+| Network, Bluetooth and power | Open the matching Pause Menu page. Select a device or action there. |
+| Musical note | Scroll or use `↑` and `↓` to change output volume. Each wheel notch or key press moves five percentage points. Click or confirm to mute or restore the current level. |
+| Drive Form | Choose a work profile. |
+| Map, command and pause | Show the overview, open the app launcher or open the Pause Menu. |
 
 ### Calendar
 
@@ -210,6 +227,7 @@ on adjustable rows, confirm with `Enter`, and return with `Esc`.
 | VPN | `Super+Alt+V` opens the on-demand Tailscale menu. Press `1` then `Enter` to connect and follow the first-use sign-in prompt, or `2` then `Enter` to disconnect. In Pause → `3`, **VPN 状態** reports service status. Run [`tailscale status`](https://tailscale.com/docs/reference/tailscale-cli#status) to check the connection. |
 | Display | Pause → `5` opens display information and reduced-motion control. The monitor shortcuts above work from the desktop. |
 | Save Point | Pause → `6` shows the current system and backup status. |
+| Keep awake | Press `Super+Alt+C` or choose **Keep awake** (起動維持) in Pause → `7`. This pauses the five-minute idle lock until you switch it off or sign out. `Super+Alt+L` still locks immediately. Suspending still locks the session. |
 | Session | In Pause → `7`, one `Enter` locks or suspends. To log out, reboot or power off, press `Enter` twice within three seconds. `Esc` cancels a pending confirmation. |
 | Live USB | Pause → `7` → USB or `Super+Alt+U` opens a terminal confirmation. Check the device. Press `Enter` to cancel. To restart immediately into that device, save your work, then type `y` and press `Enter`. |
 

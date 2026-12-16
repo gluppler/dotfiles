@@ -139,10 +139,13 @@ budget for lossless x86-64 screen captures. At `83b75ccb7`, `a4dc5085a` and `c72
 2560 × 1440 PNGs total 29,886,132 bytes. These files document the desktop
 and stay outside its runtime theme.
 
-The workspace uses a single tile of static grain and two Re:Collection
-action icons. Each generated image is at most 96 × 96 and 32 KiB.
+The workspace uses one tile of static grain and eleven Re:Collection
+icons. Each generated image is at most 96 × 96 and 32 KiB, for a
+combined maximum of 384 KiB. The art build reads the pinned sources
+in [the shell module](../../config/quickshell/default.nix).
 The network listener builds with a separate 65,536-byte executable check.
-Its C source and build logic count toward the workspace module.
+Its C source and build logic count toward the workspace module. The build
+uses the Nixpkgs LLVM linker wrapper. The listener runs without LLVM.
 
 The stock Re:Collection display fonts and Japanese subset share a 512 KiB
 installed font budget.

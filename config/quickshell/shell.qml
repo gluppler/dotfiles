@@ -46,7 +46,7 @@ ShellRoot {
         root.driveFormIndex = root.driveFormProfiles[index] ? index : -1
         if (root.requestedPauseSection === "Drive Forms") root.pauseMenuOpen = false
         if (root.driveForm) compositorAdapter.focusWorkspaceNamed(root.driveForm.name.toLowerCase())
-        menuSounds.play("button-pressed")
+        menuSounds.play("button-pressed", true)
     }
 
     FileView {
@@ -79,6 +79,7 @@ ShellRoot {
     SoundCue {
         id: menuSounds
         muted: root.dnd
+        coveredScreen: root.pauseShowing ? root.pauseScreen : root.calendarScreen
     }
 
     SituationCommand {
@@ -101,13 +102,13 @@ ShellRoot {
         return preferred && Array.from(Quickshell.screens).includes(preferred) ? preferred : interactionScreen
     }
 
-    function toggleCommandMenu(screen) {
+    function toggleCommandMenu(screen, fromBar) {
         compositorAdapter.targetModel.dismiss()
         root.pauseMenuOpen = false
         notifications.open = false
         if (!compositorAdapter.commandMenuOpen) root.requestedCommandScreen = screen ?? null
         compositorAdapter.toggleCommandMenu()
-        if (compositorAdapter.commandMenuOpen) menuSounds.play("window-attention")
+        if (!fromBar && compositorAdapter.commandMenuOpen) menuSounds.play("window-attention")
     }
 
     IpcHandler {
@@ -123,15 +124,17 @@ ShellRoot {
         }
     }
 
-    function togglePauseMenu(screen, section) {
+    function togglePauseMenu(screen, section, fromBar) {
         compositorAdapter.targetModel.dismiss()
         if (compositorAdapter.commandMenuOpen) compositorAdapter.toggleCommandMenu()
         notifications.open = false
         const open = !!section || !root.pauseMenuOpen
+        if (root.pauseMenuOpen && section && section === root.requestedPauseSection)
+            pauseMenuLoader.item?.openRequestedSection()
         if (open) root.requestedPauseSection = section || ""
-        if (!root.pauseMenuOpen) root.requestedPauseScreen = screen ?? null
+        if (open && (screen || !root.pauseMenuOpen)) root.requestedPauseScreen = screen ?? null
         root.pauseMenuOpen = open
-        if (root.pauseMenuOpen) menuSounds.play("window-attention")
+        if (!fromBar && root.pauseMenuOpen) menuSounds.play("window-attention")
     }
 
     IpcHandler {
@@ -222,14 +225,21 @@ ShellRoot {
     readonly property bool calendarBlocked: !paletteReady || !workspaceMetrics.unlocked
         || activeMenu || notifications.open || worldTravel.open || compositorAdapter.overviewOpen
 
-    function toggleCalendar(screen) {
+    property bool navigatingPills: false
+    readonly property bool pillsBlocked: calendarBlocked || calendarScreen !== null || focusedScreen === null
+    onPillsBlockedChanged: if (pillsBlocked) navigatingPills = false
+
+    function toggleCalendar(screen, fromBar) {
         if (root.calendarBlocked || (!root.calendarScreen && !screen)) return
         root.calendarScreen = root.calendarScreen ? null : screen
-        menuSounds.play("button-pressed")
+        if (!fromBar) menuSounds.play("button-pressed", true)
     }
 
     onCalendarBlockedChanged: if (calendarBlocked) calendarScreen = null
-    onFocusedScreenChanged: if (calendarScreen && focusedScreen && focusedScreen !== calendarScreen) calendarScreen = null
+    onFocusedScreenChanged: {
+        navigatingPills = false
+        if (calendarScreen && focusedScreen && focusedScreen !== calendarScreen) calendarScreen = null
+    }
 
     Connections {
         target: Quickshell
@@ -256,6 +266,7 @@ ShellRoot {
 
     IpcHandler {
         target: "workspaceStatus"
+        function navigate(): void { root.navigatingPills = !root.pillsBlocked && !root.navigatingPills }
         function refresh(): void { workspaceMetrics.refresh() }
         function media(action: string): void { workspaceMetrics.media(action) }
     }
@@ -378,9 +389,11 @@ ShellRoot {
     }
 
     WorldTravel {
-        id: worldTravel; theme: root.palette; adapter: compositorAdapter; screen: root.interactionScreen
-        unit: root.interactionScale; ready: root.paletteReady && workspaceMetrics.unlocked
-        menuOpen: root.activeMenu || notifications.open; reducedMotion: root.reducedMotion; soundCue: menuSounds
+        id: worldTravel; theme: root.palette; adapter: compositorAdapter
+        screen: outputName ? Array.from(Quickshell.screens).find(s => s.name === outputName) ?? null : root.interactionScreen
+        unit: root.screenScale(worldTravel.screen); ready: root.paletteReady && workspaceMetrics.unlocked
+        menuOpen: root.activeMenu || notifications.open || root.calendarScreen !== null
+        reducedMotion: root.reducedMotion; soundCue: menuSounds
         onOverviewRequested: compositorAdapter.openOverview()
     }
 
@@ -404,12 +417,18 @@ ShellRoot {
                 exclusionMode: ExclusionMode.Ignore
                 color: "transparent"
                 WlrLayershell.namespace: "workstation-top-bar"
+                WlrLayershell.keyboardFocus: bar.navigating ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
                 WorkspaceBar {
                     id: bar
                     anchors.fill: parent
                     soundCue: menuSounds
-                    onCalendarRequested: root.toggleCalendar(modelData)
+                    calendarBlocked: root.calendarBlocked
+                    worldBlocked: !worldTravel.open && worldTravel.menuOpen
+                    navigating: root.navigatingPills && root.focusedScreen === modelData
+                    onDismissed: root.navigatingPills = false
+                    onCalendarRequested: root.toggleCalendar(modelData, true)
+                    onSectionRequested: section => root.togglePauseMenu(modelData, section, true)
                     theme: root.palette
                     adapter: compositorAdapter
                     metrics: workspaceMetrics
@@ -418,9 +437,9 @@ ShellRoot {
                     reducedMotion: root.reducedMotion
                     outputName: modelData.name
                     onOverviewRequested: compositorAdapter.openOverview()
-                    onCommandRequested: root.toggleCommandMenu(modelData)
-                    onPauseRequested: root.togglePauseMenu(modelData)
-                    onWorldTravelRequested: worldTravel.toggle()
+                    onCommandRequested: root.toggleCommandMenu(modelData, true)
+                    onPauseRequested: root.togglePauseMenu(modelData, "", true)
+                    onWorldTravelRequested: worldTravel.toggle(modelData)
                 }
             }
 
@@ -472,6 +491,7 @@ ShellRoot {
                 id: hudComp
                 HudGauges {
                     theme: root.palette
+                    soundCue: menuSounds
                     adapter: compositorAdapter
                     metrics: workspaceMetrics
                     mediaPlayer: workspaceMetrics.mediaPlayer

@@ -3,7 +3,7 @@
 let
   networkStatus = pkgs.runCommandCC "workstation-network-status" { } ''
     mkdir -p "$out/bin"
-    cc -std=c11 -Os -Wall -Wextra -Werror -s \
+    cc -B${pkgs.llvmPackages.bintools}/bin/ -std=c11 -Os -Wall -Wextra -Werror -s \
       ${./network-status.c} -o "$out/bin/workstation-network-status"
     test "$(wc -c < "$out/bin/workstation-network-status")" -le 65536
   '';

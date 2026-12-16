@@ -15,7 +15,7 @@ class WorkspaceChromeTests(unittest.TestCase):
         metrics = qml_source(path / "WorkspaceMetrics.qml")
         pause = qml_source(path / "PauseMenu.qml")
         for binding in ("onOverviewRequested: compositorAdapter.openOverview()",
-                        "onCommandRequested: root.toggleCommandMenu(modelData)", "mediaPlayer: workspaceMetrics.mediaPlayer"):
+                        "onCommandRequested: root.toggleCommandMenu(modelData, true)", "mediaPlayer: workspaceMetrics.mediaPlayer"):
             self.assertIn(binding, shell)
         self.assertEqual(shell.count("metrics: workspaceMetrics"), 3)
         self.assertEqual(metrics.count("PwObjectTracker {"), 1)
@@ -188,13 +188,52 @@ assert.equal(cpuName("processor : 0\n"), "")
         self.assertIn("anchors.rightMargin: statusRail.insetRight", shell)
         self.assertIn("mask: Region {}", shell)
 
+    def test_calendar_displaces_the_workspace_banner_and_selector(self):
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        travel = qml_source(ROOT / "config/quickshell/WorldTravel.qml")
+        block = shell.split("    WorldTravel {", 1)[1].split("\n    }", 1)[0]
+        blocked = re.search(r"menuOpen: ([^;\n]+)", block)[1]
+        close = re.search(r"onMenuOpenChanged: (if .+?\})", travel, re.S)[1]
+        visible = re.findall(r"^\s+visible: (root\.screen !== null .+)", travel, re.M)
+        self.assertEqual(len(visible), 2)
+        subprocess.run(["node", "-e", f"""
+const assert = require("node:assert/strict");
+const notifications = {{open:false}}, root = {{activeMenu:false, screen:{{}}, ready:true}};
+const bannerTimer = {{stop() {{}}}};
+let open = false, bannerActive = false, bannerWorld = {{}}, popupOutput = "";
+function update(calendarScreen) {{
+    root.calendarScreen = calendarScreen;
+    const menuOpen = root.menuOpen = {blocked};
+    {close}
+    root.bannerActive = bannerActive;
+    root.bannerWorld = bannerWorld;
+    root.popupOutput = popupOutput;
+    return [{visible[0]}, {visible[1]}];
+}}
+root.switching = false;
+root.bannerShown = 0.4;
+assert.deepEqual(update(null), [true, false]);
+assert.deepEqual(update({{}}), [false, false], "a fading banner cannot show behind the calendar");
+assert.equal(bannerActive, false);
+assert.deepEqual(update(null), [false, false], "closing during fade must not expose the old banner");
+root.switching = true;
+popupOutput = "DP-3";
+assert.deepEqual(update(null), [false, true]);
+assert.deepEqual(update({{}}), [false, false], "the selector cannot remain behind it either");
+assert.deepEqual(update(null), [false, false], "closing during fade must not expose the old selector");
+root.switching = false;
+bannerActive = true;
+bannerWorld = {{}};
+assert.deepEqual(update(null), [true, false], "later arrivals remain visible");
+"""], check=True)
+
     def test_calendar_layer_bindings_and_screen_selection(self):
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
         bar = qml_source(ROOT / "config/quickshell/WorkspaceBar.qml")
         keys = (ROOT / "config/niri/default.nix").read_text()
         self.assertIn('Mod+Shift+C repeat=false { spawn "quickshell" "ipc" "call" "calendar" "toggle"; }', keys)
         self.assertIn("root.calendarRequested()", bar)
-        self.assertIn("onCalendarRequested: root.toggleCalendar(modelData)", shell)
+        self.assertIn("onCalendarRequested: root.toggleCalendar(modelData, true)", shell)
         self.assertIn("calendarLocale: bar.clockLocale", shell)
         self.assertIn("active: root.calendarScreen !== null && !root.calendarBlocked", shell)
         self.assertIn("readonly property bool ownsCalendar: root.calendarScreen === modelData", shell)
@@ -205,7 +244,7 @@ assert.equal(cpuName("processor : 0\n"), "")
         blocked = re.search(r"readonly property bool calendarBlocked: (.+?)\n\n", shell, re.S).group(1)
         blocked_change = re.search(r"onCalendarBlockedChanged: (.+)", shell).group(1)
         shortcut = re.search(r'function toggle\(\): void \{ (root\.toggleCalendar\(.*?\)) \}', shell).group(1)
-        focus_change = re.search(r"onFocusedScreenChanged: (.+)", shell).group(1)
+        focus_change = re.search(r"onFocusedScreenChanged: (\{.*?\n    \})", shell, re.S).group(1)
         handlers = [re.search(rf"function {name}\(.*?\n +\}}", shell, re.S).group()
                     for name in ("toggleCalendar", "onScreensChanged")]
         code = """
@@ -225,7 +264,7 @@ function overview(open) {{
 const press = () => {shortcut}
 const focus = screen => {{
     root.focusedScreen = screen
-    require("node:vm").runInNewContext('{focus_change}', root)
+    require("node:vm").runInNewContext(`{focus_change}`, root)
 }}
 press()
 assert.equal(root.calendarScreen, null)
@@ -259,6 +298,11 @@ toggleCalendar(internal)
 assert.equal(root.calendarScreen, internal)
 toggleCalendar(internal)
 assert.equal(root.calendarScreen, null)
+toggleCalendar(internal, true)
+assert.equal(root.calendarScreen, internal)
+root.navigatingPills = true
+focus(dock)
+assert.equal(root.navigatingPills, false)
 assert.deepEqual(cues, Array(9).fill("button-pressed"))
 """
         subprocess.run(["node", "-e", code], check=True)
@@ -354,7 +398,7 @@ assert.deepEqual(calls,[-1,0,1])
         niri = (ROOT / "config/niri/default.nix").read_text(encoding="utf-8")
         self.assertIn('xdg.configFile."quickshell/WorldTravel.qml".source = ./WorldTravel.qml;', nix)
         self.assertIn("WorldTravel {", shell)
-        self.assertIn("onWorldTravelRequested: worldTravel.toggle()", shell)
+        self.assertIn("onWorldTravelRequested: worldTravel.toggle(modelData)", shell)
         self.assertIn("signal worldTravelRequested()", bar)
         self.assertIn('Mod+Shift+W repeat=false { spawn "quickshell" "ipc" "call" "worldTravel" "toggle"; }', niri)
         pause = qml_source(path / "PauseMenu.qml")
@@ -368,7 +412,11 @@ assert.deepEqual(calls,[-1,0,1])
         self.assertLess(card.index("root.theme.menuGlove"), card.index("worldCard.modelData.number"))
         self.assertGreaterEqual(card.count("horizontalAlignment: Text.AlignRight"), 3)
         meta_fn = re.search(r"    function worldMeta\(ws\) \{.*?\n    \}", wt, re.S)[0]
-        worlds_fn = re.search(r"    function outputWorlds\(\) \{.*?\n    \}", wt, re.S)[0]
+        worlds_fn = re.search(r"    function outputWorlds\([^)]*\) \{.*?\n    \}", wt, re.S)[0]
+        banner = re.search(r"  function showBanner\(ws\) \{.*?\n  \}", wt, re.S)[0]
+        switching = re.search(r"readonly property bool switching: (.+)", wt)[1]
+        output = re.search(r"readonly property string outputName: (.+)", wt)[1]
+        lost = re.search(r"onScreenChanged: (.+)", wt)[1]
         script = f"""
 const assert = require("node:assert/strict");
 const screen = {{ name: "eDP-1" }};
@@ -398,5 +446,29 @@ assert.deepEqual(out.map(w => [w.number, w.jp, w.en, w.windowCount]), [
 assert.equal(out[0].preview.length, 2);
 assert.equal(out[0].preview[0], "foot");
 assert.ok(out[0].preview[1].endsWith("…"));
+{banner}
+const popupOutput = screen.name, bannerTimer = {{ restart() {{}} }};
+let bannerWorld, bannerActive = false, menuOpen = true;
+function target(open, popupShown, bannerShown) {{
+    const switching = {switching};
+    return {output};
+}}
+showBanner(out[0]);
+assert.equal(bannerActive, false);
+menuOpen = false;
+showBanner(out[0]);
+assert.equal(target(false, 0, 1), "eDP-1");
+showBanner(adapter.workspaces.at(-1));
+assert.equal(target(false, 0.4, 1), "eDP-1");
+assert.equal(target(false, 0, 1), "DP-1");
+bannerActive = false;
+assert.equal(target(false, 0, 0.2), "DP-1");
+assert.equal(target(false, 0, 0), "");
+function unplug(screen) {{
+    let open = true;
+    {lost}
+    assert.equal(open, false);
+}}
+unplug(null);
 """
         subprocess.run(["node", "-e", script], check=True)

@@ -222,11 +222,12 @@ const state = vm.createContext({
     Qt: {NoModifier:0, ShiftModifier:1, KeypadModifier:4, Key_Tab:9, Key_Backtab:10, Key_1:49,
         Key_Left:11, Key_Right:12, Key_Up:13, Key_Down:14, Key_Escape:15, Key_Return:16, Key_H:17, Key_L:18},
     sections: ["Status", "Audio", "Network", "Power"].map(label => ({label})),
+    closeRequested() { state.closed = true },
     sectionIndex: 0, selectedIndex: 3, keyMapOpen: false, keyPage: 0, driveSelecting: false,
     action: {action: "lock"}, audio: {volume: 0.5}, bluetoothAdapter: {enabled: false},
     inspect: {running: false}, work: {contentY: 0}, wifiNetworks: [], selectedWifi: null, nextDevice: () => null, soundCue: {play(id) { sounds.push(id) }},
 })
-for (const name of ["clearSelectionFeedback", "selectSection", "stepSection", "changeKeyPage", "adjustSelection"]) {
+for (const name of ["clearSelectionFeedback", "selectSection", "stepSection", "changeKeyPage", "adjustSelection", "dismiss"]) {
     const start = src.indexOf("    function " + name + "(")
     assert.ok(start >= 0, name)
     state[name] = vm.runInContext("(" + src.slice(start, src.indexOf("\n    }", start) + 6) + ")", state)
@@ -258,6 +259,19 @@ state.action = {action: "lock"}
 state.driveSelecting = true
 key(state.Qt.Key_Right)
 assert.equal(state.sectionIndex, 1, "choosing a Drive Form keeps the tab")
+state.driveSelecting = false
+sounds.length = 0
+state.selectSection(0)
+assert.deepEqual(sounds, [], "opening a section programmatically stays quiet")
+state.selectSection(2, true)
+assert.deepEqual(sounds, ["button-pressed"])
+assert.equal(state.sectionIndex, 2)
+sounds.length = 0
+key(state.Qt.Key_1)
+assert.equal(state.sectionIndex, 0)
+key(state.Qt.Key_Escape)
+assert.equal(state.closed, true)
+assert.deepEqual(sounds, ["button-pressed", "button-pressed"])
 """
         subprocess.run(["node", "-e", code], input=qml_source(ROOT / "config/quickshell/PauseMenu.qml"),
                        text=True, check=True)

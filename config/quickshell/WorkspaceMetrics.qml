@@ -40,10 +40,14 @@ Scope {
     readonly property real gpuRatio: gpuUnit === "%"
         ? (gpuMHz >= 0 ? Math.min(1, gpuMHz / 100) : -1)
         : (gpuMaxMHz > 0 && gpuMHz >= 0 ? gpuMHz / gpuMaxMHz : -1)
+    readonly property var audio: unlocked ? (Pipewire.defaultAudioSink?.audio ?? null) : null
+    readonly property bool usingBattery: UPower.onBattery
     readonly property var power: UPower.displayDevice
     readonly property real battery: power?.ready && power?.isLaptopBattery ? power.percentage : -1
     readonly property string powerSource: !power?.ready ? "" : UPower.onBattery ? Lang.t("電池駆動") : Lang.t("電源接続")
     readonly property var radio: unlocked ? Bluetooth.defaultAdapter : null
+    readonly property bool bluetoothChanging: !!radio && radio.state !== BluetoothAdapterState.Enabled
+        && radio.state !== BluetoothAdapterState.Disabled
     readonly property string bluetoothStatus: !radio ? "" : radio.state === BluetoothAdapterState.Enabled
         ? Lang.t("有効") : radio.state === BluetoothAdapterState.Disabled ? Lang.t("無効") : Lang.t("切替中")
     readonly property var players: unlocked ? Array.from(Mpris.players.values) : []

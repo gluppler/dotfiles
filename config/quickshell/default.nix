@@ -5,20 +5,32 @@ let
   defaultWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
   menuGlove = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove.nix { };
   workspaceEmblem = pkgs.callPackage ../../theme/kingdom-hearts/workspace-emblem.nix { };
-  icon = name: hash: pkgs.fetchurl {
-    url = "https://raw.githubusercontent.com/Televo/kingdom-hearts-recollection/3a712e83ecbb95e871109a52396d3fda8e7cc67a/Minimal/Config/${name}.png";
+  icon = path: hash: pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/Televo/kingdom-hearts-recollection/579980371785c1d382e7d38098f86667dc3a0cba/${path}";
     inherit hash;
   };
-  overview = icon "PC%20Detected" "sha256-P8FwRyAFxErWT7FT3XH8Ch01+sYIZz59En/Hw0SJz84=";
-  commands = icon "Ability" "sha256-2Hhop0/uldBp/NYzVreBM7J10iFOlLhbHTjQ8bL+UrU=";
+  icons = {
+    bluetooth = icon "Minimal/Config/Accessory.png" "sha256-iMBMbFPXycJWrlC3drK2n+2r98IKF8XBRHgq8kg4SaI=";
+    command = icon "Minimal/Config/Ability.png" "sha256-2Hhop0/uldBp/NYzVreBM7J10iFOlLhbHTjQ8bL+UrU=";
+    cross = icon "Minimal/Interface/Cross.png" "sha256-UI1ozd+K5ww8MeXY4lC+6ttbTrSmdGmGYxlUnoPEcEI=";
+    drive = icon "Minimal/Key%20Items/KH2/Drive%20Form.png" "sha256-aCMc+1nGOBt3Nqc0GLxTIiUSd7TDPt5siP1Ioo+alxE=";
+    item = icon "Minimal/Config/Item.png" "sha256-ylhKRFu8T4rQSI2TfSUm7Ys0d+aYvaMGWh+Lt6s3XEw=";
+    network = icon "Minimal/Interface/PC%20Connected.png" "sha256-kSwWpnEJ/7b50kblGPoUaYGuAFcoAja9KcgFf6cXFYI=";
+    note = icon "Progression/Atlantica/Tutorial.png" "sha256-GC1ipxJiKg0YrAEmOsTrIhLaGNJEX7sTWcjsvUYUXZQ=";
+    overview = icon "Minimal/Interface/PC%20Detected.png" "sha256-P8FwRyAFxErWT7FT3XH8Ch01+sYIZz59En/Hw0SJz84=";
+    pause = icon "Minimal/Magic/Stop.png" "sha256-jlVZu9J0ZhLfXIYqsT/ZTr+noEtYvqFv+c45MLdMgXA=";
+    power = icon "Minimal/Magic/Thunder.png" "sha256-ePBkdEDpgOc5zpgSVyCddc8QMAfRD8VJTLd3wc6PvHw=";
+    search = icon "Minimal/Interface/Searching.png" "sha256-H6IanUbRM+ZS1Jd+sjMG4kBbv9qljD7WWQncCntxs/I=";
+  };
   workspaceArt = pkgs.runCommand "workspace-art" {
     nativeBuildInputs = [ pkgs.imagemagick ];
     MAGICK_THREAD_LIMIT = 1;
   } ''
     mkdir -p "$out"
     magick -seed 32929 -size 96x96 xc:gray -colorspace Gray +noise Random -depth 8 -strip "$out/grain.png"
-    magick ${overview} -resize '96x96>' -depth 8 -strip "$out/overview.png"
-    magick ${commands} -resize '96x96>' -depth 8 -strip "$out/command.png"
+    ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: image:
+      ''magick ${image} -resize '96x96>' -depth 8 -strip "$out/${name}.png"''
+    ) icons)}
     for image in "$out"/*.png; do
       test "$(wc -c < "$image")" -le 32768
     done
@@ -46,6 +58,7 @@ in
       ./SituationCommand.qml
       ./SoundCue.qml
       ./TargetModel.qml
+      ./PillInput.qml
       ./WorkspaceBar.qml
       ./WorkspaceCalendar.qml
       ./shell.qml
@@ -57,8 +70,7 @@ in
         language = osConfig.workstation.language;
         defaultWallpaper = "file://${defaultWallpaper}";
         workspaceEmblem = "file://${workspaceEmblem}";
-        workspaceOverviewIcon = "file://${workspaceArt}/overview.png";
-        workspaceCommandIcon = "file://${workspaceArt}/command.png";
+        workspaceIcons = lib.mapAttrs (name: _: "file://${workspaceArt}/${name}.png") icons;
         workspaceGrain = "file://${workspaceArt}/grain.png";
         menuGlove = "file://${menuGlove}";
         workspaceGlassTop = "#a8345a88";

@@ -245,6 +245,7 @@ in {
         archive = packageNamed profile.pkgs.file-roller.name home.home.packages;
         archiveClosure = profile.pkgs.closureInfo { rootPaths = [ archive ]; };
         network = packageNamed "workstation-network-status" home.home.packages;
+        keepAwake = packageNamed "workstation-keep-awake" home.home.packages;
         stageAssets = packageNamed "kh-stage-assets" home.home.packages;
         language = packageNamed "workstation-language" home.home.packages;
         launcher = packageNamed "kh-packages" home.home.packages;
@@ -258,6 +259,7 @@ in {
         ln -s "$ini" settings/hm-dconf.ini
         ln -s ${home.programs.fastfetch.package}/bin/fastfetch settings/bin/fastfetch
         ln -s ${network}/bin/workstation-network-status settings/bin/workstation-network-status
+        ln -s ${keepAwake}/bin/workstation-keep-awake settings/bin/workstation-keep-awake
         ln -s ${stageAssets}/bin/kh-stage-assets settings/bin/kh-stage-assets
         ln -s ${language}/bin/workstation-language settings/bin/workstation-language
         ln -s ${launcher}/bin/kh-packages settings/bin/kh-packages
@@ -314,13 +316,16 @@ in {
         cp ${./tests/WorkspaceStatusChecks.qml} dev/tests/WorkspaceStatusChecks.qml
         cp ${./tests/command-menu-input.py} dev/tests/command-menu-input.py
         cp ${./tests/tst_CommandMenuInput.qml} dev/tests/tst_CommandMenuInput.qml
+        cp ${./tests/tst_WorkspaceBar.qml} config/quickshell/tst_WorkspaceBar.qml
         cp ${./tests/tst_WorkspaceCalendar.qml} config/quickshell/tst_WorkspaceCalendar.qml
         ln -s ${fonts}/share/fonts/opentype/KHData.otf dev/tests/KHData.otf
         export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
         for scale in 1 1.25 1.5; do
           QT_SCALE_FACTOR="$scale" timeout 30 qml -a gui -I ${qmlImportPath} dev/tests/WorkspaceStatusChecks.qml
           QT_SCALE_FACTOR="$scale" python3 -IB dev/tests/command-menu-input.py config/quickshell -I ${qmlImportPath}
-          QT_SCALE_FACTOR="$scale" timeout 30 qmltestrunner -input config/quickshell/tst_WorkspaceCalendar.qml -import ${qmlImportPath}
+          for test in WorkspaceBar WorkspaceCalendar; do
+            QT_SCALE_FACTOR="$scale" timeout 30 qmltestrunner -input "config/quickshell/tst_$test.qml" -import ${qmlImportPath}
+          done
         done
         cp ${./tests/notification-countdowns.py} dev/tests/notification-countdowns.py
         cp ${./tests/tst_NotificationCountdowns.qml} dev/tests/tst_NotificationCountdowns.qml

@@ -150,7 +150,55 @@ Check that the installer honors the same directory lock and pending
 recovery state. A successful update must preserve the original permissions
 of a private lock. The Search action must never offer to install a package.
 
+### Keep awake
+
+The [Power tab and shortcut](../guides/keyboard.md#system-controls) share
+`workstation-keep-awake`. A session-scoped oneshot unit retains the setting
+without a second idle process. Only the 300-second action checks it.
+The [pinned Home Manager module](https://github.com/nix-community/home-manager/blob/782454e2b534532bf0dfbd23227cd9c98a7a7f28/modules/services/swayidle.nix)
+passes separate commands for idle, manual lock and sleep to swayidle.
+
+In a disposable session, enable Keep awake and restart `swayidle.service`.
+Check that both user units remain active and that the screen stays open
+after five minutes without input. Verify manual lock and lock before sleep
+separately. Turn Keep awake off and check the next idle interval. Sign out
+while enabled and confirm a new login starts with idle locking on.
+The regression tests substitute the service manager and notification
+command. They do not exercise suspend or sign-out.
+
+### Top bar controls
+
+Compare the [top bar](../guides/keyboard.md#top-bar) with the local
+`kingdom-hearts/Kingdom Hearts ReCollection` originals at revision
+`579980371785`. Check the marks and the live values
+in both languages at 100%, 125% and 150% scale. Listen for one movement
+cue on entering a control and one selection cue on activation. Moving
+inside the control must stay quiet. Check World, active workspace numbers,
+the world cards and map, the Pause button, tabs, rows and return control.
+Repeat with Do Not Disturb enabled. A new device reading or a change in
+workspace focus alone must stay quiet.
+
+Start in a terminal and enter the bar with `Super+F6`. Check forward and
+reverse focus, including a missing audio output. Type a line after Escape,
+choosing an action and closing the resulting menu. Repeat on a second
+display. Locking the session or entering Overview must release bar focus.
+
+Compare the percentage against `wpctl get-volume @DEFAULT_AUDIO_SINK@`
+after a wheel step and an external change. Check mute, a touchpad scroll,
+the 0% and 100% limits, and changing outputs between press and release.
+No device change should affect the next device. Test a continuous scroll
+that begins with no output, then attach an output before the gesture
+ends. Check that each network, Bluetooth, profile and power action opens
+the matching page without changing a setting on entry.
+
 ### Clock calendar
+
+Change workspace, then immediately click the clock. Repeat with a new
+window and with the keyboard shortcut. While the calendar is open,
+`niri msg layers` must show neither `workstation-world-banner` nor
+`workstation-world-travel`, even when the workspace changes again.
+Escape must leave no stale banner. The next ordinary workspace change
+should display its own arrival banner.
 
 Open the calendar with `Super+Shift+C` on a focused output, then try the clock
 on another output. Use the [islands](../images/islands-x86.png) and the local

@@ -15,6 +15,10 @@ Scope {
   property bool reducedMotion: false
   property var soundCue: null
   property bool open: false
+  property string popupOutput: ""
+  readonly property bool switching: open || popupShown > 0
+  readonly property string outputName: switching ? popupOutput : (bannerActive || bannerShown > 0) ? bannerWorld?.output ?? "" : ""
+  onScreenChanged: if (!screen) { open = false; bannerActive = false }
   property int selectedIndex: 0
   property string activeWorldId: adapter?.focusedWorkspace?.id ?? ""
   property string lastWorldId: ""
@@ -59,6 +63,7 @@ Scope {
   }
 
   Behavior on bannerShown {
+    enabled: !root.menuOpen
     NumberAnimation {
       duration: root.bannerActive ? (root.reducedMotion ? 120 : 220) : (root.reducedMotion ? 90 : 140)
       easing.type: root.bannerActive ? Easing.OutExpo : Easing.InCubic
@@ -66,6 +71,7 @@ Scope {
   }
 
   Behavior on popupShown {
+    enabled: !root.menuOpen
     NumberAnimation {
       duration: root.open ? (root.reducedMotion ? 120 : 220) : (root.reducedMotion ? 90 : 140)
       easing.type: root.open ? Easing.OutExpo : Easing.InCubic
@@ -85,11 +91,11 @@ Scope {
         return known[key] || { jp: Lang.t("世界 ") + pad, en: "WORLD " + pad, desc: Lang.t("作業領域") }
     }
 
-    function outputWorlds() {
-        if (!adapter || !screen) return []
+    function outputWorlds(output = screen?.name) {
+        if (!adapter || !output) return []
         const wins = adapter.windows || []
         const list = (adapter.workspaces || [])
-            .filter(ws => ws.output === screen.name)
+            .filter(ws => ws.output === output)
             .slice()
             .sort((a, b) => a.idx - b.idx)
         return list.map(ws => {
@@ -100,7 +106,7 @@ Scope {
                 return raw.length > 18 ? raw.slice(0, 17) + "…" : raw
             })
             return {
-                id: ws.id, idx: ws.idx, number: String(ws.idx).padStart(2, "0"),
+                id: ws.id, idx: ws.idx, output, number: String(ws.idx).padStart(2, "0"),
                 name: ws.name || "", isActive: !!ws.is_active,
                 jp: meta.jp, en: meta.en, desc: meta.desc,
                 windowCount: wlist.length, preview: preview
@@ -109,42 +115,50 @@ Scope {
     }
 
   function showBanner(ws) {
-    if (!ws) return
-    const found = outputWorlds().find(w => w.id === ws.id)
+    if (!ws || menuOpen) return
+    const found = outputWorlds(ws.output).find(w => w.id === ws.id)
     if (found) bannerWorld = found
     else {
       const m = worldMeta(ws)
-      bannerWorld = { id: ws.id, idx: ws.idx, number: String(ws.idx).padStart(2, "0"), jp: m.jp, en: m.en, desc: m.desc, windowCount: 0 }
+      bannerWorld = { id: ws.id, idx: ws.idx, output: ws.output, number: String(ws.idx).padStart(2, "0"), jp: m.jp, en: m.en, desc: m.desc, windowCount: 0 }
     }
     bannerActive = true
     bannerTimer.restart()
   }
 
-  function toggle() {
+  function toggle(output) {
     if (!ready || !screen || (!open && menuOpen)) return
     if (open) { open = false; return }
+    popupOutput = output?.name || adapter.focusedOutput || screen.name
     bannerActive = false
-    const i = outputWorlds().findIndex(w => w.isActive)
+    const i = outputWorlds(popupOutput).findIndex(w => w.isActive)
     selectedIndex = i >= 0 ? i : 0
     open = true
-    soundCue?.play("window-attention")
+    if (!output) soundCue?.play("window-attention")
   }
 
-  function moveSelection(step) {
+  function moveSelection(step, repeated) {
     const n = outputWorlds().length
     if (!n) return
     selectedIndex = (selectedIndex + step + n) % n
-    soundCue?.play("button-pressed")
+    soundCue?.play("menu-move", !repeated)
+  }
+
+  function openMap() {
+    open = false
+    soundCue?.play("button-pressed", true)
+    overviewRequested()
   }
 
   function choose(index) {
     const worlds = outputWorlds()
     if (index < 0 || index >= worlds.length || !screen) return
     const w = worlds[index]
-    open = false
-    adapter.focusWorkspaceOn(screen.name, w.idx)
-    soundCue?.play("button-pressed")
+    const output = screen.name
     showBanner(w)
+    open = false
+    adapter.focusWorkspaceOn(output, w.idx)
+    soundCue?.play("button-pressed", true)
   }
 
   function chooseByNumber(num) {
@@ -161,7 +175,13 @@ Scope {
     }
   }
 
-  onMenuOpenChanged: if (menuOpen) { open = false; bannerActive = false }
+  onMenuOpenChanged: if (menuOpen) {
+    bannerTimer.stop()
+    open = false
+    bannerActive = false
+    bannerWorld = null
+    popupOutput = ""
+  }
 
   Timer { id: bannerTimer; interval: 1600; repeat: false; onTriggered: root.bannerActive = false }
 
@@ -177,7 +197,7 @@ Scope {
     anchors { top: true; left: true }
     margins { top: root.topMargin; left: root.leftEdge + Math.round((root.usableWidth - implicitWidth) / 2) }
     implicitWidth: root.px(420); implicitHeight: root.px(68)
-    visible: root.screen !== null && root.ready && (root.bannerActive || root.bannerShown > 0) && !root.open
+    visible: root.screen !== null && root.ready && !root.menuOpen && !!root.bannerWorld && (root.bannerActive || root.bannerShown > 0) && !root.switching
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "workstation-world-banner"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -229,7 +249,7 @@ Scope {
     anchors { top: true; left: true }
     margins { top: root.topMargin; left: root.leftEdge + Math.round((root.usableWidth - implicitWidth) / 2) }
     implicitWidth: Math.min(root.px(860), Math.round(root.usableWidth * 0.92)); implicitHeight: root.px(272)
-    visible: root.screen !== null && root.ready && (root.open || root.popupShown > 0)
+    visible: root.screen !== null && root.ready && !root.menuOpen && !!root.popupOutput && root.switching
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "workstation-world-travel"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -240,15 +260,19 @@ Scope {
       active: popupWindow.visible; focus: true; anchors.fill: parent
       sourceComponent: FocusScope {
         id: switcherScope
+        enabled: root.open
         focus: true
         readonly property var worlds: root.outputWorlds()
         Keys.onPressed: function(event) {
           if (!root.open) return
           switch (event.key) {
-          case Qt.Key_Left: case Qt.Key_H: case Qt.Key_Up: case Qt.Key_K: root.moveSelection(-1); event.accepted = true; break
-          case Qt.Key_Right: case Qt.Key_L: case Qt.Key_Down: case Qt.Key_J: case Qt.Key_Tab: root.moveSelection(1); event.accepted = true; break
-          case Qt.Key_Return: case Qt.Key_Enter: case Qt.Key_Space: root.choose(root.selectedIndex); event.accepted = true; break
-          case Qt.Key_O: case Qt.Key_W: root.open = false; root.overviewRequested(); event.accepted = true; break
+          case Qt.Key_Left: case Qt.Key_H: case Qt.Key_Up: case Qt.Key_K: root.moveSelection(-1, event.isAutoRepeat); event.accepted = true; break
+          case Qt.Key_Right: case Qt.Key_L: case Qt.Key_Down: case Qt.Key_J: case Qt.Key_Tab: root.moveSelection(1, event.isAutoRepeat); event.accepted = true; break
+          case Qt.Key_Return: case Qt.Key_Enter: case Qt.Key_Space:
+            if (!event.isAutoRepeat) root.choose(root.selectedIndex)
+            event.accepted = true
+            break
+          case Qt.Key_O: case Qt.Key_W: root.openMap(); event.accepted = true; break
           case Qt.Key_Escape: case Qt.Key_Q: root.open = false; event.accepted = true; break
           default: if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) { root.chooseByNumber(event.key - Qt.Key_0); event.accepted = true } break
           }
@@ -274,9 +298,12 @@ Scope {
                   GradientStop { position: 0; color: mapHover.hovered ? root.theme.accentInfo : root.theme.workspaceGlassTop }
                   GradientStop { position: 1; color: root.theme.surface1 }
                 }
-                HoverHandler { id: mapHover }
-                Connections { target: mapHover; function onHoveredChanged() { if (mapHover.hovered) root.soundCue?.play("menu-move") } }
-                TapHandler { onTapped: { root.open = false; root.overviewRequested() } }
+                HoverHandler {
+                  id: mapHover
+                  enabled: root.open
+                  onHoveredChanged: if (hovered) root.soundCue?.play("menu-move", true)
+                }
+                TapHandler { onTapped: root.openMap() }
                 Label { anchors.centerIn: parent; text: Lang.t("世界地図"); font.family: root.theme.fontUi; font.pixelSize: root.px(13) }
               }
             }
@@ -295,8 +322,14 @@ Scope {
                   border.width: selected ? root.px(2) : 1
                   border.color: selected ? root.theme.accentGold : (cardHover.hovered ? root.theme.accentInfo : root.theme.workspaceGlassBorder)
                   Rectangle { visible: worldCard.selected; anchors.fill: parent; radius: parent.radius; gradient: CobaltGrad {} }
-                  HoverHandler { id: cardHover }
-                  Connections { target: cardHover; function onHoveredChanged() { if (cardHover.hovered && root.selectedIndex !== worldCard.index) { root.selectedIndex = worldCard.index; root.soundCue?.play("menu-move") } } }
+                  HoverHandler {
+                    id: cardHover
+                    enabled: root.open
+                    onHoveredChanged: if (hovered) {
+                      root.selectedIndex = worldCard.index
+                      root.soundCue?.play("menu-move", true)
+                    }
+                  }
                   TapHandler { onTapped: root.choose(worldCard.index) }
 
                   ColumnLayout {

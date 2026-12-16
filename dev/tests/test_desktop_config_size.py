@@ -108,6 +108,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
             self.link(self.settings / file)
 
         self.link(self.settings / "bin/workstation-network-status")
+        self.link(self.settings / "bin/workstation-keep-awake")
         self.link(self.settings / "bin/kh-stage-assets")
         self.link(self.settings / "bin/workstation-language")
         self.link(self.settings / "bin/kh-packages")
@@ -127,7 +128,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
     def test_counts_deployed_symlink_targets_and_rejects_incomplete_accounting(self):
         workspace = self.deployed / "quickshell/WorkspaceStatus.qml"
         workspace.unlink()
-        workspace.write_bytes(b"x" * 65531)
+        workspace.write_bytes(b"x" * 65530)
         result = self.run_check()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("quickshell-workspace-chrome\t65536\ttotal\n", result.stdout)
@@ -142,7 +143,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
         self.assertIn("quickshell-shotlock\t1\ttotal\n", result.stdout)
         self.assertIn("quickshell-notifications\t1\ttotal\n", result.stdout)
 
-        workspace.write_bytes(b"x" * 65532)
+        workspace.write_bytes(b"x" * 65531)
         result = self.run_check()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("quickshell-workspace-chrome deployment uses 65537 bytes", result.stderr)

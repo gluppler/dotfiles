@@ -76,7 +76,7 @@ FocusScope {
             const reverse = event.key === Qt.Key_Backtab || !!(event.modifiers & Qt.ShiftModifier)
             focusPart = (focusPart + (reverse ? 3 : 1)) % 4
             event.accepted = true
-            soundCue.play("menu-move")
+            soundCue.play("menu-move", !event.isAutoRepeat)
             return
         }
         case Qt.Key_Escape:
@@ -87,7 +87,7 @@ FocusScope {
         }
         focusPart = 0
         event.accepted = true
-        soundCue.play("menu-move")
+        soundCue.play("menu-move", !event.isAutoRepeat)
     }
 
     WheelHandler {
@@ -139,7 +139,7 @@ FocusScope {
 
         function choose() {
             root.focusPart = part
-            root.soundCue.play("button-pressed")
+            root.soundCue.play("button-pressed", true)
             invoked()
         }
 
@@ -159,13 +159,13 @@ FocusScope {
         Accessible.name: name
         Accessible.focused: activeFocus
         Accessible.selected: current
-        Keys.onSpacePressed: choose()
-        Keys.onReturnPressed: choose()
-        Keys.onEnterPressed: choose()
+        Keys.onSpacePressed: event => { if (!event.isAutoRepeat) choose() }
+        Keys.onReturnPressed: event => { if (!event.isAutoRepeat) choose() }
+        Keys.onEnterPressed: event => { if (!event.isAutoRepeat) choose() }
         Accessible.onPressAction: choose()
         HoverHandler {
             id: hover
-            onHoveredChanged: if (hovered) root.soundCue.play("menu-move")
+            onHoveredChanged: if (hovered) root.soundCue.play("menu-move", true)
         }
         TapHandler { id: tap; onTapped: cell.choose() }
         Label {

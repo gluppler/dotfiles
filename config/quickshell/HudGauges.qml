@@ -6,6 +6,7 @@ Item {
     required property var adapter
     required property var metrics
     required property var mediaPlayer
+    property var soundCue: null
     required property int workspaceIndex
     property string driveForm: Lang.t("基本")
     property bool dnd: false
@@ -237,10 +238,18 @@ Item {
         }
         Accessible.role: Accessible.Button
         Accessible.name: action
-        Accessible.onPressAction: if (enabled) invoked()
+        function activate() {
+            if (!enabled) return
+            root.soundCue?.play("button-pressed", true)
+            invoked()
+        }
+        Accessible.onPressAction: activate()
         Label { anchors.centerIn: parent; text: parent.glyph }
-        HoverHandler { id: hover }
-        TapHandler { onTapped: parent.invoked() }
+        HoverHandler {
+            id: hover
+            onHoveredChanged: if (hovered && parent.enabled) root.soundCue?.hover(hover)
+        }
+        TapHandler { onTapped: parent.activate() }
     }
 
     Row {

@@ -1,9 +1,16 @@
-import Quickshell
-import Quickshell.Services.Pipewire
 import QtQuick
 
-Item {
+FocusScope {
     id: root
+    property bool navigating: false
+    property bool calendarBlocked: false
+    property bool worldBlocked: false
+    signal dismissed()
+    onNavigatingChanged: {
+        if (navigating) worldTriggerHover.forceActiveFocus(Qt.TabFocusReason)
+        else focus = false
+    }
+    Keys.onEscapePressed: dismissed()
     required property var theme
     required property var adapter
     required property string outputName
@@ -12,9 +19,10 @@ Item {
     required property bool reducedMotion
     required property var metrics
     required property var soundCue
-    readonly property real clockCenter: clockIsland.x + clockIsland.width / 2
     readonly property var clockLocale: Qt.locale(Lang.code === "ja" ? "ja_JP" : "en_GB")
+    readonly property real clockCenter: clockIsland.x + clockIsland.width / 2
     signal calendarRequested()
+    signal sectionRequested(string section)
     signal overviewRequested()
     signal commandRequested()
     signal pauseRequested()
@@ -22,7 +30,25 @@ Item {
     readonly property real unit: height
     readonly property int activeIndex: adapter.activeWorkspaceOn(outputName)
     readonly property int firstIndex: activeIndex > 5 ? activeIndex - 2 : 1
-    readonly property var audio: Pipewire.defaultAudioSink?.audio
+    readonly property var audio: metrics.audio
+    readonly property var icons: theme.workspaceIcons ?? ({})
+    enabled: metrics.unlocked
+
+    function changeVolume(steps) {
+        const sink = root.audio
+        if (sink && steps) sink.volume = Math.max(0, Math.min(1, sink.volume + steps * 0.05))
+    }
+
+    function scrollVolume(angle, pixels) {
+        changeVolume(angle ? angle / 120 : pixels / unit)
+    }
+
+    component ButtonInput: PillInput {
+        soundCue: root.soundCue
+        reducedMotion: root.reducedMotion
+        focusColor: root.theme.accentGold
+        onInvoked: if (root.navigating) root.dismissed()
+    }
 
     component Plate: Rectangle {
         height: root.unit
@@ -80,8 +106,13 @@ Item {
         Item {
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
             width: parent.width * 0.43
-            HoverHandler { id: worldTriggerHover }
-            TapHandler { onTapped: root.worldTravelRequested() }
+            ButtonInput {
+                id: worldTriggerHover
+                enabled: !root.worldBlocked
+                objectName: "worlds"
+                name: Lang.t("世界選択")
+                onInvoked: root.worldTravelRequested()
+            }
         }
 
         Item {
@@ -128,14 +159,18 @@ Item {
                         color: selection.visible && Math.abs(selection.x - x) < width / 2
                             ? root.theme.lightCanvas : root.theme.lightDescStrip
                         font.bold: number === root.activeIndex
-                        enabled: !!root.adapter.workspaceOn(root.outputName, number)
+                        readonly property var workspace: root.adapter.workspaceOn(root.outputName, number)
+                        enabled: !!workspace
+                        font.underline: keyInput.hovered
                         text: String(number).padStart(2, "0")
                         opacity: enabled ? 1 : 0.73
-                        Accessible.role: Accessible.Button
-                        Accessible.name: Lang.t("世界 ") + number
-
-                        Accessible.onPressAction: if (enabled) root.adapter.focusWorkspaceOn(root.outputName, number)
-                        TapHandler { onTapped: root.adapter.focusWorkspaceOn(root.outputName, workspaceKey.number) }
+                        ButtonInput {
+                            id: keyInput
+                            objectName: "workspace-" + workspaceKey.index
+                            name: Lang.t("世界 ") + workspaceKey.number
+                            identity: workspaceKey.workspace?.id
+                            onInvoked: root.adapter.focusWorkspaceOn(root.outputName, workspaceKey.number)
+                        }
                     }
                 }
             }
@@ -146,15 +181,14 @@ Item {
         id: clockIsland
         x: root.width * 0.33
         width: root.width * 0.128
-        border.color: clockHover.hovered ? root.theme.accentGold : root.theme.workspaceGlassBorder
-        Accessible.role: Accessible.Button
-        Accessible.name: Lang.t("日付") + " " + clockLabel.text
-        Accessible.onPressAction: root.calendarRequested()
-        HoverHandler {
-            id: clockHover
-            onHoveredChanged: if (hovered) root.soundCue.play("menu-move")
+        border.color: clockInput.hovered ? root.theme.accentGold : root.theme.workspaceGlassBorder
+        ButtonInput {
+            id: clockInput
+            enabled: !root.calendarBlocked
+            objectName: "calendar"
+            name: Lang.t("日付") + " " + clockLabel.text
+            onInvoked: root.calendarRequested()
         }
-        TapHandler { onTapped: root.calendarRequested() }
 
         Label {
             id: clockLabel
@@ -169,11 +203,50 @@ Item {
         }
     }
 
+    component Mark: Image {
+        anchors.verticalCenter: parent.verticalCenter
+        width: root.unit * 0.49
+        sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
+        height: width
+        fillMode: Image.PreserveAspectFit
+    }
+
     component Status: Label {
+        id: pill
+        required property string action
+        required property string label
+        required property url icon
+        property color tint: root.theme.textPrimary
+        property url badge
+        property var identity: null
+        property bool available: true
+        signal invoked()
+        color: statusInput.hovered ? root.theme.accentInfo : tint
+        opacity: statusInput.enabled ? 1 : 0.7
+        ButtonInput {
+            id: statusInput
+            enabled: pill.available
+            objectName: pill.action
+            name: pill.label + " " + pill.text
+            identity: pill.identity
+            onInvoked: pill.invoked()
+        }
         height: root.unit * 0.68
-        width: Math.min(implicitWidth, root.unit * 5.2)
-        leftPadding: root.unit * 0.19
-        rightPadding: leftPadding
+        horizontalAlignment: Text.AlignHCenter
+        leftPadding: root.unit * 0.75
+        rightPadding: root.unit * 0.16
+        Mark {
+            x: root.unit * 0.18
+            source: pill.icon
+            Image {
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                width: parent.width * 0.57
+                height: width
+                source: pill.badge
+                sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
+            }
+        }
         elide: Text.ElideRight
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: Math.round(root.unit * 0.28)
@@ -186,9 +259,9 @@ Item {
 
     component Action: Rectangle {
         required property string label
-        property url icon: ""
+        required property url icon
         signal invoked()
-        width: root.unit * (icon.toString() ? 0.72 : 1.85)
+        width: root.unit * 0.76
         height: root.unit * 0.68
         radius: height / 2
         border.color: hover.hovered ? root.theme.lightSelectBarMid : root.theme.accentInfo
@@ -196,24 +269,21 @@ Item {
             GradientStop { position: 0; color: hover.hovered ? root.theme.accentInfo : root.theme.workspaceGlassTop }
             GradientStop { position: 1; color: root.theme.surface1 }
         }
-        Accessible.role: Accessible.Button
-        Accessible.name: label
-        Accessible.onPressAction: invoked()
-        HoverHandler { id: hover }
-        TapHandler { onTapped: parent.invoked() }
-        Image {
+        ButtonInput {
+            id: hover
+            name: parent.label
+            objectName: parent.label
+            onInvoked: parent.invoked()
+        }
+        Mark {
             id: mark
-            anchors.centerIn: parent
-            width: root.unit * 0.39
-            sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
-            height: width
+            anchors.horizontalCenter: parent.horizontalCenter
             source: parent.icon
-            fillMode: Image.PreserveAspectFit
         }
         Label {
             anchors.centerIn: parent
             visible: mark.status !== Image.Ready
-            text: parent.icon.toString() ? parent.label[0] : parent.label
+            text: parent.label[0]
         }
     }
 
@@ -223,25 +293,77 @@ Item {
         Row {
             id: status
             anchors.centerIn: parent
-            Status { text: Lang.t("通信 ") + (root.metrics.interfaceName || root.metrics.networkLabel || "—") }
-            Status { text: Lang.t("近接 ") + (root.metrics.bluetoothStatus || "—") }
-            Status { text: Lang.t("音量 ") + (!root.audio ? "—" : root.audio.muted ? 0 : Math.round(root.audio.volume * 100)) }
-            Status { text: Lang.t("残量 ") + (root.metrics.battery < 0 ? "—" : Math.round(root.metrics.battery * 100) + "%") }
-            Status { text: root.driveForm; color: root.theme.accentGold; rightPadding: root.unit * 0.29 }
+            Status {
+                action: "Network"
+                label: Lang.t("通信") + (root.metrics.interfaceName ? " " + root.metrics.networkLabel : "")
+                width: root.unit * 2.82
+                icon: root.icons.network || ""
+                text: root.metrics.interfaceName || root.metrics.networkLabel || "—"
+                onInvoked: root.sectionRequested(action)
+            }
+            Status {
+                action: "Bluetooth"
+                label: "Bluetooth"
+                width: root.unit * 2.81
+                icon: (root.metrics.bluetoothChanging ? root.icons.search : root.icons.bluetooth) || ""
+                text: root.metrics.bluetoothStatus || "—"
+                onInvoked: root.sectionRequested(action)
+            }
+            Status {
+                action: "Volume"
+                label: Lang.t("音量") + (root.audio?.muted ? " " + Lang.t("消音中") : "")
+                width: root.unit * 2.41
+                icon: root.icons.note || ""
+                badge: root.audio?.muted ? root.icons.cross || "" : ""
+                tint: root.audio?.muted ? root.theme.accentMutedGold : root.theme.textPrimary
+                identity: root.audio
+                available: !!root.audio
+                text: root.audio ? Math.round(root.audio.volume * 100) + "%" : "—"
+                onInvoked: root.audio.muted = !root.audio.muted
+                Keys.onUpPressed: event => { if (!event.isAutoRepeat) root.changeVolume(1) }
+                Keys.onDownPressed: event => { if (!event.isAutoRepeat) root.changeVolume(-1) }
+                WheelHandler {
+                    property var sink
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onActiveChanged: sink = active ? root.audio : null
+                    onWheel: event => {
+                        if (sink === root.audio) root.scrollVolume(event.angleDelta.y, event.pixelDelta.y)
+                    }
+                }
+            }
+            Status {
+                action: "Power"
+                label: root.metrics.powerSource || Lang.t("電源")
+                width: root.unit * 2.14
+                icon: (root.metrics.usingBattery ? root.icons.item : root.icons.power) || ""
+                text: root.metrics.battery < 0 ? "—" : Math.round(root.metrics.battery * 100) + "%"
+                onInvoked: root.sectionRequested(action)
+            }
+            Status {
+                action: "Drive Forms"
+                label: Lang.t("作業形態")
+                width: root.unit * 3.46
+                icon: root.icons.drive || ""
+                text: root.driveForm
+                tint: root.theme.accentGold
+                rightPadding: root.unit * 0.24
+                onInvoked: root.sectionRequested(action)
+            }
             Row {
-                spacing: root.unit * 0.33
+                spacing: root.unit * 0.25
                 Action {
                     label: Lang.t("窓を表示")
-                    icon: root.theme.workspaceOverviewIcon || ""
+                    icon: root.icons.overview || ""
                     onInvoked: root.overviewRequested()
                 }
                 Action {
                     label: Lang.t("指令")
-                    icon: root.theme.workspaceCommandIcon || ""
+                    icon: root.icons.command || ""
                     onInvoked: root.commandRequested()
                 }
                 Action {
                     label: Lang.t("一時停止")
+                    icon: root.icons.pause || ""
                     onInvoked: root.pauseRequested()
                 }
             }

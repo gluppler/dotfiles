@@ -25,6 +25,7 @@ for entry in \
   quickshell-shotlock:quickshell/Shotlock.qml \
   quickshell-pause:quickshell/PauseMenu.qml \
   quickshell-notifications:quickshell/Notifications.qml \
+  quickshell-workspace-chrome:quickshell/PillInput.qml \
   quickshell-workspace-chrome:quickshell/Workspace{Bar,Metrics,Status}.qml \
   quickshell-workspace-chrome:quickshell/WorldTravel.qml \
   quickshell-workspace-chrome:quickshell/WorkspaceReadings.js \
@@ -32,6 +33,7 @@ for entry in \
   home-kh-assets:"$settings/bin/kh-stage-assets" \
   compositor-niri:quickshell/Adapter.qml \
   compositor-niri:niri/{config.kdl,mic-mute.lua} \
+  compositor-niri:"$settings/bin/workstation-keep-awake" \
   compositor-niri:swaylock/config \
   compositor-niri:xdg-desktop-portal-wlr/{config,picker.ini} \
   "${niri_units[@]/#/compositor-niri:}" \

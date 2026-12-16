@@ -9,6 +9,24 @@ VM testing on 17 December. Finish the existing queue before further RAM
 tuning. Record a separate follow-up if a finding falls outside the
 requested scenario.
 
+The calendar reached main at `391a46e7c`. The ThinkPad ran the candidate
+Niri and Home Manager files on a private 2560 × 1440 output. A clock
+click and `Super+Shift+C` opened the panel. After Escape or a click
+outside it, Foot received the next typed line. The installed Niri also
+passed with the new calendar at 125% and 150%. The owner then
+connected DP-3 and HDMI-A-1. Niri reported all three outputs at 1920 × 1080,
+with the laptop at 125% and both external displays at 100%. After the
+system update, the calendar held keyboard focus on eDP-1 and the two
+external backdrop layers took no keyboard input. The running compositor
+still used the previous binary. Dismissal across physical displays on
+the patched version remains open.
+
+The ThinkPad reported one volume notch as both 120 angle units and
+15 pixels. The old calculation raised 50% to 51%. The bar now uses the
+angle when available and keeps fractional scrolling. Regression checks
+also cover a sink disappearing during navigation and opening a second
+settings page on a different output.
+
 [The installed gallery](../README.md) shows 11 unedited 2560 × 1440 captures from `a4dc5085a`. Both boots used the same x86-64 generation. [Direct lock verification](engineering/phase-11-session-validation.md#direct-x86-64-lock-readiness) passed with the installed unit and no override. The lock stayed active with the marker present, PAM returned to the desktop and the marker cleared. Both Linux marker tests passed.
 
 The x86-64 workstation now groups each Home Manager program under [config](../config/). The public flake keeps the workstation aliases and machine template. The guest configurations have retired. Development checkouts can [link their own harness instructions](../dev/README.md#local-agent-instructions).
@@ -195,6 +213,8 @@ All queued phases must enforce the `65,536 B` functional-module cap (`tools/chec
 
 | Priority | Task ID | Scope & Acceptance Criteria | State |
 | :--- | :--- | :--- | :--- |
+| `P1` | `calendar-world-popup` | Show the calendar alone after changing workspace or opening a window. Dismissing it must not reveal an older arrival banner. | The ThinkPad reported both layers after a workspace change and a clock click. [Calendar checks](engineering/acceptance.md#clock-calendar) cover that sequence and arrivals while the calendar is open. |
+| `P1` | `keep-awake-reload` | Preserve Stay Awake across a restart of the idle timer. Keep the manual lock and lock before sleep. Restore the five-minute timeout when switched off or logged out. | On 17 December, restarting the idle manager at 01:04 stopped the mode enabled at 00:59 on the ThinkPad. The [session setting](engineering/acceptance.md#keep-awake) now controls only the idle action. |
 | `P1` | `fastfetch-tmux-emblem-parity` | Match the emblem in Foot and tmux on open, fullscreen, restore and reattach. Keep redirected output plain. | Integrated on local main at `83822b753`. On the ThinkPad, direct Foot and attached tmux matched in all eight comparisons at 100% (2560 × 1440) and 125% (1920 × 1080). The center stayed within 0.5 pixels of the text midpoint. These were private displays on the running machine. No generation was activated. [Replay procedure](../dev/README.md) |
 | `P2` | `fastfetch-mixed-cell-sizes` | Keep the title aligned when two simultaneous clients on the same session use different fonts. | Review of `83822b753` found a five-column shift on a graphics client at 11 × 24 when the newest text-only client used 7 × 18. Both use the shared tmux window geometry. |
 | `P1` | `launcher-first-input` | Type `nix` on the first visible prompt. Enter must open Packages. Check the previous window after cancellation. | A cold x86-64 trace at `bfb43680d` placed all three letters before Qt focus. The prompt now waits for [search focus](engineering/acceptance.md#launcher-and-package-checks). Pre-focus input remains outside QML. |
@@ -203,7 +223,7 @@ All queued phases must enforce the `65,536 B` functional-module cap (`tools/chec
 | `P1` (Owner directive 2026-12-16) | `launcher-nix-packages` | Enlarge the lower-left Command Menu. Search and confirm personal package installs and removals. Require explicit confirmation and authentication for a workstation update. Test cancellation and build failure. | The package tests cover failed switches, retained recovery roots and retry without backup loss. Search is read-only and every install uses the catalog shown at confirmation. [Interrupted update recovery](guides/maintenance-and-recovery.md#interrupted-launcher-update) keeps both input snapshots. |
 | `P1` (Owner directive 2026-12-16) | `workspace-calendar` | Open a calendar from the clock island by keyboard or pointer. Test adjacent months, leap years, today, dismissal and the active display. | The [clock calendar](engineering/acceptance.md#clock-calendar) shares the bar’s minute clock. Review found that wheel batching changed the selected day and Overview could leave the calendar holding focus. Regression tests cover both cases. |
 | `P1` | `calendar-backdrop-focus` | Preserve the original terminal when a click on another display dismisses the calendar. A keyboard monitor switch must still focus the requested display. | In the x86-64 guest at `3a45224f4`, `Super+Alt+Left` moved focus as intended. Clicking the primary backdrop with the calendar on the 125% display sent the next line of text to the primary terminal. The Niri patch now exempts the dismissal backdrop from focus changes on pointer, touch and tablet presses. A physical second display remains to be checked. |
-| `P1` (Owner directive 2026-12-16) | `workspace-live-pills` | Give every island a useful action and live feedback. Replace status abbreviations with Re:Collection icons, preserve live readings and provide accessible names. Play the same movement cue on pointer entry and keyboard navigation and the same selection cue on click or confirm. Test mute, duplicate sound suppression, device loss, high-resolution scrolling, volume and focus restoration. | Claimed by Codex |
+| `P1` (Owner directive 2026-12-16) | `workspace-live-pills` | Give every island a useful action and live feedback. Replace status abbreviations with Re:Collection icons, preserve live readings and provide accessible names. Play the same movement cue on pointer entry and keyboard navigation and the same selection cue on click or confirm. Test mute, duplicate sound suppression, device loss, high-resolution scrolling, volume and focus restoration. | [Island controls](guides/keyboard.md#top-bar) use the existing sound theme, Re:Collection icons and live system readings. Qt tests cover keyboard access, pointer feedback, volume, mute, lock and device changes. Check [the installed bar](engineering/acceptance.md#top-bar-controls) on the ThinkPad. |
 | `P1` (Owner directive 2026-12-16) | `workspace-dashboard-visibility` | Persist dashboard visibility and individual sections. Test media alone, no sections, full hide, restore, display changes and reclaimed window space. | Claimed by Codex |
 | `P1` (Owner directive 2026-12-16) | `nvim-embedded-debugger` | Add a debugger to the Neovim workflow, installed by Nix: `nvim-dap` with a UI, GDB's DAP mode for C, C++ and Rust, Delve for Go, and a board path through `probe-rs` or OpenOCD with the Arm GDB for embedded and Zephyr targets. Use LazyVim's `Space d` debug keys and move line diagnostics to `Space c d`, which already exists. Prove a breakpoint stops in a local program inside the `editor-workflows` check. | Queued |
 | `P1` (Owner directive 2026-12-16) | `limine-kh-menu-theme` | Make the Limine boot menu match the established KH design, not only its colours. Today `modules/system/kh-boot.nix` sets the terminal colours and `interface.branding` and nothing else. Add the theme wallpaper, KH typography, and menu layout and spacing taken from the approved mockups, using the options Limine supports. Render the menu (for example in QEMU with OVMF), inspect the screenshot against the design before review, and include it in the review request. Never write `/boot` or deploy. The owner runs the rebuild. | Queued |
