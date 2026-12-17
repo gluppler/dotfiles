@@ -736,8 +736,11 @@ D-Bus session. It uses the [mpv MPRIS plugin](https://github.com/hoyon/mpv-mpris
 and two silent local tracks. [Playerctl](https://github.com/altdesktop/playerctl)
 checks playback status and track identity after each command. Playerctl
 is a test dependency. Verify the actual shortcuts with Quickshell running.
-Check that sampling stops once the ten-second idle timeout expires and
-during screen lock.
+
+Leave the desktop untouched for ten seconds. Visible CPU and memory
+meters should keep updating while unlocked. Hide the dashboard and
+check that CPU and memory sampling stops. Restore the dashboard, lock
+the session and check that sampling resumes only after unlock.
 
 Send a notification with two actions, placing the [default action](https://specifications.freedesktop.org/notification/latest/basic-design.html)
 second. Check that the Situation Command appears within 100 ms and that

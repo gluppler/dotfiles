@@ -165,6 +165,42 @@ In `thinkpad-live/`, see `three-full-b.log` for the two workloads,
 for the interrupted attempt. Each log has a matching `.sh` file.
 `three-full-b-host.log` records the follow-up system check.
 
+### Dashboard animation cost
+
+A small change in a reading used to animate the MP and Focus gauges for
+420 ms and the card bars for 180 ms. The bars and gauges now use Qt's
+[SmoothedAnimation](https://doc.qt.io/qt-6/qml-qtquick-smoothedanimation.html)
+to finish small moves sooner. The old durations cap larger moves. The
+two-second sampling interval and the HP trail stay the same. Reduced
+motion updates the readings immediately.
+
+On 17 December the ThinkPad ran six pairs of 12-second trials in a
+private Niri session with one 2560 × 1440 output at 125%. The full
+dashboard stayed visible. The order alternated between old first and
+new first. Both versions used the same test input in place of live
+sampling. After one warm-up reading, CPU followed 3, 2, 1, 2, 4, 1%
+and the memory ratio followed 89, 89, 88.5, 89, 89, 88.5%.
+
+| Median per run | Old | New |
+| --- | ---: | ---: |
+| Quickshell CPU ticks | 59.5 | 11 |
+| Niri CPU ticks | 25 | 6 |
+| Quickshell i915 render time, ms | 73.1 | 23.3 |
+| Niri i915 render time, ms | 708.9 | 142.5 |
+
+CPU ticks sum user and system time in each process. Render time counts
+each i915 client ID once per process. Quickshell used 45 to 49 fewer
+ticks in every pair. Its ending PSS ranged from 4,012 KiB lower to
+3,314 KiB higher. There was no consistent memory saving.
+
+In the first pair of settled captures, 254 of 3,686,400 pixels differed
+by at most one level per RGB channel. The captures check the final
+picture only. The QML test compares small and large moves in flight.
+See `thinkpad-live/idle-control-v1/` in the local evidence directory
+above for the replay, log and both captures. Repeat the unlocked
+three-display test with live inputs before assessing the 1% system
+CPU target.
+
 ### Lock wallpaper memory
 
 The [lock wallpaper picker](acceptance.md#lock-wallpaper) offers Title

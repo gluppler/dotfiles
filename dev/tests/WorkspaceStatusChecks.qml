@@ -37,11 +37,12 @@ Window {
     Component {
         id: playingHud
         Desktop.HudGauges {
-            readonly property Item rail: rails.itemAt(0)
+            property Item rail: rails.itemAt(0)
             theme: Object.assign({}, rail.theme, {
                 accentGold: "gold", border: "navy", surface1: "navy", surface3: "blue",
                 textPrimary: "white", textMuted: "silver", textHighlight: "gold",
-                lightCursorGlow: "gold", workspaceEmblem: ""
+                lightCursorGlow: "gold", workspaceEmblem: "",
+                ansiBrightBlack: "gray", surface0: "navy"
             })
             showMedia: rail.media
             showGauges: rail.meters
@@ -119,6 +120,56 @@ Window {
         rail.metrics = Object.assign({}, rail.metrics, { gpuRatio: -1, gpuReading: "—" })
         if (track.visible || fill.width !== 0)
             throw new Error("The hidden GPU meter kept animating after sampling stopped")
+    }
+
+    function checkMotion() {
+        const fixtures = [rails.itemAt(1), rails.itemAt(2)].map(rail => {
+            rail.reducedMotion = true
+            rail.metrics = Object.assign({}, rail.metrics, {
+                cpu: 0.5, memoryRatio: 0.5, gpuRatio: 0.5, gpuReading: "600 MHz"
+            })
+            const hud = playingHud.createObject(rail, { rail, showMedia: false, width: 360 })
+            const gauge = findItem(hud, child => child.animatedMp !== undefined)
+            const track = meterTrack(findText(rail, "600 MHz").parent)
+            rail.reducedMotion = false
+            return { rail, hud, gauge, track }
+        })
+        const [small, large] = fixtures
+        function sample(fixture, ratio) {
+            fixture.rail.metrics = Object.assign({}, fixture.rail.metrics, {
+                cpu: ratio, memoryRatio: ratio, gpuRatio: ratio
+            })
+        }
+        const settled = [
+            [small.gauge, large.gauge, "animatedMp", 0.51, 0.9],
+            [small.gauge, large.gauge, "animatedFocus", 0.51, 0.9],
+            [small.track.children[0], large.track.children[0], "width",
+                Math.round(small.track.width * 0.51), Math.round(large.track.width * 0.9)]
+        ].map(([a, b, key, near, far]) => new Promise((resolve, reject) => {
+            const changed = key + "Changed"
+            let tailFrames = 0
+            const check = () => {
+                if (a[key] === near) tailFrames++
+                if (b[key] !== far) return
+                b[changed].disconnect(check)
+                if (tailFrames < 2) reject(new Error(key + " did not settle sooner for a small change"))
+                else resolve()
+            }
+            b[changed].connect(check)
+        }))
+        sample(large, 0.9)
+        sample(small, 0.51)
+        return Promise.all(settled).then(() => {
+            for (const fixture of fixtures) {
+                const { rail, hud, gauge, track } = fixture
+                rail.reducedMotion = true
+                sample(fixture, 0.25)
+                if (gauge.animatedMp !== 0.25 || gauge.animatedFocus !== 0.25
+                        || track.children[0].width !== Math.round(track.width / 4))
+                    throw new Error("Reduced motion did not immediately update dashboard gauges")
+                hud.destroy()
+            }
+        })
     }
 
     function checkPlayer(theme) {
@@ -301,7 +352,10 @@ Window {
             checkGpuTransition(first)
             checkSelections(first)
             checkPlayer(first.theme)
-            checkPlayback(first)
+            checkMotion().then(() => checkPlayback(first)).catch(error => {
+                console.error(error)
+                Qt.exit(1)
+            })
             console.log(`CPU model text fits at ${screen.devicePixelRatio}× (${output.width} × ${output.height})`)
         } catch (error) {
             console.error(error)

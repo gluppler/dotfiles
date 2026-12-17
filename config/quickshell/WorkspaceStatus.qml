@@ -102,7 +102,7 @@ Item {
                 }
                 Behavior on width {
                     enabled: meterTrack.visible && !root.reducedMotion
-                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                    SmoothedAnimation { duration: 180; velocity: 135 * root.unit }
                 }
             }
         }

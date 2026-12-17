@@ -190,11 +190,11 @@ Item {
             }
             Behavior on animatedMp {
                 enabled: gauges.visible && !root.reducedMotion
-                NumberAnimation { duration: 420; easing.type: Easing.OutCubic }
+                SmoothedAnimation { duration: 420; velocity: 0.35 }
             }
             Behavior on animatedFocus {
                 enabled: gauges.visible && !root.reducedMotion
-                NumberAnimation { duration: 420; easing.type: Easing.OutCubic }
+                SmoothedAnimation { duration: 420; velocity: 0.35 }
             }
             SequentialAnimation {
                 running: gauges.visible && gauges.lowHp && !root.reducedMotion
