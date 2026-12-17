@@ -143,6 +143,41 @@ the running application.
 | systemd 262.2 | List running user services and active VPN units. Neither query should include a heading or footer. Check that each VPN row begins with the service name. [Option handling](https://github.com/systemd/systemd/blob/v262.2/src/systemctl/systemctl.c) · [Current systemctl manual](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html#--legend=BOOL) |
 | LibreWolf 161.0-1 | Compare the toolbar and adjacent tabs in the installed browser. The selected tab should show pale text and a gold outline. Recheck these internal CSS variables on every update against the [161 toolbar](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/toolkit/themes/shared/design-system/src/toolbar.css), [161 tabs](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/browser/themes/shared/tabbrowser/tab.tokens.css), [current toolbar](https://github.com/mozilla-firefox/firefox/blob/main/toolkit/themes/shared/design-system/src/toolbar.css) and [current tabs](https://github.com/mozilla-firefox/firefox/blob/main/browser/themes/shared/tabbrowser/tab.tokens.css). |
 
+#### Greeter focus and first browser launch
+
+On 17 December 2026 the ThinkPad ran the x86-64 outputs from
+`52be44d52` in private sessions. The tests used temporary homes and a
+separate display.
+
+**SDDM 0.21.0** ran in [test mode](https://github.com/sddm/sddm/blob/v0.21.0/data/man/sddm-greeter.rst.in)
+under Weston 16.0.0 with the stock theme, a private state directory
+and sample session entries. Direct Weston captures at 1920 × 1080
+and 2560 × 1440 showed the blue highlight on these rows.
+
+| Starting state | Initial row | Tab | Next key | Shift+Tab |
+| --- | --- | --- | --- | --- |
+| No saved user, one session | User | Password | Tab reached Sign In | Password |
+| [Saved user](https://github.com/sddm/sddm/blob/v0.21.0/src/greeter/UserModel.cpp#L159-L161), two sessions | Password | Session | Down changed First to Second | Password |
+
+For a repeat run, capture the private Weston output directly.
+The outer X11 viewer sometimes showed an older frame. The greeter
+test used no credentials. Authentication, session startup and power
+actions still need a check at the installed greeter.
+
+**LibreWolf 161.0-1** logged `DEK not found for dek_name: httpcache`
+twice on the first launch and zero times on the second. A second
+fresh profile without Home Manager’s `user.js` gave the same counts
+with the same browser and system policies.
+
+On each launch the browser opened the offline Journal and then two
+loopback pages served with `Cache-Control: no-store`. Both pages ran
+the same script served with `max-age=3600`, confirmed by their distinct
+titles. The server received one script request per pair. All four
+runs exited normally. This shows reuse within a launch. It leaves
+[caching on disk](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/netwerk/docs/cache2/doc.md#L568-L598),
+encryption and reuse across restarts unverified. Keep the stock
+settings and repeat this check if the message recurs on later launches.
+
 ### Launcher and package checks
 
 Use a keyboard and a pointer. In a Niri session open the launcher with
