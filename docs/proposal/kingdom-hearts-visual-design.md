@@ -45,6 +45,14 @@ guides terminals and application windows. The local Kingdom Hearts material
 guides the Command Menu, HUD, typography, selection feedback and motion.
 Use Niri and Quickshell for the desktop implementation.
 
+**Dashboard.** Keep the Niri work area reservation clear. The Quickshell
+window stays transparent across its entire surface. Draw the rounded
+gradient and grain only for the complete dashboard. Use an 84% tint
+behind the full set for contrast while scrolling. For smaller selections,
+give each card a 73% blue tint and let the wallpaper show between cards.
+Keep labels inside the tinted surfaces. Check the rounded edges against
+both the KH2FM Title and Tres Style wallpapers in the Re:Collection set.
+
 **Hyper Aero.** Its desktop capture shows a navy and cyan workspace with
 illuminated edges, segmented workspace and status controls, a right-side
 telemetry column and clear space for windows. Use these cues for the

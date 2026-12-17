@@ -10,9 +10,11 @@ let
 in
 {
   home.packages = [ networkStatus ];
-  xdg.configFile."quickshell/DashboardState.qml".source = ./DashboardState.qml;
-  xdg.configFile."quickshell/WorkspaceMetrics.qml".source = ./WorkspaceMetrics.qml;
-  xdg.configFile."quickshell/WorkspaceReadings.js".source = ./WorkspaceReadings.js;
-  xdg.configFile."quickshell/WorkspaceStatus.qml".source = ./WorkspaceStatus.qml;
-  xdg.configFile."quickshell/WorldTravel.qml".source = ./WorldTravel.qml;
+  xdg.configFile = builtins.listToAttrs (map (source: {
+    name = "quickshell/${baseNameOf source}";
+    value = { inherit source; };
+  }) [
+    ./DashboardState.qml ./WorkspaceMetrics.qml ./WorkspaceReadings.js
+    ./WorkspaceStatus.qml ./WorldTravel.qml
+  ]);
 }

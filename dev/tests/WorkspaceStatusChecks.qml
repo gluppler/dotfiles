@@ -122,12 +122,22 @@ Window {
         const stack = Array.from(rail.children).find(child => child.forceLayout && child.spacing !== undefined)
         const hud = Array.from(rail.children).find(child =>
             Array.from(child.children).some(item => item.sourceComponent !== undefined))
-        if (!stack || !hud) throw new Error("Missing dashboard content")
+        const backing = Array.from(rail.children).find(child => child.gradient !== undefined)
+        const grain = Array.from(backing?.children ?? []).find(child => child.fillMode === Image.Tile)
+        if (!stack || !hud || !grain) throw new Error("Missing dashboard content")
+        if (backing.opacity > 0.9 || backing.opacity < 0.7)
+            throw new Error("Full dashboard backing must be tinted and translucent")
         const cards = Array.from(stack.children).slice(1)
         if (cards.length !== 5) throw new Error("Expected five system cards")
         for (let mask = 1; mask <= Desktop.DashboardState.All; mask++) {
             rail.sections = mask
             stack.forceLayout()
+            const full = mask === Desktop.DashboardState.All
+            if (backing.visible !== full || grain.visible !== full || stack.children[0].visible !== full)
+                throw new Error("Wrong dashboard backing for " + mask)
+            const fill = full ? rail.theme.workspaceCardFill : Qt.alpha(rail.theme.workspaceRailMiddle, 0.73)
+            if (!Qt.colorEqual(hud.color, fill) || cards.some(card => !Qt.colorEqual(card.color, fill)))
+                throw new Error("Wrong card tint for " + mask)
             if (rail.height > rail.availableHeight + 1 || rail.height <= 0)
                 throw new Error("Invalid height for selection " + mask)
             let end = 0

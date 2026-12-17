@@ -450,12 +450,29 @@ and shares the clock's minute updates.
 
 Start the installed session with the Pause Menu closed. Compare the two
 outputs with [the private ThinkPad workspace capture](../images/workspace-x86.png) at
-100%, 125% and 150%. Check that a scrolling window stays behind the opaque
-rail, the workspace numbers follow their own output, and the three top
+100%, 125% and 150%. Check that the translucent rail stays readable while
+windows scroll behind it, the workspace numbers follow their own output, and the three top
 actions open Overview, Commands and Pause. Verify the same actions by key.
 Open Commands from the second display, focus the first and select **次の世界**.
 Only the display with the menu should advance. Removing that display must
 leave the menu usable on the remaining screen.
+
+#### Check the dashboard edges
+
+Keep the wallpaper, scale and camera fixed and remove application windows.
+Save a 16:9 PNG per state in a private directory. Use `full.png` for all
+sections, `clear.png` after `Super+I` and `restored.png` after pressing it again.
+Use `section-N.png` for masks 1, 2, 4, 8, 16, 32, 64, 65, 96 and 126.
+The first seven select CPU, memory, graphics, network, power, gauges and
+media respectively. Each combination adds the selected values.
+
+Run `python3 -B dev/check-dashboard-glass.py DIRECTORY` with Pillow.
+The test ignores the top bar, which grows when the panel hides. It checks
+the margins against the hidden view, including the gap between CPU and media.
+Inspect the curved corners and the wallpaper through the cards at native size.
+The Qt fixture also checks the backing and card tint for every nonempty
+selection. On the ThinkPad the previous full panel painted the right gutter
+at 100%. The new full and compact layouts left it clear at all three scales.
 
 At each scale open Commands, then Pause → `8` → Dashboard. Close Pause,
 confirm the rail is visible and inspect the Quickshell log for a

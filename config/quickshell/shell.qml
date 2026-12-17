@@ -553,7 +553,7 @@ ShellRoot {
                 implicitWidth: Math.round(modelData.width * 0.1745) + insetRight
                 visible: root.paletteReady && dashboardState.active !== 0
                 exclusionMode: ExclusionMode.Ignore
-                color: dashboardState.active === UI.DashboardState.All ? root.palette.surface0 ?? "transparent" : "transparent"
+                color: "transparent"
                 WlrLayershell.namespace: "workstation-status-rail"
                 mask: Region { item: rail }
 

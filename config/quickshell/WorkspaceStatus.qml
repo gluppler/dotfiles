@@ -13,7 +13,8 @@ Item {
     readonly property bool media: !!(sections & UI.DashboardState.Media)
     readonly property bool meters: !!(sections & UI.DashboardState.Gauges)
     readonly property bool cards: !!(sections & ~(UI.DashboardState.Media | UI.DashboardState.Gauges))
-    implicitHeight: sections === UI.DashboardState.All ? availableHeight : (cards ? stack.y + stack.implicitHeight : inset)
+    readonly property bool full: sections === UI.DashboardState.All
+    implicitHeight: full ? availableHeight : (cards ? stack.y + stack.implicitHeight : inset)
         + (media || meters ? hud.height + (cards ? 11 * unit : 0) : 0) + inset
     readonly property real inset: 20 * unit
     readonly property color track: Qt.alpha(theme.lightSelectBarMid, 0.19)
@@ -40,7 +41,7 @@ Item {
     component Card: Rectangle {
         width: root.width - 2 * root.inset
         radius: 23 * root.unit
-        color: root.theme.workspaceCardFill
+        color: root.full ? root.theme.workspaceCardFill : Qt.alpha(root.theme.workspaceRailMiddle, 0.73)
         border.color: Qt.alpha(root.theme.accentInfo, 0.28)
     }
 
@@ -111,20 +112,22 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.unit * 37
+        visible: root.full
+        opacity: 0.84
         border.color: root.theme.workspaceGlassBorder
         gradient: Gradient {
             GradientStop { position: 0; color: root.theme.workspaceRailTop }
             GradientStop { position: 0.52; color: root.theme.workspaceRailMiddle }
             GradientStop { position: 1; color: root.theme.workspaceRailBottom }
         }
-    }
 
-    Image {
-        anchors.fill: parent
-        anchors.margins: root.unit * 11
-        source: root.theme.workspaceGrain
-        fillMode: Image.Tile
-        opacity: 0.065
+        Image {
+            anchors.fill: parent
+            anchors.margins: root.unit * 12
+            source: visible ? root.theme.workspaceGrain : ""
+            fillMode: Image.Tile
+            opacity: 0.065
+        }
     }
 
     Column {
@@ -135,6 +138,7 @@ Item {
         spacing: 11 * root.unit
 
         Label {
+            visible: root.full
             x: 8 * root.unit
             text: Lang.t("稼働状況")
             height: 32 * root.unit
