@@ -21,9 +21,20 @@ per workload, five seconds apart, keeping the applications open.
 | `active-core-memory.json` | Yazi, Neovim in tmux, and the Command Menu, with the browser closed. | 512 MiB |
 | `browser-memory.json` | Open LibreWolf on the stock Journal after the core run. | Optional measurement |
 
-Run the check on a directory containing both required captures.
+Run the collector as the signed-in desktop user from a separate SSH
+session. Keep the desktop unlocked. Start with an empty desktop and wait
+60 seconds. The capture files include process names. Keep them private.
 
 ```sh
+capture_directory=$(mktemp -d)
+python3 -B tools/mem_kib_audit.py --capture-memory > "$capture_directory/idle-memory.json"
+```
+
+Open Yazi, Neovim in tmux, and the Command Menu. After 60 seconds run
+the remaining commands in the same SSH session.
+
+```sh
+python3 -B tools/mem_kib_audit.py --capture-memory > "$capture_directory/active-core-memory.json"
 python3 -B tools/mem_kib_audit.py --memory-ceiling "$capture_directory"
 ```
 
@@ -34,16 +45,32 @@ The next sweep can start once the previous one ends. Keep starts at least
 five seconds apart within a workload. For idle and active core, include
 a nonempty `tasks` array with the Linux `comm` name of each observed process.
 
+For every required sweep, the collector records `session_lock.before`
+and `session_lock.after`. Both checks must find an active
+`graphical-session.target`, a loaded and inactive `swaylock.service`, and
+no `workstation-screen-locked` entry in the desktop user's `/run/user/UID`.
+The `mono_ns` timestamps must bracket the sweep and increase strictly
+across both workloads. Take a fresh reading before active core.
+A check five seconds or more from its boundary is stale. Time the
+first check from the start of the service query and the second through
+the end of the query so any delay counts.
+An unknown check or a swaylock task invalidates the sample. These
+observations cover the sweep boundaries and the process inventory.
+Keep the session unlocked throughout the run.
+
 Record the raw `MemTotal`, `MemAvailable`, `SwapTotal` and `SwapFree` counters from
 [`/proc/meminfo`](https://docs.kernel.org/filesystems/proc.html) in
 `system_kib`. The check recomputes `MemTotal − MemAvailable`. Each of the ten
 required observations must be at most **524,288 KiB**. Missing or malformed
 required captures, short sample intervals, overlapping or reversed windows
-and changes in `MemTotal` fail the check. A known LibreWolf process name in
-either workload invalidates the sample. Close the browser and repeat the run.
+and changes in `MemTotal` fail the check. The checker also rejects known
+LibreWolf, Firefox, Chrome and Chromium process names in either workload.
+Close all browsers and repeat the run.
 Never subtract a browser process estimate from the system total.
-Keep boot and application evidence alongside the captures. A process name
-check alone cannot establish which applications were running.
+Older captures without lock observations still report memory and swap
+statistics. They fail the current acceptance check. Keep boot and
+application evidence alongside each run. A process name alone cannot
+establish which windows or workloads were active.
 
 If present, the browser capture has its own `valid` flag and errors.
 Its `ceiling_kib` and `passed` fields are `null`. Browser usage and

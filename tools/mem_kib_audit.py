@@ -5,7 +5,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import subprocess
 import sys
+import time
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -13,6 +16,18 @@ from typing import Any
 MEMORY_CEILING_KIB = 512 * 1024
 MEMORY_SAMPLE_COUNT = 5
 MEMORY_INTERVAL_NS = 5_000_000_000
+GRAPHICAL_TARGET = "graphical-session.target"
+LOCK_UNIT = "swaylock.service"
+LOCK_MARKER = "workstation-screen-locked"
+BROWSER_TASKS = {
+    "librewolf", "librewolf-bin", ".librewolf-wrap", ".librewolf-wrapped",
+    "firefox", "firefox-bin", ".firefox-wrappe", ".firefox-wrapped",
+    "chrome", "chromium", "chromium-browse", "chromium-browser",
+}
+LOCK_TASKS = {
+    "kh-swaylock", "swaylock", "swaylock-effect", "swaylock-effects",
+    ".swaylock-wrap", ".swaylock-wrapp", ".swaylock-wrapped", ".swaylock-effec",
+}
 REQUIRED_MEMORY_PHASES = {
     "idle": "idle-memory.json",
     "active-core": "active-core-memory.json",
@@ -51,8 +66,10 @@ SMAPS_KEYS = (
 )
 
 
-def parse_kib_table(text: str, keys: tuple[str, ...]) -> dict[str, int]:
-    values = {k: 0 for k in keys}
+def parse_kib_table(
+    text: str, keys: tuple[str, ...], *, include_missing: bool = True
+) -> dict[str, int]:
+    values = dict.fromkeys(keys, 0) if include_missing else {}
     key_set = set(keys)
     for line in text.splitlines():
         if ":" not in line:
@@ -128,6 +145,89 @@ def build_report(
     }
 
 
+def lock_marker_present(runtime: Path) -> bool | None:
+    try:
+        directory = os.open(runtime, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.stat(LOCK_MARKER, dir_fd=directory, follow_symlinks=False)
+        except FileNotFoundError:
+            return False
+        finally:
+            os.close(directory)
+    except OSError:
+        return None
+    return True
+
+
+def session_states(runtime: Path) -> dict[str, str | None]:
+    states = {}
+    try:
+        result = subprocess.run(
+            ["systemctl", "--user", "show", "--property=Id,LoadState,ActiveState",
+             GRAPHICAL_TARGET, LOCK_UNIT],
+            env={**os.environ, "XDG_RUNTIME_DIR": str(runtime),
+                 "DBUS_SESSION_BUS_ADDRESS": f"unix:path={runtime / 'bus'}"},
+            capture_output=True, text=True, check=True, timeout=3,
+        )
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        pass
+    else:
+        for unit in result.stdout.strip().split("\n\n"):
+            fields = dict(line.split("=", 1) for line in unit.splitlines() if "=" in line)
+            if fields.get("LoadState") == "loaded":
+                states[fields.get("Id")] = fields.get("ActiveState")
+    return {
+        "graphical_state": states.get(GRAPHICAL_TARGET),
+        "swaylock_state": states.get(LOCK_UNIT),
+    }
+
+
+def capture_memory_sample(proc: Path, runtime: Path) -> dict[str, Any]:
+    before = {
+        "mono_ns": time.monotonic_ns(),
+        **session_states(runtime),
+        "marker_present": lock_marker_present(runtime),
+    }
+    started = time.monotonic_ns()
+    counters = parse_kib_table((proc / "meminfo").read_text(), MEMINFO_KEYS, include_missing=False)
+    tasks = []
+    for process in proc.iterdir():
+        if not process.name.isdecimal():
+            continue
+        try:
+            name = (process / "comm").read_text(errors="replace").rstrip("\n")
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        except OSError:
+            name = None
+        tasks.append({"comm": name})
+    elapsed = time.monotonic_ns() - started
+    after = {
+        "marker_present": lock_marker_present(runtime),
+        **session_states(runtime),
+        "mono_ns": time.monotonic_ns(),
+    }
+    return {
+        "mono_start_ns": started,
+        "sweep_ns": elapsed,
+        "system_kib": counters,
+        "tasks": tasks,
+        "session_lock": {"before": before, "after": after},
+    }
+
+
+def capture_memory() -> dict[str, Any]:
+    proc = Path("/proc")
+    runtime = Path(f"/run/user/{os.geteuid()}")
+    samples = []
+    for _ in range(MEMORY_SAMPLE_COUNT):
+        if samples:
+            next_start = samples[-1]["mono_start_ns"] + MEMORY_INTERVAL_NS
+            time.sleep(max(0, next_start - time.monotonic_ns()) / 1_000_000_000)
+        samples.append(capture_memory_sample(proc, runtime))
+    return {"mode": "memory", "samples": samples}
+
+
 def counter_difference(
     counters: dict[str, Any], total_key: str, available_key: str, errors: list[str]
 ) -> int | None:
@@ -175,12 +275,53 @@ def check_desktop_tasks(tasks: Any, errors: list[str]) -> None:
         if not isinstance(name, str) or not name.strip():
             errors.append("tasks must contain a nonempty comm for every process")
             return
-        if name.casefold() in ("librewolf", "librewolf-bin", ".librewolf-wrap", ".librewolf-wrapped"):
-            errors.append("LibreWolf was running during a browser-free measurement")
+        name = name.strip().casefold()
+        if name in LOCK_TASKS:
+            errors.append("swaylock was running during an unlocked desktop measurement")
+            return
+        if name in BROWSER_TASKS:
+            browser = "LibreWolf" if "librewolf" in name else name
+            errors.append(f"{browser} was running during a browser-free measurement")
             return
 
 
-def audit_memory_phase(path: Path, ceiling_kib: int | None) -> dict[str, Any]:
+def check_session_lock(
+    evidence: Any,
+    start: int | None,
+    end: int | None,
+    previous_check: int,
+    errors: list[str],
+) -> int:
+    if not isinstance(evidence, dict):
+        errors.append("missing session lock marker checks")
+        return previous_check
+    for side, boundary in (("before", start), ("after", end)):
+        state = evidence.get(side)
+        if not isinstance(state, dict):
+            errors.append(f"missing {side} session lock marker check")
+            continue
+        if state.get("marker_present") is not False:
+            errors.append(f"{side} session lock marker must be confirmed absent")
+        if state.get("graphical_state") != "active" or state.get("swaylock_state") != "inactive":
+            errors.append(f"{side} sweep must have an active graphical session and inactive swaylock")
+        timestamp = state.get("mono_ns")
+        if type(timestamp) is not int or timestamp <= previous_check:
+            errors.append(f"{side} session lock check must have a fresh monotonic timestamp")
+            continue
+        previous_check = timestamp
+        if boundary is None:
+            continue
+        gap = boundary - timestamp if side == "before" else timestamp - boundary
+        if gap < 0:
+            errors.append(f"{side} session lock check falls inside or on the wrong side of the sweep")
+        elif gap >= MEMORY_INTERVAL_NS:
+            errors.append(f"stale {side} session lock check")
+    return previous_check
+
+
+def audit_memory_phase(
+    path: Path, ceiling_kib: int | None, *, previous_lock_check: int = 0
+) -> dict[str, Any]:
     phase_errors: list[str] = []
     samples = []
     previous_timestamp = 0
@@ -209,6 +350,10 @@ def audit_memory_phase(path: Path, ceiling_kib: int | None) -> dict[str, Any]:
                 end = timestamp + duration
                 previous_end = end
 
+        if ceiling_kib is not None:
+            previous_lock_check = check_session_lock(
+                sample.get("session_lock"), timestamp, end, previous_lock_check, errors
+            )
         used = swap_used = None
         counters = sample.get("system_kib")
         if isinstance(counters, dict):
@@ -243,6 +388,7 @@ def audit_memory_phase(path: Path, ceiling_kib: int | None) -> dict[str, Any]:
     report["valid"] = not phase_errors and not any(sample["errors"] for sample in samples)
     report["passed"] = None
     if ceiling_kib is not None:
+        report["last_lock_check_ns"] = previous_lock_check
         report["passed"] = report["valid"] and report["used_kib"]["worst"] <= ceiling_kib
     return report
 
@@ -274,18 +420,31 @@ def main(argv: list[str] | None = None) -> int:
         "--memory-ceiling", type=Path, metavar="RUN_DIR",
         help="Check idle and active-core memory with the browser closed. Report optional browser use separately.",
     )
+    inputs.add_argument(
+        "--capture-memory", action="store_true",
+        help="Capture five memory sweeps from the current Linux desktop user.",
+    )
     parser.add_argument("--smaps", action="append", default=[], metavar="NAME=PATH", help="Process smaps_rollup snapshot")
     parser.add_argument("--top", type=int, help="Maximum processes to include (default: 20)")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args(argv)
 
+    if args.meminfo is None and (args.smaps or args.top is not None):
+        parser.error("--smaps and --top require --meminfo")
+    if args.capture_memory:
+        if sys.platform != "linux" or os.geteuid() == 0:
+            parser.error("--capture-memory requires the unprivileged Linux desktop user")
+        print(json.dumps(capture_memory(), indent=2))
+        return 0
     if args.memory_ceiling is not None:
-        if args.smaps or args.top is not None:
-            parser.error("--smaps and --top require --meminfo")
-        phases = {
-            phase: audit_memory_phase(args.memory_ceiling / filename, MEMORY_CEILING_KIB)
-            for phase, filename in REQUIRED_MEMORY_PHASES.items()
-        }
+        phases = {}
+        previous_lock_check = 0
+        for phase, filename in REQUIRED_MEMORY_PHASES.items():
+            phases[phase] = audit_memory_phase(
+                args.memory_ceiling / filename, MEMORY_CEILING_KIB,
+                previous_lock_check=previous_lock_check,
+            )
+            previous_lock_check = phases[phase]["last_lock_check_ns"]
         errors = memory_run_errors(phases)
         passed = not errors and all(phase["passed"] for phase in phases.values())
         browser = args.memory_ceiling / "browser-memory.json"

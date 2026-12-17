@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -102,6 +103,91 @@ class MemKibAuditTests(unittest.TestCase):
             self.assertEqual(parsed["processes"][0]["pss_kib"], 45000)
 
 
+class MemoryCaptureTests(unittest.TestCase):
+    def test_sweep_samples_marker_at_each_boundary(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            proc, runtime = root / "proc", root / "runtime"
+            runtime.mkdir()
+            (proc / "42").mkdir(parents=True)
+            (proc / "42/comm").write_text("swaylock\n")
+            (proc / "meminfo").write_text(MEMINFO_SAMPLE)
+            marker = runtime / "workstation-screen-locked"
+            parse_table = mem_kib_audit.parse_kib_table
+            completed = subprocess.CompletedProcess([], 0, stdout=(
+                "Id=graphical-session.target\nLoadState=loaded\nActiveState=active\n\n"
+                "Id=swaylock.service\nLoadState=loaded\nActiveState=inactive\n"
+            ))
+
+            def read_counters(*args, **kwargs):
+                marker.touch()
+                return parse_table(*args, **kwargs)
+
+            def show_units(*args, **kwargs):
+                marker.unlink(missing_ok=True)
+                return completed
+
+            with patch.object(mem_kib_audit, "parse_kib_table", side_effect=read_counters), patch.object(
+                mem_kib_audit.subprocess, "run", side_effect=show_units
+            ):
+                sample = mem_kib_audit.capture_memory_sample(proc, runtime)
+
+            before = sample["session_lock"]["before"]
+            after = sample["session_lock"]["after"]
+            self.assertIs(before["marker_present"], False)
+            self.assertIs(after["marker_present"], True)
+            self.assertEqual(before["graphical_state"], "active")
+            self.assertEqual(after["swaylock_state"], "inactive")
+            self.assertLessEqual(before["mono_ns"], sample["mono_start_ns"])
+            self.assertGreaterEqual(after["mono_ns"], sample["mono_start_ns"] + sample["sweep_ns"])
+            self.assertEqual(sample["system_kib"]["MemTotal"], 2048000)
+            self.assertEqual(sample["tasks"], [{"comm": "swaylock"}])
+
+    def test_time_waiting_for_service_checks_counts_toward_staleness(self) -> None:
+        now = 1
+
+        def clock():
+            nonlocal now
+            now += 1
+            return now
+
+        def slow_query(runtime):
+            nonlocal now
+            now += mem_kib_audit.MEMORY_INTERVAL_NS
+            return {"graphical_state": "active", "swaylock_state": "inactive"}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "meminfo").write_text(MEMINFO_SAMPLE)
+            with patch.object(mem_kib_audit, "session_states", side_effect=slow_query), patch.object(
+                mem_kib_audit.time, "monotonic_ns", side_effect=clock
+            ):
+                sample = mem_kib_audit.capture_memory_sample(root, root)
+        errors = []
+        start = sample["mono_start_ns"]
+        mem_kib_audit.check_session_lock(sample["session_lock"], start, start + sample["sweep_ns"], 0, errors)
+        self.assertEqual(errors, ["stale before session lock check", "stale after session lock check"])
+
+    def test_session_query_failure_and_unloaded_units_are_unverified(self) -> None:
+        missing = {"graphical_state": None, "swaylock_state": None}
+        with patch.object(mem_kib_audit.subprocess, "run", side_effect=subprocess.TimeoutExpired("systemctl", 3)):
+            self.assertEqual(mem_kib_audit.session_states(Path("/run/user/1000")), missing)
+        response = subprocess.CompletedProcess([], 0, stdout=(
+            "Id=swaylock.service\nLoadState=not-found\nActiveState=inactive\n"
+        ))
+        with patch.object(mem_kib_audit.subprocess, "run", return_value=response):
+            self.assertEqual(mem_kib_audit.session_states(Path("/run/user/1000")), missing)
+
+    def test_marker_check_distinguishes_unavailable_runtime_and_dangling_marker(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = Path(directory) / "runtime"
+            self.assertIsNone(mem_kib_audit.lock_marker_present(runtime))
+            runtime.mkdir()
+            self.assertIs(mem_kib_audit.lock_marker_present(runtime), False)
+            (runtime / "workstation-screen-locked").symlink_to(runtime / "missing")
+            self.assertIs(mem_kib_audit.lock_marker_present(runtime), True)
+
+
 class MemoryCeilingTests(unittest.TestCase):
     PHASES = {
         "idle": "idle-memory.json",
@@ -138,6 +224,7 @@ class MemoryCeilingTests(unittest.TestCase):
             }
             for run, phase in enumerate(self.PHASES)
         }
+        self.add_unlocked_observations()
 
     def write_captures(self) -> None:
         for phase, filename in self.PHASES.items():
@@ -188,7 +275,8 @@ class MemoryCeilingTests(unittest.TestCase):
     def test_browser_peak_is_visible_without_a_limit(self) -> None:
         sample = self.captures["active-browser"]["samples"][-1]
         sample["system_kib"]["MemAvailable"] = 500_000
-        sample["tasks"] = [{"comm": ".librewolf-wrap"}]
+        sample["tasks"] = [{"comm": ".librewolf-wrap"}, {"comm": "swaylock"}]
+        sample["session_lock"] = {"before": {"marker_present": True}}
         self.write_captures()
         code, report = self.run_ceiling()
         self.assertEqual(code, 0)
@@ -224,6 +312,95 @@ class MemoryCeilingTests(unittest.TestCase):
                 self.assertIn("LibreWolf", " ".join(phase["samples"][2]["errors"]))
                 sample["tasks"].pop()
 
+    def add_unlocked_observations(self) -> None:
+        for name in ("idle", "active-core"):
+            for sample in self.captures[name]["samples"]:
+                start = sample["mono_start_ns"]
+                sample["session_lock"] = {
+                    side: {
+                        "mono_ns": boundary,
+                        "marker_present": False,
+                        "graphical_state": "active",
+                        "swaylock_state": "inactive",
+                    }
+                    for side, boundary in (("before", start), ("after", start + sample["sweep_ns"]))
+                }
+
+    def test_swaylock_in_either_required_workload_invalidates_the_sample(self) -> None:
+        for name, comm in (("idle", "swaylock"), ("active-core", ".swaylock-wrapp")):
+            with self.subTest(name=name):
+                sample = self.captures[name]["samples"][2]
+                sample["tasks"].append({"comm": comm})
+                self.write_captures()
+                code, report = self.run_ceiling()
+                self.assertEqual(code, 1)
+                self.assertIn("swaylock", " ".join(report["phases"][name]["samples"][2]["errors"]))
+                sample["tasks"].pop()
+
+    def test_required_sweeps_without_marker_checks_are_invalid(self) -> None:
+        for name in ("idle", "active-core"):
+            for sample in self.captures[name]["samples"]:
+                del sample["session_lock"]
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        for name in ("idle", "active-core"):
+            samples = report["phases"][name]["samples"]
+            self.assertTrue(all("marker" in " ".join(row["errors"]) for row in samples))
+
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["phases"]["idle"]["used_kib"], {"median": 524288, "worst": 524288})
+
+    def test_each_sweep_rejects_marker_presence_unknown_state_and_reused_brackets(self) -> None:
+        idle = self.captures["idle"]["samples"]
+        idle[0]["session_lock"]["before"]["marker_present"] = True
+        idle[1]["session_lock"]["after"]["marker_present"] = True
+        idle[2]["session_lock"]["before"]["swaylock_state"] = "activating"
+        idle[3]["session_lock"]["after"]["marker_present"] = None
+        idle[4]["session_lock"]["before"] = idle[3]["session_lock"]["before"]
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        self.assertTrue(all(row["errors"] for row in report["phases"]["idle"]["samples"]))
+        self.assertFalse(any(row["errors"] for row in report["phases"]["active-core"]["samples"]))
+
+    def test_session_lock_checks_must_bracket_sweep_in_an_active_session(self) -> None:
+        core = self.captures["active-core"]["samples"]
+        core[0]["session_lock"]["before"]["mono_ns"] += 1
+        core[1]["session_lock"]["after"]["mono_ns"] -= 1
+        core[2]["session_lock"]["after"]["graphical_state"] = "inactive"
+        del core[3]["session_lock"]["before"]
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        rows = report["phases"]["active-core"]["samples"]
+        for index, message in enumerate((
+            "wrong side of the sweep", "wrong side of the sweep",
+            "active graphical session", "missing before",
+        )):
+            self.assertIn(message, " ".join(rows[index]["errors"]))
+        self.assertEqual(rows[4]["errors"], [])
+
+    def test_stale_observations_cannot_cover_a_different_interval(self) -> None:
+        core = self.captures["active-core"]["samples"]
+        core[0]["session_lock"]["before"]["mono_ns"] -= mem_kib_audit.MEMORY_INTERVAL_NS
+        core[-1]["session_lock"]["after"]["mono_ns"] += mem_kib_audit.MEMORY_INTERVAL_NS
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        samples = report["phases"]["active-core"]["samples"]
+        for index in (0, -1):
+            self.assertIn("stale", " ".join(samples[index]["errors"]))
+
+    def test_browser_processes_are_excluded_from_both_desktop_workloads(self) -> None:
+        for name, comm in (("idle", " firefox "), ("active-core", "Chromium")):
+            self.captures[name]["samples"][0]["tasks"].append({"comm": comm})
+        self.write_captures()
+        code, report = self.run_ceiling()
+        self.assertEqual(code, 1)
+        for name in ("idle", "active-core"):
+            self.assertIn("browser-free", " ".join(report["phases"][name]["samples"][0]["errors"]))
+
     def test_reusing_idle_capture_for_active_core_fails(self) -> None:
         self.captures["active-core"] = self.captures["idle"]
         self.write_captures()
@@ -247,6 +424,21 @@ class MemoryCeilingTests(unittest.TestCase):
                 self.assertIn("tasks", " ".join(sample["errors"]))
                 self.assertEqual(sample["used_kib"], 524288)
 
+    def test_each_workload_needs_its_own_lock_observations(self) -> None:
+        last = self.captures["idle"]["samples"][-1]
+        first = self.captures["active-core"]["samples"][0]
+        end = last["mono_start_ns"] + last["sweep_ns"]
+        last["session_lock"]["after"]["mono_ns"] = end + 100_000_000
+        first["mono_start_ns"] = end + 200_000_000
+        first["session_lock"]["after"]["mono_ns"] = first["mono_start_ns"] + first["sweep_ns"]
+        for offset in (100_000_000, 50_000_000):
+            first["session_lock"]["before"]["mono_ns"] = end + offset
+            self.write_captures()
+            code, report = self.run_ceiling()
+            self.assertEqual(code, 1)
+            row = report["phases"]["active-core"]["samples"][0]
+            self.assertIn("fresh", " ".join(row["errors"]))
+
     def test_core_must_wait_for_the_last_idle_sweep_to_finish(self) -> None:
         last = self.captures["idle"]["samples"][-1]
         first = self.captures["active-core"]["samples"][0]
@@ -256,7 +448,9 @@ class MemoryCeilingTests(unittest.TestCase):
         code, report = self.run_ceiling()
         self.assertEqual(code, 1)
         self.assertIn("active-core", " ".join(report["errors"]))
-        first["mono_start_ns"] = end
+        first["mono_start_ns"] = end + 1
+        first["session_lock"]["before"]["mono_ns"] = end + 1
+        first["session_lock"]["after"]["mono_ns"] = end + 1 + first["sweep_ns"]
         self.write_captures()
         self.assertEqual(self.run_ceiling()[0], 0)
 
@@ -342,6 +536,10 @@ class MemoryCeilingTests(unittest.TestCase):
         capture = self.captures["active-core"]
         extra = dict(capture["samples"][-1])
         extra["mono_start_ns"] += 5_000_000_000
+        extra["session_lock"] = {
+            side: {**check, "mono_ns": check["mono_ns"] + 5_000_000_000}
+            for side, check in extra["session_lock"].items()
+        }
         extra["system_kib"] = {**extra["system_kib"], "MemAvailable": 1_475_711}
         capture["samples"].append(extra)
         self.write_captures()
