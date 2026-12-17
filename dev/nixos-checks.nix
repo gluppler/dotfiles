@@ -552,6 +552,23 @@ in {
       in profile.pkgs.runCommand "desktop-config-size" {
         dconfSettings = home.home.activation.dconfSettings.data;
       } ''
+        input=${home.i18n.inputMethod.package}
+        test -x "$input/bin/fcitx5-remote"
+        grep -Fxq "Exec=$input/bin/fcitx5" ${home.home-files}/.local/share/dbus-1/services/org.fcitx.Fcitx5.service
+        grep -Fxq 'Hidden=true' ${configFiles}/autostart/org.fcitx.Fcitx5.desktop
+        test ! -e ${configFiles}/systemd/user/fcitx5-daemon.service
+        grep -Fq "Alt+Shift+Space repeat=false { spawn \"$input/bin/fcitx5-remote\" \"-t\"; }" ${configFiles}/niri/config.kdl
+        grep -Fxq 'Name=keyboard-us' ${configFiles}/fcitx5/profile
+        grep -Fxq 'DefaultIM=mozc' ${configFiles}/fcitx5/profile
+        grep -Fxq 'Name=mozc' ${configFiles}/fcitx5/profile
+        awk '
+          /^\[/ { triggers = ($0 == "[Hotkey/TriggerKeys]"); found += triggers }
+          triggers && /=/ { exit 1 }
+          END { if (found != 1) exit 1 }
+        ' ${configFiles}/fcitx5/config
+        grep -Fxq 'ShareInputState=All' ${configFiles}/fcitx5/config
+        grep -Fxq 'ActiveByDefault=False' ${configFiles}/fcitx5/config
+        grep -Fxq 'Theme=kingdom-hearts' ${configFiles}/fcitx5/conf/classicui.conf
         test -x ${profile.pkgs.wireplumber}/bin/wpexec
         ${profile.pkgs.lua}/bin/lua ${./tests/mic-mute.lua} ${configFiles}/niri/mic-mute.lua
         mkdir -p settings/bin

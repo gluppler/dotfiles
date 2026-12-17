@@ -23,6 +23,10 @@ for entry in \
   home-quickshell:quickshell/palette.json \
   home-quickshell:"$settings/bin/workstation-refresh-quickshell" \
   desktop-language:quickshell/{Lang.qml,strings-en.json} \
+  desktop-language:fcitx5/{config,profile,conf/classicui.conf} \
+  desktop-language:"$home_files/.local/share/fcitx5/themes/kingdom-hearts/theme.conf" \
+  desktop-language:autostart/org.fcitx.Fcitx5.desktop \
+  desktop-language:"$home_files/.local/share/dbus-1/services/org.fcitx.Fcitx5.service" \
   desktop-language:"$settings/bin/workstation-language" \
   quickshell-shotlock:quickshell/Shotlock.qml \
   quickshell-pause:quickshell/PauseMenu.qml \

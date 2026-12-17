@@ -32,6 +32,16 @@ APP_FILES = {
         ".config/yazi/theme.toml",
         ".config/zathura/zathurarc",
     ],
+    "desktop-language": [
+        ".config/quickshell/Lang.qml",
+        ".config/quickshell/strings-en.json",
+        ".config/fcitx5/config",
+        ".config/fcitx5/profile",
+        ".config/fcitx5/conf/classicui.conf",
+        ".local/share/fcitx5/themes/kingdom-hearts/theme.conf",
+        ".config/autostart/org.fcitx.Fcitx5.desktop",
+        ".local/share/dbus-1/services/org.fcitx.Fcitx5.service",
+    ],
     "home-neovim": [
         ".config/nvim/init.lua",
         ".config/nvim/lua/workstation/debugger.lua",
@@ -58,6 +68,7 @@ APP_FILES = {
 JOURNAL_FILES = ["index.html", "reference.html", "journal.css", "journal.js", "palette.css"]
 GENERATED = {
     "home-shell": "bin/fastfetch",
+    "desktop-language": "bin/workstation-language",
     "home-kh-theme": "hm-dconf.ini",
     "librewolf-journal": "policies.json",
 }
@@ -83,13 +94,13 @@ class DesktopConfigSizeTests(unittest.TestCase):
             str(self.home), str(self.journal), str(self.settings),
         ]
 
-        desktop_files = [f"quickshell/{path.name}" for path in (ROOT / "config/quickshell").glob("*.qml")]
+        desktop_files = [f"quickshell/{path.name}" for path in (ROOT / "config/quickshell").glob("*.qml")
+                         if path.name != "Lang.qml"]
         desktop_files += [
             "quickshell/Adapter.qml",
             "quickshell/WorkspaceReadings.js",
             "quickshell/spectrum.conf",
             "quickshell/palette.json",
-            "quickshell/strings-en.json",
             "niri/config.kdl",
             "niri/mic-mute.lua",
             "swaylock/config",
@@ -117,7 +128,6 @@ class DesktopConfigSizeTests(unittest.TestCase):
         self.link(self.settings / "bin/kh-swaylock")
         self.link(self.settings / "kh-swaylock-session.conf")
         self.link(self.settings / "bin/kh-stage-assets")
-        self.link(self.settings / "bin/workstation-language")
         self.link(self.settings / "bin/kh-packages")
         self.link(self.settings / "bin/kh-workstation-update")
 

@@ -4,9 +4,30 @@
 `Mod`. Press `Super+F1` to open it. Use `Tab` and `Shift+Tab` to switch
 topics and `Esc` to return to your previous view.
 
-[Launchers](#launchers) · [Windows](#windows-and-workspaces) ·
+[Typing](#english-and-japanese-typing) · [Launchers](#launchers) · [Windows](#windows-and-workspaces) ·
 [Menus](#command-states-and-notifications) · [Capture](#capture-and-sharing) ·
 [Applications](#inside-applications) · [System controls](#system-controls)
+
+## English and Japanese typing
+
+Focus a text field and press `Alt+Shift+Space` to switch between the US
+keyboard and Japanese. The switch applies across apps. It leaves the
+desktop language, `Super+Space` launcher and `Ctrl+Space` tmux prefix alone.
+The first press starts [Fcitx 5](https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland)
+and [Mozc](https://github.com/google/mozc). Look for the input mode near
+the caret. The indicators are `あ` and `en`. Mozc can change the order of
+suggestions as you type, so check the highlighted word before committing.
+
+| To type | In Japanese mode |
+| --- | --- |
+| ひらがな | Type `hiragana` and press `Enter`. |
+| カタカナ | Type `katakana`, press `F7`, then `Enter`. |
+| 漢字 | Type `kanji`. Press `Space` to convert and again for the list. Select 漢字 with the arrows and press `Enter`. |
+
+Press `Esc` to back out of conversion. Press it again if underlined
+text remains. In Neovim, enter Insert mode first. In the launcher, commit
+the text before pressing `Enter` to open a result. Press `Alt+Shift+Space`
+again for English.
 
 ## Launchers
 

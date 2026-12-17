@@ -440,6 +440,7 @@ in
       Mod+Ctrl+Alt+Right { move-workspace-to-monitor-right; }
       Mod+Ctrl+Alt+Up { move-workspace-to-monitor-up; }
       Mod+Ctrl+Alt+Down { move-workspace-to-monitor-down; }
+      Alt+Shift+Space repeat=false { spawn "${config.i18n.inputMethod.package}/bin/fcitx5-remote" "-t"; }
       Mod+Space repeat=false { spawn "quickshell" "ipc" "call" "commandMenu" "toggle"; }
       Mod+F6 repeat=false { spawn "quickshell" "ipc" "call" "workspaceStatus" "navigate"; }
       Mod+Shift+C repeat=false { spawn "quickshell" "ipc" "call" "calendar" "toggle"; }

@@ -159,6 +159,9 @@ Window {
         }))
         sample(large, 0.9)
         sample(small, 0.51)
+        if (small.gauge.animatedMp !== 0.5 || small.gauge.animatedFocus !== 0.5
+                || small.track.children[0].width !== Math.round(small.track.width / 2))
+            throw new Error("Small dashboard changes snapped to the target")
         return Promise.all(settled).then(() => {
             for (const fixture of fixtures) {
                 const { rail, hud, gauge, track } = fixture

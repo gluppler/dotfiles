@@ -195,11 +195,61 @@ ticks in every pair. Its ending PSS ranged from 4,012 KiB lower to
 
 In the first pair of settled captures, 254 of 3,686,400 pixels differed
 by at most one level per RGB channel. The captures check the final
-picture only. The QML test compares small and large moves in flight.
-See `thinkpad-live/idle-control-v1/` in the local evidence directory
-above for the replay, log and both captures. Repeat the unlocked
-three-display test with live inputs before assessing the 1% system
-CPU target.
+picture only. The QML test checks that the small move starts from
+the previous value, then settles before the large move. See
+`thinkpad-live/idle-control-v1/` in the local evidence directory
+above for the replay, log and both captures.
+
+### Three-display CPU retest
+
+After `cb64bc551`, the installed dashboard files on system `d8iipwzp`
+matched the merged QML byte for byte. A read-only run waited for zero
+windows. It checked for an unlocked session with three visible dashboard
+rails, all seven sections enabled and the same display modes as above.
+No browser or launcher search was active. Across 60 seconds the eight
+logical CPUs were 0.100% busy in aggregate. Quickshell used 19 ticks and
+Niri used six. The system recorded 9,653 context switches. Five memory
+sweeps had a median of 1,410,348 KiB with zero swap used.
+
+An isolated input test ended during the first settling minute, before
+CPU sampling began. A second run settled for a full minute without other
+test activity. All three connectors reported power on before and after
+sampling. Over 60 seconds, aggregate CPU was 0.106% and individual
+logical CPUs ranged from 0.050% to 0.167%. Quickshell used 18 ticks,
+Niri used five and the system recorded 9,471 context switches. The
+median of five memory sweeps was 1,408,580 KiB. Both idle runs met the
+1% CPU target. Both exceeded the 512 MiB memory ceiling.
+
+The measurements cover live idle use without the new input service.
+They do not isolate the cause of the difference from the earlier
+generation. Local logs and read-only scripts are in `thinkpad-live/`
+under `vc1-live-observe` and `vc1-live-repeat`.
+
+### English and Japanese input
+
+The [typing shortcut](../guides/keyboard.md#english-and-japanese-typing)
+starts Fcitx 5 through the user bus. It has no systemd user service in
+the profile. Home Manager masks the package's XDG autostart entry.
+The profile starts with the US keyboard and uses Mozc for Japanese.
+Switching back to English leaves the service available for later input.
+
+The ThinkPad ran the generated Niri and Home Manager files in a private
+2560 × 1440 session at 125%. With Foot focused, the bus had no Fcitx
+owner before the first switch. In `thinkpad-live/ime-stock-c`, Fcitx
+and the Mozc server together used 37,026 KiB PSS shortly after switching
+and 45,190 KiB after composition. Over ten seconds back in English,
+their combined CPU counters stayed at 24 ticks and PSS ended at
+45,189 KiB. These are process measurements. They do not estimate
+the change in whole-system memory or include browser memory.
+
+The generated profile handled hiragana, katakana and kanji in Foot,
+Neovim and an offline LibreWolf window. The private launcher clipboard
+returned ひらがな and the field stayed open after the commit.
+The tmux pane received カタカナ and `Ctrl+Space` then `c` opened
+a second window. A separate private session lock prevented the shortcut
+from starting Fcitx. The test did not enter credentials or lock the
+owner's desktop. See `ime-stock-c/` and `ime-stock-d/` in the same
+evidence directory for the scripts, logs and captures.
 
 ### Lock wallpaper memory
 

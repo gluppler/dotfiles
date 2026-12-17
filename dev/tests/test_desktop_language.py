@@ -40,6 +40,17 @@ class DesktopLanguageTests(unittest.TestCase):
         self.assertEqual(sorted(english.keys() - used), [])
         self.assertEqual([v for v in english.values() if JAPANESE.search(v)], [])
 
+    def test_typing_shortcut_is_independent_of_desktop_language(self) -> None:
+        keys = (ROOT / "config/niri/default.nix").read_text()
+        bindings = [line for line in keys.splitlines() if line.strip().startswith("Alt+Shift+Space ")]
+        self.assertEqual(len(bindings), 1)
+        binding = bindings[0]
+        self.assertNotIn("allow-when-locked", binding)
+        self.assertIn('Mod+Space repeat=false { spawn "quickshell" "ipc" "call" "commandMenu"', keys)
+        self.assertIn('prefix = "C-Space"', (ROOT / "config/tmux/default.nix").read_text())
+        self.assertIn('["Alt+Shift+Space",', (ROOT / "config/quickshell/PauseMenu.qml").read_text())
+        self.assertIn("`Alt+Shift+Space`", (ROOT / "docs/guides/keyboard.md").read_text())
+
     def test_language_command_sets_state_locale_and_toggles(self) -> None:
         bash = shutil.which("bash")
         if not bash:
