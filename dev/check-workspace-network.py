@@ -4,16 +4,33 @@ import select
 import subprocess
 import sys
 
-if sys.platform != "linux":
-    raise SystemExit("This check requires Linux and a disposable network namespace")
-if os.readlink("/proc/self/ns/net") == os.readlink("/proc/1/ns/net"):
-    raise SystemExit("Run in a disposable network namespace: sudo unshare --net -- python3 -B check-workspace-network.py <helper>")
-if sys.flags.optimize or not os.environ.get("SUDO_UID"):
-    raise SystemExit("Run with sudo and Python assertions enabled")
+if sys.platform != "linux" or sys.flags.optimize:
+    raise SystemExit("This check requires Linux with Python assertions enabled")
+if len(sys.argv) != 2 or not sys.argv[1]:
+    raise SystemExit("Pass the path to workstation-network-status")
+binary = Path(sys.argv[1]).resolve(strict=True)
+command = [str(binary)]
+credentials = {}
+if os.geteuid() == 0:
+    if os.readlink("/proc/self/ns/net") == os.readlink("/proc/1/ns/net"):
+        raise SystemExit("Run with sudo unshare --net in a disposable network namespace")
+    uid = int(os.environ.get("SUDO_UID", "0"))
+    if uid <= 0 or not os.environ.get("SUDO_GID"):
+        raise SystemExit("Run from an unprivileged account")
+    credentials = dict(user=uid, group=int(os.environ["SUDO_GID"]), extra_groups=[])
+else:
+    original = os.readlink("/proc/self/ns/net")
+    try:
+        os.unshare(os.CLONE_NEWNET)
+    except (AttributeError, OSError) as error:
+        raise SystemExit(f"{error}. Use unshare --user --map-current-user --keep-caps with Python 3.12 or later")
+    if original == os.readlink("/proc/self/ns/net"):
+        raise SystemExit("Network namespace did not change")
+    command = ["setpriv", "--no-new-privs", "--bounding-set=-all", "--inh-caps=-all",
+               "--ambient-caps=-all", "--", str(binary)]
 links = Path("/proc/net/dev").read_text().splitlines()[2:]
 if [row.split(":")[0].strip() for row in links] != ["lo"]:
     raise SystemExit("Expected a fresh network namespace with only loopback")
-binary = Path(sys.argv[1]).resolve(strict=True)
 
 
 def ip(*args):
@@ -33,9 +50,8 @@ def expect_unchanged():
 
 
 ip("link", "set", "lo", "up")
-uid = int(os.environ["SUDO_UID"])
-with subprocess.Popen([str(binary)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                      bufsize=0, user=uid, group=int(os.environ["SUDO_GID"]), extra_groups=[]) as watcher:
+with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                      bufsize=0, **credentials) as watcher:
     try:
         expect("disconnected")
         ip("-4", "route", "add", "default", "dev", "lo")

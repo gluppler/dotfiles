@@ -444,12 +444,29 @@ actions open Overview, Commands and Pause. Verify the same actions by key.
 Open Commands from the second display, focus the first and select **次の世界**.
 Only the display with the menu should advance. Removing that display must
 leave the menu usable on the remaining screen.
+
+At each scale open Commands, then Pause → `8` → Dashboard. Close Pause,
+confirm the rail is visible and inspect the Quickshell log for a
+`palette` override, binding loop, deprecation or QML error. The stock
+profile from `5336201b3` passed those checks on 17 December in separate
+Intel sessions on one private 2560 × 1440 output. The test portal logged
+PipeWire disconnection during teardown. Repeat the checks on physical
+outputs when testing the installed session.
+
 Compare the CPU dial with successive `/proc/stat` samples, the free-memory
 bar with `MemAvailable` and the storage bar with `df -PT /`. Verify mute,
 volume and default-sink changes with both bars visible and no menu open.
 The storage reading refreshes on unlock and at most once a minute during
 normal sampling. Keep the session active while verifying an updated value.
 [Quickshell requires a tracker for live PipeWire nodes](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Pipewire/PwObjectTracker/).
+
+On 17 December the private ThinkPad session at `5336201b3` used two
+virtual sinks. With Pause closed, the volume pill followed the first
+sink from 50% to 78% and showed its mute badge. Switching to the second
+sink cleared the badge and showed 33%. One wheel step raised that sink
+to 38%. Switching back restored the muted 78%. With the dashboard hidden
+the pill still followed the change to an unmuted 50%. Compare each state
+with `wpctl get-volume @DEFAULT_AUDIO_SINK@` on the test server.
 
 Open Pause → `2` with one `Audio/Source` and one `Audio/Source/Virtual`
 input. Check the media classes with `pw-dump`. The
@@ -535,14 +552,20 @@ separate from tests on the internal panel and external monitors.
 
 #### Network route changes
 
-Check the route listener in the disposable Linux guest. This command
-creates an isolated network namespace with dummy interfaces. The listener
-runs as the invoking user. The check refuses to change the initial
-namespace or one that already has other interfaces.
+On Linux with unprivileged user namespaces, use Python 3.12 or later,
+util-linux and iproute2. Run this from the checkout as a regular user.
 
 ```sh
-sudo unshare --net -- "$(command -v python3)" -B dev/check-workspace-network.py "$(command -v workstation-network-status)"
+unshare --user --map-current-user --keep-caps -- \
+  python3 -IB dev/check-workspace-network.py "$(command -v workstation-network-status)"
 ```
+
+[`unshare`](https://man7.org/linux/man-pages/man1/unshare.1.html)
+maps your current user into a new user namespace. The check
+[creates a network namespace](https://docs.python.org/3/library/os.html#os.unshare)
+and verifies that it changed and contains only loopback before it
+configures dummy links. [`setpriv`](https://man7.org/linux/man-pages/man1/setpriv.1.html)
+drops capabilities for the listener. The links disappear on exit.
 
 A route means an interface has an eligible default in the main routing
 table. It does not prove Internet access. Check a lower-metric reject
@@ -551,6 +574,22 @@ listener prefers IPv4 and ignores source-specific, multipath and
 policy-table routes. Compare transfer rates with successive byte counters
 on the selected interface in `/proc/net/dev`. A counter reset or gap over
 five seconds requires a new sample pair.
+
+In the same private ThinkPad session, the panel showed `rail0` on IPv6
+and `rail1` after an IPv4 default appeared. Lower-metric rejects on both
+routes cleared the interface and both rates. After restoring the routes,
+the dummy interface counted 129,750 transmitted bytes over about five
+seconds. The panel showed 25 KiB/s. Removing `rail1` brought back
+`rail0` without reusing the old rate. The final removal happened while
+the dashboard was hidden. When reopened it showed a disconnected link.
+This measures the local counter display. Physical link throughput and
+network quality need separate measurements.
+
+A second private run checked the lock signal without locking the laptop.
+Creating `workstation-screen-locked` in the test runtime directory stopped
+the shell's one route listener. It stayed stopped for a full sampling
+interval. Removing the test marker restored one listener.
+
 The `quickshell-qml` flake check executes the rate calculation through
 [Qt's QML runtime](https://doc.qt.io/qt-6/qtqml-tooling-qml.html).
 This catches calls outside the [QML JavaScript API](https://doc.qt.io/qt-6/qtqml-javascript-functionlist.html).

@@ -1,7 +1,10 @@
+import os
 import re
+import runpy
 import subprocess
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from qml_text import qml_source
 
@@ -9,6 +12,40 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class WorkspaceChromeTests(unittest.TestCase):
+    def test_network_fixture_requires_fresh_isolation_before_ip(self):
+        check = ROOT / "dev/check-workspace-network.py"
+        readlink = os.readlink
+
+        def namespace(path, *args, **kwargs):
+            if path in ("/proc/self/ns/net", "/proc/1/ns/net"):
+                return next(identities)
+            return readlink(path, *args, **kwargs)
+
+        for uid, namespaces, expected in [
+            (0, ("host", "host"), "disposable"),
+            (1000, ("host", "host"), "did not change"),
+            (1000, ("host", "new"), "only loopback"),
+        ]:
+            identities = iter(namespaces)
+            with (
+                self.subTest(uid=uid, namespaces=namespaces),
+                patch("sys.platform", "linux"),
+                patch("sys.argv", [str(check), str(check)]),
+                patch("os.geteuid", return_value=uid),
+                patch("os.readlink", namespace),
+                patch("os.CLONE_NEWNET", 1, create=True),
+                patch("os.unshare", create=True) as unshare,
+                patch.object(Path, "read_text", return_value="header\nbytes\nlo:\neth0:"),
+                patch("subprocess.run") as ip,
+                patch("subprocess.Popen") as launch,
+            ):
+                with self.assertRaisesRegex(SystemExit, expected):
+                    runpy.run_path(str(check))
+                if uid:
+                    unshare.assert_called_once_with(1)
+                ip.assert_not_called()
+                launch.assert_not_called()
+
     def test_hidden_and_locked_dashboard_stops_each_reading(self):
         metrics = qml_source(ROOT / "config/quickshell/WorkspaceMetrics.qml")
         showing = re.search(r"function showing\(section\) \{.*?\n    \}", metrics, re.S)[0]
