@@ -155,6 +155,26 @@ the running application.
 | systemd 262.2 | List running user services and active VPN units. Neither query should include a heading or footer. Check that each VPN row begins with the service name. [Option handling](https://github.com/systemd/systemd/blob/v262.2/src/systemctl/systemctl.c) · [Current systemctl manual](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html#--legend=BOOL) |
 | LibreWolf 161.0-1 | Compare the toolbar and adjacent tabs in the installed browser. The selected tab should show pale text and a gold outline. Recheck these internal CSS variables on every update against the [161 toolbar](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/toolkit/themes/shared/design-system/src/toolbar.css), [161 tabs](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/browser/themes/shared/tabbrowser/tab.tokens.css), [current toolbar](https://github.com/mozilla-firefox/firefox/blob/main/toolkit/themes/shared/design-system/src/toolbar.css) and [current tabs](https://github.com/mozilla-firefox/firefox/blob/main/browser/themes/shared/tabbrowser/tab.tokens.css). |
 
+#### Playlist gloves
+
+In a fresh LibreWolf profile with the generated `userContent.css`,
+hover over a draggable YouTube Music playlist row and its reorder handle.
+Expect an open glove. Hold the button, move the row and release it.
+The glove should close during the move and reopen over a draggable row.
+Check the queue too. Links and automatic suggestions keep their pointers.
+A separate page using `cursor: move` or `cursor: crosshair` must retain
+its original cursor.
+
+The [queue stylesheet](https://music.youtube.com/s/_/ytmusicweb/_/ss/k=ytmusicweb.yt_music_web.YBWYn5oS_vI.L.F4.O/am=AAAAAAAAMAAQ/d=0/rs=ADGLRXJVRDDg5xmGUAN45METR4_mgzDJBA)
+uses a move cursor. The [playlist client](https://music.youtube.com/s/_/ytmusicweb/_/js/k=ytmusicweb.yt_music_web.en_US.Axq68AtvRb0.es5.O/am=AAAAAAAAAAAAAAAC/d=0/rs=ADGLRXI7qx_wsAaQ7PHehIf0lyLaPsCezA)
+also assigns it to the floating copy during a legacy drag. Both can
+change independently of LibreWolf. The offline ThinkPad replay uses
+the same row and handle elements in a disposable profile. Only the
+stylesheet's URL scope changes to point at that local document.
+Record the cursor at rest, on press, during drag and after drop.
+Confirm that the browser received all three native drag events.
+This does not verify which variant a signed-in account receives.
+
 #### Greeter focus and first browser launch
 
 On 17 December 2026 the ThinkPad ran the x86-64 outputs from

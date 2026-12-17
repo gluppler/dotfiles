@@ -22,6 +22,11 @@ capture exactly. The outer display differed by at most one level per
 color channel. Testing the installed session across physical monitors
 remains open.
 
+A [LibreWolf replay](engineering/acceptance.md#playlist-gloves) on the
+ThinkPad reproduced the four-way cursor. The playlist fixture now shows
+the open glove, the closed glove during a drag and the open glove
+again after the drop. It runs offline without an account.
+
 Hiding the dashboard centers the date pill and its calendar on each
 output. Restoring any dashboard section returns the clock to its
 usual place. The [layout check](engineering/acceptance.md#dashboard-layout)

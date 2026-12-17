@@ -237,8 +237,12 @@ place the click point at the fingertip. The Quickshell selection marker
 uses Televo's sideways Menu Glove. [Pointer artwork](../../theme/kingdom-hearts/pointer-glove.svg)
 
 The desktop and greeter use a nominal cursor size of 32 logical pixels.
-The two pointer poses ship at 32, 40, 48, and 64 pixels for 100%, 125%,
+The pointing and grab poses ship at 32, 40, 48, and 64 pixels for 100%, 125%,
 150%, and 200% scale. [Cursor package](../../theme/kingdom-hearts/menu-glove-cursor.nix)
+
+In LibreWolf, use the open glove for movable YouTube Music playlist
+and queue rows. Close it on press and drag. Preserve precision cursors
+elsewhere. [Playlist check](../engineering/acceptance.md#playlist-gloves)
 
 ### Typography Stack
 | Surface Role | Primary Font (Assets On) | Fallback Font (Assets Off) | Notes |

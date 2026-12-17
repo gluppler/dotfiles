@@ -93,6 +93,22 @@ let
     }
   '';
   lwUserContent = ''
+    @-moz-document url-prefix("https://music.youtube.com/") {
+      ytmusic-playlist-shelf-renderer ytmusic-responsive-list-item-renderer[draggable="true"],
+      ytmusic-player-queue-item:not([is-automix], [draggable="false"]) {
+        &, & .ytmusic-reorder-handle {
+          cursor: grab !important;
+        }
+        &:is(:active, .yt-drag-active) {
+          &, & .ytmusic-reorder-handle {
+            cursor: grabbing !important;
+          }
+        }
+      }
+      body > :is(ytmusic-responsive-list-item-renderer, ytmusic-player-queue-item):is([style*="cursor: move"], [style*="cursor:move"]) {
+        cursor: grabbing !important;
+      }
+    }
     @-moz-document url("about:home"), url("about:newtab"), url("about:blank") {
       body {
         background-color: ${khPalette.surface0} !important;
