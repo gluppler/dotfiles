@@ -143,7 +143,28 @@ the amber marker and sky-blue band follow the field or action that receives
 the next key. The lower strip reports login errors. Keep generation counters,
 hardware names and compositor labels off the artwork.
 
-The owner selected these title sequences for the boot treatment.
+Plymouth follows the owner's [first opening at 00:06](https://youtu.be/IM-r2hxtO8g?t=6),
+[second opening at 00:23](https://youtu.be/PWPWMv3Oyrc?t=23) and
+[title compilation](https://youtu.be/nr6xIF-G6ps). The sequence starts on
+white. Each of the first three screens fades out before the next appears.
+The two drawings move in different directions. The full composition
+settles in layers. Use these landmarks for the 15-second boot window.
+
+| Elapsed | Stock screen |
+| --- | --- |
+| 0–2.9 s | Center the NixOS badge and then the Re:Collection wordmark in place of the publisher cards. |
+| 2.9–5 s | Show the project and art credits between two thin rules. |
+| 5–9.8 s | Pan over the feet and then the faces in two separate pencil close-ups. |
+| 9.8–12.4 s | Bring up the silver heart, crown and line art, then the lettering, colour and lower strips. |
+| After 12.4 s | Hold the title until Plymouth quits. The strips identify startup and the Escape key for diagnostics. |
+
+The refresh callback advances even if progress reaches 100% early. Elapsed
+boot time can skip past missed frames. A shorter `workstation.khBoot.splashSeconds`
+can end the sequence early. Setting `workstation.khBoot.enableIllustrationReveal = false;`
+opens directly on a still title. The [launch check](../engineering/acceptance.md#plymouth-launch)
+exercises both choices.
+
+The following stills guide the title layout and optional portraits.
 
 | Reference | What to carry over |
 | --- | --- |
@@ -154,35 +175,29 @@ The owner selected these title sequences for the boot treatment.
 
 The [Birth by Sleep title screen](https://images.igdb.com/igdb/image/upload/t_720p/sc8e6s.webp)
 guides the blue lettering, silver heart, open sky and illustration on
-the right. The Limine menu shares its crest with Plymouth. Use the
+the right. The Limine menu shares its crest with the optional gallery. Use the
 Re:Collection assets under `kingdom-hearts/Kingdom Hearts ReCollection/`
 to compare `KH Birth by Sleep Logo.png`, `Gold Crown.png` and
 `Aqua's Wayfinder.png` with the pinned inputs. Keep the center clear for
 the actual boot entries. Limine reverses the selected row in cobalt.
 
-The second reference is the [PSP game launch sequence](https://www.playstation.com/content/dam/global_pdc/en/corporate/support/manuals/psp-docs/JA_PSP-1000_WEB.pdf#page=38).
-After selection the menu gives way to the crest and artwork. The aqua
-to blue strip and moving Wayfinder show real boot progress. This is an
-adaptation of the transition. The exact Birth by Sleep UMD preview image
-remains unverified.
-
-Plymouth adapts the still poses into a rotating gallery. Each boot starts
-with a randomly chosen pencil detail. The next progress update after 1.5
-seconds or 99% completion reveals the colour artwork. Longer boots change
-illustrations every 12 seconds. Progress callbacks drive the changes so
-startup never waits for the gallery. Setting
-`workstation.khBoot.enableIllustrationReveal = false;` keeps one still.
-The stock set pairs the KH2FM Title and Boxart illustrations in
-`Wallpapers/` with Dive to the Heart and Twilight Town KH2 from
-`Detailed/Worlds/No Logo Versions/` in the owner's Re:Collection folder.
-The build uses [Televo's pinned public art](https://github.com/Televo/kingdom-hearts-recollection/tree/3a712e83ecbb95e871109a52396d3fda8e7cc67a).
+Compare the stock pair and ensemble with the KH2FM Title and Boxart
+illustrations in `Wallpapers/`, and the crest with
+`Detailed/Logos/Kingdom Hearts II Logo.png` in the owner's Re:Collection
+checkout at `579980371785c1d382e7d38098f86667dc3a0cba`. The build uses
+[Televo's pinned public art](https://github.com/Televo/kingdom-hearts-recollection/tree/3a712e83ecbb95e871109a52396d3fda8e7cc67a).
+Each launch selects one composition. The earlier rotating gallery remains
+available with `workstation.khBoot.splashStyle = "gallery";`. It adds
+Dive to the Heart and Twilight Town KH2 from `Detailed/Worlds/No Logo Versions/`,
+the progress strip and moving Wayfinder. Only the gallery rotates on progress
+updates after 12 seconds.
 The local-only `workstation.khBoot.usePrivateOpeningArt` option adds both
 opening portraits from the owner's reference folder. Keep those originals
 and any resulting initrd out of published artifacts. The [artwork limits](../engineering/sizecoding.md#boot-artwork)
 apply to both sets.
 
-A question or password prompt hides the illustration and suspends rotation.
-Mask password input. Verify prompts, Escape diagnostics, and the transition
+A question or password prompt hides the artwork. Mask password input.
+Resume the opening at the settled title. Verify prompts, Escape diagnostics, and the transition
 to SDDM at boot. SDDM uses Weston for sign-in and offers restart
 and power-off. The Limine recovery entry starts the multi-user target with
 Plymouth and SDDM disabled.

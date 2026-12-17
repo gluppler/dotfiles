@@ -2,6 +2,14 @@
 
 ## Active work handoff
 
+The [opening](engineering/acceptance.md#plymouth-launch) played both
+intro cards, credits, pencil passes and the layered title on the ThinkPad's
+private display at 1920 × 1080 and 2560 × 1440. A prompt interrupted the
+pan and title separately. Both resumed at the final image. The README
+uses the renderer's 1440p title. The alternate palette check confirmed
+that artwork and both prompts use the configured colors. This opening
+still needs a physical boot and greeter handoff check.
+
 Use the live ThinkPad over SSH for the remaining tasks. Build without
 activation, keep test windows and input on a private display, and leave
 the running desktop and boot configuration untouched. The owner stopped
@@ -12,7 +20,8 @@ requested scenario.
 On 17 December the ThinkPad booted the PSP-style theme. Its opaque
 crest cut into the rotating illustrations. On a private 1920 × 1080
 Plymouth display the [transparent crest](engineering/acceptance.md#plymouth-launch)
-left both worlds intact. Check the revised splash on the next physical boot.
+left both worlds intact. This version remains available as the gallery.
+Check the default opening and SDDM handoff on the next authorized physical boot.
 
 The [ThinkPad portal replay](engineering/phase-11-session-validation.md#thinkpad-portal-replay-on-december-17)
 at `9b088b762` passed selection, cancellation, upright changing browser
@@ -49,9 +58,9 @@ The accelerated check recorded lock requests in place of locking the
 owner’s session. Physical suspend and sign-out remain untested.
 
 The owner reported two blocks behind the dashboard after `dacccd755`.
-Check the [gaps between cards](engineering/acceptance.md#check-the-dashboard-edges)
-with both the shared backing and the grain removed. The workspace pills,
-calendar, World menu and Foot also drop the noise effect.
+At `2873b357b`, all five [gaps between cards](engineering/acceptance.md#check-the-dashboard-edges)
+showed the wallpaper at three display scales on the ThinkPad. The
+workspace pills, calendar, World menu and Foot also dropped the noise effect.
 
 The calendar reached main at `391a46e7c`. The ThinkPad ran the candidate
 Niri and Home Manager files on a private 2560 × 1440 output. A clock
@@ -71,8 +80,8 @@ angle when available and keeps fractional scrolling. Regression checks
 also cover a sink disappearing during navigation and opening a second
 settings page on a different output.
 
-The [gallery](../README.md) shows fourteen 2560 × 1440 PNGs from
-`52be44d52`. The [capture notes](../dev/README.md#desktop-captures)
+The [gallery](../README.md) shows thirteen 2560 × 1440 PNGs from
+`52be44d52` and the new opening. The [capture notes](../dev/README.md#desktop-captures)
 separate eleven private Niri views on the ThinkPad, a lock-screen
 capture, an SDDM preview and a Plymouth renderer frame. The
 [installed lock test](engineering/phase-11-session-validation.md#direct-x86-64-lock-readiness)

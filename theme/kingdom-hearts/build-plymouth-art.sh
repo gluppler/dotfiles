@@ -1,25 +1,14 @@
 set -eu
 dest=$1
 canvas=$2
-emblem=$3
-wayfinder=$4
-duo=$5
-ensemble=$6
-duo_mask=$7
-ensemble_mask=$8
-dive=$9
-twilight=${10}
-reveal=${11}
-shift 11
-
-cp "$emblem" "$dest/emblem.png"
-magick "$wayfinder" -resize 96x96 -strip PNG32:"$dest/wayfinder.png"
-magick -size 1x256 gradient:'#cee1eb-#8598ae' -rotate 270 -strip PNG24:"$dest/rail.png"
-magick -size 1x256 gradient:'#77ffe1-#202bdd' -rotate 270 -strip PNG24:"$dest/fill.png"
-test "$(wc -c < "$dest/wayfinder.png")" -le 24576
-for strip in rail fill; do
-  test "$(wc -c < "$dest/$strip.png")" -le 1024
-done
+duo=$3
+ensemble=$4
+duo_mask=$5
+ensemble_mask=$6
+reveal=$7
+style=$8
+pencil=$9
+shift 9
 
 plate() {
   source=$1
@@ -56,8 +45,19 @@ world() {
   magick "$1" -resize '500x500>' -background "$canvas" -alpha remove -alpha off \
     -define png:compression-level=9 -strip PNG24:"$dest/plate-$2.png"
 }
-world "$dive" 2
-world "$twilight" 3
+if [ "$style" = gallery ]; then
+  cp "$1" "$dest/emblem.png"
+  magick "$2" -resize 96x96 -strip PNG32:"$dest/wayfinder.png"
+  magick -size 1x256 gradient:'#cee1eb-#8598ae' -rotate 270 -strip PNG24:"$dest/rail.png"
+  magick -size 1x256 gradient:'#77ffe1-#202bdd' -rotate 270 -strip PNG24:"$dest/fill.png"
+  test "$(wc -c < "$dest/wayfinder.png")" -le 24576
+  for strip in rail fill; do
+    test "$(wc -c < "$dest/$strip.png")" -le 1024
+  done
+  world "$3" 2
+  world "$4" 3
+  shift 4
+fi
 
 if [ "$#" -eq 2 ]; then
   plate "$1" 1438x1080 \
@@ -67,7 +67,15 @@ if [ "$#" -eq 2 ]; then
     '317,301 333,279 380,252 406,230 423,198 421,172 418,141 416,115 413,73 399,62 351,61 326,53 370,38 422,13 468,0 548,0 567,13 567,309 539,310 419,310' \
     3 267x311+301+0 5
 fi
-if [ "$reveal" = 1 ]; then
+if [ "$style" = opening ] && [ "$reveal" = 1 ]; then
+  for full in "$dest"/plate-*.png; do
+    magick -respect-parentheses "$full" -colorspace Gray -blur 0x0.65 \
+      \( +clone -negate -blur 0x3.6 \) -compose ColorDodge -composite \
+      -level 8%,98% -colorspace sRGB +level-colors "$pencil,$canvas" \
+      +dither -colors 24 -strip PNG8:"$dest/pencil-${full##*plate-}"
+    test "$(wc -c < "$dest/pencil-${full##*plate-}")" -le 65536
+  done
+elif [ "$reveal" = 1 ]; then
   for full in "$dest"/plate-*.png; do
     index=${full##*plate-}
     case "$index" in

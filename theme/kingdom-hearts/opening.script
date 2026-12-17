@@ -1,0 +1,176 @@
+Window.SetBackgroundTopColor($paper);
+Window.SetBackgroundBottomColor($paper);
+boot = Plymouth.GetMode() == "boot";
+index = Math.Clamp(Math.Int(Math.Random() * $count), 0, $count - 1);
+if (index >= 2) index += 2;
+state.tick = 0;
+state.scene = Sprite();
+heart = Sprite();
+state.ink = Sprite();
+letters = Sprite();
+figure = Sprite();
+rows = Sprite();
+imprint = Sprite();
+credit = Sprite();
+question = Sprite();
+answer = Sprite();
+
+fun fit(image, w, h) {
+    local.s = Math.Min(w / image.GetWidth(), h / image.GetHeight());
+    return image.Scale(Math.Max(1, Math.Int(image.GetWidth() * local.s)),
+                       Math.Max(1, Math.Int(image.GetHeight() * local.s)));
+}
+
+fun art(name, w, h) {
+    return fit(Image(name + ".png"), w * u, h * u);
+}
+
+fun place(sprite, image, x, y, z) {
+    sprite.SetImage(image);
+    sprite.SetPosition(ox + x * u - image.GetWidth() / 2,
+                       oy + y * u - image.GetHeight() / 2, z);
+}
+
+fun slide(phase, x, y) {
+    if (state.phase != phase) {
+        local.image = state.frames[phase];
+        state.scene.SetImage(local.image);
+        state.left = local.image.GetWidth() / 2;
+        state.top = local.image.GetHeight() / 2;
+        for (local.i = state.phase + 1; local.i <= phase; local.i++)
+            state.frames[local.i] = NULL;
+        state.phase = phase;
+    }
+    state.scene.SetPosition(ox + x * u - state.left, oy + y * u - state.top, 0);
+}
+
+fun rise(t, start, duration) {
+    local.x = Math.Clamp((t - start) / duration, 0, 1);
+    return local.x * local.x * (3 - 2 * local.x);
+}
+
+fun card(t, start, end, phase) {
+    slide(phase, 960, 540);
+    state.scene.SetOpacity(rise(t, start, 10) * (1 - rise(t, end - 11, 11)));
+}
+
+fun pan(t, start, phase, x, y, dx, dy) {
+    local.d = (t - start) / 72;
+    slide(phase, x + dx * local.d, y + dy * local.d);
+    state.scene.SetOpacity(rise(t, start, 19) * (1 - rise(t, start + 52, 19)));
+}
+
+fun title(t) {
+    heart.SetOpacity(rise(t, 291, 19));
+    if (state.ink) state.ink.SetOpacity(rise(t, 291, 24) * (1 - rise(t, 339, 21)));
+    letters.SetOpacity(rise(t, 306, 22));
+    figure.SetOpacity(0.78 * rise(t, 319, 53));
+    imprint.SetOpacity(rise(t, 325, 19));
+    credit.SetOpacity(rise(t, 349, 23));
+    if (boot) {
+        rows.SetOpacity(rise(t, 320, 25));
+        rows.SetPosition(ox, oy + u * (873 + 85 * (1 - rise(t, 300, 33))), 4);
+    }
+    if (t >= 372) {
+        state.ink = NULL;
+        state.done = 1;
+        Plymouth.SetRefreshRate(2);
+    }
+}
+
+fun draw(t) {
+    if (t < 42) card(t, 0, 42, 0);
+    else if (t < 87) card(t, 42, 87, 1);
+    else if (t < 150) card(t, 87, 150, 2);
+    else if (t < 222) pan(t, 150, 3, 1285, 478, 0, 145);
+    else if (t < 294) pan(t, 222, 4, 894, 539, 162, 0);
+    else {
+        state.scene = NULL;
+        state.frames = NULL;
+        title(t);
+    }
+}
+
+fun preload(t) {
+    local.w = Window.GetWidth();
+    local.h = Window.GetHeight();
+    global.u = Math.Min(Math.Min(local.w / 1920, local.h / 1080), 1.3334);
+    global.ox = (local.w - u * 1920) / 2;
+    global.oy = (local.h - u * 1080) / 2;
+    global.body_font = "$font " + Math.Max(12, Math.Int(25 * u));
+    state.phase = -1;
+    if (t < 42) state.frames[0] = art("badge", 525, 470);
+    if (t < 87) state.frames[1] = art("wordmark", 1200, 130);
+    if (t < 150) state.frames[2] = art("credits", 1710, 878);
+    local.w = Math.Min(1770 * u, 2220);
+    local.h = Math.Min(1260 * u, 1590);
+    if (t < 222) state.frames[3] = fit(Image("lower-" + index + ".png"), local.w, local.h);
+    if (t < 294) state.frames[4] = fit(Image("upper-" + index + ".png"), local.w, local.h);
+
+    place(heart, art("heart", 750, 555), 701, 430, 1);
+    place(letters, art("lettering", 1390, 300), 701, 361, 3);
+    place(imprint, art("imprint", 575, 68), 701, 87, 4);
+    place(credit, art("credit", 531, 106), 265, 796, 4);
+    place(figure, art("plate-" + index, 782, 1090), 1590, 488, 2);
+    if (t < 372) place(state.ink, art("pencil-" + index, 782, 1090), 1590, 488, 1);
+    if (boot) rows.SetImage(art("bands", 1920, 222));
+    if (t < 294) title(0);
+    draw(t);
+}
+
+fun line(sprite, text, y) {
+    local.i = Image.Text(text, $prompt_ink, 1, body_font);
+    if (local.i.GetWidth() > 1560 * u || local.i.GetHeight() > 80 * u)
+        local.i = fit(local.i, 1560 * u, 80 * u);
+    sprite.SetImage(local.i);
+    sprite.SetPosition(ox + 160 * u, oy + y * u, 8);
+    sprite.SetOpacity(1);
+}
+
+fun ask(prompt, value) {
+    state.asking = 1;
+    state.prompt = prompt;
+    state.value = value;
+    Plymouth.SetRefreshRate(2);
+    state.scene = NULL;
+    state.frames = NULL;
+    state.ink = NULL;
+    title(0);
+    line(question, prompt, 462);
+    line(answer, value, 550);
+}
+
+Plymouth.SetDisplayPasswordFunction(fun(prompt, bullets) {
+    stars = "";
+    for (i = 0; i < Math.Min(bullets, 32); i++) stars += "*";
+    ask(prompt, stars + "_");
+});
+Plymouth.SetDisplayQuestionFunction(fun(prompt, entry) {
+    ask(prompt, entry + "_");
+});
+Plymouth.SetDisplayNormalFunction(fun() {
+    if (!state.asking) return;
+    state.asking = 0;
+    state.prompt = NULL;
+    state.value = NULL;
+    question.SetOpacity(0);
+    answer.SetOpacity(0);
+    title(372);
+});
+Plymouth.SetDisplayHotplugFunction(fun() {
+    if (state.asking || state.done) preload(372);
+    else preload(state.tick);
+    if (state.asking) ask(state.prompt, state.value);
+});
+
+if ($reveal && boot) {
+    preload(0);
+    Plymouth.SetRefreshRate(30);
+    Plymouth.SetBootProgressFunction(fun(duration, progress) {
+        if (!state.asking && !state.done)
+            state.tick = Math.Max(state.tick, Math.Int(duration * 30));
+    });
+    Plymouth.SetRefreshFunction(fun() {
+        if (!state.asking && !state.done) draw(state.tick++);
+    });
+} else preload(372);

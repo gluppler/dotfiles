@@ -123,8 +123,10 @@ class GreeterScreenTests(unittest.TestCase):
         patch = (ROOT / "pkgs/weston-kiosk-requested-output.patch").read_text("utf-8")
         self.assertIn("++ [ ../../pkgs/weston-kiosk-requested-output.patch ]", boot)
         self.assertIn('wayland.compositorCommand = "${lib.getExe greeterWeston} --shell=kiosk -c ${greeterWestonIni}";', boot)
-        for setting in ("keymap_layout = config.services.xserver.xkb.layout", "enable-tap = config.services.libinput.mouse.tapping"):
-            self.assertIn(setting, boot)
+        self.assertIn("inherit (config.services.xserver) xkb;", boot)
+        for field in ("model", "layout", "variant", "options"):
+            self.assertIn(f"keymap_{field} = xkb.{field};", boot)
+        self.assertIn("enable-tap = config.services.libinput.mouse.tapping;", boot)
         self.assertIn("+\tif (shoutput)\n+\t\tshsurf->appid_output_assigned = true;\n", patch)
         self.assertIn("--- a/kiosk-shell/kiosk-shell.c", patch)
 

@@ -5,6 +5,9 @@ from pathlib import Path
 LIMIT = 65536
 PLYMOUTH_ART = {
     *(f"{kind}-{index}.png" for kind in ("detail", "plate") for index in range(4)),
+    "badge.png", "wordmark.png", "credits.png", "heart.png", "lettering.png", "bands.png",
+    *(f"{kind}-{index}.png" for kind in ("pencil", "lower", "upper") for index in range(2)),
+    "imprint.png", "credit.png",
     "emblem.png", "wayfinder.png", "fill.png", "rail.png",
 }
 SDDM_ART = {"title-heart.png", "title-plate.jpg"}

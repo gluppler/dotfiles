@@ -131,14 +131,16 @@ and its aspect crop. The compressed file budget measures disk usage.
 
 ## Boot artwork
 
-The Plymouth builder limits each of the four stock colour illustrations to
-768 × 896 and 256 KiB. Each pencil detail and the shared crest can use up to
-64 KiB apiece. The Wayfinder can use 24 KiB and the two progress strips
-can use 1 KiB each. Two optional local illustrations have the same limits
-as the stock set. The maximum encoded artwork is 1,370 KiB by default and
-2,010 KiB with local art. The script replaces the
-visible illustration at each transition and bounds its display size at
-1,536 × 1,440. These limits do not measure the renderer's peak memory.
+The default opening allows 256 KiB for each of two colour illustrations
+and 64 KiB each for fourteen other PNGs. Together they used 617,363 bytes
+against a 1,408 KiB budget. Each optional local illustration adds one
+colour plate and three pencil images, bringing the ceiling to 2,304 KiB.
+
+The optional gallery permits four colour illustrations at 256 KiB each,
+four pencil details and a crest at 64 KiB each, a 24 KiB Wayfinder and
+two 1 KiB strips. The ceiling is 1,370 KiB, or 2,010 KiB with both local
+illustrations and their details. These budgets cover encoded artwork.
+The [launch check](acceptance.md#plymouth-launch) measures renderer memory separately.
 
 ## Exemptions and growth
 
@@ -163,9 +165,8 @@ retains all existing characters and writes the `KHData`-proportioned `Datascape 
 subset only if it fits. Keep the accompanying OFL notice.
 
 The [x86-64 workstation gallery](../images/captures.json) has a 30 MiB
-budget. Its fourteen 2560 × 1440 PNGs at `52be44d52` total 27,834,519
-bytes, down from 29,886,132 across the earlier `83b75ccb7`, `a4dc5085a`
-and `c72707070` captures. The scenes changed between sets.
+budget. Its fourteen 2560 × 1440 PNGs total 28,256,232 bytes with the
+new Plymouth title and thirteen captures from `52be44d52`.
 The [capture notes](../../dev/README.md#desktop-captures) distinguish
 desktop views from previews. These files stay outside the runtime theme.
 

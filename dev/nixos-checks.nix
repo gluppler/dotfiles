@@ -353,6 +353,19 @@ in {
         inherit (nixosConfigurations.niri) pkgs config;
         theme = packageNamed "kh-plymouth-theme" config.boot.plymouth.themePackages;
         initrdThemes = config.boot.initrd.systemd.contents."/etc/plymouth/themes".source;
+        variant = args:
+          let
+            profile = nixosConfigurations.niri.extendModules args;
+            package = packageNamed "kh-plymouth-theme" profile.config.boot.plymouth.themePackages;
+          in "${package}/share/plymouth/themes/kingdom-hearts";
+        gallery = variant { modules = [ { workstation.khBoot.splashStyle = "gallery"; } ]; };
+        still = variant { modules = [ { workstation.khBoot.enableIllustrationReveal = false; } ]; };
+        recolored = variant {
+          specialArgs.plymouthOpening = (import ../theme/kingdom-hearts/palette.nix).plymouthOpening // {
+            paper = "#d9f0ff";
+            promptInk = [ 0.61 0.21 0.37 ];
+          };
+        };
         ply = config.boot.plymouth.package;
         fonts = pkgs.callPackage ../pkgs/recollection-stock-typography { };
       in pkgs.runCommandCC "plymouth-scene" {
@@ -366,7 +379,10 @@ in {
         for root in ${config.environment.etc."plymouth/themes".source} ${initrdThemes}; do
           descriptor="$root/kingdom-hearts/kingdom-hearts.plymouth"
           imageDir=$(sed -n 's/^ImageDir=//p' "$descriptor")
-          cmp "$imageDir/emblem.png" "$root/kingdom-hearts/emblem.png"
+          for file in ${theme}/share/plymouth/themes/kingdom-hearts/*.png; do
+            cmp "$file" "$imageDir/$(basename "$file")"
+            cmp "$file" "$root/kingdom-hearts/$(basename "$file")"
+          done
           grep -Fxq 'ScriptFile=/etc/plymouth/themes/kingdom-hearts/kingdom-hearts.script' "$descriptor"
           cmp "$root/kingdom-hearts/kingdom-hearts.script" ${theme}/share/plymouth/themes/kingdom-hearts/kingdom-hearts.script
         done
@@ -381,12 +397,51 @@ in {
         test "$(stat -c %s scene)" -le 65536
         export HOME="$TMPDIR" XDG_RUNTIME_DIR="$TMPDIR/run" GDK_BACKEND=x11
         mkdir -m 700 "$XDG_RUNTIME_DIR" "$out"
+        for size in 1920x1080 2560x1440; do
+          for mode in opening interrupt title-interrupt alternate still late shutdown; do
+            art="$dir"
+            if [ "$mode" = still ]; then art=${still}; fi
+            timeout 20 xvfb-run -a -s "-screen 0 ''${size}x24 -nolisten tcp" \
+              ./scene "$art/kingdom-hearts.script" "$art" "$mode"
+          done
+          cmp delayed-pan upper
+          cmp delayed-title title
+          cmp masked password
+          cmp title-masked password
+          cmp title-resumed title
+          python3 -IB ${./tests/plymouth-opening.py} "$size" "$out"
+        done
+        mkdir recolored
+        art=${recolored}
+        (cd recolored && timeout 20 xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" \
+          ../scene "$art/kingdom-hearts.script" "$art" interrupt)
+        python3 -IB - "$art/wordmark.png" <<'PYTHON'
+        from pathlib import Path
+        import sys
+        from PIL import Image
+
+        paper = (217, 240, 255)
+        ink = (156, 54, 94)
+        with Image.open(sys.argv[1]) as wordmark:
+            assert wordmark.convert("RGB").getpixel((0, 0)) == paper
+        for name in ("password", "question"):
+            data = (Path("recolored") / name).read_bytes()
+            frame = Image.frombytes("RGB", (1920, 1080), data, "raw", "BGRX")
+            for point in ((0, 0), (1919, 1079)):
+                actual = frame.getpixel(point)
+                assert all(abs(a - b) <= 1 for a, b in zip(actual, paper)), (name, point, actual)
+            for top, bottom in ((435, 535), (540, 630)):
+                pixels = frame.crop((100, top, 920, bottom)).getcolors(82000)
+                assert any(all(abs(a - b) <= 12 for a, b in zip(pixel, ink)) for _, pixel in pixels), (name, top)
+        PYTHON
+        dir=${gallery}
+        mkdir "$out/gallery"
         timeout 20 xvfb-run -a -s "-screen 0 2560x1440x24 -nolisten tcp" \
           ./scene "$dir/kingdom-hearts.script" "$dir"
         mkdir panel
         (cd panel && timeout 20 xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" \
           ../scene "$dir/kingdom-hearts.script" "$dir")
-        python3 -IB - "$out" "$dir/emblem.png" <<'PY'
+        python3 -IB - "$out/gallery" "$dir/emblem.png" <<'PY'
         from hashlib import sha256
         from pathlib import Path
         import sys

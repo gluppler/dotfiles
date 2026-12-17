@@ -1,8 +1,11 @@
-{ config, lib, pkgs, khPalette, ... }:
+{ config, lib, pkgs, khPalette, plymouthOpening, ... }:
 
 let
   hex = c: lib.removePrefix "#" c;
-  say = japanese: builtins.toJSON (import ../../config/language/text.nix config.workstation.language japanese);
+  terminalPalette = lib.concatMapStringsSep ";" hex;
+  inherit (config.services.xserver) xkb;
+  inherit (config.workstation) khBoot language;
+  say = japanese: builtins.toJSON (import ../../config/language/text.nix language japanese);
   cursorPackage = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove-cursor.nix { };
   khSounds = "${pkgs.callPackage ../../theme/kingdom-hearts/sound-theme.nix { }}/share/sounds/kingdom-hearts/stereo";
   stockFonts = pkgs.callPackage ../../pkgs/recollection-stock-typography { };
@@ -15,10 +18,10 @@ let
       left-handed = config.services.libinput.mouse.leftHanded;
     };
     keyboard = {
-      keymap_model = config.services.xserver.xkb.model;
-      keymap_layout = config.services.xserver.xkb.layout;
-      keymap_variant = config.services.xserver.xkb.variant;
-      keymap_options = config.services.xserver.xkb.options;
+      keymap_model = xkb.model;
+      keymap_layout = xkb.layout;
+      keymap_variant = xkb.variant;
+      keymap_options = xkb.options;
     };
   };
   titleWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
@@ -49,7 +52,7 @@ let
     tar -Oxzf ${pkgs.limine.src} --wildcards '*/common/lib/gterm.c' > gterm.c
     rsvg-convert --width 1240 --height 1600 ${../../theme/kingdom-hearts/greeter-title-mask.svg} > mask.png
     python3 -IB ${../../theme/kingdom-hearts/limine-menu.py} gterm.c \
-      ${titleWallpaper} mask.png ${bootEmblem} ${stockFonts}/share/fonts "$out" ${config.workstation.language} \
+      ${titleWallpaper} mask.png ${bootEmblem} ${stockFonts}/share/fonts "$out" ${language} \
       '${khPalette.lightCanvas}' '${khPalette.lightTextActive}'
     test "$(stat -c %s "$out/kh-menu.f16")" = 4096
     test "$(stat -c %s "$out/wallpaper.jpg")" -le 393216
@@ -69,6 +72,12 @@ let
     url = "${artworkSource}/Detailed/Logos/Kingdom%20Hearts%20I%20Logo.png";
     hash = "sha256-xJWOuQfJgjgs1tWPPRQfisghe/Q2aTraGB9B5NEAPAw=";
   };
+  openingHeart = pkgs.fetchurl {
+    url = "${artworkSource}/Detailed/Logos/Kingdom%20Hearts%20II%20Logo.png";
+    hash = "sha256-n4P7mWM8OuIxLhftukSqijeg8Ga2kf+J+fGOJC6XM6M=";
+  };
+  opening = plymouthOpening;
+  gallery = khBoot.splashStyle == "gallery";
   privateOpening = name: hash: pkgs.requireFile {
     inherit name hash;
     message = "Add the owner-supplied ${name} locally with nix-store --add-fixed sha256 /path/to/${name}.";
@@ -78,18 +87,19 @@ let
     (privateOpening "Opening_Menu_KHFM.png" "sha256-uC+sZiIkjT5BGqx52Ke4UOf9cAYD7xNccEf+cCDGv3Q=")
   ];
   khPlymouthTheme = pkgs.runCommand "kh-plymouth-theme" {
-    nativeBuildInputs = [ pkgs.imagemagick ];
+    nativeBuildInputs = [ pkgs.imagemagick ] ++ lib.optionals (!gallery) [ artPython pkgs.librsvg ];
     preferLocalBuild = true;
     allowSubstitutes = privatePlates == [ ];
   } ''
     dir="$out/share/plymouth/themes/kingdom-hearts"
     mkdir -p "$dir"
-    sh ${../../theme/kingdom-hearts/build-plymouth-art.sh} "$dir" "${khPalette.lightCanvas}" \
-      ${bootEmblem} ${wayfinder} \
+    sh ${../../theme/kingdom-hearts/build-plymouth-art.sh} "$dir" \
+      '${if gallery then khPalette.lightCanvas else opening.paper}' \
       "${titleWallpaper}" "${plymouthEnsemble}" \
       ${../../theme/kingdom-hearts/greeter-title-mask.svg} ${../../theme/kingdom-hearts/plymouth-ensemble-mask.svg} \
-      ${plymouthDive} ${plymouthTwilight} \
-      ${if config.workstation.khBoot.enableIllustrationReveal then "1" else "0"} ${lib.escapeShellArgs (map toString privatePlates)}
+      ${if khBoot.enableIllustrationReveal then "1" else "0"} ${khBoot.splashStyle} '${opening.pencil}' \
+      ${lib.optionalString gallery "${bootEmblem} ${wayfinder} ${plymouthDive} ${plymouthTwilight}"} \
+      ${lib.escapeShellArgs (map toString privatePlates)}
     cat > "$dir/kingdom-hearts.plymouth" <<EOF
     [Plymouth Theme]
     Name=Kingdom Hearts
@@ -100,6 +110,7 @@ let
     ImageDir=$dir
     ScriptFile=/etc/plymouth/themes/kingdom-hearts/kingdom-hearts.script
     EOF
+    ${if gallery then ''
     cat > "$dir/kingdom-hearts.script" <<'EOF'
     Window.SetBackgroundTopColor(0.973, 0.976, 0.984);
     Window.SetBackgroundBottomColor(0.973, 0.976, 0.984);
@@ -225,6 +236,13 @@ let
       message_sprite.SetOpacity(1);
     });
     EOF
+    '' else ''
+    rsvg-convert -w 350 ${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake-white.svg > mark.png
+    python3 -IB ${../../theme/kingdom-hearts/opening-art.py} "$dir" ${openingHeart} ${crown} \
+      ${stockFonts}/share/fonts ${language} '${builtins.toJSON opening}' \
+      ${../../theme/kingdom-hearts/opening.script} ${if khBoot.enableIllustrationReveal then "1" else "0"} \
+      ${toString (2 + builtins.length privatePlates)} "${khPalette.fontData}"
+    ''}
   '';
   khSddmTheme = pkgs.runCommand "kh-sddm-theme" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
     dir="$out/share/sddm/themes/kingdom-hearts"
@@ -610,10 +628,15 @@ in
     default = 15;
     description = "Keep the boot splash on screen for at least this many seconds, up to 15, which stays inside plymouth-quit's 20-second start timeout. 0 hides it as soon as boot finishes.";
   };
+  options.workstation.khBoot.splashStyle = lib.mkOption {
+    type = lib.types.enum [ "opening" "gallery" ];
+    default = "opening";
+    description = "Show the illustrated title sequence or the rotating gallery with boot progress.";
+  };
   options.workstation.khBoot.enableIllustrationReveal = lib.mkOption {
     type = lib.types.bool;
     default = true;
-    description = "Reveal the colour illustration from a pencil detail and cycle artwork on long boots. Disable to keep a single still.";
+    description = "Animate the opening or rotate gallery illustrations. Disable for a single still.";
   };
   options.workstation.khBoot.usePrivateOpeningArt = lib.mkEnableOption
     "the two owner-supplied PS2 opening illustrations in this local initrd";
@@ -641,8 +664,14 @@ in
           background = lib.mkDefault "ff${hex khPalette.lightCanvas}";
           brightForeground = lib.mkDefault (hex khPalette.accentGold);
           brightBackground = lib.mkDefault (hex khPalette.lightDescStrip);
-          palette = lib.mkDefault "${hex khPalette.lightTextActive};${hex khPalette.stateDanger};${hex khPalette.gaugeHpEmerald};${hex khPalette.accentGold};${hex khPalette.gaugeMpCobalt};${hex khPalette.accentMutedGold};${hex khPalette.ansiBlack};${hex khPalette.lightCanvas}";
-          brightPalette = lib.mkDefault "${hex khPalette.lightTextMuted};${hex khPalette.stateDanger};${hex khPalette.gaugeHpEmerald};${hex khPalette.lightCursorGlow};${hex khPalette.lightSelectBarStart};${hex khPalette.accentMutedGold};${hex khPalette.ansiBlack};${hex khPalette.lightCanvas}";
+          palette = lib.mkDefault (terminalPalette (with khPalette; [
+            lightTextActive stateDanger gaugeHpEmerald accentGold
+            gaugeMpCobalt accentMutedGold ansiBlack lightCanvas
+          ]));
+          brightPalette = lib.mkDefault (terminalPalette (with khPalette; [
+            lightTextMuted stateDanger gaugeHpEmerald lightCursorGlow
+            lightSelectBarStart accentMutedGold ansiBlack lightCanvas
+          ]));
         };
       };
     })
@@ -661,13 +690,13 @@ in
       boot.kernelParams = [ "quiet" "udev.log_level=3" "rd.udev.log_level=3" "systemd.show_status=auto" "rd.systemd.show_status=auto" ];
     })
 
-    (lib.mkIf (config.boot.plymouth.enable && config.workstation.khBoot.splashSeconds > 0) {
+    (lib.mkIf (config.boot.plymouth.enable && khBoot.splashSeconds > 0) {
       systemd.services.plymouth-quit.serviceConfig.ExecStartPre = [
-        "-${splashHold} /run/plymouth/pid ${toString config.workstation.khBoot.splashSeconds}"
+        "-${splashHold} /run/plymouth/pid ${toString khBoot.splashSeconds}"
       ];
     })
 
-    (lib.mkIf config.workstation.khBoot.enableGreeter {
+    (lib.mkIf khBoot.enableGreeter {
       services.displayManager.sddm = {
         enable = lib.mkDefault true;
         wayland.enable = true;

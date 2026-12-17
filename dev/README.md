@@ -166,7 +166,9 @@ Measure the installed session separately.
 
 ## Desktop captures
 
-The [README](../README.md) uses one x86-64 build for all 14 images.
+Thirteen [README](../README.md) images use the x86-64 build below.
+The separate Plymouth record identifies the updated splash package,
+script digest, check output and exact frame.
 The [capture record](../docs/images/captures.json) groups each PNG by
 capture method and records its SHA-256 digest.
 
@@ -277,7 +279,7 @@ for budget decisions.
 - **Sign-in.** [SDDM test mode](https://github.com/sddm/sddm/wiki/Theming)
   loaded the built English `kingdom-hearts` theme on a private Weston
   output. The username field is empty. This run did not authenticate.
-- **Splash.** `launch.png` comes from the
+- **Splash.** `2560x1440/title.png` comes from the
   [Plymouth scene check](../docs/engineering/acceptance.md#plymouth-launch).
   It renders the packaged script on x86-64. The bootloader and physical
   display handoff need a separate boot test.

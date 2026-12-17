@@ -15,7 +15,9 @@
 
   outputs = { self, nixpkgs, home-manager, ... }@inputs:
     let
-      khPalette = import ./theme/kingdom-hearts/palette.nix;
+      palette = import ./theme/kingdom-hearts/palette.nix;
+      inherit (palette) plymouthOpening;
+      khPalette = builtins.removeAttrs palette [ "plymouthOpening" ];
       desktopUser = "gluppler";
       defaultHomeStateVersion = "24.11";
       mkWorkstation = {
@@ -25,7 +27,7 @@
         extraModules ? [ ],
       }: nixpkgs.lib.nixosSystem {
         specialArgs = {
-          inherit inputs khPalette hardwareModule systemStateVersion;
+          inherit inputs khPalette plymouthOpening hardwareModule systemStateVersion;
           desktopUser = login;
         };
         modules = [

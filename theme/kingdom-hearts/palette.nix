@@ -36,4 +36,40 @@
   radius = 4;
   borderWidth = 2;
   spacing = 8;
+
+  plymouthOpening = {
+    paper = "#ffffff";
+    promptInk = [ 0.08 0.09 0.14 ];
+    pencil = "#aa937d";
+    badgeBlue = [ "#f8faff" "#5476fc" "#102085" "#061353" "#213997" ];
+    badgeEdge = "#10164d";
+    badgeRib = "#f9fcff";
+    wordmarkInk = "#121215";
+    wordmarkColon = "#d0151e";
+    creditsRule = "#c2b7ad";
+    creditsDiamond = "#b6a593";
+    creditsTitle = "#605750";
+    creditsNote = "#877d73";
+    heartBlue = [ "#3d448a" "#8a99c9" "#e3edfa" ];
+    heartSilver = [ "#898990" "#bfc0c6" "#fafafa" ];
+    titleStrokes = [ "#1c1921" "#fbfbff" "#151318" ];
+    titleFoil = [ "#ffffff" "#383943" "#16161a" "#333338" "#ffffff" "#909099" "#51525a" "#ededef" ];
+    imprintInk = "#141218";
+    imprintKey = "#17151c";
+    imprintMark = "#272733";
+    creditRole = "#88888d";
+    creditRule = "#b5b4b8";
+    creditName = "#64646a";
+    startupBand = [ "#ffffff" "#93eef8" "#182eae" ];
+    diagnosticBand = [ "#ffffff" "#ceced2" "#6d727c" ];
+    startupRule = "#535765";
+    diagnosticRule = "#c8c9cc";
+    startupSwatch = "#261611";
+    diagnosticSwatch = "#bebdc1";
+    startupGlowCore = "#ffffed";
+    startupGlowEdge = "#130809";
+    startupGlowMid = "#fa8c12";
+    startupLabel = "#100f13";
+    diagnosticLabel = "#86868d";
+  };
 }

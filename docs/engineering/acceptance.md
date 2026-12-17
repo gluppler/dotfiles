@@ -106,20 +106,59 @@ and normal and recovery boots still need an owner-authorized boot test.
 ### Plymouth launch
 
 Build `nix build --no-link --print-out-paths .#checks.x86_64-linux.plymouth-scene`.
-Open `initial.png`, `launch.png`, `second.png`, `third.png`, `fourth.png`, `prompt.png` and `ready.png`
-in the printed directory. The test runs the stock theme in the pinned
-Plymouth script plugin at 2560×1440 on a private X11 display. Its renderer
-and label loaders use the package's plugin directory because a Nix build
-has no system `/run/plymouth/plugins`. The fixture checks the theme
-descriptor in both NixOS stages, fixes the gallery order and supplies
-progress and password events. It renders the script staged for the initrd.
+Inspect `1920x1080/` and `2560x1440/` in the printed directory. Follow
+`badge.png`, `wordmark.png`, `credits.png`, `lower.png`, `upper.png`,
+`heart.png`, `lettering.png`, `colour.png` and `title.png` in order. The
+[capture record](../images/captures.json) identifies the 1440p README frame.
+The test uses the initrd script and the pinned Plymouth script plugin
+on a private X11 display. Its renderer and label loaders use the package's
+plugin directory because a Nix build has no system `/run/plymouth/plugins`.
+The fixture fixes the random choice for each illustration. It also
+builds a second palette and samples the wordmark background and the
+paper and text colors of both password and question prompts.
+
+Keep the existing 15-second minimum for stock startup. Plymouth waits
+only for the remaining interval on a faster boot. The animation adds
+no wait of its own. Use Escape for diagnostic messages. The opening
+handles boot progress and interactive prompts.
+
+Verify that early 100% progress still plays the opening. A late callback
+must catch up to the correct drawing or settled title. Interrupt both
+a pan and the title reveal. Check that only the prompt and masked answer
+remain while the display changes. Dismissal must restore the final title.
+Check the question, alternate illustration and still variant separately.
 
 NixOS stages the theme at `/etc/plymouth/themes/kingdom-hearts`. Its
 [theme dependency scan](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/system/boot/plymouth.nix#L260-L281)
 interprets paths containing `/share/plymouth/themes/` as directories.
 Point `ImageDir` at the packaged directory and `ScriptFile` at the
 script through the common `/etc` path. Check both the script and all
-12 stock images inside the resulting archive.
+16 stock images in the staged theme.
+
+On 17 December the ThinkPad ran five pairs of 15-second openings at
+1920 × 1080 on a private X11 display. Each pair used the same final art.
+The harness issues progress and refresh together and times the forced
+redraw. Plymouth schedules progress separately and batches display updates.
+The medians below include the renderer. Setup precedes the first refresh.
+
+| When images load | Setup | CPU seconds | Peak RSS (KiB) | 95th percentile draw | Slowest draw |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Scene transitions | 0.10 ms | 4.61 | 93,316 | 21.43 ms | 115.35 ms |
+| Before the opening | 258.51 ms | 4.72 | 113,032 | 22.24 ms | 33.36 ms |
+
+Preloading the chosen composition cut the number of draws above 33⅓ ms
+from 21 to 5 across five runs. The longest remaining draw took 35.48 ms.
+The cost is 19,716 KiB of additional peak RSS during startup and a longer
+wait for the first frame. Still mode skips the introductory scenes.
+The opening requests 30 Hz during motion and 2 Hz at a prompt or settled
+title. Check that shutdown omits the startup rows. Measure pacing and
+the SDDM handoff again on an authorized physical boot.
+
+#### Optional gallery
+
+Select `workstation.khBoot.splashStyle = "gallery";`. Open `initial.png`,
+`launch.png`, `second.png`, `third.png`, `fourth.png`, `prompt.png` and
+`ready.png` in the check's `gallery/` directory.
 
 At 1920 × 1080 the logo overlaps the two world illustrations. The check
 renders a second pass at that size and checks the left edges of Dive to
