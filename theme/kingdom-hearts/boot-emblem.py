@@ -6,12 +6,13 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 def crest(heart, crown, fonts, canvas):
     width, height = 1920, 1080
-    page = Image.new("RGB", (width, height), canvas)
+    page = Image.new("RGBA", (width, height))
     heart = ImageOps.contain(heart, (1010, 1010), Image.Resampling.LANCZOS)
     silver = ImageOps.colorize(heart.convert("L"), "#455974", "#e9f9ff")
-    page.paste(silver, ((width - heart.width) // 2, 36), heart)
+    silver.putalpha(heart.getchannel("A"))
+    page.alpha_composite(silver, ((width - heart.width) // 2, 36))
     crown = ImageOps.contain(crown, (190, 190), Image.Resampling.LANCZOS)
-    page.paste(crown, ((width - crown.width) // 2, 48), crown)
+    page.alpha_composite(crown, ((width - crown.width) // 2, 48))
     text = "Kingdom Hearts"
     title = ImageFont.truetype(fonts / "KHTitle.otf", 195)
     pos = (width // 2, 420)
@@ -34,4 +35,4 @@ if __name__ == "__main__":
     _, heart, crown, fonts, canvas, output = sys.argv
     with Image.open(heart) as base, Image.open(crown) as pin:
         mark = crest(base.convert("RGBA"), pin.convert("RGBA"), Path(fonts), canvas)
-    mark.quantize(colors=64, dither=Image.Dither.NONE).save(output, format="PNG", optimize=True)
+    mark.quantize(colors=256, dither=Image.Dither.NONE).save(output, format="PNG", optimize=True)

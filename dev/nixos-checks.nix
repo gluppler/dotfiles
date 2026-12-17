@@ -383,13 +383,29 @@ in {
         mkdir -m 700 "$XDG_RUNTIME_DIR" "$out"
         timeout 20 xvfb-run -a -s "-screen 0 2560x1440x24 -nolisten tcp" \
           ./scene "$dir/kingdom-hearts.script" "$dir"
-        python3 -IB - "$out" <<'PY'
+        mkdir panel
+        (cd panel && timeout 20 xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" \
+          ../scene "$dir/kingdom-hearts.script" "$dir")
+        python3 -IB - "$out" "$dir/emblem.png" <<'PY'
         from hashlib import sha256
         from pathlib import Path
         import sys
         from PIL import Image
 
         output = Path(sys.argv[1])
+        with Image.open(sys.argv[2]) as emblem:
+            alpha = emblem.convert("RGBA").getchannel("A")
+            assert alpha.size == (960, 540)
+            left, top, right, bottom = alpha.getbbox()
+            assert left > 0 and top > 0 and right < alpha.width and bottom < alpha.height
+            coverage = alpha.histogram()
+            assert coverage[0] > alpha.width * alpha.height // 2
+            assert coverage[255] > 20000 and sum(coverage[1:255]) > 2000
+        for name, limit in (("third", 215), ("fourth", 105)):
+            data = (Path("panel") / name).read_bytes()
+            frame = Image.frombytes("RGB", (1920, 1080), data, "raw", "BGRX")
+            overlap = frame.crop((840, 487, 930, 668)).convert("L")
+            assert overlap.getextrema()[0] < limit, (name, "crest hides illustration")
         illustrations = set()
         for name, progress in (("initial", 0), ("launch", .38), ("second", .82),
                                ("third", .88), ("fourth", .94), ("prompt", None), ("ready", 1)):

@@ -46,7 +46,8 @@ def backdrop(art, mask, emblem, fonts, language, canvas, ink):
     portrait = portrait.crop(portrait.getbbox())
     portrait = ImageOps.contain(portrait, (918, 1284), Image.Resampling.LANCZOS)
     page.paste(portrait, (2516 - portrait.width, (1440 - portrait.height) // 2), portrait)
-    page.paste(emblem, (38, 223))
+    crest = emblem.convert("RGBA")
+    page.paste(crest, (38, 223), crest)
     draw = ImageDraw.Draw(page)
     japanese = language == "ja"
     caption = "起動構成" if japanese else "Boot Menu"

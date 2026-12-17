@@ -9,6 +9,11 @@ VM testing on 17 December. Finish the existing queue before further RAM
 tuning. Record a separate follow-up if a finding falls outside the
 requested scenario.
 
+On 17 December the ThinkPad booted the PSP-style theme. Its opaque
+crest cut into the rotating illustrations. On a private 1920 × 1080
+Plymouth display the [transparent crest](engineering/acceptance.md#plymouth-launch)
+left both worlds intact. Check the revised splash on the next physical boot.
+
 The [ThinkPad portal replay](engineering/phase-11-session-validation.md#thinkpad-portal-replay-on-december-17)
 at `9b088b762` passed selection, cancellation, upright changing browser
 frames and stream cleanup twice per rendering path. The same backend

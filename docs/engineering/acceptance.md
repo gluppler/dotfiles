@@ -121,6 +121,18 @@ Point `ImageDir` at the packaged directory and `ScriptFile` at the
 script through the common `/etc` path. Check both the script and all
 12 stock images inside the resulting archive.
 
+At 1920 × 1080 the logo overlaps the two world illustrations. The check
+renders a second pass at that size and checks the left edges of Dive to
+the Heart and Twilight Town under the transparent part of the logo.
+The packaged 960 × 540 crest must retain clear margins, opaque detail
+and translucent edges. Limine blends the same crest into its JPEG.
+
+On the ThinkPad, a control render hid only the logo. Both worlds
+matched this control pixel for pixel in the 90 × 181 area under the
+lower right corner of the new crest. The old crest covered the foliage
+and part of a blue glow. The new PNG used 51,253 bytes, down from
+60,483 bytes.
+
 Check the pencil detail, four colour illustrations and the Wayfinder at
 0, 38, 82, 88, 94 and 100 percent. The password screen must hide the picture and
 progress, show five masked characters and restore the gallery on dismissal.
