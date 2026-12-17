@@ -393,9 +393,12 @@ date returns to its first position. Repeat on a 1920 × 1080 display at
 100% and 125% and a 2560 × 1440 display at 100%, 125% and 150%.
 
 Press `Super+Shift+I` or select tab 8 in Pause. Choose **Media only**.
-Only the player should remain, aligned to the bottom right. Add CPU,
-then turn it off again. Turning off the final section should release
-the reserved space. Press `Super+I` to restore the last selection.
+The player should occupy the first slot at the top right. Add CPU
+and Power, then hide CPU. Power should move to the top with the
+player directly beneath it. Repeat with Gauges alone and with Gauges
+and Media. Each selection starts at the same height and keeps the
+same reserved width. Hiding the last section releases the column.
+Press `Super+I` to restore the last selection.
 Repeat with **Show all**, at 100%, 125% and 150% scale, and after
 connecting another display. All outputs share the same selection.
 
@@ -432,7 +435,10 @@ the clickable width when battery, volume and interface labels change.
 
 Open `Super+Shift+I` → **Media only**. Start a player that publishes
 [MPRIS metadata](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Mpris/MprisPlayer/).
-A local `file:///` cover replaces the note. Missing or remote artwork
+Switch between square, landscape and portrait `file:///` covers.
+The same square should fill with the center of each image. Check
+that the art stays inside its frame without stretching and that
+the card, controls and spectrum stay in place. Missing or remote art
 keeps the note and must generate no network request. Confirm the title
 and artist fit, and that the 16 bars respond to the sound at the
 default output. Silence should let the bars settle.

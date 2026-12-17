@@ -1,3 +1,4 @@
+from itertools import groupby
 from pathlib import Path
 import sys
 
@@ -40,12 +41,13 @@ def check(directory):
                 stop = round(width * (index + 1) / 33)
                 band = diff.crop((x, round(height * 0.1), stop, end))
                 rows = bytes(band.getprojection()[1]).strip(b"\x00")
-                gaps = sum(a and not b for a, b in zip(rows, rows[1:]))
-                if gaps != 5:
-                    raise ValueError(f"{name}: expected five gaps at x={x}..{stop - 1}, found {gaps}")
-        if name in ("section-32", "section-64", "section-96"):
-            if start < height / 2 or end < height * 0.85:
-                raise ValueError(f"{name}: unexpected compact panel extent {bounds}")
+                gaps = [len(list(run)) for filled, run in groupby(rows) if not filled]
+                if len(gaps) != 5 or (8 <= index < 25 and max(gaps) - min(gaps) > 3):
+                    raise ValueError(f"{name}: unequal card gaps at x={x}..{stop - 1}: {gaps}")
+        if not full and start > 1:
+            raise ValueError(f"{name}: empty space above the first panel at {bounds}")
+        if name in ("section-32", "section-64", "section-96") and end > height / 3:
+            raise ValueError(f"{name}: oversized compact panel at {bounds}")
         if name == "section-65":
             if end > height / 3:
                 raise ValueError(f"{name}: oversized CPU and media pair")

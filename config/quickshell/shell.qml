@@ -569,7 +569,7 @@ ShellRoot {
                     anchors.right: parent.right
                     anchors.rightMargin: statusRail.insetRight
                     height: implicitHeight
-                    y: cards ? statusRail.insetVertical : parent.height - height - statusRail.insetVertical
+                    y: statusRail.insetVertical
                     theme: root.palette
                     metrics: workspaceMetrics
                     gauges: hudComp

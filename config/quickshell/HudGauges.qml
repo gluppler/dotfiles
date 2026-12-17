@@ -15,7 +15,7 @@ Item {
     property bool showMedia: true
     property bool showGauges: true
     property bool showPlaybackArt: false
-    readonly property int designHeight: showGauges ? (showMedia ? 320 : 240) : (showMedia ? (showPlaybackArt ? 118 : 88) : 0)
+    readonly property int designHeight: showGauges ? (showMedia ? 320 : 240) : (showMedia ? (showPlaybackArt ? 120 : 88) : 0)
     readonly property real designScale: designHeight > 0 ? Math.max(1 / 16, Math.min(width / 360, height / designHeight)) : 0
     implicitHeight: width * designHeight / 360
 
@@ -118,8 +118,8 @@ Item {
             Loader {
                 active: root.showPlaybackArt && root.visible
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 360 * root.designScale
-                height: 66 * root.designScale
+                width: parent.width
+                height: root.designHeight * root.designScale
                 sourceComponent: UI.PlaybackArt {
                     unit: root.designScale
                     theme: root.theme
@@ -131,6 +131,7 @@ Item {
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
+                anchors.horizontalCenterOffset: root.showPlaybackArt ? 64 * root.designScale : 0
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 2 * root.designScale
                 spacing: root.designScale * 8

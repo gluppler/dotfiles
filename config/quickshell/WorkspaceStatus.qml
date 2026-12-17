@@ -13,10 +13,8 @@ Item {
     readonly property real unit: Math.max(1 / 16, Math.min(width / 447, availableHeight / 1398))
     readonly property bool media: !!(sections & UI.DashboardState.Media)
     readonly property bool meters: !!(sections & UI.DashboardState.Gauges)
-    readonly property bool cards: !!(sections & ~(UI.DashboardState.Media | UI.DashboardState.Gauges))
     readonly property bool full: sections === UI.DashboardState.All
-    implicitHeight: full ? availableHeight : (cards ? stack.y + stack.implicitHeight : inset)
-        + (media || meters ? hud.height + (cards ? 11 * unit : 0) : 0) + inset
+    implicitHeight: stack.y + stack.implicitHeight + inset
     readonly property real inset: 20 * unit
     readonly property color track: Qt.alpha(theme.lightSelectBarMid, 0.19)
 
@@ -112,7 +110,6 @@ Item {
 
     Column {
         id: stack
-        visible: root.cards
         x: root.inset
         y: root.unit * 22
         spacing: 11 * root.unit
@@ -240,22 +237,19 @@ Item {
                 fraction: root.metrics.battery
             }
         }
-    }
 
-    Card {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: root.inset
-        id: hud
-        visible: root.meters || root.media
-        height: (root.meters ? (root.media ? 357 : 273) : root.expandedMedia ? 146 : 118) * root.unit
-        Loader {
-            active: hud.visible
-            anchors.fill: parent
-            anchors.margins: root.inset
-            anchors.topMargin: root.unit * 14
-            anchors.bottomMargin: anchors.topMargin
-            sourceComponent: root.gauges
+        Card {
+            id: hud
+            visible: root.meters || root.media
+            height: (root.meters ? (root.media ? 357 : 273) : root.expandedMedia ? 148 : 118) * root.unit
+            Loader {
+                active: hud.visible
+                anchors.fill: parent
+                anchors.margins: root.inset
+                anchors.topMargin: root.unit * 14
+                anchors.bottomMargin: anchors.topMargin
+                sourceComponent: root.gauges
+            }
         }
     }
 }

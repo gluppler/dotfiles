@@ -598,6 +598,8 @@ in {
         timeout 30 qml -a core -I ${qmlImportPath} dev/tests/WorkspaceChecks.qml
         cp ${./tests/WorkspaceStatusChecks.qml} dev/tests/WorkspaceStatusChecks.qml
         printf 'P3\n2 1\n255\n24 56 125 240 194 59\n' > dev/tests/cover.ppm
+        printf 'P3\n1 2\n255\n24 56 125 240 194 59\n' > dev/tests/portrait.ppm
+        printf 'P3\n1 1\n255\n24 56 125\n' > dev/tests/square.ppm
         cp ${./tests/command-menu-input.py} dev/tests/command-menu-input.py
         cp ${./tests/tst_CommandMenuInput.qml} dev/tests/tst_CommandMenuInput.qml
         cp ${./tests/tst_DashboardState.qml} config/quickshell/tst_DashboardState.qml

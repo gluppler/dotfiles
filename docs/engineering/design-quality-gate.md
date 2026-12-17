@@ -36,7 +36,8 @@ Every element has a job that a person can name.
 
 - A label names the action and its target, for example **Launch · Terminal**.
 - A Kingdom Hearts mechanic maps to a desktop action with the same role. The mapping lives in the [interaction architecture](../proposal/kingdom-hearts-interaction-architecture.md).
-- The desktop keeps one composition. Status sits on the top edge, the Command Menu and Situation Command on the left edge, the HP, MP and Focus gauges in the bottom right, notifications in the top right, and the center stays free for windows. Shell surfaces do not overlap one another. An overlay sits above windows only while it is open.
+- Status sits along the top edge, the Command Menu and Situation Command on the left, and notifications in the top right. Keep the center free for windows. Shell surfaces do not overlap one another. An overlay sits above windows only while it is open.
+- Stack visible [dashboard cards](../proposal/kingdom-hearts-visual-design.md) from the top right in their usual order with equal gaps. The HP, MP and Focus gauges share the final card with media. When only that card is visible, it occupies the first slot. Keep the same reserved width until the last card closes.
 - Every color, radius and font comes from `theme/kingdom-hearts/palette.nix`.
 
 ## References

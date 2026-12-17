@@ -65,8 +65,10 @@ For the rotating gallery and progress marker set `workstation.khBoot.splashStyle
 
 **Pause Menu · `Super+Escape` → `8`**
 
-Press `Super+Shift+I` and choose **Media only**. Start a track to see
-its local cover art and a live spectrum for the current audio output.
+Press `Super+Shift+I` to choose which cards to keep. They stack from the
+top in their usual order. **Media only** puts the player at the top right.
+Start a track to see a square cover and a live spectrum for the current
+audio output.
 Reduced motion keeps the cover and hides the bars. Choose **Show all**
 to return to compact playback controls beside the gauges.
 `Super+I` hides and restores the panel without losing the selection.

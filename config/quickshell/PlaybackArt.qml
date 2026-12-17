@@ -11,7 +11,7 @@ Item {
 
     Rectangle {
         id: frame
-        width: 66 * root.unit
+        width: parent.height
         height: width
         radius: 4 * root.unit
         color: "transparent"
@@ -26,7 +26,8 @@ Item {
             cache: false
             readonly property int artworkPixels: Math.ceil(width * Screen.devicePixelRatio)
             sourceSize: Qt.size(artworkPixels, artworkPixels)
-            fillMode: Image.PreserveAspectFit
+            fillMode: Image.PreserveAspectCrop
+            clip: true
             opacity: status === Image.Ready ? 1 : 0
             Behavior on opacity {
                 enabled: !root.reducedMotion && cover.status === Image.Ready
@@ -35,7 +36,7 @@ Item {
         }
         Image {
             anchors.centerIn: parent
-            width: 28 * root.unit
+            width: parent.width * 0.6
             height: width
             source: cover.status === Image.Ready ? "" : root.theme.workspaceIcons?.note ?? ""
             fillMode: Image.PreserveAspectFit
@@ -44,9 +45,9 @@ Item {
 
     Item {
         anchors.left: frame.right
-        anchors.leftMargin: 12 * root.unit
+        anchors.leftMargin: 8 * root.unit
         anchors.right: parent.right
-        height: parent.height
+        height: 76 * root.unit
 
         component Metadata: Text {
             width: parent.width

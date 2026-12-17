@@ -45,16 +45,20 @@ guides terminals and application windows. The local Kingdom Hearts material
 guides the Command Menu, HUD, typography, selection feedback and motion.
 Use Niri and Quickshell for the desktop implementation.
 
-**Dashboard.** Keep the Niri work area reservation clear. The Quickshell
-window stays transparent across its entire surface. The five metric cards
+**Dashboard.** Pack visible cards from the top in full dashboard order.
+Hidden cards leave no empty slots. Reserve the same width for every
+nonempty selection. Hiding the last card returns that space to Niri.
+The Quickshell window stays transparent. The five metric cards
 and the player have separate rounded edges. Use an 86% blue tint for
 each card when all sections are visible and 73% for smaller selections.
 Let the wallpaper show through every gap. Outline the status title to
 keep it legible. Check the corners and gaps against
 both the KH2FM Title and Tres Style wallpapers in the Re:Collection set.
 
-**Media only.** Show the playing track’s local cover and 16 live frequency
-bands above the existing controls. Use the Re:Collection Atlantica note
+**Media only.** Use one large square frame for every local cover.
+Center and crop the artwork to fill it at the original aspect ratio.
+Place the title, artist, 16 live frequency bands and controls to its
+right. Use the Re:Collection Atlantica note
 when the player supplies no local cover. Leave the space behind the art
 transparent. Pause returns to the short card. With any other section
 visible, keep the compact controls. Reduced motion retains static artwork.

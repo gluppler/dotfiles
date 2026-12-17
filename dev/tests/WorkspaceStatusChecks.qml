@@ -153,6 +153,7 @@ Window {
             && rail.metrics.unlocked && !!rail.metrics.mediaPlayer?.isPlaying)
         rail.sections = Desktop.DashboardState.Media
         rail.gauges = playingHud
+        rail.children[0].forceLayout()
 
         const coverImage = () => findItem(rail, child => child.cache === false)
         const bands = () => findItem(rail, child => child.count === 16 && child.itemAt)
@@ -204,16 +205,25 @@ Window {
         rail.reducedMotion = true
         rail.metrics = Object.assign({}, rail.metrics, { mediaPlayer: playback })
         const image = coverImage()
+        const side = image.width
+        const covers = ["cover.ppm", "portrait.ppm", "square.ppm"]
         const checkCover = () => {
+            const first = findItem(rail, child => child.name === "前の音源")
+            const right = image.mapToItem(rail, side, 0).x
+            const adjacent = [first, findText(rail, playback.trackTitle), findText(rail, playback.trackArtist)]
+            if (adjacent.some(item => !item || item.mapToItem(rail, 0, 0).x < right))
+                throw new Error("Playback text or buttons overlap the cover")
             if (image.status === Image.Loading) return
-            if (image.status !== Image.Ready || image.opacity !== 1 || !image.paintedWidth
-                    || image.paintedHeight >= image.paintedWidth || bands())
-                throw new Error("Playback art did not decode at its original aspect ratio")
-            Qt.exit(0)
+            if (image.status !== Image.Ready || image.opacity !== 1 || bands()
+                    || image.width !== side || image.height !== side || side < 110 * rail.unit
+                    || !image.clip || image.fillMode !== Image.PreserveAspectCrop
+                    || image.paintedWidth + 1 < side || image.paintedHeight + 1 < side)
+                throw new Error("Cover did not fill the same large square: " + image.source)
+            if (!covers.length) return Qt.exit(0)
+            playback.trackArtUrl = Qt.resolvedUrl(covers.shift())
         }
-        playback.trackArtUrl = Qt.resolvedUrl("cover.ppm")
         image.statusChanged.connect(() => Qt.callLater(checkCover))
-        Qt.callLater(checkCover)
+        playback.trackArtUrl = Qt.resolvedUrl(covers.shift())
     }
 
     function checkSelections(rail) {
@@ -223,12 +233,10 @@ Window {
         rail.availableHeight = rail.height
         rail.height = Qt.binding(() => rail.implicitHeight)
         const stack = Array.from(rail.children).find(child => child.forceLayout && child.spacing !== undefined)
-        const hud = Array.from(rail.children).find(child =>
-            Array.from(child.children).some(item => item.sourceComponent !== undefined))
-        if (!stack || !hud) throw new Error("Missing dashboard content")
-        if (rail.children.length !== 2) throw new Error("Unexpected dashboard backing")
-        const cards = Array.from(stack.children).slice(1)
-        if (cards.length !== 5) throw new Error("Expected five system cards")
+        if (!stack || rail.children.length !== 1 || stack.children.length !== 7)
+            throw new Error("Expected a title, five system cards and the player in a single column")
+        const cards = Array.from(stack.children).slice(1, -1)
+        const hud = stack.children[6]
         for (let mask = 1; mask <= Desktop.DashboardState.All; mask++) {
             rail.sections = mask
             stack.forceLayout()
@@ -239,18 +247,25 @@ Window {
                 throw new Error("Wrong card shape or tint for " + mask)
             if (rail.height > rail.availableHeight + 1 || rail.height <= 0)
                 throw new Error("Invalid height for selection " + mask)
-            let end = 0
+            let end = full ? stack.y + stack.children[0].height : 0
             for (const [i, card] of cards.entries()) {
                 if (card.visible !== !!(mask & (1 << i))) throw new Error("Wrong card for " + mask)
                 if (!card.visible) continue
                 const top = card.mapToItem(rail, 0, 0).y
-                if (top < end) throw new Error("Overlapping cards for " + mask)
+                const expected = end ? end + stack.spacing : stack.y
+                if (Math.abs(top - expected) > 1) throw new Error("Unexpected gap before card " + i + " for " + mask)
                 end = top + card.height
             }
             if (hud.visible !== !!(mask & (Desktop.DashboardState.Gauges | Desktop.DashboardState.Media)))
                 throw new Error("Incorrect player or gauges for " + mask)
-            if (hud.visible && hud.y < end || end > rail.height)
-                throw new Error("Overlapping dashboard for " + mask)
+            if (hud.visible) {
+                const top = hud.mapToItem(rail, 0, 0).y
+                if (Math.abs(top - (end ? end + stack.spacing : stack.y)) > 1)
+                    throw new Error("Unexpected gap before player or gauges for " + mask)
+                end = top + hud.height
+            }
+            if (Math.abs(rail.height - end - rail.inset) > 1)
+                throw new Error("Unexpected space under selection " + mask)
             if (mask === Desktop.DashboardState.Media && rail.height > rail.availableHeight / 7)
                 throw new Error("Media alone left a full-height rail")
         }

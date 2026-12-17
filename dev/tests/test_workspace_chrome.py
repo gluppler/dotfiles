@@ -263,7 +263,7 @@ assert.equal(cpuName("processor : 0\n"), "")
         self.assertIn("mask: Region { item: rail }", shell)
         self.assertIn("anchors.rightMargin: statusRail.insetRight", shell)
         self.assertIn("height: implicitHeight", shell)
-        self.assertIn("y: cards ? statusRail.insetVertical : parent.height - height - statusRail.insetVertical", shell)
+        self.assertIn("y: statusRail.insetVertical", shell)
         self.assertNotIn("anchors.bottom: cards ?", shell)
         self.assertIn("mask: Region {}", shell)
 

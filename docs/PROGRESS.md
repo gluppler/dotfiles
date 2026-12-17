@@ -41,6 +41,16 @@ beside the date at 1920 × 1080 and 125%. The [layout check](engineering/accepta
 now compares both gaps. The clock uses the edges of World and the
 status group on each output. Its popup follows the same center.
 
+With only Media, Gauges or both selected, the dashboard used to anchor
+those cards at the bottom. The [layout check](engineering/acceptance.md#dashboard-layout)
+now checks the top slot, full order and spacing across 127 selections.
+The separate bottom anchor also left a 49–50 pixel gap after Power
+in the full view at 1440p. All six cards now share one column.
+The reserved width stays fixed until the last card closes. A private
+ThinkPad replay at 100%, 125% and 150% switched between square,
+landscape and portrait covers. All three filled the same frame next
+to the controls.
+
 Media only displayed a local cover and 16 changing output bands in
 [private ThinkPad replays](engineering/acceptance.md#media-only-playback).
 At 150%, holding Pause past Qt’s long-press interval lost the release.
