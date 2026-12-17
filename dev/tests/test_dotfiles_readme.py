@@ -26,7 +26,7 @@ class DotfilesReadmeTests(unittest.TestCase):
                         headings = re.findall(r"^#+ (.+)$", target.read_text(), re.MULTILINE)
                         self.assertIn(anchor, {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings})
 
-    def test_gallery_uses_full_resolution_installed_desktop_pngs(self):
+    def test_gallery_uses_full_resolution_desktop_pngs(self):
         images = re.findall(r"!\[[^\]]+\]\(([^)]+)\)", README)
         views = (
             "workspace", "fastfetch", "sign-in", "splash", "idle", "lock",
@@ -45,32 +45,32 @@ class DotfilesReadmeTests(unittest.TestCase):
     def test_gallery_matches_the_recorded_capture(self):
         directory = ROOT / "docs/images"
         record = json.loads((directory / "captures.json").read_text())
+        guide = (ROOT / "dev/README.md").read_text()
         self.assertRegex(record["revision"], r"^[0-9a-f]{40}$")
-        self.assertIn(record["revision"], (ROOT / "dev/README.md").read_text())
+        self.assertIn(record["revision"], guide)
+        self.assertIn(record["revision"][:9], README)
         self.assertRegex(record["flake_lock_sha256"], r"^[0-9a-f]{64}$")
+        self.assertRegex(record["generation"], r"^/nix/store/[0-9a-z]{32}-nixos-system-[^/\s]+$")
+        self.assertRegex(record["home_generation"], r"^/nix/store/[0-9a-z]{32}-home-manager-generation$")
+        for generation in ("generation", "home_generation"):
+            self.assertIn(record[generation], guide)
         paths = {path.name for path in directory.glob("*.png")}
         self.assertEqual(paths, set(record["sha256"]))
+        sources = record["sources"]
+        self.assertCountEqual(paths, [name for group in sources.values() for name in group])
+        self.assertEqual(sources["sddm-test-mode"], ["sign-in-x86.png"])
+        self.assertEqual(sources["plymouth-renderer"], ["splash-x86.png"])
+        self.assertEqual(sources["private-swaylock"], ["lock-x86.png"])
+        self.assertEqual(len(sources["private-niri"]), 11)
         manifest = json.loads((ROOT / "docs/engineering/functional-modules.json").read_text())
         gallery = next(budget for budget in manifest["asset_budgets"]
-                       if budget["category"] == "installed x86-64 desktop screenshots")
+                       if budget["category"] == "x86-64 workstation gallery")
         self.assertCountEqual(gallery["paths"], [f"docs/images/{name}" for name in paths])
         self.assertEqual(len(paths), len(set(record["sha256"].values())))
         total_bytes = sum((directory / name).stat().st_size for name in paths)
         self.assertLessEqual(total_bytes, gallery["maximum_bytes"])
-        supplemental = record.get("supplemental_captures", {})
-        self.assertIn("islands-x86.png", supplemental)
-        self.assertIn("world-travel-x86.png", supplemental)
-        self.assertIn("notifications-x86.png", supplemental)
-        dev_readme = (ROOT / "dev/README.md").read_text()
-        for name, meta in supplemental.items():
-            with self.subTest(supplemental=name):
-                self.assertIn(name, record["sha256"])
-                self.assertRegex(meta["revision"], r"^[0-9a-f]{40}$")
-                self.assertIn(meta["revision"], dev_readme)
-                self.assertRegex(meta["flake_lock_sha256"], r"^[0-9a-f]{64}$")
-                self.assertRegex(meta["generation"], r"^/nix/store/[0-9a-z]{32}-nixos-system-[^/\s]+$")
-                self.assertIn(meta["generation"], dev_readme)
         islands_prose = README.split("docs/images/islands-x86.png")[0].rsplit("</summary>", 1)[-1].split("![")[0]
+        self.assertIn("Super+Shift+C", islands_prose)
         self.assertIn("optional", islands_prose.casefold())
         for name, digest in record["sha256"].items():
             with self.subTest(name=name):

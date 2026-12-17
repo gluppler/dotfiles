@@ -256,6 +256,10 @@ retry. The picker waits for [FileView](https://quickshell.org/docs/v0.3.2/types/
 to confirm the atomic write. Test again after changing the output scale
 and opening a new display.
 
+The missing-file check remains open for files absent at shell startup.
+The picker must discover newly staged files in the same session.
+Track this separately under `wallpaper-live-discovery` in [Progress](../PROGRESS.md).
+
 ### Dashboard layout
 
 Open a single tiled terminal. Press `Super+I` and compare its width
@@ -341,6 +345,10 @@ still verify the Home Manager hook in the actual login session.
 
 ### Clock calendar
 
+Start the shell with one focused workspace. Its first snapshot should
+be silent. Press `Super+2` and check that the first arrival banner
+appears without taking keyboard focus.
+
 Change workspace, then immediately click the clock. Repeat with a new
 window and with the keyboard shortcut. While the calendar is open,
 `niri msg layers` must show neither `workstation-world-banner` nor
@@ -384,7 +392,7 @@ and shares the clock's minute updates.
 ### Dashboard and multi-display checks
 
 Start the installed session with the Pause Menu closed. Compare the two
-outputs with [the installed workspace capture](../images/workspace-x86.png) at
+outputs with [the private ThinkPad workspace capture](../images/workspace-x86.png) at
 100%, 125% and 150%. Check that a scrolling window stays behind the opaque
 rail, the workspace numbers follow their own output, and the three top
 actions open Overview, Commands and Pause. Verify the same actions by key.

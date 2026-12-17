@@ -57,7 +57,7 @@ runs the post-start command after the parent exits successfully. Only the
 desktop sampler uses the marker. It cannot establish that the screen is locked.
 
 At `5e8cacfbf` and `a4dc5085a`, the
-[installed lock screen](../images/lock-x86.png) passed
+installed lock screen passed
 the same test without an override. The service remained active with
 `SubState=running` and the sampling marker present. After authentication,
 the desktop returned, the unit became inactive and the marker disappeared.
@@ -501,7 +501,9 @@ Quickshell processes each reported an i915 client.
 | Software | 2 | 53, 55 | 210162 |
 | Intel graphics | 2 | 53, 55 | 216263 |
 
-Each run followed the [portal acceptance checks](acceptance.md#screenshots-and-screen-sharing).
+Both runs covered the following [portal checks](acceptance.md#screenshots-and-screen-sharing).
+The interactive screenshot check sampled the center pixel. The full
+rectangle comparison below used a separate capture.
 
 1. The interactive [Screenshot](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Screenshot.html)
    picker returned status 0 and a 262 × 142 region with center RGB (255, 0, 0).

@@ -160,10 +160,12 @@ with fontTools and Brotli. It verifies the same source pinned for LibreWolf,
 retains all existing characters and writes the `KHData`-proportioned `Datascape JP`
 subset only if it fits. Keep the accompanying OFL notice.
 
-The [installed gallery](../images/captures.json) has a 30 MiB
-budget for lossless x86-64 screen captures. At `83b75ccb7`, `a4dc5085a` and `c72707070` the fourteen
-2560 × 1440 PNGs total 29,886,132 bytes. These files document the desktop
-and stay outside its runtime theme.
+The [x86-64 workstation gallery](../images/captures.json) has a 30 MiB
+budget. Its fourteen 2560 × 1440 PNGs at `52be44d52` total 27,834,519
+bytes, down from 29,886,132 across the earlier `83b75ccb7`, `a4dc5085a`
+and `c72707070` captures. The scenes changed between sets.
+The [capture notes](../../dev/README.md#desktop-captures) distinguish
+desktop views from previews. These files stay outside the runtime theme.
 
 The workspace uses one tile of static grain and eleven Re:Collection
 icons. Each generated image is at most 96 × 96 and 32 KiB, for a

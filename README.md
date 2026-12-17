@@ -2,7 +2,7 @@
 
 A keyboard-driven x86-64 desktop with [Niri](config/niri/),
 [Quickshell](config/quickshell/) and Home Manager. Press `Super+Space` to
-search installed apps, run a command or [manage Nix packages](docs/guides/keyboard.md#packages).
+search installed apps, switch windows or [manage Nix packages](docs/guides/keyboard.md#packages).
 The Pause Menu controls the system and the Journal opens in LibreWolf.
 
 [Install](#install) · [Keyboard shortcuts](docs/guides/keyboard.md) ·
@@ -10,12 +10,16 @@ The Pause Menu controls the system and the Journal opens in LibreWolf.
 
 [![Yazi and Neovim tiled beside the system dashboard](docs/images/workspace-x86.png)](docs/images/workspace-x86.png)
 
-Click any screenshot for the full 2560 × 1440 PNG. [Capture details](dev/README.md#desktop-captures)
+Open any image for the full 2560 × 1440 PNG. The desktop runs in a
+private session on a ThinkPad T14 Gen 2 Intel using build `52be44d52`.
+The system defaults to English. Run `workstation-language ja` for the
+Japanese desktop shown here. [Capture details](dev/README.md#desktop-captures)
 
 <details>
 <summary>Fastfetch</summary>
 
-Run `fastfetch` in Foot. The hardware and memory readings describe the capture system.
+Run `fastfetch` in Foot or tmux. The memory reading includes the host
+session and the capture tools.
 
 [![Fastfetch in Foot with the Re:Collection emblem](docs/images/fastfetch-x86.png)](docs/images/fastfetch-x86.png)
 
@@ -24,19 +28,20 @@ Run `fastfetch` in Foot. The hardware and memory readings describe the capture s
 <details>
 <summary>Sign-in, boot splash, idle desktop and lock screen</summary>
 
-**Sign-in**
+**Sign-in** · SDDM theme preview in English
 
-[![Japanese sign-in screen with the password field selected](docs/images/sign-in-x86.png)](docs/images/sign-in-x86.png)
+[![SDDM sign-in screen with the user field selected](docs/images/sign-in-x86.png)](docs/images/sign-in-x86.png)
 
-**Boot splash** · Earlier crest. The current [Plymouth gallery](docs/engineering/acceptance.md#plymouth-launch) has four illustrations.
+**Boot splash** · The [Plymouth renderer](docs/engineering/acceptance.md#plymouth-launch)
+shows the first of four illustrations. Physical startup still needs testing.
 
-[![Plymouth boot artwork and progress bar](docs/images/splash-x86.png)](docs/images/splash-x86.png)
+[![Plymouth launch frame with a silver heart, crown and Wayfinder progress marker](docs/images/splash-x86.png)](docs/images/splash-x86.png)
 
 **Idle desktop**
 
 [![Desktop with floating workspace, clock and status islands beside the system dashboard](docs/images/idle-x86.png)](docs/images/idle-x86.png)
 
-**Lock screen**
+**Lock screen** · `Super+Alt+L`
 
 [![Lock screen with Re:coded heart crest, Keyblade lock badge and live clock ring over the wallpaper](docs/images/lock-x86.png)](docs/images/lock-x86.png)
 
@@ -53,9 +58,12 @@ Run `fastfetch` in Foot. The hardware and memory readings describe the capture s
 
 [![Command Menu open over the tiled workspace](docs/images/command-menu-x86.png)](docs/images/command-menu-x86.png)
 
-**Pause Menu · `Super+Escape`**
+**Pause Menu · `Super+Escape` → `8`**
 
-[![Pause Menu with the keyboard guide selected](docs/images/pause-x86.png)](docs/images/pause-x86.png)
+Choose **Media only** to keep the player, or toggle individual sections.
+`Super+I` hides and restores the panel without losing the selection.
+
+[![Pause Menu showing the dashboard visibility controls](docs/images/pause-x86.png)](docs/images/pause-x86.png)
 
 </details>
 
@@ -73,13 +81,16 @@ Run `fastfetch` in Foot. The hardware and memory readings describe the capture s
 </details>
 
 <details>
-<summary>Floating islands and optional Destiny Islands artwork</summary>
+<summary>Floating islands, calendar and Destiny Islands artwork</summary>
 
-The top bar renders floating workspace, clock and status islands above tiled windows.
-The two `imv` windows show optional [Re:Collection](https://github.com/Televo/kingdom-hearts-recollection) artwork by Televo (Detailed Destiny Islands emblem and Minimal Paopu Fruit) staged locally.
-The source artwork files are not in this repository; see [Stage local theme assets](docs/guides/installation-and-provisioning.md#stage-local-theme-assets).
+Click the clock or press `Super+Shift+C` to open the calendar. Use the
+arrow keys to move between dates and `Home` to return to today.
+The two `imv` windows show optional [Re:Collection](https://github.com/Televo/kingdom-hearts-recollection)
+artwork by Televo. This view uses `Super+Home` to refocus the first
+window and `c` to center the image. [Use your own copy](docs/guides/installation-and-provisioning.md#stage-local-theme-assets)
+to open the same illustrations.
 
-[![Live floating workspace, clock and status islands above optional Detailed Destiny Islands and Minimal Paopu Fruit artwork in imv](docs/images/islands-x86.png)](docs/images/islands-x86.png)
+[![Calendar below the clock island over Destiny Islands and Paopu Fruit in two tiled imv windows](docs/images/islands-x86.png)](docs/images/islands-x86.png)
 
 </details>
 
@@ -96,7 +107,8 @@ Switching workspaces also displays a brief non-blocking arrival banner below the
 <details>
 <summary>Notifications and inbox</summary>
 
-Desktop notifications appear as a framed Kingdom Hearts banner beneath the status island with urgency styling, a crest emblem and a live timeout bar; critical notices stay visible until dismissed.
+An example notification appears below the status island. The bar shows
+how much time remains. Critical notices stay visible until dismissed.
 Press `Super+N` to open the notification inbox and `Super+Shift+N` to toggle Do Not Disturb.
 
 [![Live Kingdom Hearts notification banner below the top-right status island](docs/images/notifications-x86.png)](docs/images/notifications-x86.png)
@@ -387,6 +399,7 @@ Enrollment stays local to each machine. Signing in still uses your password.
 | `Super+Esc` / `Super+F1` | Open Pause / show the Key Map. |
 | `Super+Esc` → `5` → Wallpaper | Preview 18 backgrounds using the arrows or scroll wheel. Press `Enter` to apply or `Esc` to cancel. |
 | `Super+I` / `Super+Shift+I` | Hide or restore the dashboard / choose which sections appear. |
+| `Super+Shift+C` / `Super+Shift+W` | Open the calendar / switch worlds. |
 | `Super+Enter` | Start foot with Zsh. |
 | `Super+Alt+2` / `Super+Alt+3` | Open Yazi / LibreWolf. |
 | `Super+Alt+E` / `Super+Alt+T` | Open Neovim / attach to tmux. |

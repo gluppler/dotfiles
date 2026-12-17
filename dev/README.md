@@ -166,28 +166,31 @@ Measure the installed session separately.
 
 ## Desktop captures
 
-The [README](../README.md) shows 14 x86-64 desktop captures: 12 refreshed
-captures from
-[`83b75ccb7`](https://github.com/gluppler/dotfiles/commit/83b75ccb79c8000e8824d370647ee68c42668caf)
-(including `islands-x86.png` and `world-travel-x86.png`), the unchanged
-Plymouth `splash-x86.png` from
-[`a4dc5085a`](https://github.com/gluppler/dotfiles/commit/a4dc5085aaf90b17f58b62e935e5321f7ae6971b)
-and `notifications-x86.png` from
-[`c72707070`](https://github.com/gluppler/dotfiles/commit/c72707070a3f0e4f0d31a49cda59674105348843).
-The 13 PNGs from `83b75ccb7` and `a4dc5085a` were losslessly re-encoded with
-ZopfliPNG at verified identical 2560 × 1440 RGB pixels. The
-[capture record](../docs/images/captures.json) pins each source revision,
-the flake lock digest and the SHA-256 of each PNG.
+The [README](../README.md) uses one x86-64 build for all 14 images.
+The [capture record](../docs/images/captures.json) groups each PNG by
+capture method and records its SHA-256 digest.
 
-For the 12 refreshed captures from `83b75ccb7`, two offline boots ran from
-`/nix/store/d5bxnz1idg2yp7k0sx1sb405chd7gaw4-nixos-system-nixos-27.05.20261201.c555305`.
-`splash-x86.png` was captured from
-`/nix/store/azrj3iwipk7gbm3ybkqifyqnpa2swasl-nixos-system-nixos-27.05.20261201.c555305`
-at `a4dc5085a` (Plymouth uses `KHTitle` and `KHData` only and was unchanged).
-Each guest ran Niri on a single 2560 × 1440 VirGL display at 100% scale.
-The pictures show the display output, including the curved edges and grain.
-Fastfetch shows the virtual machine model and memory use. The dashboard
-shows CPU load.
+| Input | Value |
+| --- | --- |
+| Revision | `52be44d526a42e582ebb025f9ba4fae4bf4472d1` |
+| NixOS system | `/nix/store/rnq2iilvy19hc1ri7klaxzanv2ngnash-nixos-system-nixos-27.05.20261201.c555305` |
+| Home Manager | `/nix/store/k034pgy6lqxwnygrx9wad0ixg6f4yyln-home-manager-generation` |
+| Output | 2560 × 1440, 60 Hz, scale 1 |
+| Hardware | ThinkPad T14 Gen 2i, Intel Iris Xe |
+
+The ThinkPad ran the built Niri and Quickshell binaries on a private
+Weston display. Both processes reported Intel i915 clients. The session
+used a fresh home, its own D-Bus and PipeWire, and a virtual audio sink
+set to 50%. Startup commands and the personal output override were
+omitted. The main Niri surface used the stock projection and the
+Japanese language setting. `grim` captured the eleven desktop views.
+The greeter, splash and lock used the separate capture paths below.
+The installed login session and boot default stayed unchanged.
+
+Use these images for layout and application checks. The nested display,
+the host desktop and the capture tools all consume memory. Fastfetch
+reports that combined machine state. Use [whole-system measurements](../docs/engineering/resources.md#whole-system-acceptance)
+for budget decisions.
 
 - **Fastfetch.** Run `fastfetch` in Foot and in a tmux pane at the same
   font size. The command must sit above the title. Compare lossless captures
@@ -265,50 +268,58 @@ shows CPU load.
   confined to the image columns, including after the top row scrolls away.
   Redirected output
   must contain no terminal escapes.
-- **Workspace.** Yazi previews `~/.config/quickshell/WorkspaceReadings.js`.
-  Neovim opens `~/.config/nvim/init.lua` read-only inside tmux. The two Foot
-  windows share a workspace. A single window fills the area beside the dashboard.
-- **Boot and sign-in.** Plymouth cycles the packaged illustrations as boot
-  progresses. The guest used `plymouth.ignore-serial-consoles` so its serial
-  test console would leave the graphical splash visible. The sign-in image
-  shows SDDM before password entry.
-- **Lock.** The pre-rendered backdrop carries the Re:coded heart crest and
-  the Keyblade `画面施錠 | LOCKED` badge. `swaylock-effects` draws the live
-  `KHData` clock ring over it. The installed swaylock service stayed active
-  with its marker present. After authentication, the service stopped and the
-  marker disappeared.
-- **Browser.** `Super+J` opens the local Journal. The search capture shows
-  the address bar before submission. The query never left the guest.
-- **Floating islands and optional artwork.** `islands-x86.png` captures the
-  live floating workspace, clock and status islands at `83b75ccb7`.
-  Below them, two 1033 × 1350 `imv` windows show Detailed Destiny Islands
-  artwork and Minimal Paopu Fruit. That optional Re:Collection source
-  artwork is credited to Televo and is not stored in this repository.
-- **World switcher.** `world-travel-x86.png` captures the interactive
-  world switcher (`Super+Shift+W` or clicking `世界`) at `83b75ccb7` above a
-  tiled `foot` window. Switching worlds also shows a brief arrival banner.
-- **Notifications and inbox.** `notifications-x86.png` captures a live
-  `org.freedesktop.Notifications` Kingdom Hearts banner below the status island
-  at `c72707070a3f0e4f0d31a49cda59674105348843` from booted generation
-  `/nix/store/7kmzhqmgqjh2hkr90wjrxrsv86k0mpvg-nixos-system-nixos-27.05.20261201.c555305`.
+- **Workspace.** Open `config/quickshell/WorkspaceReadings.js` in Yazi,
+  then open `config/neovim/debugger.lua` read-only in Neovim inside tmux.
+  The first Foot window measured 2075 × 1350 with the dashboard in place.
+  Niri reported 1033 × 1350 per window after tiling. The Command Menu
+  opens with `Super+Space`. Press `Super+Escape`, then `8`, for the
+  dashboard controls shown in the Pause image.
+- **Sign-in.** [SDDM test mode](https://github.com/sddm/sddm/wiki/Theming)
+  loaded the built English `kingdom-hearts` theme on a private Weston
+  output. The username field is empty. This run did not authenticate.
+- **Splash.** `launch.png` comes from the
+  [Plymouth scene check](../docs/engineering/acceptance.md#plymouth-launch).
+  It renders the packaged script on x86-64. The bootloader and physical
+  display handoff need a separate boot test.
+- **Lock.** The stock `swaylock-effects` binary ran in the foreground
+  on a fresh private Niri display with the Home Manager configuration
+  and Japanese backdrop. The parent display captured the clock and
+  lock badge. No password was entered. The earlier
+  [installed lock check](../docs/engineering/phase-11-session-validation.md#direct-x86-64-lock-readiness)
+  covers a different release.
+- **Browser.** Start LibreWolf with a new managed profile, open the local
+  Journal, hide the bookmarks toolbar with `Ctrl+Shift+B` and type
+  `NixOS Home Manager` in the address bar. The browser had only loopback
+  networking. The image shows DuckDuckGo No-AI before submission.
+- **Islands.** Open the [detailed emblem](https://github.com/Televo/kingdom-hearts-recollection/blob/579980371785c1d382e7d38098f86667dc3a0cba/Detailed/Worlds/KH1/Destiny%20Islands.png)
+  and [minimal fruit](https://github.com/Televo/kingdom-hearts-recollection/blob/579980371785c1d382e7d38098f86667dc3a0cba/Minimal/Worlds/Destiny%20Islands.png)
+  by Televo in two `imv -s none` windows. Refocus the first with
+  `Super+Home` and press `r`, then `c`, before opening the calendar
+  with `Super+Shift+C`. This capture shows the centered result.
+  In the initial layout the first illustration was clipped and a gap
+  remained on the right. Track `niri-second-column-fit` in the
+  [work queue](../docs/PROGRESS.md).
+- **Worlds and notifications.** Switch to workspace 2 and press
+  `Super+Shift+W` to show the available worlds. The separate notification
+  image shows a sample keyboard tip sent to the private desktop through
+  `org.freedesktop.Notifications`.
 
-In a checkout with the capture commit, verify the lock file from that
-revision. A later dependency update can change the working copy.
+Verify the lockfile at the recorded revision and the PNG digests from
+the repository root.
 
 ```sh
 record=docs/images/captures.json
 revision=$(jq -r .revision "$record")
 git show "${revision}:flake.lock" | sha256sum | cut -d ' ' -f 1 |
   grep -Fx "$(jq -r .flake_lock_sha256 "$record")"
-(
-  jq -r '(.supplemental_captures // {}) | to_entries[] | "\(.value.revision) \(.value.flake_lock_sha256)"' "$record" |
-    while read -r rev digest; do
-      git show "${rev}:flake.lock" | sha256sum | cut -d ' ' -f 1 | grep -Fx "$digest" || exit 1
-    done
-)
+jq -r '.sha256 | to_entries[] | "\(.value)  docs/images/\(.key)"' "$record" |
+  sha256sum -c -
+python3 -B -m unittest dev.tests.test_dotfiles_readme
 ```
 
-When refreshing the gallery, capture the installed release at native
-resolution. Keep the captured pixels unchanged (lossless re-encoding is
-allowed only with verified identical RGB pixels), update the record and run
-`python3 -B -m unittest dev.tests.test_dotfiles_readme`.
+For an installed release, capture the active generation on its native
+output. Label private-session previews, theme tests and renderer frames
+separately. Keep the original resolution. The current set used lossless
+ZopfliPNG encoding with identical decoded RGBA pixels. Verify that
+comparison before replacing any original and keep all 14 PNGs within
+the 30 MiB gallery budget.
