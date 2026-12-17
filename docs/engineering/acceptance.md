@@ -342,11 +342,16 @@ works without signing out. The broken preview must disable Apply.
 Open a single tiled terminal. Press `Super+I` and compare its width
 in `niri msg --json windows` before and after. The right panel and its
 reservation must both disappear from `niri msg layers`. The terminal
-should expand and keep focus. At 100%, 125% and 150%, the date pill
-should sit halfway across each output. Click it there. The calendar
-should open directly below it, clear of World and the status controls.
-Close it, restore the panel and check that the clock and calendar
-return to their original position.
+should expand and keep focus. Compare the two clear gaps beside the
+date pill. Measure from the World group's right edge to the date pill
+and from the date pill to the status group's left edge. The gaps must
+match before rounding. The groups have different widths, so the
+display midpoint would leave more space on one side.
+
+Click the date and check that the calendar opens directly below it.
+Close it and restore the panel. Check the gaps again and confirm the
+date returns to its first position. Repeat on a 1920 × 1080 display at
+100% and 125% and a 2560 × 1440 display at 100%, 125% and 150%.
 
 Press `Super+Shift+I` or select tab 8 in Pause. Choose **Media only**.
 Only the player should remain, aligned to the bottom right. Add CPU,

@@ -136,19 +136,16 @@ Item {
             const clock = findChild(layout, "calendar")
             const worldPlate = findChild(layout, "worlds").parent
             const statusPlate = findChild(layout, "Network").parent.parent.parent
-            const visibleCenter = layout.width * 0.394
 
             for (const sections of [DashboardState.All, 0, DashboardState.Media, 0, DashboardState.All]) {
                 layout.sections = sections
+                tryVerify(() => statusPlate.width > 0 && Math.abs(statusPlate.x + statusPlate.width - layout.width) < 0.01)
                 const clockX = clock.mapToItem(layout, 0, 0).x
-                const clockCenter = clockX + clock.width / 2
-                fuzzyCompare(layout.clockCenter, clockCenter, 0.01)
-                if (sections)
-                    fuzzyCompare(clockCenter, visibleCenter, 0.01)
-                else
-                    fuzzyCompare(layout.leftInset + clockCenter, data.width / 2, 0.01)
-                verify(clockX > worldPlate.x + worldPlate.width, "Clock overlaps the World plate")
-                tryVerify(() => clockX + clock.width < statusPlate.x, 200, "Clock overlaps the status plate")
+                const leftGap = clockX - (worldPlate.x + worldPlate.width)
+                const rightGap = statusPlate.x - (clockX + clock.width)
+                verify(leftGap > 0 && rightGap > 0)
+                fuzzyCompare(leftGap, rightGap, 0.01)
+                fuzzyCompare(layout.clockCenter, clockX + clock.width / 2, 0.01)
             }
         }
 

@@ -27,10 +27,10 @@ ThinkPad reproduced the four-way cursor. The playlist fixture now shows
 the open glove, the closed glove during a drag and the open glove
 again after the drop. It runs offline without an account.
 
-Hiding the dashboard centers the date pill and its calendar on each
-output. Restoring any dashboard section returns the clock to its
-usual place. The [layout check](engineering/acceptance.md#dashboard-layout)
-covers both positions and the controls on either side.
+At `e1b206e6a`, hiding the dashboard left gaps of 279 and 52 pixels
+beside the date at 1920 × 1080 and 125%. The [layout check](engineering/acceptance.md#dashboard-layout)
+now compares both gaps. The clock uses the edges of World and the
+status group on each output. Its popup follows the same center.
 
 Media only displayed a local cover and 16 changing output bands in
 [private ThinkPad replays](engineering/acceptance.md#media-only-playback).

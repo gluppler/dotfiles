@@ -72,6 +72,7 @@ FocusScope {
     }
 
     Plate {
+        id: worldPlate
         width: root.width * 0.2843
         border.color: root.theme.accentMutedGold
 
@@ -169,7 +170,7 @@ FocusScope {
 
     Plate {
         id: clockIsland
-        x: root.metrics.sections === 0 ? (root.width - width) / 2 : root.width * 0.33
+        x: (worldPlate.x + worldPlate.width + statusPlate.x - width) / 2
         width: root.width * 0.128
         border.color: clockInput.hovered ? root.theme.accentGold : root.theme.workspaceGlassBorder
         UI.PillInput {
@@ -280,6 +281,7 @@ FocusScope {
     }
 
     Plate {
+        id: statusPlate
         anchors.right: parent.right
         width: status.width + root.unit * 0.65
         Row {
