@@ -322,8 +322,11 @@ works without signing out. The broken preview must disable Apply.
 Open a single tiled terminal. Press `Super+I` and compare its width
 in `niri msg --json windows` before and after. The right panel and its
 reservation must both disappear from `niri msg layers`. The terminal
-should expand and keep focus. Check the position of the clock, World
-and notifications with the panel hidden and visible.
+should expand and keep focus. At 100%, 125% and 150%, the date pill
+should sit halfway across each output. Click it there. The calendar
+should open directly below it, clear of World and the status controls.
+Close it, restore the panel and check that the clock and calendar
+return to their original position.
 
 Press `Super+Shift+I` or select tab 8 in Pause. Choose **Media only**.
 Only the player should remain, aligned to the bottom right. Add CPU,
@@ -360,6 +363,32 @@ and verify that the player selection survives. Test a state directory
 containing spaces, non-ASCII characters and literal `#`, `?` and `%`.
 On the top bar, verify the icon and text move together without changing
 the clickable width when battery, volume and interface labels change.
+
+#### Media-only playback
+
+Open `Super+Shift+I` → **Media only**. Start a player that publishes
+[MPRIS metadata](https://quickshell.org/docs/v0.3.2/types/Quickshell.Services.Mpris/MprisPlayer/).
+A local `file:///` cover replaces the note. Missing or remote artwork
+keeps the note and must generate no network request. Confirm the title
+and artist fit, and that the 16 bars respond to the sound at the
+default output. Silence should let the bars settle.
+
+Inspect `pw-dump` for one `workstation-spectrum` stream on the output
+monitor. Switch sinks and verify the old capture exits before its
+replacement starts. With no output, leave the analyzer stopped.
+Pause, stop, hide the panel, lock or add another section. The analyzer
+must exit in every case. Reduced motion should leave the cover visible
+during playback with no analyzer. Hold Pause past the
+[Qt long-press interval](https://doc.qt.io/qt-6/qml-qtquick-taphandler.html#longPressThreshold-prop).
+It must fire once on release. Dragging away or changing players while
+pressed must cancel the action.
+
+The ThinkPad replay used a private MPRIS player, a local Destiny Islands
+cover and synthetic audio on isolated PipeWire sinks at 100%, 125% and
+150%. The test compared control frames with eight output frames per
+scale using Niri’s screen projection. All 16 bands changed. The lock
+check used the private session’s lock marker. The owner’s audio and
+player sessions stayed untouched.
 
 ### Updating a running shell
 
@@ -468,8 +497,9 @@ media respectively. Each combination adds the selected values.
 
 Run `python3 -B dev/check-dashboard-glass.py DIRECTORY` with Pillow.
 The test ignores the top bar, which grows when the panel hides. It checks
-the margins and all five gaps between the six cards against the hidden
-view, plus the gap between CPU and media when only that pair is visible.
+the margins and all five gaps against the hidden view in 25 vertical
+strips across the cards. It also checks the gap between CPU and media
+when only that pair is visible.
 Inspect the curved corners and the wallpaper through the cards at native size.
 The Qt fixture rejects a shared backing and checks each rounded card’s
 tint for all 127 nonempty selections. On the ThinkPad the previous full panel painted the right gutter

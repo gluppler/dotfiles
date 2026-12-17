@@ -344,7 +344,7 @@
     },
     {
       "id": "home-quickshell",
-      "responsibility": "Shared Kingdom Hearts Quickshell shell, menus, target model, gauges, and palette-based wallpaper.",
+      "responsibility": "Shared Kingdom Hearts Quickshell shell, menus, target model, and palette-based wallpaper.",
       "interface": "Home Manager module consuming khPalette and compositor Adapter.qml.",
       "tests": [
         "dev/tests/WorkspaceChecks.qml",
@@ -358,7 +358,6 @@
         "pkgs/quickshell-virtual-source.patch",
         "config/quickshell/shell.qml",
         "config/quickshell/TargetModel.qml",
-        "config/quickshell/HudGauges.qml",
         "config/quickshell/SoundCue.qml",
         "config/quickshell/SituationCommand.qml"
       ],
@@ -366,6 +365,7 @@
         "first_party": [
           "theme-kingdom-hearts",
           "quickshell-workspace-chrome",
+          "quickshell-workspace-metrics",
           "workspace-calendar",
           "wallpaper-gallery",
           "kh-launcher",
@@ -1596,30 +1596,54 @@
     },
     {
       "id": "quickshell-workspace-chrome",
-      "responsibility": "Show live workspace navigation, time and operating system status in the x86-64 desktop frame.",
-      "interface": "WorkspaceBar, WorkspaceStatus, and WorldTravel QML items parameterized by the session palette, clock, existing gauges and Niri adapter.",
+      "responsibility": "Present workspace navigation, travel and the live status dashboard in the x86-64 desktop frame.",
+      "interface": "WorkspaceBar, WorkspaceStatus, WorldTravel, and HudGauges QML items consuming the session palette, Niri adapter, dashboard selection and live metrics.",
       "tests": [
-        "dev/tests/tst_DashboardState.qml",
         "dev/tests/tst_WorkspaceBar.qml",
         "dev/tests/WorkspaceStatusChecks.qml",
         "dev/tests/test_workspace_chrome.py",
-        "dev/check-dashboard-glass.py",
-        "dev/check-workspace-network.py"
+        "dev/check-dashboard-glass.py"
       ],
       "source": [
-        "config/quickshell/workspace-status.nix",
-        "config/quickshell/DashboardState.qml",
         "config/quickshell/PillInput.qml",
         "config/quickshell/WorkspaceBar.qml",
         "config/quickshell/WorkspaceStatus.qml",
         "config/quickshell/WorldTravel.qml",
-        "config/quickshell/WorkspaceMetrics.qml",
-        "config/quickshell/WorkspaceReadings.js",
-        "config/quickshell/network-status.c"
+        "config/quickshell/HudGauges.qml",
+        "config/quickshell/PlaybackArt.qml"
       ],
       "dependencies": {
         "first_party": [
           "theme-kingdom-hearts",
+          "desktop-language",
+          "quickshell-workspace-metrics"
+        ],
+        "upstream": [
+          "quickshell"
+        ]
+      },
+      "outputs": []
+    },
+    {
+      "id": "quickshell-workspace-metrics",
+      "responsibility": "Persist dashboard selection and collect on-demand power, system, network and playback measurements for the workspace.",
+      "interface": "DashboardState controls active sections. WorkspaceMetrics exposes live readings and playback controls to the shell and dashboard.",
+      "tests": [
+        "dev/tests/tst_DashboardState.qml",
+        "dev/check-workspace-network.py",
+        "dev/tests/test_audio_spectrum.py"
+      ],
+      "source": [
+        "config/quickshell/workspace-status.nix",
+        "config/quickshell/DashboardState.qml",
+        "config/quickshell/WorkspaceMetrics.qml",
+        "config/quickshell/WorkspaceReadings.js",
+        "config/quickshell/network-status.c",
+        "config/quickshell/AudioSpectrum.qml",
+        "config/quickshell/spectrum.conf"
+      ],
+      "dependencies": {
+        "first_party": [
           "desktop-language"
         ],
         "upstream": [
@@ -1631,7 +1655,11 @@
           "linux-procfs",
           "linux-sysfs",
           "linux-rtnetlink",
-          "glibc"
+          "glibc",
+          "bluez",
+          "cava",
+          "mpris",
+          "bash"
         ]
       },
       "outputs": []

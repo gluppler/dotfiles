@@ -35,11 +35,14 @@ def check(directory):
         if full and end - start < height * 0.85:
             raise ValueError(f"{name}: incomplete dashboard")
         if full:
-            band = diff.crop((width // 3, round(height * 0.1), 2 * width // 3, end))
-            rows = bytes(band.getprojection()[1]).strip(b"\x00")
-            gaps = sum(a and not b for a, b in zip(rows, rows[1:]))
-            if gaps != 5:
-                raise ValueError(f"{name}: expected five clear gaps between cards, found {gaps}")
+            for index in range(5, 30):
+                x = round(width * index / 33)
+                stop = round(width * (index + 1) / 33)
+                band = diff.crop((x, round(height * 0.1), stop, end))
+                rows = bytes(band.getprojection()[1]).strip(b"\x00")
+                gaps = sum(a and not b for a, b in zip(rows, rows[1:]))
+                if gaps != 5:
+                    raise ValueError(f"{name}: expected five gaps at x={x}..{stop - 1}, found {gaps}")
         if name in ("section-32", "section-64", "section-96"):
             if start < height / 2 or end < height * 0.85:
                 raise ValueError(f"{name}: unexpected compact panel extent {bounds}")

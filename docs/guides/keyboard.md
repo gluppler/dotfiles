@@ -145,8 +145,8 @@ scroll through more columns.
 | `Super+Shift+T` | Gather windows into the current workspace. Navigate with `↑` and `↓`, mark at least two with `Space`, and press `Enter` twice to confirm. Press `Escape` before confirming to cancel. |
 | `Super+]` / `Super+[` | Lock onto and focus the next or previous window. |
 | `Super+Shift+Esc` | Switch shortcut handling between the local desktop and an app that requested the keys. |
-| `Super+I` | Hide the right panel and return its space to windows. Press again to restore your selection. |
-| `Super+Shift+I` | Open Pause → `8` → Dashboard. Choose Media only, Show all or a section to toggle. |
+| `Super+I` | Hide the right panel, give its space to windows and center the clock and calendar. Press again to restore your layout. |
+| `Super+Shift+I` | Open Pause → `8` → Dashboard. Choose Media only for cover art and a live spectrum during playback. Show all restores the compact controls. |
 | `Super+Alt+I` | Refresh the workspace status rail. |
 | `Super+Alt` + arrows | Focus the monitor in that direction. |
 | `Super+Alt+Shift` + arrows | Move the focused window to the monitor in that direction. |

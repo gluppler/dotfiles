@@ -25,6 +25,36 @@ Window {
         }
     }
 
+    QtObject {
+        id: playback
+        property string trackTitle: "音楽 · Dearly Beloved"
+        property string trackArtist: "下村陽子 · Yoko Shimomura"
+        property url trackArtUrl: ""
+        property bool isPlaying: true
+        property bool canTogglePlaying: true
+    }
+
+    Component {
+        id: playingHud
+        Desktop.HudGauges {
+            readonly property Item rail: rails.itemAt(0)
+            theme: Object.assign({}, rail.theme, {
+                accentGold: "gold", border: "navy", surface1: "navy", surface3: "blue",
+                textPrimary: "white", textMuted: "silver", textHighlight: "gold",
+                lightCursorGlow: "gold", workspaceEmblem: ""
+            })
+            showMedia: rail.media
+            showGauges: rail.meters
+            showPlaybackArt: rail.expandedMedia
+            reducedMotion: rail.reducedMotion
+            workspaceIndex: 1
+            adapter: null
+            soundCue: null
+            metrics: rail.metrics
+            mediaPlayer: metrics.mediaPlayer
+        }
+    }
+
     Repeater {
         id: rails
         model: [
@@ -46,6 +76,8 @@ Window {
                 gaugeMpCobalt: "#3b82f6",
                 lightWatermark: "#e4e9f2",
                 lightCanvas: "#f8f9fb",
+                workspaceGlassBorder: "#7883bcf0",
+                workspaceRailBottom: "#0f233c",
                 workspaceRailMiddle: "#152e50"
             })
             metrics: ({
@@ -55,15 +87,19 @@ Window {
         }
     }
 
-    function findText(item, text) {
+    function findItem(item, accepts) {
         for (const child of item.children) {
-            if (child.visible && child.text === text)
+            if (child.visible && accepts(child))
                 return child
-            const found = findText(child, text)
+            const found = findItem(child, accepts)
             if (found)
                 return found
         }
         return null
+    }
+
+    function findText(item, text) {
+        return findItem(item, child => child.text === text)
     }
 
     function meterTrack(reading) {
@@ -106,6 +142,78 @@ Window {
         hud.mediaPlayer = null
         if (!findText(hud, "音源なし")) throw new Error("Missing empty player label")
         hud.destroy()
+    }
+
+    function checkPlayback(rail) {
+        rail.metrics = Object.assign({}, rail.metrics, {
+            unlocked: true, mediaPlayer: playback,
+            spectrum: [0, 25, 100, 50, 15, 30, 40, 10, 80, 21, 5, 67, 40, 25, 0, 11]
+        })
+        rail.expandedMedia = Qt.binding(() => rail.sections === Desktop.DashboardState.Media
+            && rail.metrics.unlocked && !!rail.metrics.mediaPlayer?.isPlaying)
+        rail.sections = Desktop.DashboardState.Media
+        rail.gauges = playingHud
+
+        const coverImage = () => findItem(rail, child => child.cache === false)
+        const bands = () => findItem(rail, child => child.count === 16 && child.itemAt)
+        const transport = () => findItem(rail, child => child.name === "一時停止")
+        const toggle = transport()
+        if (!toggle?.activeFocusOnTab) throw new Error("Missing keyboard-accessible transport")
+        const title = findText(rail, playback.trackTitle)
+        const artist = findText(rail, playback.trackArtist)
+        if (!title || !artist) throw new Error("Missing mixed-script playback metadata")
+        title.forceLayout()
+        artist.forceLayout()
+        if (title.truncated || artist.truncated || title.contentHeight > title.height + 1
+                || artist.contentHeight > artist.height + 1)
+            throw new Error(`Mixed-script metadata clipped: title=${title.truncated}, ${title.contentWidth}×${title.contentHeight} in ${title.width}×${title.height}; artist=${artist.truncated}, ${artist.contentWidth}×${artist.contentHeight} in ${artist.width}×${artist.height}`)
+        if (rail.height > rail.availableHeight / 7 || toggle.mapToItem(rail, 0, 0).y < artist.mapToItem(rail, 0, artist.height).y)
+            throw new Error("Expanded playback card overlaps its controls or is too tall")
+
+        for (const url of ["", "https://example.invalid/cover.png", "file://example.invalid/cover.png"]) {
+            playback.trackArtUrl = url
+            if (String(coverImage()?.source) !== "") throw new Error("Requested nonlocal cover art")
+        }
+        if (!bands() || bands().itemAt(0).height !== 0
+                || Math.abs(bands().itemAt(1).height * 4 - bands().itemAt(2).height) > 0.1)
+            throw new Error("Spectrum bars do not follow the supplied values")
+        rail.metrics = Object.assign({}, rail.metrics, { spectrum: [] })
+        if (bands()) throw new Error("Missing spectrum data left visible bars")
+        rail.metrics = Object.assign({}, rail.metrics, { spectrum: Array(16).fill(25) })
+        rail.reducedMotion = true
+        if (bands() || !coverImage()) throw new Error("Reduced motion did not keep static cover art only")
+        rail.reducedMotion = false
+
+        playback.isPlaying = false
+        if (coverImage() || bands() || !findText(rail, playback.trackTitle))
+            throw new Error("Pause did not restore compact metadata")
+        playback.isPlaying = true
+        if (transport() !== toggle || !bands())
+            throw new Error("Playback transition did not preserve the transport control")
+
+        for (const mask of [0, 65, 96, Desktop.DashboardState.All]) {
+            rail.sections = mask
+            if (coverImage() || bands()) throw new Error("Expanded playback leaked into mask " + mask)
+        }
+        rail.sections = Desktop.DashboardState.Media
+        rail.metrics = Object.assign({}, rail.metrics, { unlocked: false })
+        if (coverImage() || bands()) throw new Error("Lock left artwork or spectrum active")
+        rail.metrics = Object.assign({}, rail.metrics, { unlocked: true, mediaPlayer: null })
+        if (coverImage() || bands() || !findText(rail, "音源なし"))
+            throw new Error("Missing player left stale playback content")
+        rail.reducedMotion = true
+        rail.metrics = Object.assign({}, rail.metrics, { mediaPlayer: playback })
+        const image = coverImage()
+        const checkCover = () => {
+            if (image.status === Image.Loading) return
+            if (image.status !== Image.Ready || image.opacity !== 1 || !image.paintedWidth
+                    || image.paintedHeight >= image.paintedWidth || bands())
+                throw new Error("Playback art did not decode at its original aspect ratio")
+            Qt.exit(0)
+        }
+        playback.trackArtUrl = Qt.resolvedUrl("cover.ppm")
+        image.statusChanged.connect(() => Qt.callLater(checkCover))
+        Qt.callLater(checkCover)
     }
 
     function checkSelections(rail) {
@@ -178,8 +286,8 @@ Window {
             checkGpuTransition(first)
             checkSelections(first)
             checkPlayer(first.theme)
+            checkPlayback(first)
             console.log(`CPU model text fits at ${screen.devicePixelRatio}× (${output.width} × ${output.height})`)
-            Qt.exit(0)
         } catch (error) {
             console.error(error)
             Qt.exit(1)

@@ -14,7 +14,8 @@ Item {
     property bool reducedMotion: false
     property bool showMedia: true
     property bool showGauges: true
-    readonly property int designHeight: showGauges ? (showMedia ? 320 : 240) : (showMedia ? 88 : 0)
+    property bool showPlaybackArt: false
+    readonly property int designHeight: showGauges ? (showMedia ? 320 : 240) : (showMedia ? (showPlaybackArt ? 118 : 88) : 0)
     readonly property real designScale: designHeight > 0 ? Math.max(1 / 16, Math.min(width / 360, height / designHeight)) : 0
     implicitHeight: width * designHeight / 360
 
@@ -79,6 +80,7 @@ Item {
                 font.pixelSize: Math.round(root.designScale * 16)
             }
             Label {
+                visible: !root.showPlaybackArt
                 anchors.left: root.showGauges ? nowPlayingLabel.right : parent.left
                 anchors.leftMargin: root.showGauges ? Math.round(root.designScale * 12) : 0
                 anchors.right: parent.right
@@ -93,7 +95,7 @@ Item {
                 font.pixelSize: Math.round(root.designScale * 16)
                 color: root.theme.textMuted
                 text: root.mediaPlayer?.trackArtist || ""
-                visible: !root.showGauges && !!text
+                visible: !root.showGauges && !root.showPlaybackArt && !!text
             }
 
             Rectangle {
@@ -110,6 +112,20 @@ Item {
                     height: parent.height
                     radius: parent.radius
                     color: root.theme.accentInfo
+                }
+            }
+
+            Loader {
+                active: root.showPlaybackArt && root.visible
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 360 * root.designScale
+                height: 66 * root.designScale
+                sourceComponent: UI.PlaybackArt {
+                    unit: root.designScale
+                    theme: root.theme
+                    player: root.mediaPlayer
+                    reducedMotion: root.reducedMotion
+                    spectrum: root.metrics?.spectrum ?? []
                 }
             }
 

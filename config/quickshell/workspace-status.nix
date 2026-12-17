@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   networkStatus = pkgs.runCommandCC "workstation-network-status" { } ''
@@ -10,11 +10,12 @@ let
 in
 {
   home.packages = [ networkStatus ];
-  xdg.configFile = builtins.listToAttrs (map (source: {
-    name = "quickshell/${baseNameOf source}";
-    value = { inherit source; };
-  }) [
-    ./DashboardState.qml ./WorkspaceMetrics.qml ./WorkspaceReadings.js
-    ./WorkspaceStatus.qml ./WorldTravel.qml
-  ]);
+  xdg.configFile = lib.genAttrs' [
+    ./DashboardState.qml ./WorkspaceMetrics.qml ./WorkspaceReadings.js ./spectrum.conf
+  ] (source: lib.nameValuePair "quickshell/${builtins.baseNameOf source}" { inherit source; }) // {
+    "quickshell/AudioSpectrum.qml".source = pkgs.replaceVars ./AudioSpectrum.qml {
+      cava = lib.getExe pkgs.cava;
+      spectrumConfig = ./spectrum.conf;
+    };
+  };
 }

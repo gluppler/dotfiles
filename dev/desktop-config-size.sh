@@ -6,7 +6,7 @@ settings=$4
 cursor_index="$home_files/.local/share/icons/default/index.theme"
 export LC_ALL=C
 
-modules=(home-quickshell kh-launcher workspace-calendar wallpaper-gallery quickshell-shotlock quickshell-pause quickshell-notifications quickshell-workspace-chrome compositor-niri
+modules=(home-quickshell kh-launcher workspace-calendar wallpaper-gallery quickshell-shotlock quickshell-pause quickshell-notifications quickshell-workspace-chrome quickshell-workspace-metrics compositor-niri
   home-shell home-neovim home-kh-theme home-kh-assets librewolf-journal desktop-language)
 niri_units=(systemd/user/{polkit-agent,swayidle,swaylock,workstation-awake}.service)
 rendering=fontconfig/conf.d/10-hm-rendering.conf
@@ -19,7 +19,7 @@ for entry in \
   wallpaper-gallery:quickshell/Wallpaper{Picker,State,View}.qml \
   kh-launcher:"$settings/bin/kh-packages" \
   kh-launcher:"$settings/bin/kh-workstation-update" \
-  home-quickshell:quickshell/{HudGauges,SituationCommand,SoundCue,TargetModel,shell}.qml \
+  home-quickshell:quickshell/{SituationCommand,SoundCue,TargetModel,shell}.qml \
   home-quickshell:quickshell/palette.json \
   home-quickshell:"$settings/bin/workstation-refresh-quickshell" \
   desktop-language:quickshell/{Lang.qml,strings-en.json} \
@@ -27,12 +27,10 @@ for entry in \
   quickshell-shotlock:quickshell/Shotlock.qml \
   quickshell-pause:quickshell/PauseMenu.qml \
   quickshell-notifications:quickshell/Notifications.qml \
-  quickshell-workspace-chrome:quickshell/DashboardState.qml \
-  quickshell-workspace-chrome:quickshell/PillInput.qml \
-  quickshell-workspace-chrome:quickshell/Workspace{Bar,Metrics,Status}.qml \
-  quickshell-workspace-chrome:quickshell/WorldTravel.qml \
-  quickshell-workspace-chrome:quickshell/WorkspaceReadings.js \
-  quickshell-workspace-chrome:"$settings/bin/workstation-network-status" \
+  quickshell-workspace-chrome:quickshell/{HudGauges,PillInput,PlaybackArt,WorkspaceBar,WorkspaceStatus,WorldTravel}.qml \
+  quickshell-workspace-metrics:quickshell/{AudioSpectrum,DashboardState,WorkspaceMetrics}.qml \
+  quickshell-workspace-metrics:quickshell/{WorkspaceReadings.js,spectrum.conf} \
+  quickshell-workspace-metrics:"$settings/bin/workstation-network-status" \
   home-kh-assets:"$settings/bin/kh-stage-assets" \
   compositor-niri:quickshell/Adapter.qml \
   compositor-niri:niri/{config.kdl,mic-mute.lua} \

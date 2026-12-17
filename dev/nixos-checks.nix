@@ -542,6 +542,7 @@ in {
         done > config/quickshell/qmldir
         timeout 30 qml -a core -I ${qmlImportPath} dev/tests/WorkspaceChecks.qml
         cp ${./tests/WorkspaceStatusChecks.qml} dev/tests/WorkspaceStatusChecks.qml
+        printf 'P3\n2 1\n255\n24 56 125 240 194 59\n' > dev/tests/cover.ppm
         cp ${./tests/command-menu-input.py} dev/tests/command-menu-input.py
         cp ${./tests/tst_CommandMenuInput.qml} dev/tests/tst_CommandMenuInput.qml
         cp ${./tests/tst_DashboardState.qml} config/quickshell/tst_DashboardState.qml
@@ -553,7 +554,7 @@ in {
         ln -s ${fonts}/share/fonts/opentype/KHData.otf dev/tests/KHData.otf
         export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
         for scale in 1 1.25 1.5; do
-          QT_SCALE_FACTOR="$scale" timeout 30 qml -a gui -I ${qmlImportPath} dev/tests/WorkspaceStatusChecks.qml
+          QT_FATAL_WARNINGS=1 QT_SCALE_FACTOR="$scale" timeout 30 qml -a gui -I ${qmlImportPath} dev/tests/WorkspaceStatusChecks.qml
           QT_SCALE_FACTOR="$scale" python3 -IB dev/tests/command-menu-input.py config/quickshell -I ${qmlImportPath}
           for test in DashboardState Wallpaper WorkspaceBar WorkspaceCalendar; do
             QT_SCALE_FACTOR="$scale" timeout 30 qmltestrunner -input "config/quickshell/tst_$test.qml" -import ${qmlImportPath}

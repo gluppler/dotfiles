@@ -52,12 +52,14 @@ The check reads the stock Home Manager `home-files` output shared by the
 The report lists each file in bytes and gives totals for
 `home-quickshell`, `kh-launcher`, `workspace-calendar`, `wallpaper-gallery`, `quickshell-pause`, `quickshell-shotlock`,
 `quickshell-notifications`, `desktop-language`,
-`quickshell-workspace-chrome`, `compositor-niri`, `home-shell`, `home-neovim`,
+`quickshell-workspace-chrome`, `quickshell-workspace-metrics`,
+`compositor-niri`, `home-shell`, `home-neovim`,
 `home-kh-theme`, `home-kh-assets`, and `librewolf-journal`. The launcher total
 counts the Command Menu and both generated executables, `kh-packages` and
-`kh-workstation-update`. The workspace total
-includes the final `workstation-network-status` executable, which also has its
-own build-time size check. The assets module measures the deployed
+`kh-workstation-update`. The workspace chrome total counts the
+gauges, cover and controls. The metrics total includes the capture logic,
+CAVA configuration and final `workstation-network-status` executable.
+That executable also has its own build-time size check. The assets module measures the deployed
 `kh-stage-assets` helper. The shell total covers the
 deployed environment file, Zsh, SSH, btop, direnv, Fastfetch, Fontconfig, foot, Git, imv,
 Lazygit, mpv, tmux, Yazi, and Zathura configuration. It also counts
@@ -171,7 +173,7 @@ The workspace uses eleven Re:Collection icons. Each generated image is
 at most 96 × 96 and 32 KiB, for a combined maximum of 352 KiB.
 The art build reads the pinned sources in [the shell module](../../config/quickshell/default.nix).
 The network listener builds with a separate 65,536-byte executable check.
-Its C source and build logic count toward the workspace module. The build
+Its C source and build logic count toward the workspace metrics module. The build
 uses the Nixpkgs LLVM linker wrapper. The listener runs without LLVM.
 
 The stock Re:Collection display fonts and Japanese subset share a 512 KiB

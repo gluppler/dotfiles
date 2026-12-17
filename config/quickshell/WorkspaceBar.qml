@@ -169,7 +169,7 @@ FocusScope {
 
     Plate {
         id: clockIsland
-        x: root.width * 0.33
+        x: root.metrics.sections === 0 ? (root.width - width) / 2 : root.width * 0.33
         width: root.width * 0.128
         border.color: clockInput.hovered ? root.theme.accentGold : root.theme.workspaceGlassBorder
         UI.PillInput {

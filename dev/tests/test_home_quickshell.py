@@ -903,7 +903,12 @@ assert.equal(metrics.memoryRatio, 0.25);
             qml = qml_source(ROOT / f"config/quickshell/{name}.qml")
             self.assertEqual(check_design.qml_violations(name, qml), [], name)
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
-        self.assertEqual(shell.count("reducedMotion: root.reducedMotion"), 12)
+        for name in ("SituationCommand", "WorkspaceMetrics", "CommandMenu", "PauseMenu",
+                     "WallpaperView", "Notifications", "WorldTravel", "WorkspaceBar",
+                     "WorkspaceCalendar", "HudGauges", "WorkspaceStatus", "WallpaperPicker", "Shotlock"):
+            block = re.search(rf"(?m)^( *)[^\n]*\b{name} \{{\n([\s\S]*?)^\1\}}", shell)
+            self.assertIsNotNone(block, name)
+            self.assertRegex(block[2], r"(?m)^ +reducedMotion: root\.reducedMotion\b", name)
         self.assertIn("preferences.motionOverride ?? (root.palette.reducedMotion === true)", shell)
         self.assertIn('reloadableId: "workstationPreferences"', shell)
         self.assertIn("property alias preferredDnd: preferences.dnd", shell)

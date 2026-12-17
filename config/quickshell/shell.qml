@@ -320,6 +320,7 @@ ShellRoot {
     WorkspaceMetrics {
         id: workspaceMetrics
         sections: dashboardState.active
+        reducedMotion: root.reducedMotion
         enabled: root.paletteReady
         inputNode: pauseMenuLoader.item?.inputNode ?? null
     }
@@ -532,6 +533,7 @@ ShellRoot {
                 HudGauges {
                     showMedia: !!(dashboardState.active & UI.DashboardState.Media)
                     showGauges: !!(dashboardState.active & UI.DashboardState.Gauges)
+                    showPlaybackArt: rail.expandedMedia
                     theme: root.palette
                     soundCue: menuSounds
                     adapter: compositorAdapter
@@ -560,6 +562,8 @@ ShellRoot {
                 WorkspaceStatus {
                     id: rail
                     sections: dashboardState.active
+                    expandedMedia: sections === UI.DashboardState.Media
+                        && workspaceMetrics.unlocked && !!workspaceMetrics.mediaPlayer?.isPlaying
                     availableHeight: parent.height - 2 * statusRail.insetVertical
                     anchors.left: parent.left
                     anchors.right: parent.right

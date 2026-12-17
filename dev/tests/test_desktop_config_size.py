@@ -87,6 +87,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
         desktop_files += [
             "quickshell/Adapter.qml",
             "quickshell/WorkspaceReadings.js",
+            "quickshell/spectrum.conf",
             "quickshell/palette.json",
             "quickshell/strings-en.json",
             "niri/config.kdl",
@@ -132,11 +133,20 @@ class DesktopConfigSizeTests(unittest.TestCase):
     def test_counts_deployed_symlink_targets_and_rejects_incomplete_accounting(self):
         workspace = self.deployed / "quickshell/WorkspaceStatus.qml"
         workspace.unlink()
-        workspace.write_bytes(b"x" * 65529)
+        workspace.write_bytes(b"x" * 65531)
         result = self.run_check()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("quickshell-workspace-chrome\t65536\ttotal\n", result.stdout)
-        self.assertIn("quickshell-workspace-chrome\t1\tbin/workstation-network-status\n", result.stdout)
+        self.assertIn("quickshell-workspace-chrome\t1\tquickshell/HudGauges.qml\n", result.stdout)
+        self.assertIn("quickshell-workspace-chrome\t1\tquickshell/PlaybackArt.qml\n", result.stdout)
+        metrics_files = {
+            "quickshell/AudioSpectrum.qml", "quickshell/DashboardState.qml", "quickshell/WorkspaceMetrics.qml",
+            "quickshell/WorkspaceReadings.js", "quickshell/spectrum.conf", "bin/workstation-network-status",
+        }
+        metrics_lines = {line for line in result.stdout.splitlines() if line.startswith("quickshell-workspace-metrics\t")}
+        self.assertEqual(metrics_lines, {
+            f"quickshell-workspace-metrics\t1\t{path}" for path in metrics_files
+        } | {f"quickshell-workspace-metrics\t{len(metrics_files)}\ttotal"})
         self.assertIn("home-quickshell\t1\tbin/workstation-refresh-quickshell\n", result.stdout)
         self.assertIn("home-kh-assets\t1\ttotal\n", result.stdout)
         self.assertIn("kh-launcher\t3\ttotal\n", result.stdout)
@@ -148,7 +158,7 @@ class DesktopConfigSizeTests(unittest.TestCase):
         self.assertIn("quickshell-shotlock\t1\ttotal\n", result.stdout)
         self.assertIn("quickshell-notifications\t1\ttotal\n", result.stdout)
 
-        workspace.write_bytes(b"x" * 65530)
+        workspace.write_bytes(b"x" * 65532)
         result = self.run_check()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("quickshell-workspace-chrome deployment uses 65537 bytes", result.stderr)
@@ -244,6 +254,17 @@ class DesktopConfigSizeTests(unittest.TestCase):
                 self.assertIn(path.name, result.stderr)
                 path.unlink()
 
+    def test_spectrum_configuration_is_required_and_nonempty(self):
+        config = self.deployed / "quickshell/spectrum.conf"
+        config.unlink()
+        for exists in (False, True):
+            with self.subTest(exists=exists):
+                if exists:
+                    config.touch()
+                result = self.run_check()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Missing or empty desktop configuration file: quickshell/spectrum.conf", result.stderr)
+
     def test_generated_settings_are_required_and_nonempty(self):
         for name in GENERATED.values():
             with self.subTest(name=name):
@@ -256,8 +277,9 @@ class DesktopConfigSizeTests(unittest.TestCase):
                 settings.unlink()
                 self.link(settings)
 
-    def test_caps_aggregate_app_config_and_journal_bytes(self):
+    def test_caps_module_totals(self):
         cases = [
+            ("quickshell-workspace-metrics", self.deployed / "quickshell/spectrum.conf", 6),
             ("home-shell", self.deployed / "yazi/theme.toml", len(APP_FILES["home-shell"]) + 1),
             ("home-neovim", self.deployed / "nvim/init.lua", len(APP_FILES["home-neovim"])),
             ("home-kh-theme", self.settings / "hm-dconf.ini", len(APP_FILES["home-kh-theme"]) + 1),

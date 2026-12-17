@@ -42,6 +42,7 @@ Rectangle {
         onHoveredChanged: if (hovered && root.enabled) root.controlHost.soundCue.hover(hover)
     }
     TapHandler {
+        longPressThreshold: 0
         property var pressedTarget
         onPressedChanged: if (pressed) pressedTarget = root.identity
         onTapped: if (pressedTarget === root.identity) root.activate()

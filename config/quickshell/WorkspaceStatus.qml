@@ -7,6 +7,7 @@ Item {
     required property Component gauges
     required property var metrics
     required property bool reducedMotion
+    property bool expandedMedia: false
     property int sections: UI.DashboardState.All
     property real availableHeight: width * 1398 / 447
     readonly property real unit: Math.max(1 / 16, Math.min(width / 447, availableHeight / 1398))
@@ -247,7 +248,7 @@ Item {
         anchors.bottomMargin: root.inset
         id: hud
         visible: root.meters || root.media
-        height: (root.meters ? (root.media ? 357 : 273) : 118) * root.unit
+        height: (root.meters ? (root.media ? 357 : 273) : root.expandedMedia ? 146 : 118) * root.unit
         Loader {
             active: hud.visible
             anchors.fill: parent

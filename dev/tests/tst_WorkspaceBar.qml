@@ -18,6 +18,7 @@ Item {
     QtObject {
         id: readings
         property var audio: speakers
+        property int sections: DashboardState.All
         property bool unlocked: true
         property string interfaceName: "wlp0s20f3"
         property string networkLabel: "無線"
@@ -64,6 +65,28 @@ Item {
         onPauseRequested: tests.invoked.push("pause")
     }
 
+    Component {
+        id: clockLayout
+
+        WorkspaceBar {
+            required property int outputWidth
+            property int sections: DashboardState.All
+            readonly property int leftInset: Math.round(outputWidth * 0.009)
+
+            width: outputWidth - leftInset - (sections ? Math.round(outputWidth * 0.1925) : leftInset)
+            height: Math.round(outputWidth * 0.0236)
+            visible: false
+            reducedMotion: true
+            outputName: bar.outputName
+            now: bar.now
+            driveForm: bar.driveForm
+            metrics: ({ sections, unlocked: true, battery: -1 })
+            adapter: wm
+            soundCue: tests
+            theme: bar.theme
+        }
+    }
+
     TestCase {
         id: tests
         name: "WorkspacePills"
@@ -96,6 +119,37 @@ Item {
             tryVerify(() => control("Network").mapToItem(bar, 0, 0).x > 0)
             invoked = []
             cues = []
+        }
+
+        function test_clock_centers_when_dashboard_is_hidden_data() {
+            const cases = []
+            for (const width of [2560, 2048, 1707, 1920, 1536, 1280])
+                for (const language of ["ja", "en"])
+                    cases.push({ tag: width + "-" + language, width, language })
+            return cases
+        }
+
+        function test_clock_centers_when_dashboard_is_hidden(data) {
+            const layout = createTemporaryObject(clockLayout, bar.parent, { outputWidth: data.width })
+            verify(!!layout)
+            Lang.code = data.language
+            const clock = findChild(layout, "calendar")
+            const worldPlate = findChild(layout, "worlds").parent
+            const statusPlate = findChild(layout, "Network").parent.parent.parent
+            const visibleCenter = layout.width * 0.394
+
+            for (const sections of [DashboardState.All, 0, DashboardState.Media, 0, DashboardState.All]) {
+                layout.sections = sections
+                const clockX = clock.mapToItem(layout, 0, 0).x
+                const clockCenter = clockX + clock.width / 2
+                fuzzyCompare(layout.clockCenter, clockCenter, 0.01)
+                if (sections)
+                    fuzzyCompare(clockCenter, visibleCenter, 0.01)
+                else
+                    fuzzyCompare(layout.leftInset + clockCenter, data.width / 2, 0.01)
+                verify(clockX > worldPlate.x + worldPlate.width, "Clock overlaps the World plate")
+                tryVerify(() => clockX + clock.width < statusPlate.x, 200, "Clock overlaps the status plate")
+            }
         }
 
         function test_blocked_popups_are_quiet_on_other_outputs() {
@@ -229,6 +283,16 @@ Item {
             speakers.muted = false
             compare(volume.parent.text, "25%")
             compare(cues, [])
+        }
+
+        function test_held_button_invokes_once_on_release() {
+            const volume = control("Volume")
+            mousePress(volume)
+            wait(Qt.styleHints.mousePressAndHoldInterval + 150)
+            verify(!speakers.muted)
+            mouseRelease(volume)
+            verify(speakers.muted)
+            compare(cues.filter(cue => cue === "button-pressed").length, 1)
         }
 
         function test_missing_device_and_switch_during_click() {

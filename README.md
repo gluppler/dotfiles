@@ -60,7 +60,10 @@ shows the first of four illustrations. Physical startup still needs testing.
 
 **Pause Menu · `Super+Escape` → `8`**
 
-Choose **Media only** to keep the player, or toggle individual sections.
+Press `Super+Shift+I` and choose **Media only**. Start a track to see
+its local cover art and a live spectrum for the current audio output.
+Reduced motion keeps the cover and hides the bars. Choose **Show all**
+to return to compact playback controls beside the gauges.
 `Super+I` hides and restores the panel without losing the selection.
 
 [![Pause Menu showing the dashboard visibility controls](docs/images/pause-x86.png)](docs/images/pause-x86.png)

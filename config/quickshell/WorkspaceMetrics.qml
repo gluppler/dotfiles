@@ -11,6 +11,7 @@ import "." as UI
 Scope {
     id: root
     required property bool enabled
+    required property bool reducedMotion
     property bool locked: true
     property var inputNode: null
     readonly property bool unlocked: enabled && !locked
@@ -65,6 +66,18 @@ Scope {
     onPlayingPlayerChanged: if (playingPlayer) lastPlayingPlayer = playingPlayer
     readonly property var mediaPlayer: playingPlayer ??
         (players.includes(lastPlayingPlayer) ? lastPlayingPlayer : players[0]) ?? null
+
+    readonly property var spectrum: spectrumCapture.heights
+
+    UI.AudioSpectrum {
+        id: spectrumCapture
+        target: {
+            if (!root.unlocked || root.sections !== UI.DashboardState.Media
+                || !root.playingPlayer || !root.audio || root.reducedMotion) return null
+            const sink = Pipewire.defaultAudioSink
+            return sink?.ready && sink.isSink && Number.isNaN(Number(sink.name ?? "")) ? sink : null
+        }
+    }
 
     PwObjectTracker {
         objects: root.unlocked ? [Pipewire.defaultAudioSink, root.inputNode].filter(node => node != null) : []

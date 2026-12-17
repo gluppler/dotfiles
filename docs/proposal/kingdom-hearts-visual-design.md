@@ -53,6 +53,12 @@ Let the wallpaper show through every gap. Outline the status title to
 keep it legible. Check the corners and gaps against
 both the KH2FM Title and Tres Style wallpapers in the Re:Collection set.
 
+**Media only.** Show the playing track’s local cover and 16 live frequency
+bands above the existing controls. Use the Re:Collection Atlantica note
+when the player supplies no local cover. Leave the space behind the art
+transparent. Pause returns to the short card. With any other section
+visible, keep the compact controls. Reduced motion retains static artwork.
+
 **Hyper Aero.** Its desktop capture shows a navy and cyan workspace with
 illuminated edges, segmented workspace and status controls, a right-side
 telemetry column and clear space for windows. Use these cues for the

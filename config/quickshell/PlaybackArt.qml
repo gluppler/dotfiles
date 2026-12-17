@@ -1,0 +1,91 @@
+import QtQuick
+
+Item {
+    id: root
+    required property real unit
+    required property var theme
+    required property var player
+    required property var spectrum
+    required property bool reducedMotion
+    readonly property string artUrl: String(player?.trackArtUrl ?? "")
+
+    Rectangle {
+        id: frame
+        width: 66 * root.unit
+        height: width
+        radius: 4 * root.unit
+        color: "transparent"
+        border.color: root.theme.workspaceGlassBorder
+
+        Image {
+            id: cover
+            anchors.fill: parent
+            anchors.margins: 2 * root.unit
+            source: /^file:\/\/\/[^/]/i.test(root.artUrl) ? root.artUrl : ""
+            asynchronous: true
+            cache: false
+            readonly property int artworkPixels: Math.ceil(width * Screen.devicePixelRatio)
+            sourceSize: Qt.size(artworkPixels, artworkPixels)
+            fillMode: Image.PreserveAspectFit
+            opacity: status === Image.Ready ? 1 : 0
+            Behavior on opacity {
+                enabled: !root.reducedMotion && cover.status === Image.Ready
+                NumberAnimation { duration: 120 }
+            }
+        }
+        Image {
+            anchors.centerIn: parent
+            width: 28 * root.unit
+            height: width
+            source: cover.status === Image.Ready ? "" : root.theme.workspaceIcons?.note ?? ""
+            fillMode: Image.PreserveAspectFit
+        }
+    }
+
+    Item {
+        anchors.left: frame.right
+        anchors.leftMargin: 12 * root.unit
+        anchors.right: parent.right
+        height: parent.height
+
+        component Metadata: Text {
+            width: parent.width
+            height: 25 * root.unit
+            font.family: root.theme.fontData
+            verticalAlignment: Text.AlignVCenter
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+        }
+        Metadata {
+            font.pixelSize: Math.round(18 * root.unit)
+            color: root.theme.textPrimary
+            text: root.player?.trackTitle || root.player?.identity || Lang.t("音源なし")
+        }
+        Metadata {
+            y: 25 * root.unit
+            height: 21 * root.unit
+            font.pixelSize: Math.round(16 * root.unit)
+            color: root.theme.textMuted
+            text: root.player?.trackArtist || ""
+        }
+        Item {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 20 * root.unit
+
+            Repeater {
+                model: !root.reducedMotion && root.spectrum.length === 16 ? 16 : 0
+                Rectangle {
+                    required property int index
+                    readonly property real pitch: parent.width / 16
+                    x: pitch * index
+                    anchors.bottom: parent.bottom
+                    width: pitch - 3 * root.unit
+                    height: parent.height * (root.spectrum[index] ?? 0) / 100
+                    radius: Math.min(width, height) / 4
+                    color: root.theme.accentInfo
+                }
+            }
+        }
+    }
+}

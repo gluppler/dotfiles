@@ -74,11 +74,14 @@ in
       ./SoundCue.qml
       ./TargetModel.qml
       ./PillInput.qml
+      ./PlaybackArt.qml
       ./WallpaperPicker.qml
       ./WallpaperState.qml
       ./WallpaperView.qml
       ./WorkspaceBar.qml
       ./WorkspaceCalendar.qml
+      ./WorkspaceStatus.qml
+      ./WorldTravel.qml
       ./shell.qml
     ] (source: lib.nameValuePair "quickshell/${builtins.baseNameOf source}" { inherit source; }) // {
       "quickshell/strings-en.json".source = ../language/en.json;

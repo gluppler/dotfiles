@@ -22,6 +22,17 @@ capture exactly. The outer display differed by at most one level per
 color channel. Testing the installed session across physical monitors
 remains open.
 
+Hiding the dashboard centers the date pill and its calendar on each
+output. Restoring any dashboard section returns the clock to its
+usual place. The [layout check](engineering/acceptance.md#dashboard-layout)
+covers both positions and the controls on either side.
+
+Media only displayed a local cover and 16 changing output bands in
+[private ThinkPad replays](engineering/acceptance.md#media-only-playback).
+At 150%, holding Pause past Qt’s long-press interval lost the release.
+The shared pill control now accepts a held click once on release.
+The player and its speaker monitor passed checks at all three scales.
+
 The calendar, island controls and Keep awake fixes reached local main
 at `ef13ab462`. In a private session on the ThinkPad, the clock used to
 leave both the calendar and a workspace banner visible. After the fix,
