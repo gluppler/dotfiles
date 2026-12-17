@@ -397,7 +397,9 @@ in {
         test "$(stat -c %s scene)" -le 65536
         export HOME="$TMPDIR" XDG_RUNTIME_DIR="$TMPDIR/run" GDK_BACKEND=x11
         mkdir -m 700 "$XDG_RUNTIME_DIR" "$out"
-        for size in 1920x1080 2560x1440; do
+        grep -Fxq 'DeviceScale=1' ${config.environment.etc."plymouth/plymouthd.conf".source}
+        export PLYMOUTH_FORCE_SCALE=1
+        for size in 1920x1080 2560x1440 3840x2160; do
           for mode in opening interrupt title-interrupt alternate still late shutdown; do
             art="$dir"
             if [ "$mode" = still ]; then art=${still}; fi
@@ -406,11 +408,27 @@ in {
           done
           cmp delayed-pan upper
           cmp delayed-title title
+          cmp shutdown title
           cmp masked password
           cmp title-masked password
           cmp title-resumed title
-          python3 -IB ${./tests/plymouth-opening.py} "$size" "$out"
+          python3 -IB ${./tests/plymouth-opening.py} "$size" "$out" "$dir"
         done
+        PLY_CREATE_FAKE_MULTI_HEAD_SETUP=1 timeout 20 xvfb-run -a -s "-screen 0 1440x600x24 -nolisten tcp" \
+          ./scene "$dir/kingdom-hearts.script" "$dir" split
+        python3 -IB - <<'PYTHON'
+        from pathlib import Path
+        from PIL import Image, ImageChops
+
+        def prompt(name, size):
+            return Image.frombytes("RGB", size, Path(name).read_bytes(), "raw", "BGRX")
+
+        large = prompt("primary", (800, 600))
+        small = prompt("secondary", (640, 480))
+        assert not ImageChops.difference(large.crop((80, 60, 720, 540)), small).getbbox()
+        bounds = small.convert("L").point(lambda v: 255 if v < 200 else 0).getbbox()
+        assert bounds and 45 <= bounds[0] <= 65 and bounds[1] < 240 < bounds[3], bounds
+        PYTHON
         mkdir recolored
         art=${recolored}
         (cd recolored && timeout 20 xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" \

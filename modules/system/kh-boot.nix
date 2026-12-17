@@ -173,9 +173,6 @@ let
     marker.SetPosition(marker_x, marker_y, 12);
     state.width = 0;
 
-    message = Image.Text("ESC  DIAGNOSTICS", 0.26, 0.29, 0.34, 1, body_font);
-    message_sprite = Sprite(message);
-    message_sprite.SetPosition(bar_x, bar_y + sh * 0.05, 10);
     prompt_sprite = Sprite();
     prompt_sprite.SetOpacity(0);
     answer_sprite = Sprite();
@@ -212,7 +209,6 @@ let
       rail_sprite.SetOpacity(0);
       fill_sprite.SetOpacity(0);
       marker.SetOpacity(0);
-      message_sprite.SetOpacity(0);
       prompt_line(prompt_sprite, prompt, sh * 0.70);
       prompt_line(answer_sprite, value, sh * 0.82);
     }
@@ -233,11 +229,10 @@ let
       rail_sprite.SetOpacity(1);
       fill_sprite.SetOpacity(state.width > 0);
       marker.SetOpacity(1);
-      message_sprite.SetOpacity(1);
     });
     EOF
     '' else ''
-    rsvg-convert -w 350 ${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake-white.svg > mark.png
+    rsvg-convert -w 700 ${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake-white.svg > mark.png
     python3 -IB ${../../theme/kingdom-hearts/opening-art.py} "$dir" ${openingHeart} ${crown} \
       ${stockFonts}/share/fonts ${language} '${builtins.toJSON opening}' \
       ${../../theme/kingdom-hearts/opening.script} ${if khBoot.enableIllustrationReveal then "1" else "0"} \
@@ -682,6 +677,7 @@ in
         theme = lib.mkDefault "kingdom-hearts";
         font = lib.mkDefault "${stockFonts}/share/fonts/opentype/KHData.otf";
         themePackages = [ khPlymouthTheme ];
+        extraConfig = lib.mkIf (!gallery && config.boot.plymouth.theme == "kingdom-hearts") "DeviceScale=1";
       };
     }
 

@@ -159,8 +159,8 @@ settles in layers. Use these landmarks for the 15-second boot window.
 | 0–2.9 s | Center the NixOS badge and then the Re:Collection wordmark in place of the publisher cards. |
 | 2.9–5 s | Show the project and art credits between two thin rules. |
 | 5–9.8 s | Pan over the feet and then the faces in two separate pencil close-ups. |
-| 9.8–12.4 s | Bring up the silver heart, crown and line art, then the lettering, colour and lower strips. |
-| After 12.4 s | Hold the title until Plymouth quits. The strips identify startup and the Escape key for diagnostics. |
+| 9.8–12.4 s | Bring up the silver heart, crown and line art, then the lettering and colour. |
+| After 12.4 s | Hold the title until Plymouth quits. Leave the space below the credit clear. Only real input prompts should interrupt the artwork. |
 
 The refresh callback advances even if progress reaches 100% early. Elapsed
 boot time can skip past missed frames. A shorter `workstation.khBoot.splashSeconds`

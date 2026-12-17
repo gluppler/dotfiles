@@ -47,8 +47,9 @@ int main(int argc, char **argv) {
         return EXIT_FAILURE;
     }
     ply_list_t *heads = ply_renderer_get_heads(renderer);
-    if (!heads || ply_list_get_length(heads) != 1) {
-        fputs("Expected one virtual display\n", stderr);
+    int split = argc == 4 && !strcmp(argv[3], "split");
+    if (!heads || ply_list_get_length(heads) != (split ? 2 : 1)) {
+        fputs("Unexpected display count\n", stderr);
         return EXIT_FAILURE;
     }
     ply_renderer_head_t *head = ply_list_node_get_data(ply_list_get_first_node(heads));
@@ -56,6 +57,12 @@ int main(int argc, char **argv) {
     ply_pixel_display_t *display = ply_pixel_display_new(renderer, head);
     ply_list_t *displays = ply_list_new();
     ply_list_append_data(displays, display);
+    ply_pixel_buffer_t *second = NULL;
+    if (split) {
+        head = ply_list_node_get_data(ply_list_get_last_node(heads));
+        second = ply_renderer_get_buffer_for_head(renderer, head);
+        ply_list_append_data(displays, ply_pixel_display_new(renderer, head));
+    }
     script_state_t *state = script_state_new(NULL);
     script_lib_image_setup(state, argv[2]);
     script_lib_sprite_data_t *sprites = script_lib_sprite_setup(
@@ -74,6 +81,14 @@ int main(int argc, char **argv) {
     double initialized = now();
     script_return_t result = script_execute(state, root);
     script_obj_unref(result.object);
+    if (split) {
+        script_lib_plymouth_on_display_password(state, ply, "Unlock disk", 5);
+        script_lib_plymouth_on_display_hotplug(state, ply);
+        capture(buffer, sprites, "primary");
+        capture(second, sprites, "secondary");
+        ply_renderer_close(renderer);
+        return 0;
+    }
     if (shutdown) {
         capture(buffer, sprites, "shutdown");
         ply_renderer_close(renderer);

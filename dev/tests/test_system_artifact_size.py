@@ -83,6 +83,12 @@ class SystemArtifactSizeTests(unittest.TestCase):
                         self.assertIn(f"{module} deployment uses {size} bytes", result.stderr)
             artifact.write_bytes(b"x")
 
+    def test_rejects_retired_startup_overlay(self):
+        (self.plymouth / "bands.png").write_bytes(b"x")
+        result = self.run_check()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Unclassified theme file: plymouth/bands.png", result.stderr)
+
     def test_rejects_unknown_and_missing_outputs(self):
         extra = self.sddm / "helper.qml"
         extra.write_bytes(b"x")

@@ -9,7 +9,6 @@ heart = Sprite();
 state.ink = Sprite();
 letters = Sprite();
 figure = Sprite();
-rows = Sprite();
 imprint = Sprite();
 credit = Sprite();
 question = Sprite();
@@ -17,6 +16,7 @@ answer = Sprite();
 
 fun fit(image, w, h) {
     local.s = Math.Min(w / image.GetWidth(), h / image.GetHeight());
+    if (local.s == 1) return image;
     return image.Scale(Math.Max(1, Math.Int(image.GetWidth() * local.s)),
                        Math.Max(1, Math.Int(image.GetHeight() * local.s)));
 }
@@ -62,15 +62,11 @@ fun pan(t, start, phase, x, y, dx, dy) {
 
 fun title(t) {
     heart.SetOpacity(rise(t, 291, 19));
-    if (state.ink) state.ink.SetOpacity(rise(t, 291, 24) * (1 - rise(t, 339, 21)));
+    if (state.ink) state.ink.SetOpacity(rise(t, 291, 24) * (1 - rise(t, 326, 20)));
     letters.SetOpacity(rise(t, 306, 22));
-    figure.SetOpacity(0.78 * rise(t, 319, 53));
+    figure.SetOpacity(rise(t, 330, 30));
     imprint.SetOpacity(rise(t, 325, 19));
     credit.SetOpacity(rise(t, 349, 23));
-    if (boot) {
-        rows.SetOpacity(rise(t, 320, 25));
-        rows.SetPosition(ox, oy + u * (873 + 85 * (1 - rise(t, 300, 33))), 4);
-    }
     if (t >= 372) {
         state.ink = NULL;
         state.done = 1;
@@ -94,7 +90,10 @@ fun draw(t) {
 fun preload(t) {
     local.w = Window.GetWidth();
     local.h = Window.GetHeight();
-    global.u = Math.Min(Math.Min(local.w / 1920, local.h / 1080), 1.3334);
+    global.u = Math.Min(Math.Min(local.w / 1920, local.h / 1080), 2);
+    for (local.i = 0; Window.GetWidth(local.i); local.i++) {
+        global.u = Math.Min(u, Math.Min(Window.GetWidth(local.i) / 1920, Window.GetHeight(local.i) / 1080));
+    }
     global.ox = (local.w - u * 1920) / 2;
     global.oy = (local.h - u * 1080) / 2;
     global.body_font = "$font " + Math.Max(12, Math.Int(25 * u));
@@ -113,7 +112,6 @@ fun preload(t) {
     place(credit, art("credit", 531, 106), 265, 796, 4);
     place(figure, art("plate-" + index, 782, 1090), 1590, 488, 2);
     if (t < 372) place(state.ink, art("pencil-" + index, 782, 1090), 1590, 488, 1);
-    if (boot) rows.SetImage(art("bands", 1920, 222));
     if (t < 294) title(0);
     draw(t);
 }

@@ -106,10 +106,10 @@ and normal and recovery boots still need an owner-authorized boot test.
 ### Plymouth launch
 
 Build `nix build --no-link --print-out-paths .#checks.x86_64-linux.plymouth-scene`.
-Inspect `1920x1080/` and `2560x1440/` in the printed directory. Follow
+Inspect `1920x1080/`, `2560x1440/` and `3840x2160/` in the output. Follow
 `badge.png`, `wordmark.png`, `credits.png`, `lower.png`, `upper.png`,
 `heart.png`, `lettering.png`, `colour.png` and `title.png` in order. The
-[capture record](../images/captures.json) identifies the 1440p README frame.
+[capture record](../images/captures.json) identifies the 4K README frame.
 The test uses the initrd script and the pinned Plymouth script plugin
 on a private X11 display. Its renderer and label loaders use the package's
 plugin directory because a Nix build has no system `/run/plymouth/plugins`.
@@ -127,15 +127,19 @@ must catch up to the correct drawing or settled title. Interrupt both
 a pan and the title reveal. Check that only the prompt and masked answer
 remain while the display changes. Dismissal must restore the final title.
 Check the question, alternate illustration and still variant separately.
+The opening uses physical pixels and fits the smallest attached display.
+Verify the masked prompt stays inside both heads. The title has no
+Start Up or Esc Logs controls. Shutdown must reproduce the clean title.
 
 NixOS stages the theme at `/etc/plymouth/themes/kingdom-hearts`. Its
 [theme dependency scan](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/system/boot/plymouth.nix#L260-L281)
 interprets paths containing `/share/plymouth/themes/` as directories.
 Point `ImageDir` at the packaged directory and `ScriptFile` at the
 script through the common `/etc` path. Check both the script and all
-16 stock images in the staged theme.
+15 stock images in the staged theme.
 
-On 17 December the ThinkPad ran five pairs of 15-second openings at
+Before the 4K change, the ThinkPad ran five pairs of openings from
+`b65b4b892` and its on-demand loading variant at
 1920 × 1080 on a private X11 display. Each pair used the same final art.
 The harness issues progress and refresh together and times the forced
 redraw. Plymouth schedules progress separately and batches display updates.
@@ -151,8 +155,28 @@ from 21 to 5 across five runs. The longest remaining draw took 35.48 ms.
 The cost is 19,716 KiB of additional peak RSS during startup and a longer
 wait for the first frame. Still mode skips the introductory scenes.
 The opening requests 30 Hz during motion and 2 Hz at a prompt or settled
-title. Check that shutdown omits the startup rows. Measure pacing and
-the SDDM handoff again on an authorized physical boot.
+title.
+
+On 17 December the same ThinkPad ran the 4K opening with no build
+running. The harness batched display updates as Plymouth does on
+each refresh. It sent a progress update per frame and measured draws
+during the first 12.4 seconds. The first version spent time blending
+blank paper. The revised images mark that palette entry transparent
+and set the final colour intensity at build time. Colour starts after
+the lettering settles.
+
+| Frame and illustration | CPU seconds | Peak RSS (KiB) | 95th percentile draw | Slowest draw | Draws above 33⅓ ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4K pair before the change | 8.40 | 196,944 | 66.04 ms | 79.39 ms | 98 |
+| 4K pair | 5.16 | 196,956 | 28.07 ms | 39.67 ms | 12 |
+| 4K ensemble | 5.33 | 206,076 | 30.70 ms | 40.97 ms | 14 |
+| 4K pair, repeat | 4.69 | 196,996 | 30.10 ms | 36.64 ms | 13 |
+| 1080p pair | 3.11 | 115,172 | 15.77 ms | 19.46 ms | 0 |
+
+All three revised 4K runs fit the frame budget at the 95th percentile.
+Some draws still ran long, mainly during the transition to colour.
+These private X11 runs leave physical display pacing and the SDDM
+handoff unverified.
 
 #### Optional gallery
 

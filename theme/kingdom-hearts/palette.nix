@@ -60,16 +60,5 @@
     creditRole = "#88888d";
     creditRule = "#b5b4b8";
     creditName = "#64646a";
-    startupBand = [ "#ffffff" "#93eef8" "#182eae" ];
-    diagnosticBand = [ "#ffffff" "#ceced2" "#6d727c" ];
-    startupRule = "#535765";
-    diagnosticRule = "#c8c9cc";
-    startupSwatch = "#261611";
-    diagnosticSwatch = "#bebdc1";
-    startupGlowCore = "#ffffed";
-    startupGlowEdge = "#130809";
-    startupGlowMid = "#fa8c12";
-    startupLabel = "#100f13";
-    diagnosticLabel = "#86868d";
   };
 }

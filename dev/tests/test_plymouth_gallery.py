@@ -75,7 +75,8 @@ class PlymouthGalleryTests(unittest.TestCase):
                     self.assertAlmostEqual(center, rail["x"] + expected, delta=1)
                     self.assertEqual(fill["image"]["w"] if fill["opacity"] else 0, expected)
                     self.assertGreaterEqual(marker["x"], 0)
-                    self.assertLess(marker["y"] + marker["image"]["h"], items["ESC  DIAGNOSTICS"]["y"])
+                    self.assertLessEqual(marker["y"] + marker["image"]["h"], h)
+                    self.assertNotIn("ESC  DIAGNOSTICS", items)
 
     def test_fast_boot_and_long_boot(self):
         for private, count in ((False, 4), (True, 6)):

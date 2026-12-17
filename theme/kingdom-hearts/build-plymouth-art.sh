@@ -36,10 +36,17 @@ illustration() {
     -alpha off -compose CopyOpacity -composite -background "$canvas" -alpha remove -alpha off \
     \( mpr:paint \( -background none -density 144 "$mask" -alpha extract -resize "$geometry!" \) \
        -compose CopyOpacity -composite \) -compose Over -composite \
-    +dither -colors 256 -strip PNG8:"$dest/plate-$index.png"
+    +dither -strip "$format:$dest/plate-$index.png"
 }
-illustration "$duo" 1240x1600+2320+600 651x840 "$duo_mask" 0
-illustration "$ensemble" 1625x2060+1588+273 650x824 "$ensemble_mask" 1
+if [ "$style" = opening ]; then
+  format=PNG24
+  illustration "$duo" 1240x1600+2320+600 1240x1600 "$duo_mask" 0
+  illustration "$ensemble" 1625x2060+1588+273 1625x2060 "$ensemble_mask" 1
+else
+  format=PNG8
+  illustration "$duo" 1240x1600+2320+600 651x840 "$duo_mask" 0
+  illustration "$ensemble" 1625x2060+1588+273 650x824 "$ensemble_mask" 1
+fi
 
 world() {
   magick "$1" -resize '500x500>' -background "$canvas" -alpha remove -alpha off \
@@ -73,7 +80,7 @@ if [ "$style" = opening ] && [ "$reveal" = 1 ]; then
       \( +clone -negate -blur 0x3.6 \) -compose ColorDodge -composite \
       -level 8%,98% -colorspace sRGB +level-colors "$pencil,$canvas" \
       +dither -colors 24 -strip PNG8:"$dest/pencil-${full##*plate-}"
-    test "$(wc -c < "$dest/pencil-${full##*plate-}")" -le 65536
+    test "$(wc -c < "$dest/pencil-${full##*plate-}")" -le 262144
   done
 elif [ "$reveal" = 1 ]; then
   for full in "$dest"/plate-*.png; do
@@ -95,6 +102,8 @@ elif [ "$reveal" = 1 ]; then
     test "$(wc -c < "$dest/detail-$index")" -le 65536
   done
 fi
-for file in "$dest"/plate-*.png; do
-  test "$(wc -c < "$file")" -le 262144
-done
+if [ "$style" = gallery ]; then
+  for file in "$dest"/plate-*.png; do
+    test "$(wc -c < "$file")" -le 262144
+  done
+fi

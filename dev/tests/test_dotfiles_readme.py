@@ -40,7 +40,8 @@ class DotfilesReadmeTests(unittest.TestCase):
                 self.assertIn(f"]({image})]({image})", README)
                 with (ROOT / image).open("rb") as source:
                     self.assertEqual(source.read(16), b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
-                    self.assertEqual(struct.unpack(">II", source.read(8)), (2560, 1440))
+                    size = (3840, 2160) if image == "docs/images/splash-x86.png" else (2560, 1440)
+                    self.assertEqual(struct.unpack(">II", source.read(8)), size)
 
     def test_gallery_matches_the_recorded_capture(self):
         directory = ROOT / "docs/images"
@@ -60,6 +61,7 @@ class DotfilesReadmeTests(unittest.TestCase):
         self.assertCountEqual(paths, [name for group in sources.values() for name in group])
         self.assertEqual(sources["sddm-test-mode"], ["sign-in-x86.png"])
         self.assertEqual(sources["plymouth-renderer"], ["splash-x86.png"])
+        self.assertEqual(record["plymouth"]["frame"], "3840x2160/title.png")
         self.assertEqual(sources["private-swaylock"], ["lock-x86.png"])
         self.assertEqual(len(sources["private-niri"]), 11)
         manifest = json.loads((ROOT / "docs/engineering/functional-modules.json").read_text())

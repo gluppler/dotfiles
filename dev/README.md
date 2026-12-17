@@ -279,7 +279,7 @@ for budget decisions.
 - **Sign-in.** [SDDM test mode](https://github.com/sddm/sddm/wiki/Theming)
   loaded the built English `kingdom-hearts` theme on a private Weston
   output. The username field is empty. This run did not authenticate.
-- **Splash.** `2560x1440/title.png` comes from the
+- **Splash.** `3840x2160/title.png` comes from the
   [Plymouth scene check](../docs/engineering/acceptance.md#plymouth-launch).
   It renders the packaged script on x86-64. The bootloader and physical
   display handoff need a separate boot test.

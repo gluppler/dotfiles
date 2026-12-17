@@ -10,9 +10,9 @@ The Pause Menu controls the system and the Journal opens in LibreWolf.
 
 [![Yazi and Neovim tiled beside the system dashboard](docs/images/workspace-x86.png)](docs/images/workspace-x86.png)
 
-Open any image for the full 2560 × 1440 PNG. The desktop views come from
-a private ThinkPad T14 Gen 2 Intel session on build `52be44d52`. The
-splash shows the newer opening rendered separately on the same laptop.
+Open an image to see the 3840 × 2160 splash or 2560 × 1440 desktop.
+The desktop captures come from a private ThinkPad T14 Gen 2 Intel session
+on build `52be44d52`. Plymouth rendered the new splash on the same laptop.
 The system defaults to English. Run `workstation-language ja` for the
 Japanese desktop shown here. [Capture details](dev/README.md#desktop-captures)
 
@@ -37,7 +37,7 @@ session and the capture tools.
 pencil passes and this title. [Plymouth](docs/engineering/acceptance.md#plymouth-launch)
 rendered the frame below. The handoff during a physical boot still needs testing.
 
-[![Plymouth title with a silver heart and crown, an illustration on the right and two blue and silver strips](docs/images/splash-x86.png)](docs/images/splash-x86.png)
+[![Plymouth title with a silver heart and crown on the left and a painted illustration on the right](docs/images/splash-x86.png)](docs/images/splash-x86.png)
 
 For a still title set `workstation.khBoot.enableIllustrationReveal = false;`.
 For the rotating gallery and progress marker set `workstation.khBoot.splashStyle = "gallery";`.

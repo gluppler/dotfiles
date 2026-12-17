@@ -8,6 +8,20 @@ size = tuple(map(int, sys.argv[1].split("x")))
 output = Path(sys.argv[2]) / sys.argv[1]
 output.mkdir()
 
+if size == (3840, 2160):
+    directory = Path(sys.argv[3])
+    assert not (directory / "bands.png").exists()
+    for name, dimensions in (
+        ("lettering", (2780, 496)), ("heart", (1378, 1110)),
+        ("plate-0", (1240, 1600)), ("plate-1", (1625, 2060)),
+    ):
+        with Image.open(directory / f"{name}.png") as image:
+            assert image.width >= dimensions[0] and image.height >= dimensions[1], name
+    for pattern in ("credits", "lower-*", "upper-*", "pencil-*", "plate-*"):
+        for path in directory.glob(pattern + ".png"):
+            with Image.open(path) as image:
+                assert image.convert("RGBA").getpixel((0, 0))[3] == 0, path.name
+
 
 def frame(name):
     data = Path(name).read_bytes()
@@ -57,8 +71,8 @@ letters = frame("lettering")
 assert darkest(region(letters, 0, 200, 285, 600)) < 200
 title, alternate = frame("title"), frame("alternate")
 assert darkest(region(title, 100, 200, 1250, 500)) < 40
-assert darkest(region(title, 0, 845, 560, 970)) < 45
-assert darkest(region(title, 0, 980, 540, 1070)) < 160
+for picture in (title, alternate):
+    assert darkest(region(picture, 0, 860, 1120, 1080)) > 245, "Unexpected startup or Escape strip"
 shutdown = frame("shutdown")
 assert darkest(region(shutdown, 100, 200, 1250, 500)) < 40
 assert darkest(region(shutdown, 0, 845, 1120, 1080)) > 245

@@ -13,7 +13,7 @@ jp = language == "ja"
 fonts = Path(font_dir)
 out = Path(output)
 paper = colors.paper
-jp_face = ImageFont.truetype(fonts / "truetype/DatascapeJP.ttf", 52) if jp else None
+jp_face = ImageFont.truetype(fonts / "truetype/DatascapeJP.ttf", 104) if jp else None
 
 
 def font(name, size):
@@ -28,67 +28,78 @@ def gradient(size, positions, shades):
     return strip.resize(size)
 
 
-def save(name, source, size):
+def save(name, source, size, limit=64):
     picture = source.resize(size, Image.Resampling.LANCZOS)
     target = out / (name + ".png")
     if name == "heart":
         surface = Image.new("RGB", size, paper)
         surface.paste(picture, mask=picture.getchannel("A"))
         picture = surface.quantize(255, dither=Image.Dither.NONE)
-        picture.info["transparency"] = picture.getpixel((0, 0))
-    elif name in ("lettering", "credits"):
+    elif name == "lettering":
+        alpha = picture.getchannel("A")
+        picture = picture.convert("RGB").quantize(224, dither=Image.Dither.NONE)
+        edge = list(ImageColor.getrgb(colors.titleStrokes[0]))
+        picture.putpalette(picture.getpalette()[:672] + edge * 32)
+        picture.paste(alpha.point(lambda v: 224 + round(v * 31 / 255)), mask=alpha.point(lambda v: 255 if v < 255 else 0))
+        picture.info["transparency"] = bytes([255] * 224 + [round(v * 255 / 31) for v in range(32)])
+    elif name == "credits":
         picture = picture.quantize(colors=256, dither=Image.Dither.NONE)
+    if picture.mode == "P" and name != "lettering":
+        key = picture.getpixel((0, 0))
+        shade = picture.getpalette()[3 * key:3 * key + 3]
+        if all(abs(a - b) <= 1 for a, b in zip(shade, ImageColor.getrgb(paper))):
+            picture.info["transparency"] = key
     picture.save(target, optimize=True)
-    if target.stat().st_size > 65536:
-        raise ValueError(f"{name} exceeds 64 KiB")
+    if target.stat().st_size > limit * 1024:
+        raise ValueError(f"{name} {target.stat().st_size} bytes exceeds {limit} KiB")
 
 
 def cards():
-    badge = gradient((550, 488), (0, 96, 250, 405, 488), colors.badgeBlue)
+    badge = gradient((1100, 976), (0, 192, 500, 810, 976), colors.badgeBlue)
     draw = ImageDraw.Draw(badge)
-    draw.rounded_rectangle((2, 2, 547, 485), 48, outline=colors.badgeEdge, width=6)
-    draw.line((52, 3, 52, 484), colors.badgeRib, 13)
-    draw.line((498, 3, 498, 484), colors.badgeRib, 13)
+    draw.rounded_rectangle((4, 4, 1094, 970), 96, outline=colors.badgeEdge, width=12)
+    draw.line((104, 6, 104, 968), colors.badgeRib, 26)
+    draw.line((996, 6, 996, 968), colors.badgeRib, 26)
     mark = Image.open("mark.png").convert("RGBA")
-    badge.paste(mark, ((550 - mark.width) // 2, 56), mark)
-    draw.text((275, 416), "N I X O S", font=font("KHData", 54), anchor="mm", fill=paper)
+    badge.paste(mark, ((1100 - mark.width) // 2, 112), mark)
+    draw.text((550, 832), "N I X O S", font=font("KHData", 108), anchor="mm", fill=paper)
     mask = Image.new("L", badge.size)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 549, 487), 48, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 1098, 974), 96, fill=255)
     badge.putalpha(mask)
-    save("badge", badge, (440, 390))
+    save("badge", badge, badge.size)
 
-    word = Image.new("RGB", (1420, 175), paper)
+    word = Image.new("RGB", (2840, 350), paper)
     draw = ImageDraw.Draw(word)
-    face = font("KHData", 132)
-    x = (word.width - face.getlength("RE:COLLECTION") - 12 * 9) / 2
+    face = font("KHData", 264)
+    x = (word.width - face.getlength("RE:COLLECTION") - 12 * 18) / 2
     for letter in "RE:COLLECTION":
-        draw.text((x, 91), letter, font=face, anchor="lm", fill=colors.wordmarkColon if letter == ":" else colors.wordmarkInk)
-        x += face.getlength(letter) + 9
-    save("wordmark", word, (1250, 120))
+        draw.text((x, 182), letter, font=face, anchor="lm", fill=colors.wordmarkColon if letter == ":" else colors.wordmarkInk)
+        x += face.getlength(letter) + 18
+    save("wordmark", word, (2400, 230))
 
-    page = Image.new("RGB", (1660, 800), paper)
+    page = Image.new("RGB", (3320, 1600), paper)
     draw = ImageDraw.Draw(page)
-    for y in (24, 773):
-        draw.line((20, y, 1640, y), colors.creditsRule, 4)
-        for x in (45, 1615):
-            draw.polygon([(x - 35, y), (x, y - 7), (x + 35, y), (x, y + 7)], colors.creditsDiamond)
-    heading = font("KHMenu", 69)
-    note_face = font("KHMenu", 52)
+    for y in (48, 1546):
+        draw.line((40, y, 3280, y), colors.creditsRule, 8)
+        for x in (90, 3230):
+            draw.polygon([(x - 70, y), (x, y - 14), (x + 70, y), (x, y + 14)], colors.creditsDiamond)
+    heading = font("KHMenu", 138)
+    note_face = font("KHMenu", 104)
     for y, title, note, label, names in (
-        (114, "NixOS", "The NixOS Project  /  Nixpkgs contributors",
+        (228, "NixOS", "The NixOS Project  /  Nixpkgs contributors",
          "開発参加", "NixOS Project  /  Nixpkgs"),
-        (336, "Kingdom Hearts Re:Collection", "Icons and typefaces by Televo",
+        (672, "Kingdom Hearts Re:Collection", "Icons and typefaces by Televo",
          "アイコンと", "Fonts  /  Televo"),
-        (558, "Kingdom Hearts", "Original series by Disney and Square Enix",
+        (1116, "Kingdom Hearts", "Original series by Disney and Square Enix",
          "世界の作り手", "Disney  /  Square Enix"),
     ):
-        draw.text((86, y), title, font=heading, fill=colors.creditsTitle)
-        x = 86
+        draw.text((172, y), title, font=heading, fill=colors.creditsTitle)
+        x = 172
         if jp:
-            draw.text((x, y + 83), label, font=jp_face, fill=colors.creditsNote)
-            x += jp_face.getlength(label) + 20
-        draw.text((x, y + 83), names if jp else note, font=note_face, fill=colors.creditsNote)
-    save("credits", page, (1420, 684))
+            draw.text((x, y + 166), label, font=jp_face, fill=colors.creditsNote)
+            x += jp_face.getlength(label) + 40
+        draw.text((x, y + 166), names if jp else note, font=note_face, fill=colors.creditsNote)
+    save("credits", page, page.size)
 
 
 def contours(mask, start):
@@ -118,85 +129,65 @@ def title():
         pillars.polygon([(211 + x * side, y) for x, y in (
             (4, 4), (38, 28), (60, 85), (70, 286), (47, 390), (18, 454), (4, 474))], 255)
     shape = ImageChops.lighter(arc, edges)
-    shape = shape.filter(ImageFilter.GaussianBlur(0.85))
-    tint = gradient(emblem.size, (0, 238, emblem.height), colors.heartBlue)
-    silver = gradient(emblem.size, (0, 250, emblem.height), colors.heartSilver)
+    size = (1378, 1110)
+    shape = shape.resize(size, Image.Resampling.LANCZOS).point(lambda v: (v - 85) * 3)
+    edges = edges.resize(size, Image.Resampling.LANCZOS)
+    tint = gradient(size, (0, 551, size[1]), colors.heartBlue)
+    silver = gradient(size, (0, 579, size[1]), colors.heartSilver)
     emblem = Image.composite(tint, silver, edges)
     emblem.putalpha(shape)
-    pin = Image.open(crown).convert("RGBA").resize((83, 92))
-    emblem.alpha_composite(ImageEnhance.Color(pin).enhance(0.32), (170, 6))
-    save("heart", emblem, (644, 519))
+    pin = Image.open(crown).convert("RGBA").resize((271, 213), Image.Resampling.LANCZOS)
+    emblem.alpha_composite(ImageEnhance.Color(pin).enhance(0.32), (555, 14))
+    save("heart", emblem, emblem.size)
 
-    page = Image.new("RGBA", (1760, 420))
+    page = Image.new("RGBA", (3520, 840))
     draw = ImageDraw.Draw(page)
-    face = font("KHTitle", 181)
-    pos = (880, 185)
-    for stroke, color in zip((14, 10, 5), colors.titleStrokes):
+    face = font("KHTitle", 362)
+    pos = (1760, 370)
+    for stroke, color in zip((28, 20, 10), colors.titleStrokes):
         draw.text(pos, "Kingdom Hearts", font=face, anchor="mm", stroke_width=stroke, fill=color)
     ink = Image.new("L", page.size)
     ImageDraw.Draw(ink).text(pos, "Kingdom Hearts", font=face, anchor="mm", fill=255)
-    foil = gradient(page.size, (0, 102, 165, 184, 187, 255, 290, 420), colors.titleFoil)
+    foil = gradient(page.size, (0, 204, 330, 368, 374, 510, 580, 840), colors.titleFoil)
     page.paste(foil, mask=ink)
-    save("lettering", page, (1540, 275))
+    save("lettering", page, (2780, 496), 256)
 
-    imprint = Image.new("RGBA", (650, 80))
+    imprint = Image.new("RGBA", (1300, 160))
     draw = ImageDraw.Draw(imprint)
-    draw.text((258, 42), "NixOS", font=font("KHMenuBold", 62), anchor="rm", fill=colors.imprintInk)
-    draw.ellipse((280, 9, 306, 35), outline=colors.imprintKey, width=8)
-    draw.line((293, 34, 293, 68), colors.imprintKey, 7)
-    draw.line((296, 57, 309, 57), colors.imprintKey, 7)
-    draw.text((337, 42), "RE:COLLECTION", font=font("KHData", 33), anchor="lm", fill=colors.imprintMark)
-    save("imprint", imprint, (610, 72))
+    draw.text((516, 84), "NixOS", font=font("KHMenuBold", 124), anchor="rm", fill=colors.imprintInk)
+    draw.ellipse((560, 18, 612, 70), outline=colors.imprintKey, width=16)
+    draw.line((586, 68, 586, 136), colors.imprintKey, 14)
+    draw.line((592, 114, 618, 114), colors.imprintKey, 14)
+    draw.text((674, 84), "RE:COLLECTION", font=font("KHData", 66), anchor="lm", fill=colors.imprintMark)
+    save("imprint", imprint, (1150, 136))
 
-    credit = Image.new("RGBA", (590, 118))
+    credit = Image.new("RGBA", (1180, 236))
     draw = ImageDraw.Draw(credit)
-    draw.text((269, 24), "TYPE  &  ICONS", font=font("KHMenuBold", 45), anchor="mm", fill=colors.creditRole)
-    draw.line((0, 54, 589, 54), colors.creditRule, 3)
-    draw.text((269, 89), "T E L E V O", font=font("KHData", 53), anchor="mm", fill=colors.creditName)
-    save("credit", credit, (550, 104))
-
-
-def bands():
-    image = Image.new("RGBA", (1920, 222))
-    draw = ImageDraw.Draw(image)
-    for y, shades, rule, swatch in (
-        (12, colors.startupBand, colors.startupRule, colors.startupSwatch),
-        (119, colors.diagnosticBand, colors.diagnosticRule, colors.diagnosticSwatch),
-    ):
-        band = gradient((70, 1000), (0, 480, 1000), shades).transpose(Image.Transpose.ROTATE_90)
-        band.putalpha(Image.linear_gradient("L").resize((70, 1000)).transpose(Image.Transpose.ROTATE_90))
-        image.alpha_composite(band, (920, y))
-        draw.line((44, y + 70, 1919, y + 70), rule, 3)
-        draw.rectangle((44, y, 126, y + 70), swatch)
-    glow = ImageOps.colorize(Image.radial_gradient("L"), colors.startupGlowCore, colors.startupGlowEdge,
-                             mid=colors.startupGlowMid, midpoint=95, whitepoint=213)
-    image.paste(glow.resize((75, 63)), (48, 16))
-    face = font("KHMenuBold", 56)
-    draw.text((152, 49), "起動中" if jp else "S T A R T   U P",
-              font=jp_face or face, anchor="lm", fill=colors.startupLabel)
-    draw.text((152, 156), "E S C", font=face, anchor="lm", fill=colors.diagnosticLabel)
-    draw.text((403, 156), "診断" if jp else "L O G S",
-              font=jp_face or face, anchor="lm", fill=colors.diagnosticLabel)
-    save("bands", image, image.size)
+    draw.text((538, 48), "TYPE  &  ICONS", font=font("KHMenuBold", 90), anchor="mm", fill=colors.creditRole)
+    draw.line((0, 108, 1178, 108), colors.creditRule, 6)
+    draw.text((538, 178), "T E L E V O", font=font("KHData", 106), anchor="mm", fill=colors.creditName)
+    save("credit", credit, (1062, 201))
 
 
 def closeups():
     crops = {
-        0: ((41, 441, 448, 819), (77, 39, 521, 342)),
-        1: ((128, 292, 633, 642), (106, 119, 609, 447)),
+        0: ((78, 840, 853, 1560), (147, 74, 992, 651)),
+        1: ((320, 730, 1583, 1605), (265, 298, 1523, 1118)),
         4: ((70, 387, 523, 821), (96, 0, 581, 357)),
         5: ((0, 142, 259, 311), (14, 0, 257, 156)),
     }
     for file in out.glob("pencil-*.png"):
         index = int(file.stem.split("-")[1])
         with Image.open(file) as art:
+            save(file.stem, art, art.size, 256)
             for name, box in zip(("lower", "upper"), crops[index]):
                 detail = art.crop(box).convert("RGB")
                 mask = Image.new("L", detail.size)
-                ImageDraw.Draw(mask).rectangle((24, 0, detail.width - 24, detail.height), fill=255)
+                edge = round(min(detail.size) * 0.06)
+                ImageDraw.Draw(mask).rectangle((edge, edge, detail.width - edge, detail.height - edge), fill=255)
                 detail = Image.composite(detail, Image.new("RGB", detail.size, paper),
-                                         mask.filter(ImageFilter.GaussianBlur(11)))
-                save(f"{name}-{index}", detail.quantize(40, dither=Image.Dither.NONE), detail.size)
+                                         mask.filter(ImageFilter.GaussianBlur(edge / 2)))
+                save(f"{name}-{index}", detail.quantize(40, dither=Image.Dither.NONE), detail.size, 160)
 
 
 for file in out.glob("plate-*.png"):
@@ -204,15 +195,13 @@ for file in out.glob("plate-*.png"):
         figure = art.convert("RGB")
     wash = Image.linear_gradient("L").point(lambda v: (v - 182) * 3).resize(figure.size)
     figure.paste(paper, box=(0, 0, *figure.size), mask=wash)
-    figure.quantize(256, dither=Image.Dither.NONE).save(file, optimize=True)
-    if file.stat().st_size > 262144:
-        raise ValueError(f"{file.name} exceeds 256 KiB")
+    figure = Image.blend(Image.new("RGB", figure.size, paper), figure, 0.78)
+    save(file.stem, figure.quantize(256, dither=Image.Dither.NONE), figure.size, 640)
 
 if (out / "pencil-0.png").exists():
     cards()
     closeups()
 title()
-bands()
 
 paper_rgb = ", ".join(str(channel / 255) for channel in ImageColor.getrgb(paper))
 ink_rgb = ", ".join(map(str, colors.promptInk))

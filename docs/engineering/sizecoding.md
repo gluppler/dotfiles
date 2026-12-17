@@ -131,10 +131,11 @@ and its aspect crop. The compressed file budget measures disk usage.
 
 ## Boot artwork
 
-The default opening allows 256 KiB for each of two colour illustrations
-and 64 KiB each for fourteen other PNGs. Together they used 617,363 bytes
-against a 1,408 KiB budget. Each optional local illustration adds one
-colour plate and three pencil images, bringing the ceiling to 2,304 KiB.
+The 4K opening uses 2,060,910 bytes of its 3,072 KiB artwork budget.
+Each of two compositions allows 640 KiB for colour, 256 KiB for the
+pencil drawing and 160 KiB for each of two close-ups. The lettering
+allows 256 KiB and the six remaining PNGs allow 64 KiB each. The two
+optional local compositions raise the ceiling to 5,504 KiB.
 
 The optional gallery permits four colour illustrations at 256 KiB each,
 four pencil details and a crest at 64 KiB each, a 24 KiB Wayfinder and
