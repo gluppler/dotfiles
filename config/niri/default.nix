@@ -8,17 +8,50 @@ let
   outputLayout = config.xdg.configHome + "/niri/outputs.kdl";
   picker = config.xdg.configFile."xdg-desktop-portal-wlr/picker.ini".source;
   wallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
-  stockFonts = pkgs.callPackage ../../pkgs/recollection-stock-typography { };
-  lockBackdrops = lib.genAttrs [ "en" "ja" ] (language: pkgs.callPackage ../../theme/kingdom-hearts/lock-backdrop.nix {
-    inherit khPalette wallpaper stockFonts language;
-  });
+  wallpapers = pkgs.callPackage ../../theme/kingdom-hearts/wallpapers.nix { };
+  lockKeys = [ "boxart" ] ++ lib.concatMap (design: [
+    "${design.key}-style" "${design.key}-rando"
+  ]) wallpapers.designs;
+  lockBackdrops = pkgs.callPackage ../../theme/kingdom-hearts/lock-backdrop.nix {
+    inherit khPalette wallpaper;
+  };
+  lockConfig = pkgs.runCommand "kh-swaylock-session.conf" { } ''
+    sed '/^image=/d' ${config.xdg.configFile."swaylock/config".source} > "$out"
+    test -s "$out"
+  '';
   lockScreen = pkgs.writeShellScript "kh-swaylock" ''
-    case "$(cat "''${XDG_STATE_HOME:-$HOME/.local/state}/workstation/language" 2> /dev/null)" in
-      en) image=${lockBackdrops.en} ;;
-      ja) image=${lockBackdrops.ja} ;;
-      *) image=${lockBackdrops.${osConfig.workstation.language}} ;;
+    state="''${XDG_STATE_HOME:-$HOME/.local/state}/workstation"
+    read_choice() {
+      choice=
+      if [[ -f "$state/$1" ]]; then
+        if IFS=$' \t\r\n' read -r -d "" -n 40 choice < "$state/$1"; then choice=; fi
+      fi
+    }
+    read_choice language
+    case "$choice" in
+      en) art=${lockBackdrops.en} ;;
+      ja) art=${lockBackdrops.ja} ;;
+      *) art=${lockBackdrops.${osConfig.workstation.language}} ;;
     esac
-    exec ${lib.getExe config.programs.swaylock.package} --daemonize --image "$image"
+    read_choice lock-wallpaper
+    effects=()
+    case "$choice" in
+      ${lib.concatStringsSep "|" lockKeys})
+        export GLIBC_TUNABLES="''${GLIBC_TUNABLES:+$GLIBC_TUNABLES:}glibc.malloc.mmap_threshold=131072"
+        export OMP_NUM_THREADS=2 OMP_WAIT_POLICY=PASSIVE
+        image=${wallpapers}/$choice.jpg
+        if ! ${lib.getExe' pkgs.coreutils "timeout"} 0.15 ${lib.getExe pkgs.niri} msg --json outputs |
+            ${lib.getExe pkgs.jq} -e 'any(.[] | select(.current_mode != null) | .modes[.current_mode];
+              .width > 2560 or .height > 1536)' >/dev/null; then
+          effects+=(--effect-compose "0,0;100%x100%;northwest;$image")
+          image=${lockBackdrops.en}/canvas.png
+        fi
+        effects+=(--effect-compose "0,0;100%x100%;northwest;$art/overlay.png")
+        ;;
+      *) image=$art/title.png ;;
+    esac
+    exec ${lib.getExe config.programs.swaylock.package} --daemonize --image "$image" \
+      --config ${lockConfig} "''${effects[@]}"
   '';
   lockHex = lib.removePrefix "#";
   journal = config.programs.librewolf.profiles.default.settings."browser.startup.homepage";
@@ -180,7 +213,7 @@ in
       '';
     });
     settings = {
-      image = toString lockBackdrops.${osConfig.workstation.language};
+      image = "${lockBackdrops.${osConfig.workstation.language}}/title.png";
       scaling = "fill";
       color = lockHex khPalette.surface0;
       clock = true;

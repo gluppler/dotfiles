@@ -114,6 +114,8 @@ class DesktopConfigSizeTests(unittest.TestCase):
         self.link(self.settings / "bin/workstation-network-status")
         self.link(self.settings / "bin/workstation-refresh-quickshell")
         self.link(self.settings / "bin/workstation-keep-awake")
+        self.link(self.settings / "bin/kh-swaylock")
+        self.link(self.settings / "kh-swaylock-session.conf")
         self.link(self.settings / "bin/kh-stage-assets")
         self.link(self.settings / "bin/workstation-language")
         self.link(self.settings / "bin/kh-packages")
@@ -155,6 +157,8 @@ class DesktopConfigSizeTests(unittest.TestCase):
         self.assertIn("compositor-niri\t1\txdg-desktop-portal-wlr/config\n", result.stdout)
         self.assertIn("compositor-niri\t1\txdg-desktop-portal-wlr/picker.ini\n", result.stdout)
         self.assertIn("compositor-niri\t1\tniri/mic-mute.lua\n", result.stdout)
+        self.assertIn("compositor-niri\t1\tbin/kh-swaylock\n", result.stdout)
+        self.assertIn("compositor-niri\t1\tkh-swaylock-session.conf\n", result.stdout)
         self.assertIn("quickshell-shotlock\t1\ttotal\n", result.stdout)
         self.assertIn("quickshell-notifications\t1\ttotal\n", result.stdout)
 

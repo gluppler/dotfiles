@@ -5,6 +5,10 @@ let
   refreshShell = pkgs.callPackage ./refresh.nix { };
   defaultWallpaper = pkgs.callPackage ../../theme/kingdom-hearts/workspace-wallpaper.nix { };
   wallpapers = pkgs.callPackage ../../theme/kingdom-hearts/wallpapers.nix { };
+  lockBackdrops = pkgs.callPackage ../../theme/kingdom-hearts/lock-backdrop.nix {
+    inherit khPalette;
+    wallpaper = defaultWallpaper;
+  };
   menuGlove = pkgs.callPackage ../../theme/kingdom-hearts/menu-glove.nix { };
   workspaceEmblem = pkgs.callPackage ../../theme/kingdom-hearts/workspace-emblem.nix { };
   icon = path: hash: pkgs.fetchurl {
@@ -92,6 +96,7 @@ in
         defaultWallpaper = "file://${defaultWallpaper}";
         wallpaperDirectory = "file://${wallpapers}/";
         wallpaperDesigns = wallpapers.designs;
+        lockPreview = "file://${lockBackdrops.en}/preview.png";
         workspaceEmblem = "file://${workspaceEmblem}";
         workspaceIcons = lib.mapAttrs (name: _: "file://${workspaceArt}/${name}.png") icons;
         menuGlove = "file://${menuGlove}";

@@ -181,7 +181,7 @@ assert.equal(evaluate()[0].name, "DP-1");
         artwork = (ROOT / "theme/kingdom-hearts/workspace-wallpaper.nix").read_text("utf-8")
         self.assertIn("workspace-wallpaper.nix", settings)
         self.assertIn("workspace-wallpaper.nix", niri)
-        self.assertIn("image = toString lockBackdrop", niri)
+        self.assertIn('image = "${lockBackdrops.${osConfig.workstation.language}}/title.png";', niri)
         stock_name = re.search(r'/Wallpapers/([^"]+\.jpg)"', artwork)[1]
         self.assertEqual(unquote(stock_name), "KH2FM Title Wallpaper.jpg")
         shell = qml_source(ROOT / "config/quickshell/shell.qml")

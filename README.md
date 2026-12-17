@@ -52,6 +52,11 @@ For the rotating gallery and progress marker set `workstation.khBoot.splashStyle
 
 **Lock screen** · `Super+Alt+L`
 
+To change its background, open Pause → Display → Wallpaper. Press `T`
+or click **Lock screen**, browse the 18 stock images and press `Enter`.
+Your choice appears the next time you lock. Desktop keeps its own wallpaper.
+Select Title with `Home` and apply to restore the original lock background.
+
 [![Lock screen with Re:coded heart crest, Keyblade lock badge and live clock ring over the wallpaper](docs/images/lock-x86.png)](docs/images/lock-x86.png)
 
 </details>
@@ -418,7 +423,7 @@ Enrollment stays local to each machine. Signing in still uses your password.
 | --- | --- |
 | `Super+Space` | Type an app name or `nix` in the Command Menu. Choose with `↑` or `↓`, press `Enter` to open or `Esc` to cancel. |
 | `Super+Esc` / `Super+F1` | Open Pause / show the Key Map. |
-| `Super+Esc` → `5` → Wallpaper | Preview 18 backgrounds using the arrows or scroll wheel. Press `Enter` to apply or `Esc` to cancel. |
+| `Super+Esc` → `5` → Wallpaper | `T` switches between Desktop and Lock screen. Browse with arrows or the wheel. `Enter` applies and `Esc` cancels. |
 | `Super+I` / `Super+Shift+I` | Hide or restore the dashboard / choose which sections appear. |
 | `Super+Shift+C` / `Super+Shift+W` | Open the calendar / switch worlds. |
 | `Super+Enter` | Start foot with Zsh. |

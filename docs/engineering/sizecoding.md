@@ -125,6 +125,25 @@ The detailed Elaborate patterns need more compression to fit the budget.
 Classic, Melody and Tres Style benefit from less compression on their
 fine outlines. The pinned Qt build could not decode WebP.
 
+The session lock shares these originals. It uses a transparent layer for
+each language with a 256 KiB limit per layer. The English layer measures
+169,568 bytes and the Japanese layer 172,709. A shared preview layer
+under the same cap omits the lock badge and password prompts. Title stays
+precomposed. One solid 2560 × 1536 canvas has a 16 KiB limit. The desktop
+size gate counts the session launcher and its configuration under
+`compositor-niri`.
+
+For custom locks, scale the selected original and compose the localized
+overlay once at 2560 × 1536. This keeps the 5:3 crop at 1440p without
+holding a 4000 × 2400 background on smaller screens. A larger active
+output uses the full image. The lock service queries Niri only at startup
+and falls back to the smaller canvas if the 150 ms query fails.
+
+The lock process uses two OpenMP threads with [passive waits](https://gcc.gnu.org/onlinedocs/libgomp/OMP_005fWAIT_005fPOLICY.html).
+Fixing its [glibc allocation threshold](https://sourceware.org/glibc/manual/latest/html_node/Memory-Allocation-Tunables.html)
+at 128 KiB releases large temporary image buffers after composition.
+Neither setting affects other applications.
+
 The picker loads a single preview on demand. The desktop shares equal-size
 stock images across screens and bypasses the cache for personal images.
 The [Qt Image sizing rules](https://doc.qt.io/qt-6/qml-qtquick-image.html#sourceSize-prop)

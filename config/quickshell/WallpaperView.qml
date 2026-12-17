@@ -9,6 +9,7 @@ Rectangle {
     required property string selection
     property bool reducedMotion: false
     property bool preview: false
+    property bool tint: true
     readonly property url requested: gallery.image(selection, preview)
     property url failed
     onSelectionChanged: failed = ""
@@ -39,6 +40,7 @@ Rectangle {
 
     Rectangle {
         anchors.fill: parent
+        visible: root.tint
         opacity: wallpaper.opacity
         gradient: Gradient {
             GradientStop { position: 0; color: root.theme.wallpaperTintTop ?? "transparent" }

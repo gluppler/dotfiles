@@ -330,8 +330,9 @@ All desktop UI sounds play on a **dedicated PipeWire/libcanberra stream** with a
 
 ### Wallpapers (`Wallpapers/`) & Runtime Overrides (`M11`)
 - Match the 18 images in `kingdom-hearts/Kingdom Hearts ReCollection/Wallpapers/`. Keep KH2FM Title as the default, Boxart second, then Style and Rando variants of Classic, ReMix, Dream Drop, Sleep, Tres, Anniversary, Elaborate and Melody.
-- Pre-scale the patterns to 2560 × 1536 at build time. Share the two existing illustration sources. Decode to the physical output size with the same aspect crop and tint in preview and on the desktop.
-- Enter the gallery through Pause → Display. Preview one image over Pause, restore the same row on cancel and close Pause on confirmation. Persist only a known image key. Leave the local file and all boot and authentication surfaces unchanged.
+- Preserve the 4000 × 2400 originals. Decode to the physical output size with the same aspect crop and tint in preview and on the desktop.
+- Enter through Pause → Display → Wallpaper. Start on Desktop. Use `T` or either target button to switch between Desktop and Lock screen. Preview one image over Pause, restore the same row on cancel and close Pause on confirmation.
+- The owner approved independent lock wallpaper selection on 17 December 2026. Keep one known key per target. A personal image belongs only to the desktop. Keep the localized lock crest, input hints, clock, unlock flow, sign-in and boot choices unchanged.
 - Active wallpaper, monitor arrangement, and `Lightweight` / `Balanced` / `Cinematic` visual profile live in a **writable user override include** so changes apply immediately without `nixos-rebuild`.
 
 ### Asset Lifecycle & Stand-In Pack (`B1`)

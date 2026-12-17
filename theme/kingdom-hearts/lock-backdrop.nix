@@ -1,4 +1,4 @@
-{ fetchurl, python3, runCommand, khPalette, wallpaper, stockFonts, language ? "ja" }:
+{ callPackage, fetchurl, lib, python3, runCommand, khPalette, wallpaper }:
 
 let
   recodedHeart = fetchurl {
@@ -11,9 +11,11 @@ let
     url = "https://raw.githubusercontent.com/Televo/kingdom-hearts-recollection/3a712e83ecbb95e871109a52396d3fda8e7cc67a/Minimal/Config/Keyblade.png";
     hash = "sha256-Aqltuk+H7uzqM+u6wCwPlZXGMBP+yHakOCNb9DIpqnE=";
   };
+  stockFonts = callPackage ../../pkgs/recollection-stock-typography { };
   lockPython = python3.withPackages (p: [ p.pillow ]);
 in
-runCommand "kh-lock-backdrop-${language}.png" { nativeBuildInputs = [ lockPython ]; LOCK_LANGUAGE = language; } ''
+lib.genAttrs [ "en" "ja" ] (language: runCommand "kh-lock-backdrop-${language}" { nativeBuildInputs = [ lockPython ]; LOCK_LANGUAGE = language; } ''
+  mkdir -p "$out"
   python3 - ${wallpaper} ${recodedHeart} ${keyblade} ${stockFonts} "$out" \
     "${khPalette.surface0}" "${khPalette.surface1}" "${khPalette.border}" \
     "${khPalette.accentGold}" "${khPalette.accentMutedGold}" \
@@ -112,6 +114,16 @@ runCommand "kh-lock-backdrop-${language}.png" { nativeBuildInputs = [ lockPython
       anchor="mm",
   )
 
+  def save_layer(name):
+      layer = scrim_row.resize((w, 1536), Image.Resampling.NEAREST)
+      layer.alpha_composite(overlay, (0, (layer.height - h) // 2))
+      layer.save(f"{out_path}/{name}.png")
+
+  english = os.environ["LOCK_LANGUAGE"] == "en"
+  if english:
+      save_layer("preview")
+      Image.new("RGB", (w, 1536), s0).save(f"{out_path}/canvas.png")
+
   pill_w, pill_h = 372, 54
   pill_x0, pill_y0 = cx - pill_w // 2, 964
   draw.rounded_rectangle(
@@ -131,7 +143,6 @@ runCommand "kh-lock-backdrop-${language}.png" { nativeBuildInputs = [ lockPython
       ew = int(round(emb.width * (eh / emb.height)))
       emb = emb.resize((ew, eh), Image.Resampling.LANCZOS)
 
-  english = os.environ["LOCK_LANGUAGE"] == "en"
   jp_w = 0 if english else jp_21.getlength("画面施錠") + 18 + 2 + 18
   en_w = data_17.getlength("LOCKED")
   total_w = ew + 16 + jp_w + en_w
@@ -165,6 +176,12 @@ runCommand "kh-lock-backdrop-${language}.png" { nativeBuildInputs = [ lockPython
       hx += fnt.getlength(text)
 
   out = Image.alpha_composite(base, overlay).convert("RGB")
-  out.save(out_path, format="PNG")
+  out.save(f"{out_path}/title.png")
+  save_layer("overlay")
   PY
-''
+  test "$(stat -c %s "$out/overlay.png")" -le 262144
+  if [ "$LOCK_LANGUAGE" = en ]; then
+    test "$(stat -c %s "$out/preview.png")" -le 262144
+    test "$(stat -c %s "$out/canvas.png")" -le 16384
+  fi
+'')

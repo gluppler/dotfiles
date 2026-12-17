@@ -285,10 +285,10 @@ ShellRoot {
             + "/workstation/dashboard.ini"
     }
 
-    FileView {
-        id: wallpaperFile
+    component WallpaperFile: FileView {
+        required property string preference
         path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
-            + "/workstation/wallpaper"
+            + "/workstation/" + preference
         blockAllReads: true
         blockWrites: true
         printErrors: false
@@ -310,7 +310,7 @@ ShellRoot {
 
     UI.WallpaperState {
         id: wallpaperState
-        storage: wallpaperFile
+        storage: WallpaperFile { preference: "wallpaper" }
         designs: root.palette.wallpaperDesigns ?? []
         personal: root.locateWallpaper()
         title: root.palette.defaultWallpaper ?? ""
@@ -747,6 +747,7 @@ ShellRoot {
             focus: active
             sourceComponent: UI.WallpaperPicker {
                 gallery: wallpaperState
+                lockStorage: WallpaperFile { preference: "lock-wallpaper" }
                 theme: root.palette
                 reducedMotion: root.reducedMotion
                 soundCue: menuSounds

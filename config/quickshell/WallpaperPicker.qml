@@ -4,20 +4,32 @@ import "." as UI
 FocusScope {
     id: root
     required property UI.WallpaperState gallery
+    required property QtObject lockStorage
     required property var theme
     required property var soundCue
     required property bool reducedMotion
     required property real pixelRatio
     readonly property real unit: Math.min(width / 48, height / 15)
-    readonly property int count: gallery.keys.length
-    property int index: Math.max(0, gallery.keys.indexOf(gallery.selected))
-    readonly property string key: gallery.keys[index]
+    property bool lockTarget: false
+    readonly property int targetButton: lockTarget ? 5 : 4
+    UI.WallpaperState {
+        id: lockGallery
+        storage: root.lockStorage
+        designs: root.gallery.designs
+        personal: ""
+        title: root.gallery.title
+        directory: root.gallery.directory
+    }
+    readonly property UI.WallpaperState target: lockTarget ? lockGallery : gallery
+    readonly property int count: target.keys.length
+    property int index: Math.max(0, target.keys.indexOf(target.selected))
+    readonly property string key: target.keys[index] ?? "title"
     readonly property bool canApply: view.ready
     readonly property string caption: {
         if (key === "personal") return Lang.t("設定画像")
         if (key === "title") return "KH2FM · " + Lang.t("表題画")
         if (key === "boxart") return "KH2FM · " + Lang.t("表紙画")
-        return gallery.labels[key] + " · " + (key.endsWith("-rando") ? Lang.t("別配置") : Lang.t("標準"))
+        return target.labels[key] + " · " + (key.endsWith("-rando") ? Lang.t("別配置") : Lang.t("標準"))
     }
     property int control: 2
     property bool saveFailed: false
@@ -41,7 +53,14 @@ FocusScope {
         if (part < 2) {
             index = (index + count + (part ? 1 : -1)) % count
         } else if (part === 3) finished(false)
-        else if (gallery.apply(key)) finished(true)
+        else if (part >= 4) {
+            control = 2
+            if (part === targetButton) return
+            lockTarget = part === 5
+            index = Math.max(0, target.keys.indexOf(target.selected))
+            wheel.remainder = 0
+            saveFailed = false
+        } else if (target.apply(key)) finished(true)
         else saveFailed = true
     }
 
@@ -59,9 +78,10 @@ FocusScope {
         case Qt.Key_J: select(index + 1, event.isAutoRepeat); break
         case Qt.Key_Home: select(0, event.isAutoRepeat); break
         case Qt.Key_End: select(count - 1, event.isAutoRepeat); break
+        case Qt.Key_T: if (!event.isAutoRepeat) activate(lockTarget ? 4 : 5); break
         case Qt.Key_Tab:
         case Qt.Key_Backtab:
-            control = (control + (back ? 3 : 1)) % 4
+            control = (control + (back ? 5 : 1)) % 6
             soundCue.play("menu-move", !event.isAutoRepeat)
             break
         case Qt.Key_Escape: if (!event.isAutoRepeat) activate(3); break
@@ -72,6 +92,7 @@ FocusScope {
     }
 
     WheelHandler {
+        id: wheel
         objectName: "wallpaperWheel"
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         property real remainder: 0
@@ -91,12 +112,33 @@ FocusScope {
     UI.WallpaperView {
         id: view
         anchors.fill: parent
-        gallery: root.gallery
+        gallery: root.target
         selection: root.key
         theme: root.theme
         reducedMotion: root.reducedMotion
         pixelRatio: root.pixelRatio
         preview: true
+        tint: !root.lockTarget
+    }
+
+    Image {
+        anchors.fill: parent
+        objectName: "lockPreview"
+        source: root.lockTarget ? root.theme.lockPreview ?? "" : ""
+        sourceSize.width: Math.min(2560, Math.ceil(Math.max(width, height * 5 / 3) * root.pixelRatio))
+        fillMode: Image.PreserveAspectCrop
+        cache: false
+        asynchronous: true
+        visible: root.lockTarget && view.ready
+
+        Label {
+            anchors.centerIn: parent
+            font.pixelSize: Math.round(root.unit * 0.75)
+            color: root.theme.accentGold
+            text: Lang.t("壁紙見本")
+            style: Text.Outline
+            styleColor: root.theme.surface0
+        }
     }
 
     component Label: Text {
@@ -105,6 +147,65 @@ FocusScope {
         textFormat: Text.PlainText
         color: root.theme.textPrimary
         verticalAlignment: Text.AlignVCenter
+    }
+
+    component Action: Rectangle {
+        id: button
+        required property int part
+        required property string label
+        readonly property bool selected: root.control === part
+        readonly property bool current: part === root.targetButton
+        enabled: part !== 2 || root.canApply
+        opacity: enabled ? 1 : 0.45
+        width: root.unit * (part < 4 ? 4.7 : 6.8)
+        height: root.unit * 1.22
+        radius: height / 2
+        color: tap.pressed ? root.theme.gaugeMpCobalt : current ? Qt.darker(root.theme.gaugeMpCobalt, 1.85)
+                : hover.hovered || selected
+            ? Qt.darker(root.theme.gaugeMpCobalt, 1.35) : root.theme.surface0
+        Behavior on color { ColorAnimation { duration: root.reducedMotion ? 0 : 90 } }
+        border.width: Math.max(1, root.unit * 0.05)
+        border.color: selected || current ? root.theme.accentGold : hover.hovered ? root.theme.accentInfo : root.theme.workspaceGlassBorder
+        Accessible.role: part < 4 ? Accessible.Button : Accessible.RadioButton
+        Accessible.checkable: part >= 4
+        Accessible.checked: current
+        Accessible.name: label
+        Accessible.focused: selected
+        Accessible.onPressAction: root.activate(part)
+        HoverHandler {
+            id: hover
+            onHoveredChanged: if (hovered) root.soundCue.hover(hover)
+        }
+        TapHandler {
+            id: tap
+            onTapped: root.activate(button.part)
+        }
+        Image {
+            anchors.left: parent.left
+            anchors.leftMargin: root.unit * 0.14
+            anchors.verticalCenter: parent.verticalCenter
+            width: root.unit * 0.82
+            height: width * 0.75
+            source: root.theme.menuGlove
+            sourceSize.width: Math.ceil(width * root.pixelRatio)
+            fillMode: Image.PreserveAspectFit
+            visible: button.selected
+        }
+        Label {
+            anchors.centerIn: parent
+            text: button.label
+            color: button.current ? root.theme.accentGold : root.theme.textPrimary
+            leftPadding: button.selected ? root.unit * 0.54 : 0
+        }
+    }
+
+    Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: root.unit * 0.85
+        spacing: root.unit * 0.28
+        Action { objectName: "target-desktop"; part: 4; label: Lang.t("作業画面") }
+        Action { objectName: "target-lock"; part: 5; label: Lang.t("施錠画面") }
     }
 
     Rectangle {
@@ -158,7 +259,7 @@ FocusScope {
             height: root.unit * 1.18
             font.pixelSize: Math.round(root.unit * 0.49)
             text: root.saveFailed ? Lang.t("保存失敗") : view.unavailable ? Lang.t("読込失敗") : !view.ready ? Lang.t("読込中")
-                : root.key === root.gallery.selected ? Lang.t("使用中") : Lang.t("壁紙を選択")
+                : root.key === root.target.selected ? Lang.t("使用中") : Lang.t("壁紙を選択")
             color: view.ready ? root.theme.accentGold : root.theme.textPrimary
         }
 
@@ -170,49 +271,11 @@ FocusScope {
             spacing: root.unit * 0.3
             Repeater {
                 model: [Lang.t("前へ"), Lang.t("次へ"), Lang.t("決定"), Lang.t("戻る")]
-                delegate: Rectangle {
-                    id: button
+                delegate: Action {
                     required property int index
                     required property string modelData
-                    readonly property bool selected: root.control === index
-                    enabled: index !== 2 || root.canApply
-                    opacity: enabled ? 1 : 0.45
-                    width: root.unit * 4.7
-                    height: root.unit * 1.22
-                    radius: height / 2
-                    color: tap.pressed ? root.theme.gaugeMpCobalt : hover.hovered || selected
-                        ? Qt.darker(root.theme.gaugeMpCobalt, 1.35) : root.theme.surface0
-                    Behavior on color { ColorAnimation { duration: root.reducedMotion ? 0 : 90 } }
-                    border.width: Math.max(1, root.unit * 0.05)
-                    border.color: selected ? root.theme.accentGold : hover.hovered ? root.theme.accentInfo : root.theme.workspaceGlassBorder
-                    Accessible.role: Accessible.Button
-                    Accessible.name: modelData
-                    Accessible.focused: selected
-                    Accessible.onPressAction: root.activate(index)
-                    HoverHandler {
-                        id: hover
-                        onHoveredChanged: if (hovered) root.soundCue.hover(hover)
-                    }
-                    TapHandler {
-                        id: tap
-                        onTapped: root.activate(button.index)
-                    }
-                    Image {
-                        anchors.left: parent.left
-                        anchors.leftMargin: root.unit * 0.14
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: root.unit * 0.82
-                        height: width * 0.75
-                        source: root.theme.menuGlove
-                        sourceSize.width: Math.ceil(width * root.pixelRatio)
-                        fillMode: Image.PreserveAspectFit
-                        visible: button.selected
-                    }
-                    Label {
-                        anchors.centerIn: parent
-                        text: button.modelData
-                        leftPadding: button.selected ? root.unit * 0.54 : 0
-                    }
+                    part: index
+                    label: modelData
                 }
             }
         }
@@ -222,7 +285,7 @@ FocusScope {
             anchors.right: rule.right
             height: root.unit * 1.18
             font.pixelSize: Math.round(root.unit * 0.49)
-            text: "H / L  " + Lang.t("選択") + "     Enter  " + Lang.t("決定") + "     Esc  " + Lang.t("戻る")
+            text: "T  " + Lang.t("変更先") + "     H / L  " + Lang.t("選択") + "     Enter  " + Lang.t("決定") + "     Esc  " + Lang.t("戻る")
         }
     }
 }

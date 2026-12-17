@@ -561,6 +561,75 @@ in {
         ln -s ${network}/bin/workstation-network-status settings/bin/workstation-network-status
         ln -s ${lib.getExe refresh} settings/bin/workstation-refresh-quickshell
         ln -s ${keepAwake}/bin/workstation-keep-awake settings/bin/workstation-keep-awake
+        ln -s ${builtins.head home.systemd.user.services.swaylock.Service.ExecStart} settings/bin/kh-swaylock
+        lockSettings="$PWD/settings/kh-swaylock-session.conf"
+        (
+          export XDG_STATE_HOME="$TMPDIR/lock-test"
+          mkdir -p "$XDG_STATE_HOME/workstation"
+          cd "$XDG_STATE_HOME/workstation"
+          substitute ${builtins.head home.systemd.user.services.swaylock.Service.ExecStart} print-lock \
+            --replace-fail 'exec ${lib.getExe home.programs.swaylock.package}' 'printf "%s\n"' \
+            --replace-fail '${lib.getExe profile.pkgs.niri} msg --json outputs' 'cat outputs'
+          small='{"laptop":{"current_mode":null},"desk":{"current_mode":1,"modes":[{"width":3840,"height":2160},{"width":2560,"height":1440}]}}'
+          large='{"desk":{"current_mode":0,"modes":[{"width":3840,"height":2160}]}}'
+          for language in en ja; do
+            echo "$language" > language
+            echo title > lock-wallpaper
+            bash print-lock > args
+            mapfile -t defaults < args
+            test "''${defaults[0]}" = --daemonize
+            test "''${defaults[1]}" = --image
+            test "''${defaults[3]}" = --config
+            [[ "''${defaults[2]}" = *-kh-lock-backdrop-"$language"/title.png ]]
+            test -s "''${defaults[2]}"
+            config=''${defaults[4]}
+            test -s "$config"
+            if grep -q '^image=' "$config"; then exit 1; fi
+            mv language saved-language
+            ln -s saved-language language
+            bash print-lock > linked
+            cmp args linked
+            rm language
+            mv saved-language language
+            rm lock-wallpaper
+            bash print-lock > fallback
+            cmp args fallback
+            for invalid in personal ../other unknown $'boxart\nother'; do
+              echo "$invalid" > lock-wallpaper
+              bash print-lock > fallback
+              cmp args fallback
+            done
+            for image in ${profile.pkgs.callPackage ../theme/kingdom-hearts/wallpapers.nix { }}/*.jpg; do
+              basename "$image" .jpg > lock-wallpaper
+              echo "$small" > outputs
+              bash print-lock > selected
+              mapfile -t scaled < selected
+              [[ "''${scaled[2]}" = *-kh-lock-backdrop-en/canvas.png ]]
+              test -s "''${scaled[2]}"
+              test "''${scaled[5]}" = --effect-compose
+              test "''${scaled[6]}" = "0,0;100%x100%;northwest;$image"
+              test "''${scaled[7]}" = --effect-compose
+              test "''${scaled[8]}" = "0,0;100%x100%;northwest;''${defaults[2]%/*}/overlay.png"
+              echo "$large" > outputs
+              bash print-lock > selected
+              mapfile -t custom < selected
+              test "''${custom[2]}" = "$image"
+              test "''${custom[5]}" = --effect-compose
+              test "''${custom[6]}" = "0,0;100%x100%;northwest;''${defaults[2]%/*}/overlay.png"
+              test -s "''${defaults[2]%/*}/overlay.png"
+            done
+            mv lock-wallpaper saved-wallpaper
+            ln -s saved-wallpaper lock-wallpaper
+            bash print-lock > linked
+            cmp selected linked
+            : > outputs
+            bash print-lock > fallback
+            mapfile -t bounded < fallback
+            test "''${bounded[2]}" = "''${scaled[2]}"
+            rm lock-wallpaper
+          done
+          ln -s "$config" "$lockSettings"
+        )
         ln -s ${stageAssets}/bin/kh-stage-assets settings/bin/kh-stage-assets
         ln -s ${language}/bin/workstation-language settings/bin/workstation-language
         ln -s ${launcher}/bin/kh-packages settings/bin/kh-packages

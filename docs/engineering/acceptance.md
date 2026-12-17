@@ -433,6 +433,34 @@ releases the preview on close. Repeat the test with a corrupt file,
 repair it at the same path and verify that reopening and applying
 works without signing out. The broken preview must disable Apply.
 
+### Lock wallpaper
+
+Open Pause → Display → Wallpaper in a private session. Press `T` or
+click Lock screen. The center should read Preview or 壁紙見本. Verify that
+the lock badge and password prompts appear only after locking. Choose
+Box Art, apply, then reopen the picker.
+Desktop must still show its original selection. Return to Lock screen,
+check the saved image and cancel a different preview. Verify pointer,
+wheel and keyboard controls at 100%, 125% and 150% scaling. Repeat with
+a personal desktop image. Lock screen still offers exactly 18 choices.
+
+Run `nix build --no-link .#checks.x86_64-linux.desktop-config-size`.
+The build checks the generated launcher arguments for every stock
+image in both languages, including a linked language preference.
+Missing or unrecognized keys select the localized Title. Test the
+2560 × 1536 canvas with an inactive laptop display and a 1440p monitor,
+an empty output response, and the full source with an active 4K monitor.
+The launcher accepts only a catalogue key. It passes the resolved
+store path and one transparent layer to
+[swaylock-effects](https://github.com/jirutka/swaylock-effects/blob/v1.7.0.0/README.md#compose).
+The session configuration omits the standalone default image so the
+locker only decodes the selected background.
+
+In a private Niri display, invoke the generated launcher and capture the
+outer display without entering credentials. Check the live clock, localized
+badge and glove over the chosen image. This checks presentation and the
+locker's readiness signal. It does not exercise authentication.
+
 ### Dashboard layout
 
 Open a single tiled terminal. Press `Super+I` and compare its width

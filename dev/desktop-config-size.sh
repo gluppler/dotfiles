@@ -35,6 +35,8 @@ for entry in \
   compositor-niri:quickshell/Adapter.qml \
   compositor-niri:niri/{config.kdl,mic-mute.lua} \
   compositor-niri:"$settings/bin/workstation-keep-awake" \
+  compositor-niri:"$settings/bin/kh-swaylock" \
+  compositor-niri:"$settings/kh-swaylock-session.conf" \
   compositor-niri:swaylock/config \
   compositor-niri:xdg-desktop-portal-wlr/{config,picker.ini} \
   "${niri_units[@]/#/compositor-niri:}" \

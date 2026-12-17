@@ -14,7 +14,7 @@ TestCase {
         {key: "tres", name: "Tres"}, {key: "anniversary", name: "Anniversary"},
         {key: "elaborate", name: "Elaborate"}, {key: "melody", name: "Melody"}
     ]
-    readonly property QtObject storage: QtObject {
+    component ChoiceStore: QtObject {
         property string data: ""
         property bool writable: true
         function text() { return data }
@@ -24,6 +24,8 @@ TestCase {
             return true
         }
     }
+    readonly property QtObject storage: ChoiceStore {}
+    readonly property QtObject lockStorage: ChoiceStore {}
     property var cues: []
     function play(cue) { cues.push(cue) }
     function hover() { play("menu-move") }
@@ -65,10 +67,12 @@ TestCase {
             pixelRatio: 1
             reducedMotion: true
             soundCue: test
+            lockStorage: test.lockStorage
             theme: ({
                 fontData: "Sans", textPrimary: "white", accentGold: "gold", accentMutedGold: "gold",
                 workspaceGlassBorder: "blue", gaugeMpCobalt: "blue", accentInfo: "cyan",
-                menuGlove: "", workspaceEmblem: "", surface0: "black"
+                menuGlove: "", workspaceEmblem: "", surface0: "black",
+                lockPreview: Qt.resolvedUrl("title.jpg")
             })
             gallery: WallpaperState {
                 storage: test.storage
@@ -91,6 +95,8 @@ TestCase {
     function init() {
         storage.writable = true
         storage.data = ""
+        lockStorage.writable = true
+        lockStorage.data = ""
     }
 
     function test_stock_and_personal() {
@@ -165,6 +171,82 @@ TestCase {
         tryVerify(() => view.ready)
         view.selection = "title"
         tryVerify(() => view.ready)
+    }
+
+    function test_independent_lock_wallpaper() {
+        storage.data = "boxart"
+        lockStorage.data = "tres-style"
+        const picker = createTemporaryObject(chooser, test)
+        verify(!!picker)
+        picker.forceActiveFocus()
+        completion.target = picker
+        completion.clear()
+        compare(picker.key, "boxart")
+        keyClick(Qt.Key_Right)
+        keyClick(Qt.Key_T)
+        compare(picker.key, "tres-style")
+        compare(picker.control, 2)
+        compare(picker.count, 18)
+        keyClick(Qt.Key_End)
+        compare(picker.key, "melody-rando")
+        keyClick(Qt.Key_Escape)
+        compare(completion.signalArguments[0][0], false)
+        compare(storage.data, "boxart")
+        compare(lockStorage.data, "tres-style")
+        completion.clear()
+        keyClick(Qt.Key_Home)
+        tryVerify(() => picker.canApply)
+        lockStorage.writable = false
+        keyClick(Qt.Key_Return)
+        verify(picker.saveFailed)
+        keyClick(Qt.Key_T)
+        verify(!picker.saveFailed)
+        compare(picker.key, "boxart")
+        keyClick(Qt.Key_Tab)
+        keyClick(Qt.Key_Tab)
+        keyClick(Qt.Key_Tab)
+        keyClick(Qt.Key_Return)
+        compare(picker.key, "tres-style")
+        keyClick(Qt.Key_Left)
+        tryVerify(() => picker.canApply)
+        lockStorage.writable = true
+        keyClick(Qt.Key_Return)
+        compare(lockStorage.data, picker.key)
+        compare(storage.data, "boxart")
+        compare(completion.signalArguments[0][0], true)
+    }
+
+    function test_target_pointer_and_personal_isolation() {
+        failOnWarning(/.*/)
+        lockStorage.data = "personal"
+        const picker = createTemporaryObject(chooser, test)
+        verify(!!picker)
+        picker.gallery.personal = Qt.resolvedUrl("wallpapers/boxart.jpg")
+        picker.forceActiveFocus()
+        keyClick(Qt.Key_End)
+        compare(picker.key, "personal")
+        const preview = findChild(picker, "lockPreview")
+        compare(String(preview.source), "")
+        const button = findChild(picker, "target-lock")
+        verify(!!button)
+        mouseClick(button)
+        compare(picker.key, "title")
+        compare(String(preview.source), String(picker.theme.lockPreview))
+        compare(picker.count, 18)
+        compare(picker.control, 2)
+        keyClick(Qt.Key_End)
+        compare(picker.key, "melody-rando")
+        mouseClick(button)
+        compare(picker.key, "melody-rando")
+        tryVerify(() => picker.canApply)
+        keyClick(Qt.Key_Return)
+        compare(lockStorage.data, "melody-rando")
+        compare(storage.data, "")
+        const again = createTemporaryObject(chooser, test)
+        mouseClick(findChild(again, "target-lock"))
+        compare(again.key, "melody-rando")
+        mouseClick(findChild(again, "target-desktop"))
+        compare(again.key, "title")
     }
 
     function test_preview_cancel_scroll_apply() {
