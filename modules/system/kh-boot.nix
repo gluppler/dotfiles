@@ -39,10 +39,10 @@ let
     url = "${artworkSource}/Detailed/Key%20Items/BBS%20Key%20Items/Aqua%27s%20Wayfinder.png";
     hash = "sha256-cjKb1577Kge3zLgnXQzMZywfxCjHw7v+iztLpEQgqe8=";
   };
-  bootEmblem = pkgs.runCommand "kh-boot-emblem.png" { } ''
+  bootEmblem = pkgs.runCommand "kh-boot-emblems" { } ''
     ${artPython}/bin/python3 -IB ${../../theme/kingdom-hearts/boot-emblem.py} \
       ${sleepHeart} ${crown} ${stockFonts}/share/fonts/opentype '${khPalette.lightCanvas}' "$out"
-    test "$(stat -c %s "$out")" -le 65536
+    test "$(stat -c %s "$out/gallery.png")" -le 65536
   '';
   menuFontHash = "915c8d812c429b0c72f95d14ba127db1d5cb11ac17b1947c54f02daea8b879adaf35deef3c02f572208783975c5c18c0dd3c9fe8a310a83054171b1364b467e0";
   limineMenu = pkgs.runCommand "kh-limine-menu" {
@@ -52,7 +52,7 @@ let
     tar -Oxzf ${pkgs.limine.src} --wildcards '*/common/lib/gterm.c' > gterm.c
     rsvg-convert --width 1240 --height 1600 ${../../theme/kingdom-hearts/greeter-title-mask.svg} > mask.png
     python3 -IB ${../../theme/kingdom-hearts/limine-menu.py} gterm.c \
-      ${titleWallpaper} mask.png ${bootEmblem} ${stockFonts}/share/fonts "$out" ${language} \
+      ${titleWallpaper} mask.png ${bootEmblem}/menu.png ${stockFonts}/share/fonts "$out" ${language} \
       '${khPalette.lightCanvas}' '${khPalette.lightTextActive}'
     test "$(stat -c %s "$out/kh-menu.f16")" = 4096
     test "$(stat -c %s "$out/wallpaper.jpg")" -le 393216
@@ -98,7 +98,7 @@ let
       "${titleWallpaper}" "${plymouthEnsemble}" \
       ${../../theme/kingdom-hearts/greeter-title-mask.svg} ${../../theme/kingdom-hearts/plymouth-ensemble-mask.svg} \
       ${if khBoot.enableIllustrationReveal then "1" else "0"} ${khBoot.splashStyle} '${opening.pencil}' \
-      ${lib.optionalString gallery "${bootEmblem} ${wayfinder} ${plymouthDive} ${plymouthTwilight}"} \
+      ${lib.optionalString gallery "${bootEmblem}/gallery.png ${wayfinder} ${plymouthDive} ${plymouthTwilight}"} \
       ${lib.escapeShellArgs (map toString privatePlates)}
     cat > "$dir/kingdom-hearts.plymouth" <<EOF
     [Plymouth Theme]

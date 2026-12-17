@@ -28,11 +28,15 @@ def crest(heart, crown, fonts, canvas):
         shade = ImageOps.colorize(Image.linear_gradient("L"), start, stop)
         foil.paste(shade.resize((1, end - y)), (0, y))
     page.paste(foil.resize(page.size), mask=letters)
-    return page.resize((960, 540), Image.Resampling.LANCZOS)
+    return page
 
 
 if __name__ == "__main__":
     _, heart, crown, fonts, canvas, output = sys.argv
     with Image.open(heart) as base, Image.open(crown) as pin:
         mark = crest(base.convert("RGBA"), pin.convert("RGBA"), Path(fonts), canvas)
-    mark.quantize(colors=256, dither=Image.Dither.NONE).save(output, format="PNG", optimize=True)
+    output = Path(output)
+    output.mkdir()
+    mark.resize((1440, 810), Image.Resampling.LANCZOS).save(output / "menu.png")
+    small = mark.resize((960, 540), Image.Resampling.LANCZOS)
+    small.quantize(colors=256, dither=Image.Dither.NONE).save(output / "gallery.png", optimize=True)

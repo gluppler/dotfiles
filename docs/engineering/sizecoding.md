@@ -99,7 +99,7 @@ Python program in `system-removable-boot`. The generated Swaylock PAM service
 counts towards `system-base`. Each module has the same 65,536-byte
 ceiling. Theme artwork has its separate budgets.
 
-The Limine menu uses one 2560×1440 baseline JPEG up to 384 KiB and one
+The Limine menu uses one 3840×2160 baseline JPEG up to 384 KiB and one
 4,096-byte bitmap font. The generator counts toward `system-kh-boot`.
 Only the artwork and font belong on the EFI partition. The build machine
 rasterizes KHMenu with the pinned Python and FreeType packages. When

@@ -32,28 +32,27 @@ def bitmap_font(source, menu):
 
 
 def backdrop(art, mask, emblem, fonts, language, canvas, ink):
-    size = (2560, 1440)
-    cloud = ImageOps.fit(art.crop((150, 290, 2130, 2100)).convert("L"), (1600, 1440))
+    size = (3840, 2160)
+    cloud = art.crop((0, 120, 2400, 2280)).convert("L")
     cloud = ImageOps.invert(ImageOps.autocontrast(cloud, cutoff=1))
     sky = ImageOps.colorize(cloud, "#68ade4", canvas)
     fade = Image.new("L", (sky.width, 1))
-    fade.putdata([round(255 * min(1, max(0, (x - 440) / 905))) for x in range(sky.width)])
+    fade.putdata([round(255 * min(1, max(0, (x - 660) / 1358))) for x in range(sky.width)])
     page = Image.new("RGB", size, canvas)
-    page.paste(sky, (960, 0), fade.resize(sky.size))
+    page.paste(sky, (1440, 0), fade.resize(sky.size))
     portrait = art.crop((2320, 600, 3560, 2200)).convert("RGB")
     portrait = ImageEnhance.Brightness(portrait).enhance(1.08)
     portrait.putalpha(mask.getchannel("A"))
     portrait = portrait.crop(portrait.getbbox())
-    portrait = ImageOps.contain(portrait, (918, 1284), Image.Resampling.LANCZOS)
-    page.paste(portrait, (2516 - portrait.width, (1440 - portrait.height) // 2), portrait)
-    crest = emblem.convert("RGBA")
-    page.paste(crest, (38, 223), crest)
+    portrait = ImageOps.contain(portrait, (1377, 1926), Image.Resampling.LANCZOS)
+    page.paste(portrait, (3774 - portrait.width, (2160 - portrait.height) // 2), portrait)
+    page.paste(emblem, (57, 335), emblem)
     draw = ImageDraw.Draw(page)
     japanese = language == "ja"
     caption = "起動構成" if japanese else "Boot Menu"
     face = "truetype/DatascapeJP.ttf" if japanese else "opentype/KHMenuBoldItalic.otf"
-    label = ImageFont.truetype(fonts / face, 52)
-    draw.text((518, 545), caption, font=label, anchor="mm", fill=ink, stroke_width=4, stroke_fill=canvas)
+    label = ImageFont.truetype(fonts / face, 78)
+    draw.text((777, 818), caption, font=label, anchor="mm", fill=ink, stroke_width=6, stroke_fill=canvas)
     return page
 
 
@@ -66,7 +65,7 @@ def main():
     (target / "kh-menu.f16").write_bytes(bitmap)
     with Image.open(wallpaper) as art, Image.open(mask_file) as mask, Image.open(crest) as emblem:
         page = backdrop(art, mask, emblem, fonts, language, canvas, ink)
-    page.save(target / "wallpaper.jpg", quality=91, subsampling=1, optimize=True)
+    page.save(target / "wallpaper.jpg", quality=79, subsampling=1, optimize=True)
 
 
 if __name__ == "__main__":

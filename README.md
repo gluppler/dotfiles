@@ -33,6 +33,10 @@ session and the capture tools.
 
 [![SDDM sign-in screen with the user field selected](docs/images/sign-in-x86.png)](docs/images/sign-in-x86.png)
 
+**Boot menu** · [Limine](docs/engineering/acceptance.md#limine-menu) uses a
+3840×2160 backdrop. Firmware selects the display mode. Use the arrow keys
+to select a boot entry and `Enter` to start it.
+
 **Boot splash** · NixOS and Re:Collection cards fade into credits, two
 pencil passes and this title. [Plymouth](docs/engineering/acceptance.md#plymouth-launch)
 rendered the frame below. The handoff during a physical boot still needs testing.

@@ -342,7 +342,7 @@ in {
         assert sum((a ^ b).bit_count() for a, b in zip(shortcut, digit)) >= 16
         assert all(any(cells[i]) for i in (179, 192, 195, 196))
         with Image.open("${wallpaper}") as art:
-            assert art.format == "JPEG" and art.size == (2560, 1440)
+            assert art.format == "JPEG" and art.size == (3840, 2160), art.size
             assert not art.info.get("progressive")
             art.load()
         print("Limine menu", len(font), "font bytes", Path("${wallpaper}").stat().st_size, "art bytes")

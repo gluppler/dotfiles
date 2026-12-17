@@ -96,12 +96,23 @@ centers the entries, reverses the selected text and scales the bitmap font.
 The title and localized caption belong to the background. Only the entries
 that Limine draws are selectable.
 
-For visual review, check the countdown and a selected recovery row with
-the built font, backdrop and generated global configuration. Keep both
-labels readable over the artwork at 1920×1080 and 2560×1440. A host
-framebuffer render with sample entries checks layout. Firmware mode
-selection, loading the files from the EFI partition, keyboard navigation
-and normal and recovery boots still need an owner-authorized boot test.
+The ThinkPad built the 3840×2160 backdrop from the Re:Collection artwork.
+The English JPEG used 383,436 bytes and the Japanese one 381,378 bytes.
+Both fit the 384 KiB limit. The build renders a separate 1440×810 crest
+before palette reduction. Only the finished JPEG and the unchanged
+4,096-byte font ship as Limine artwork.
+
+For visual review, use the generated global configuration, font and
+backdrop with the pinned Limine renderer. Check the countdown and a
+selected recovery row against the clear center of the artwork. Both
+states rendered at 1366×768, 1920×1080, 2560×1440 and 3840×2160 with
+sample entries. We also checked the Japanese caption at 1080p and 4K.
+[Limine scales the font](https://github.com/Limine-Bootloader/Limine/blob/v12.11.3/common/lib/gterm.c#L784-L797)
+to the framebuffer. The image dimensions do not force a firmware mode.
+
+Loading from the EFI partition, firmware mode selection, keyboard
+navigation and a normal and recovery boot with this artwork still need
+an owner-authorized boot test.
 
 ### Plymouth launch
 
