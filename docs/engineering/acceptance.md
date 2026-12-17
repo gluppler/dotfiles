@@ -157,8 +157,8 @@ wait for the first frame. Still mode skips the introductory scenes.
 The opening requests 30 Hz during motion and 2 Hz at a prompt or settled
 title.
 
-On 17 December the same ThinkPad ran the 4K opening with no build
-running. The harness batched display updates as Plymouth does on
+On 17 December the same ThinkPad ran the first 4K prototype and
+`3d3032275` with no build running. The harness batched display updates as Plymouth does on
 each refresh. It sent a progress update per frame and measured draws
 during the first 12.4 seconds. The first version spent time blending
 blank paper. The revised images mark that palette entry transparent
@@ -175,8 +175,22 @@ the lettering settles.
 
 All three revised 4K runs fit the frame budget at the 95th percentile.
 Some draws still ran long, mainly during the transition to colour.
-These private X11 runs leave physical display pacing and the SDDM
-handoff unverified.
+At 3840 × 2160 the old scene enlarged the 1,240-wide pair to 1,564
+pixels and clipped the ensemble. Both compositions now share a maximum
+width of 1,240 pixels for the pencil and colour layers. The title type
+keeps its full resolution. The 1080p and 1440p pair captures match
+`3d3032275` byte for byte.
+
+The ThinkPad repeated the 4K check during a Niri build. Each run had
+one draw above 33⅓ ms, at the initial display flush. Neither colour
+transition missed that budget. The concurrent workload differs from
+the earlier run. These private X11 measurements leave physical display
+pacing and the SDDM handoff unverified.
+
+| 4K artwork | CPU seconds | Peak RSS (KiB) | 95th percentile draw | First draw | Slowest later draw |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pair | 3.96 | 181,856 | 23.27 ms | 39.21 ms | 29.77 ms |
+| Ensemble | 4.34 | 197,300 | 25.38 ms | 36.23 ms | 30.08 ms |
 
 #### Optional gallery
 

@@ -6,9 +6,11 @@ The [opening](engineering/acceptance.md#plymouth-launch) played both
 intro cards, credits, pencil passes and the layered title on the ThinkPad's
 private display at 1920 × 1080, 2560 × 1440 and 3840 × 2160. The stock
 theme omits the Start Up and Esc Logs strips. The README shows the
-renderer’s original 4K title. Password and question prompts still
-interrupt the scene and restore the final title. The installed boot
-image and greeter handoff need a separate physical check.
+renderer’s original 4K title. The portraits fit inside the frame
+without enlarging the smaller original. Neither 4K colour transition
+exceeded 33⅓ ms in the latest check. The initial draw did. Password
+and question prompts restore the final title on dismissal. The
+installed boot image and greeter handoff need a physical check.
 
 Use the live ThinkPad over SSH for the remaining tasks. Build without
 activation, keep test windows and input on a private display, and leave

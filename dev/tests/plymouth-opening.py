@@ -73,6 +73,9 @@ title, alternate = frame("title"), frame("alternate")
 assert darkest(region(title, 100, 200, 1250, 500)) < 40
 for picture in (title, alternate):
     assert darkest(region(picture, 0, 860, 1120, 1080)) > 245, "Unexpected startup or Escape strip"
+    if size == (3840, 2160):
+        assert darkest(picture.crop((2830, 0, 3840, 150))) > 245
+        assert darkest(picture.crop((3800, 0, 3840, 2160))) > 245
 shutdown = frame("shutdown")
 assert darkest(region(shutdown, 100, 200, 1250, 500)) < 40
 assert darkest(region(shutdown, 0, 845, 1120, 1080)) > 245
