@@ -24,7 +24,10 @@ class WakeTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.state_dir = Path(directory.name)
         self.path = self.state_dir / "wake.json"
-        self.now = 1800000000
+        self.prepare_at(1800000000)
+
+    def prepare_at(self, now):
+        self.now = now
         self.thread = "thread-under-test"
         self.goal = {
             "threadId": self.thread, "status": "usageLimited", "createdAt": 1,
@@ -587,6 +590,16 @@ class WakeTests(unittest.TestCase):
         coord.record_observation(self.state_dir, codex_wake.ROUTE, "secondary", 8, observed, expires,
                                  "local telemetry", reset_at=reset, reliability="verified_local")
         self.response["rateLimits"]["secondary"] = None
+        self.assertIn("does not establish eligible quota", self.run_wake())
+        self.assertNotIn("thread/goal/set", self.requests)
+
+    def test_codex_session_allowance_does_not_wake_a_goal_with_a_low_secondary(self):
+        now = datetime(2026, 12, 17, 9, tzinfo=timezone.utc)
+        self.prepare_at(int(now.timestamp()))
+        expires = datetime.fromtimestamp(self.now + 200, timezone.utc).isoformat()
+        coord.record_observation(self.state_dir, codex_wake.ROUTE, "secondary", 8, now.isoformat(),
+                                 expires, "local telemetry", reliability="verified_local")
+        del self.response["rateLimits"]["secondary"]
         self.assertIn("does not establish eligible quota", self.run_wake())
         self.assertNotIn("thread/goal/set", self.requests)
 

@@ -41,6 +41,14 @@ shared-pool eligibility and an estimated cost within the remaining allowance.
 Zero allowance and existing circuit breakers block dispatch. Keep checkpointing
 throughout the week so a final reply is optional when the provider quota ends.
 
+The owner renewed the exception for `codex:current-codex-session` on
+17 December 2026, from 16:13:20 MYT until 00:00 MYT on 18 December.
+Work, reviews and native delegation can use the remaining included
+allowance during this window. Estimates must fit, the route must be
+available and fresh observations must show a positive balance.
+The exception leaves the other peers, automatic wake checks, provider
+limits and the ban on paid continuation unchanged.
+
 ## Trip and reactivation
 
 Immediately latch quota exhaustion, model unavailability, authentication failure

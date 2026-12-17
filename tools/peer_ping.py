@@ -203,7 +203,7 @@ def wake(state_dir: Path, peer: str, text: str, hops: int, now: datetime,
         return "queued: hop limit"
     route_id = PEERS[peer][2]
     try:
-        decision = coord.evaluate_route(state_dir, route_id, "work", now_iso=_iso(now))
+        decision = coord.evaluate_route(state_dir, route_id, "wake", now_iso=_iso(now))
         if not decision.get("allowed"):
             return f"queued: {decision.get('reason')}"
         trees = worktrees()[1] if trees is None else trees

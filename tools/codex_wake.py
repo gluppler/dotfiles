@@ -214,7 +214,7 @@ def wake(path, state_dir, connect=app_server, clock=time.time, verify_spec=None)
                 nonlocal earliest_expiry, elapsed_deadline
                 floor = datetime.fromtimestamp(requested_at + time.monotonic() - started, timezone.utc)
                 for when in {at, max(at, floor)}:
-                    decision = coord._evaluate_in_state(state, ROUTE, "work", now_iso=when.isoformat())
+                    decision = coord._evaluate_in_state(state, ROUTE, "wake", now_iso=when.isoformat())
                     if not decision["allowed"]:
                         return False
                     reviewed_expiry = coord._parse_iso(decision["fresh_until"])

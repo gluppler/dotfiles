@@ -113,6 +113,14 @@ class PeerPingTests(unittest.TestCase):
         self.assertEqual(pp.deliver(state_dir, NOW, h, self.trees, self.main)["gemini"], msg["live"])
         self.assertEqual(h.prompts, [])
 
+    def test_codex_session_allowance_does_not_wake_an_idle_peer(self) -> None:
+        now = datetime(2026, 12, 17, 9, tzinfo=timezone.utc)
+        coord.record_observation(self.state_dir, pp.CODEX_ROUTE, "5h", 2, now.isoformat(),
+                                 (now + timedelta(minutes=15)).isoformat(), "test", reliability="verified_local")
+        herdr = FakeHerdr([self.agent("codex", "codex", session="019a-codex-thread")])
+        self.assertIn("shutdown reserve", self.send(herdr, to="codex", at=now)["live"])
+        self.assertEqual(herdr.prompts, [])
+
     def test_a_peer_below_the_drain_line_is_not_woken(self) -> None:
         coord.record_observation(self.state_dir, pp.AGY_ROUTE, "5h", 6.0, NOW.isoformat(),
                                  (NOW + timedelta(hours=1)).isoformat(), "test", reliability="verified_local")

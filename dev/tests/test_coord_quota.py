@@ -119,6 +119,15 @@ def _write_seed(path: Path) -> Path:
     return seed_path
 
 
+@contextlib.contextmanager
+def _seeded_state(spec=None):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        state = root / "state"
+        coord.init_state(state, _write_seed(root), spec_sha256=spec)
+        yield state
+
+
 def _cp_payload(task_id: str, worktree: str, base_sha: str, cand_sha: str) -> dict:
     return {
         "agent_identity": "Codex",
@@ -181,10 +190,7 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertEqual(checkpoint["wake_block_generation"], "active-block")
 
     def test_same_route_dispute_blocks_dispatch_until_newer_sample(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            state = root / "state"
-            coord.init_state(state, _write_seed(root))
+        with _seeded_state() as state:
             route = "gemini:antigravity-cli:sess-g1"
             when = "2026-12-04T01:00:00Z"
             expires = "2026-12-04T05:00:00Z"
@@ -203,10 +209,7 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertEqual(result["effective_remaining_pct"], 70)
 
     def test_expired_latest_shared_window_cannot_use_older_sample_or_weekly(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            state = root / "state"
-            coord.init_state(state, _write_seed(root))
+        with _seeded_state() as state:
             route = "gemini:antigravity-cli:sess-g1"
             sibling = "gemini:antigravity-native-subagent:sess-sub1"
             when = "2026-12-04T01:00:00Z"
@@ -221,10 +224,7 @@ class CoordQuotaTests(unittest.TestCase):
                     self.assertEqual(result["decision"]["state"], "missing_or_stale_telemetry")
 
     def test_replayed_shared_observation_preserves_reserved_quota(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            state = root / "state"
-            coord.init_state(state, _write_seed(root))
+        with _seeded_state() as state:
             route = "gemini:antigravity-cli:sess-g1"
             sibling = "gemini:antigravity-native-subagent:sess-sub1"
             when = "2026-12-04T01:00:00Z"
@@ -287,10 +287,8 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertEqual(transferred["transferred_from_checkpoint"], str(paths["quickshell"]))
 
     def test_delayed_previous_owner_checkpoint_keeps_current_candidate(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            state = root / "state"
-            coord.init_state(state, _write_seed(root), spec_sha256="spec")
+        with _seeded_state("spec") as state:
+            root = state.parent
             baseline, old_candidate, new_candidate = "a" * 40, "b" * 40, "c" * 40
             coord.claim_task(state, "t", "Codex", "spec", baseline, "fixture")
             old_payload = _cp_payload("t", str(root), baseline, old_candidate)
@@ -313,10 +311,8 @@ class CoordQuotaTests(unittest.TestCase):
                 coord.transfer_task(state, "t", "Gemini", delayed)
 
     def test_delayed_checkpoint_after_task_returns_to_same_owner(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            state = root / "state"
-            coord.init_state(state, _write_seed(root), spec_sha256="spec")
+        with _seeded_state("spec") as state:
+            root = state.parent
             baseline, old_candidate, new_candidate = "a" * 40, "b" * 40, "c" * 40
             coord.claim_task(state, "t", "Codex", "spec", baseline, "fixture")
             old_payload = _cp_payload("t", str(root), baseline, old_candidate)
@@ -375,10 +371,7 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertIsNone(coord._load_state(state)["integration_lock"])
 
     def test_thresholds_budget_burn_nan_zero_latch_and_shared_pool_obs(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            sdir = root / "state"
-            coord.init_state(sdir, _write_seed(root), spec_sha256="abc")
+        with _seeded_state("abc") as sdir:
             rid = "gemini:antigravity-cli:sess-g1"
             sub_rid = "gemini:antigravity-native-subagent:sess-sub1"
             now = "2026-12-04T01:00:00Z"
@@ -409,18 +402,26 @@ class CoordQuotaTests(unittest.TestCase):
             coord.record_observation(sdir, rid, "5h", 0.0, "2026-12-04T01:30:00Z", "2026-12-04T06:00:00Z", "mock")
             self.assertFalse(coord.evaluate_route(sdir, rid, "checkpoint", now_iso="2026-12-04T02:00:00Z")["allowed"])
 
-    def test_owner_allows_all_available_models_until_the_weekly_reset(self) -> None:
-        reset = "2026-12-13T15:18:55Z"
-        before = "2026-12-13T15:18:54Z"
+    def test_temporary_allowance_scope_and_expiry(self) -> None:
+        codex = "codex:current-codex-session"
         evaluate = coord._evaluate_in_state
-        for route_id in ("codex:current-codex-session", "claude:claude-code", "gemini:antigravity-cli:sess-g1"):
-            with self.subTest(route=route_id):
+        for day, last, end in (("13", "15:18:54", "15:18:55"), ("17", "15:59:59", "16:00:00")):
+            stamp = "2026-12-" + day + "T"
+            before, reset = stamp + last + "Z", stamp + end + "Z"
+            for route_id in (codex, "claude:claude-code", "gemini:antigravity-cli:sess-g1"):
                 observation = dict(window="primary", reliability="verified_local",
-                                   observed_at="2026-12-13T15:00:00Z",
-                                   expires_at="2026-12-13T15:30:00Z", remaining_pct=2.0)
+                                   observed_at=before, expires_at=stamp + "16:10:00Z", remaining_pct=2.0)
                 route = dict(route_id=route_id, availability="available", native_pool="mock",
                              observations=[observation])
                 state = {"routes": {route_id: route}, "reservations": {}}
+                if day == "17" and route_id == codex:
+                    observation.update(observed_at=stamp + "08:10:00Z", expires_at=stamp + "08:25:00Z")
+                    for at, allowed in (("08:13:19", False), ("08:13:20", True)):
+                        self.assertIs(evaluate(state, route_id, "review", 1, stamp + at + "Z")["allowed"], allowed)
+                    observation.update(observed_at=before, expires_at=stamp + "16:10:00Z")
+                if day == "17" and route_id != codex:
+                    self.assertFalse(evaluate(state, route_id, "work", 0.1, before)["allowed"])
+                    continue
                 for action in ("work", "review", "delegate"):
                     self.assertTrue(evaluate(state, route_id, action, 2.0, before)["allowed"], action)
                     self.assertFalse(evaluate(state, route_id, action, 2.1, before)["allowed"], action)
@@ -441,10 +442,7 @@ class CoordQuotaTests(unittest.TestCase):
                 self.assertEqual(evaluate(state, route_id, "work", 0.1, before)["state"], "blocked")
 
     def test_missing_stale_contradictory_and_context_separation(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            sdir = root / "state"
-            coord.init_state(sdir, _write_seed(root))
+        with _seeded_state() as sdir:
             rid = "gemini:antigravity-cli:sess-g1"
             sub_rid = "gemini:antigravity-native-subagent:sess-sub1"
             claude_rid = "claude:claude-code:sess-cl1"
@@ -470,10 +468,7 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertTrue(coord.evaluate_route(sdir, claude_rid, "checkpoint", now_iso="2026-12-04T01:00:00Z")["allowed"])
 
     def test_fail_closed_peer_pool_unexpected_exhaustion_and_single_use_reactivation(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            sdir = root / "state"
-            coord.init_state(sdir, _write_seed(root))
+        with _seeded_state() as sdir:
             rid = "gemini:antigravity-cli:sess-g1"
             sub_rid = "gemini:antigravity-native-subagent:sess-sub1"
             codex_rid = "codex:codex-cli:sess-c1"
@@ -536,10 +531,7 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertEqual(result["route"]["latched_block"], "provider_unavailable")
 
     def test_verified_recovery_supersedes_older_unconfirmed_sibling_quota_block(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            state = root / "state"
-            coord.init_state(state, _write_seed(root))
+        with _seeded_state() as state:
             route = "codex:codex-alt:sess-c2"
             sibling = "codex:codex-cli:sess-c1"
             recovered = "2026-12-04T02:00:00Z"
@@ -577,10 +569,7 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertEqual(coord.evaluate_route(state, route, "work", now_iso=later)["state"], "blocked")
 
     def test_quota_trip_and_acceptance_are_ordered(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            sdir = root / "state"
-            coord.init_state(sdir, _write_seed(root))
+        with _seeded_state() as sdir:
             route = "gemini:antigravity-cli:sess-g1"
             now = "2026-12-04T02:00:00Z"
             events = []
@@ -602,10 +591,7 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertIn(events, [["accept", "trip"], ["trip"]])
 
     def test_passive_sample_during_dispatch_wait_or_acceptance_keeps_charge(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            sdir = root / "state"
-            coord.init_state(sdir, _write_seed(root))
+        with _seeded_state() as sdir:
             route = "gemini:antigravity-cli:sess-g1"
             expiry = "2026-12-04T03:00:00Z"
             coord.record_observation(sdir, route, "5h", 15, "2026-12-04T02:00:00Z", expiry, "test")
@@ -635,10 +621,7 @@ class CoordQuotaTests(unittest.TestCase):
                 self.assertFalse(result["allowed"])
 
     def test_settlement_after_clock_rollback_keeps_charge_for_delayed_sample(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            sdir = root / "state"
-            coord.init_state(sdir, _write_seed(root))
+        with _seeded_state() as sdir:
             route = "gemini:antigravity-cli:sess-g1"
             expiry = "2026-12-04T03:00:00Z"
             coord.record_observation(sdir, route, "5h", 15, "2026-12-04T02:00:00Z", expiry, "test")
@@ -661,10 +644,7 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertFalse(decision["allowed"])
 
     def test_interrupted_acceptance_keeps_charge_until_sample_after_reconcile(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            sdir = root / "state"
-            coord.init_state(sdir, _write_seed(root))
+        with _seeded_state() as sdir:
             route = "gemini:antigravity-cli:sess-g1"
             expiry = "2026-12-04T03:00:00Z"
             coord.record_observation(sdir, route, "5h", 15, "2026-12-04T02:00:00Z", expiry, "test")
@@ -707,10 +687,7 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertTrue(coord.evaluate_route(sdir, route, "work", now_iso=later)["allowed"])
 
     def test_concurrent_dispatch_reconcile_and_unbound_herdr(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            sdir = root / "state"
-            coord.init_state(sdir, _write_seed(root))
+        with _seeded_state() as sdir:
             rid = "gemini:antigravity-cli:sess-g1"
             sub_rid = "gemini:antigravity-native-subagent:sess-sub1"
             now = "2026-12-04T01:00:00Z"
