@@ -182,7 +182,7 @@ check_unit() {
         menu = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         self.assertIn('["Mod+Alt+R", "画面録画の開始・停止"]', menu)
         base = (ROOT / "modules/system/base.nix").read_text("utf-8")
-        self.assertIn("hardware.graphics.extraPackages = lib.mkIf config.hardware.cpu.intel.updateMicrocode [ pkgs.intel-media-driver ];", base)
+        self.assertIn("hardware.graphics.extraPackages = lib.mkIf config.workstation.intelMedia.enable [ pkgs.intel-media-driver ];", base)
 
     def test_microphone_keys_use_the_same_capture_only_action(self) -> None:
         config = (ROOT / "config/niri/default.nix").read_text("utf-8")

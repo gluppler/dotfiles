@@ -1,26 +1,15 @@
 { lib, pkgs, ... }:
 
 {
-  nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
-
-  hardware.enableRedistributableFirmware = lib.mkDefault true;
   hardware.cpu.intel.updateMicrocode = lib.mkDefault true;
+  workstation.intelMedia.enable = lib.mkDefault true;
   hardware.graphics = {
     enable = true;
-    extraPackages = with pkgs; [
-      intel-media-driver
-      vpl-gpu-rt
-    ];
-  };
-
-  services.logind.settings.Login = {
-    HandleLidSwitch = lib.mkDefault "suspend";
-    HandleLidSwitchDocked = lib.mkDefault "ignore";
+    extraPackages = [ pkgs.vpl-gpu-rt ];
   };
 
   services.thermald.enable = lib.mkDefault true;
   services.lvm.enable = lib.mkDefault false;
-  services.fwupd.enable = lib.mkDefault true;
   services.power-profiles-daemon.enable = lib.mkDefault false;
   services.tlp = {
     enable = lib.mkDefault true;

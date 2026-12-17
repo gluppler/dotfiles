@@ -47,10 +47,9 @@ class HostNixosTests(unittest.TestCase):
             self.assertIn(token, host)
 
         for token in (
-            "x86_64-linux",
-            "hardware.enableRedistributableFirmware = lib.mkDefault true",
             "hardware.cpu.intel.updateMicrocode = lib.mkDefault true",
-            "intel-media-driver",
+            "workstation.intelMedia.enable = lib.mkDefault true",
+            "vpl-gpu-rt",
             "services.tlp",
             "services.power-profiles-daemon.enable = lib.mkDefault false",
             "services.thermald",
@@ -72,6 +71,10 @@ class HostNixosTests(unittest.TestCase):
         self.assertNotIn("cryptroot", hardware)
 
         flake_src = (ROOT / "flake.nix").read_text("utf-8")
+        self.assertIn('nixpkgs.hostPlatform = nixpkgs.lib.mkDefault "x86_64-linux";', flake_src)
+        for setting in ("nixpkgs.hostPlatform", "hardware.enableRedistributableFirmware",
+                        "services.fwupd", "HandleLidSwitch", "intel-media-driver"):
+            self.assertNotIn(setting, hardware)
         self.assertNotIn("t14-niri", flake_src)
         self.assertNotIn("mangowm", flake_src.lower())
 
@@ -104,10 +107,9 @@ class HostNixosTests(unittest.TestCase):
         self.assertIn("home-manager.users.${desktopUser}", checks)
 
     def test_lid_action_stays_awake_only_when_docked(self) -> None:
-        hardware = (ROOT / "hosts/nixos/hardware.nix").read_text("utf-8")
-        self.assertIn('HandleLidSwitch = lib.mkDefault "suspend"', hardware)
-        self.assertIn('HandleLidSwitchDocked = lib.mkDefault "ignore"', hardware)
         base = (ROOT / "modules/system/base.nix").read_text("utf-8")
+        self.assertIn('HandleLidSwitch = lib.mkDefault "suspend"', base)
+        self.assertIn('HandleLidSwitchDocked = lib.mkDefault "ignore"', base)
         self.assertIn('HandlePowerKey = lib.mkDefault "suspend";', base, "a short power-button press suspends instead of shutting down")
 
 

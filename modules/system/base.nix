@@ -13,6 +13,12 @@ in
     ./development.nix
     ./language.nix
     ./generations.nix
+    {
+      options.workstation.intelMedia.enable = lib.mkEnableOption "the Intel VA-API media driver" // {
+        default = config.hardware.cpu.intel.updateMicrocode;
+        defaultText = lib.literalExpression "config.hardware.cpu.intel.updateMicrocode";
+      };
+    }
   ];
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -51,7 +57,7 @@ in
   };
   security.rtkit.enable = true;
   hardware.graphics.enable = lib.mkDefault true;
-  hardware.graphics.extraPackages = lib.mkIf config.hardware.cpu.intel.updateMicrocode [ pkgs.intel-media-driver ];
+  hardware.graphics.extraPackages = lib.mkIf config.workstation.intelMedia.enable [ pkgs.intel-media-driver ];
 
   fonts.packages = [ (pkgs.callPackage ../../pkgs/recollection-stock-typography { }) ];
   fonts.fontconfig.aliases = lib.genAttrs (with khPalette; [ fontMenu fontGummi fontData fontTitle ])

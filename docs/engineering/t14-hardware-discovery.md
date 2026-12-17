@@ -181,3 +181,40 @@ bytes. These figures measure archive size. Runtime memory remains unmeasured.
 No activation, enrollment, verification scan, database unlock or passkey
 operation was performed. The [local procedure](../guides/installation-and-provisioning.md#fingerprint-unlock-and-passkeys)
 separates those checks from the Nix build.
+
+## 8. Three displays and peripherals on 17 December 2026
+
+With the lid open, the installed Niri 26.04 session reported three active
+1920 × 1080 outputs at about 60 Hz. These are the observed connector names
+and [logical positions](https://niri-wm.github.io/niri/Configuration%3A-Outputs.html)
+on this ThinkPad. The installer leaves other machines free to choose their own.
+
+| Connector | Scale | Logical size | Top left | Modes |
+| --- | ---: | ---: | ---: | ---: |
+| eDP-1 | 125% | 1536 × 864 | 0, 0 | 1 |
+| DP-3 | 100% | 1920 × 1080 | 1536, 0 | 29 |
+| HDMI-A-1 | 100% | 1920 × 1080 | 3456, 0 | 45 |
+
+The 2,394-character output report included all three scales. In a private
+directory, Niri accepted the generated configuration with an empty
+`outputs.kdl` and again with this layout. Repeating the Home Manager
+file creation step preserved the saved layout byte for byte.
+
+The kernel exposed an external keyboard and mouse, a touchpad and a
+pointing stick. ALSA listed three HDMI or DisplayPort audio devices.
+The running logind configuration selects suspend on lid close and
+ignore while docked. [Niri handles the internal screen](https://niri-wm.github.io/niri/Configuration%3A-Switch-Events.html#lid-close-lid-open).
+[logind treats multiple connected displays as docked](https://github.com/systemd/systemd/blob/v262.2/man/logind.conf.xml#L226).
+The [hands-on checks](../guides/installation-and-provisioning.md#check-displays-clamshell-mode-and-peripherals)
+still cover lid close, unplugging the dock, input, sound routing and resume.
+
+### Intel graphics and shared defaults
+
+At `ed6b011e7` the shared module and ThinkPad profile both requested
+`intel-media-driver`. Nix listed that package twice and `vpl-gpu-rt`
+once. The revised profile requests each package once. Both builds
+resolved to the same two media packages and matched on all 103 file
+and symlink entries in the graphics driver directory. Each system
+closure contained 1,669 paths and measured 13,959,263,088 bytes with
+`nix path-info -S`. The duplicate affected configuration, with no
+measured storage saving from its removal.

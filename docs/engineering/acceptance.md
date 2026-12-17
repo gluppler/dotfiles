@@ -559,9 +559,9 @@ This catches calls outside the [QML JavaScript API](https://doc.qt.io/qt-6/qtqml
 
 The flake check verifies the discovery columns against the packaged
 [`lsblk`](https://github.com/util-linux/util-linux/blob/v2.42.4/misc-utils/lsblk.c#L181).
-Run the second command as a regular user in the disposable Linux guest,
-where `lsblk` can read the block subsystem. It reads a synthetic device
-tree in a temporary directory and never requests a reboot.
+Run the second command as a regular Linux user with access to the block
+subsystem. The test uses [a temporary device tree](https://man7.org/linux/man-pages/man8/lsblk.8.html)
+and never requests a reboot.
 
 ```sh
 nix build --no-link .#checks.x86_64-linux.removable-boot-lsblk
@@ -573,3 +573,10 @@ must differ when only the kernel disk sequence changes. Run
 `python3 -B -m unittest dev.tests.test_removable_boot` to exercise
 replacement, cancellation and rollback with temporary files. These tests
 do not establish firmware compatibility or successful live boot.
+
+On 17 December the ThinkPad ran the test with the flake's util-linux
+2.42.4. It recognized the synthetic USB twice and distinguished the two
+attachments by `DISK-SEQ`. Replacement, cancellation, a changed firmware
+entry and a competing one-time selection passed with simulated firmware.
+The [owner's Kali boot and return](t14-hardware-discovery.md#5-read-only-live-usb-verification)
+on 14 December used an earlier revision.

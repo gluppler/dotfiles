@@ -122,6 +122,12 @@ in {
           login = "alex";
           systemStateVersion = "24.05";
           homeStateVersion = "25.05";
+          extraModules = [
+            ({ pkgs, ... }: {
+              hardware.cpu.intel.updateMicrocode = true;
+              hardware.graphics.extraPackages = [ pkgs.vpl-gpu-rt ];
+            })
+          ];
           hardwareModule = {
             users.users.alex.home = "/srv/home/alex";
             services.fprintd.enable = false;
@@ -152,7 +158,27 @@ in {
           };
         });
         amdCfg = amdHost.config;
+        thinkpad = nixosConfigurations.niri;
+        withoutIntelMicrocode = thinkpad.extendModules {
+          modules = [ { hardware.cpu.intel.updateMicrocode = false; } ];
+        };
+        intelMedia = [ "intel-media-driver" "vpl-gpu-rt" ];
+        intelPackages = system: lib.sort builtins.lessThan
+          (lib.filter (name: builtins.elem name intelMedia)
+            (map lib.getName system.config.hardware.graphics.extraPackages));
       in
+      assert intelPackages thinkpad == intelMedia;
+      assert intelPackages withoutIntelMicrocode == intelMedia;
+      assert intelPackages host == intelMedia;
+      assert intelPackages amdHost == [ ];
+      assert lib.all (system:
+        let
+          inherit (system) config;
+          policy = config.services.logind.settings.Login;
+        in config.hardware.enableRedistributableFirmware && config.services.fwupd.enable
+          && config.hardware.graphics.enable && policy.HandleLidSwitch == "suspend"
+          && policy.HandleLidSwitchDocked == "ignore" && policy.HandlePowerKey == "suspend"
+      ) [ thinkpad host amdHost ];
       assert builtins.attrNames self.nixosConfigurations == [ "niri" "nixos" ];
       assert lib.all (shell: self.devShells.x86_64-linux ? ${shell}) [ "embedded" "rust-embedded" "zephyr" "native" ];
       assert lib.any (package: lib.getName package == "gcc-wrapper") cfg.environment.systemPackages
@@ -185,12 +211,10 @@ in {
       assert lib.hasInfix "pam_fprintd.so" amdCfg.security.pam.services.sudo.text;
       assert !amdCfg.security.pam.services.polkit-1.fprintAuth;
       assert lib.hasInfix ''require("workstation.debugger").setup("gdb", "dlv")'' amdCfg.home-manager.users.sam.programs.neovim.initLua;
-      assert amdCfg.hardware.enableRedistributableFirmware;
       assert amdCfg.boot.loader.systemd-boot.enable && !amdCfg.boot.loader.limine.enable;
       assert amdCfg.networking.networkmanager.enable && !amdCfg.networking.wireless.iwd.enable;
       assert !amdCfg.networking.useNetworkd && !amdCfg.systemd.network.enable;
       assert cfg.networking.useNetworkd && cfg.systemd.network.enable;
-      assert cfg.services.logind.settings.Login.HandlePowerKey == "suspend";
       assert cfg.workstation.keepGenerations == 1 && cfg.boot.loader.limine.maxGenerations == 1;
       assert amdCfg.boot.loader.systemd-boot.configurationLimit == 1 && cfg.nix.gc.automatic && cfg.nix.gc.dates == [ "weekly" ];
       assert lib.hasInfix "--delete-generations" cfg.system.activationScripts.pruneGenerations.text;

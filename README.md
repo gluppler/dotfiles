@@ -294,11 +294,18 @@ machine-specific NixOS settings to `/etc/nixos-workstation/machine.nix`. The
 installer already sets CPU microcode and keeps a running NetworkManager. If
 you installed by hand, add them to `extraModules` in
 `/etc/nixos-workstation/flake.nix`, for example as an inline module
-`{ pkgs, ... }: { ... }`:
+`{ pkgs, ... }: { ... }`.
 
-- **Intel GPU / CPU:** `hardware.cpu.intel.updateMicrocode = true;`,
-  `services.thermald.enable = true;`, and
-  `hardware.graphics.extraPackages = with pkgs; [ intel-media-driver vpl-gpu-rt ];`
+- **Intel video** — The ThinkPad profile includes the [Intel VA-API driver](https://wiki.nixos.org/wiki/Accelerated_Video_Playback)
+  and oneVPL runtime. On other machines the driver defaults to the Intel
+  microcode setting. Use `workstation.intelMedia.enable = true;` or `false`
+  to select it independently. If you used the previous example, remove
+  `intel-media-driver` from `hardware.graphics.extraPackages` when the option
+  is enabled. For a portable installation on the same Intel hardware, add
+  `hardware.graphics.extraPackages = [ pkgs.vpl-gpu-rt ];` for oneVPL.
+- **Intel CPU** — For manual installs, set
+  `hardware.cpu.intel.updateMicrocode = true;`. To enable thermal management,
+  use `services.thermald.enable = true;`.
 - **AMD CPU / GPU (eval-checked):** `hardware.cpu.amd.updateMicrocode = true;`
   (`amdgpu` VA-API is included by `hardware.graphics.enable = true`)
 - **NVIDIA GPU (untested):** `nixpkgs.config.allowUnfree = true;` (or
