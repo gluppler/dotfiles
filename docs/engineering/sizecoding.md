@@ -118,10 +118,12 @@ Use `tools/check_size.py --mode head` for the separate authored-source check.
 
 The [stock catalogue](../../theme/kingdom-hearts/wallpapers.nix) shares
 the boot theme's Boxart source and caps the 16 patterned JPEGs at 2 MiB
-each. The total limit including Boxart is 22 MiB. The x86-64 derivation
-produced 21,066,501 bytes. The existing default Title source is separate.
-The desktop's Qt build could not decode WebP. JPEG at quality 92 with
-4:4:4 sampling keeps the fine coloured shapes and uses the existing decoder.
+each. Including Boxart, the x86-64 build uses 22,977,861 bytes of the
+22 MiB limit. Title is a separate source. All 18 wallpapers retain
+Televo’s original 4000 × 2400 dimensions. The 16 patterns use 4:4:4 JPEG.
+The detailed Elaborate patterns need more compression to fit the budget.
+Classic, Melody and Tres Style benefit from less compression on their
+fine outlines. The pinned Qt build could not decode WebP.
 
 The picker loads a single preview on demand. The desktop shares equal-size
 stock images across screens and bypasses the cache for personal images.

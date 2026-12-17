@@ -66,9 +66,15 @@ runCommand "kh-stock-wallpapers" {
   total_bytes=$(stat -Lc %s "$out/boxart.jpg")
 
   install_wallpaper() {
-    local output="$out/$2" bytes
-    magick -limit thread 1 "$1" -resize '2560x1536>' -strip -sampling-factor 4:4:4 -quality 92 "$output"
-    test "$(magick identify -ping -format '%m %wx%h' "$output")" = 'JPEG 2560x1536'
+    local output="$out/$2" bytes quality=76
+    case "$2" in
+      classic-style.jpg) quality=87 ;;
+      elaborate-*.jpg) quality=72 ;;
+      melody-style.jpg) quality=80 ;;
+      tres-style.jpg) quality=78 ;;
+    esac
+    magick -limit thread 1 "$1" -strip -sampling-factor 4:4:4 -quality "$quality" "$output"
+    test "$(magick identify -ping -format '%m %wx%h' "$output")" = 'JPEG 4000x2400'
     bytes=$(stat -c %s "$output")
     test "$bytes" -le 2097152
     total_bytes=$((total_bytes + bytes))

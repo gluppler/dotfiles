@@ -387,6 +387,14 @@ catalogue decoder, keyboard, wheel and persistence tests. The decoder
 loads all 18 real assets. A package that produced valid WebP files failed
 this check on stock Qt 6.12.0. The pinned JPEGs passed.
 
+Check the original size before testing the small preview. The old
+package failed on Classic Style at 2560 × 1536. Each entry must now
+cover 3840 × 2160 at its original 5∶3 aspect ratio without enlargement.
+The [build](../../theme/kingdom-hearts/wallpapers.nix) checks all 16
+patterns at 4000 × 2400, alongside the existing Title and Boxart sources.
+A 4K display uses a centered vertical crop. The picker still requests
+only the preview dimensions.
+
 Use a private session with a fresh state directory. Open Pause → Display
 → Wallpaper. Compare the same central crop in preview and after applying.
 Avoid the live dashboard and clock. Check that the first and last entries

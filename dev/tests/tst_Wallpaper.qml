@@ -133,10 +133,22 @@ TestCase {
         }
     }
 
+    Component {
+        id: original
+        Image { cache: false; visible: false }
+    }
+
     function test_real_catalog_decodes() {
         const view = createTemporaryObject(viewer, test, {selection: "title"})
         verify(!!view)
+        const image = createTemporaryObject(original, test)
+        compare(view.gallery.keys.length, 18)
         for (const key of view.gallery.keys) {
+            image.source = view.gallery.image(key)
+            tryCompare(image, "status", Image.Ready)
+            const size = image.sourceSize
+            verify(size.width >= 3840 && size.height >= 2160, key + " " + size)
+            compare(size.width * 3, size.height * 5)
             view.selection = key
             tryVerify(() => view.ready || view.unavailable)
             verify(view.ready, key)
