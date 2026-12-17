@@ -87,8 +87,118 @@ from physical performance measurements. [ThinkPad hardware inventory](t14-hardwa
 
 ## ThinkPad, three displays, 17 December 2026
 
-The whole-system target remains open. A browser-free check of the
-owner's installed system found no windows and three dashboard rails.
+The installed three-display desktop exceeded both the **512 MiB** memory
+ceiling and the **1%** idle CPU target. The check used Linux 6.18.66,
+NixOS build `rkj47y12pya0ysaqarnzd7z6frsbhx3z` (`c555305`), and
+the collector at `f3fff99ea`. Two external panels ran at 100% and the
+internal panel at 125%, all at 1920 × 1080 and about 60 Hz. Stay Awake
+was on. The initial one-minute load average was 0.01 on eight logical CPUs.
+
+The owner authorized temporary test windows. A terminal appeared during
+the first idle wait, so that attempt stopped before sampling. The rerun
+started with zero windows. The script checked the all-sections setting
+(`sections=127`) and observed one dashboard rail per display.
+For active core, one Foot window ran Yazi and the other ran Neovim in a
+separate tmux session. The launcher’s search field held focus. The tests
+used temporary files and isolated cache, state and data directories. Each
+phase settled for 60 seconds before a one-minute CPU and network interval,
+then five memory sweeps at least five seconds apart. Both phases passed
+the workload and lock checks. No browser or swap use appeared.
+
+| Workload | Median KiB | Range KiB | Peak over ceiling, KiB | Aggregate CPU | Context switches |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Idle | 1,309,816 | 1,304,780–1,315,692 | 791,404 | 1.840% | 197,893 |
+| Active core | 1,375,556 | 1,367,424–1,380,524 | 856,236 | 1.790% | 208,403 |
+
+| Logical CPU | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Idle, % | 1.871 | 1.838 | 2.088 | 1.938 | 1.989 | 1.488 | 1.837 | 1.654 |
+| Active core, % | 1.638 | 1.789 | 1.904 | 1.654 | 2.523 | 1.619 | 1.536 | 1.637 |
+
+Quickshell and Niri accumulated 538 and 229 CPU ticks during idle
+at 100 ticks per second per logical CPU.
+A separate unlocked interval with the dashboard hidden used 0.048%
+aggregate CPU, with 4,097 context switches and a median 1,147,756 KiB
+in the subsequent five sweeps. Those observations were minutes apart
+at different uptimes. Repeat in alternating order before attributing
+the difference to a section or effect. Context switches cannot identify
+wakeups. A follow-up check found AC power, the balanced profile,
+Niri 26.04 and disabled scheduler statistics. The test user could
+not read kernel wakeup sources. This run did not trace frame
+presentation, GPU utilization or physical input latency.
+
+Both one-minute network intervals included SSH. Ethernet received
+6,892 bytes idle and 6,976 active, and sent 574 and 1,280 respectively.
+Wi-Fi received 1,494 and 1,124 bytes and sent 424 and 0. Each interval
+recorded 44 receive drops on Ethernet and two on Wi-Fi. Both interfaces
+reported zero errors and zero transmit drops. The counters do not
+identify the cause of the drops.
+
+| System counter, median KiB | Idle | Active core |
+| --- | ---: | ---: |
+| Total | 16,092,060 | 16,092,060 |
+| Available | 14,782,244 | 14,716,504 |
+| Cached | 1,724,192 | 1,827,072 |
+| Shared memory | 367,396 | 399,180 |
+| Reclaimable slab | 134,056 | 135,004 |
+| Unreclaimable slab | 118,972 | 119,740 |
+| Page tables | 8,460 | 9,736 |
+| Kernel stacks | 6,404 | 7,048 |
+
+The process and graphics readings below are snapshots taken after each
+series of sweeps. Shared i915 pages overlap other counters. Keep these
+figures separate from the whole-system estimate.
+
+| Process | Workload | PSS, KiB | Private, KiB | i915 resident, KiB | Of which shared, KiB |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Quickshell | Idle | 198,649 | 168,280 | 262,296 | 81,280 |
+| Quickshell | Active core | 207,352 | 177,608 | 270,224 | 80,256 |
+| Niri | Idle | 77,248 | 54,332 | 172,120 | 130,448 |
+| Niri | Active core | 82,578 | 53,896 | 179,952 | 129,424 |
+
+The successful rerun closed all test windows, restored the hidden dashboard and
+original workspace focus, and verified the active system was unchanged.
+The local evidence directory under the shared Git directory is
+`daily-driver-state/validation/stock-x86-native-release/codex-20261216/`.
+In `thinkpad-live/`, see `three-full-b.log` for the two workloads,
+`three-idle-rkj47-a.log` for the hidden dashboard and `three-full-a.log`
+for the interrupted attempt. Each log has a matching `.sh` file.
+`three-full-b-host.log` records the follow-up system check.
+
+### Lock wallpaper memory
+
+The [lock wallpaper picker](acceptance.md#lock-wallpaper) offers Title
+and 17 other stock backgrounds. Title, a missing selection or an unknown
+key uses the precomposed title. Only the other 17 entries use the new
+memory and worker settings. The locker composes those images on a
+[2560 × 1536 canvas](sizecoding.md#wallpaper-budget) unless Niri reports
+a larger active display. Then it uses the full source image.
+
+Six paired trials compared Box Art on both builds. The integrated
+version reduced the lock processes’ combined PSS by a median
+**35,972 KiB** over the unreleased draft. The paired reductions ranged
+from 35,902 to 36,055 KiB. The comparison measures the canvas, allocator
+and worker settings together. Each trial ran on the
+ThinkPad’s private Niri display at 2560 × 1440 and 125% with the English
+overlay. The trials alternated which build started first after warmup.
+The timer stopped when the launcher returned. Sampling followed one
+second later and covered the locker and its helper.
+
+| Metric | Draft `e0d42da8c`, median (range) | Integrated `8f385b7c7`, median (range) |
+| --- | ---: | ---: |
+| Combined PSS, KiB | 75,882.5 (75,841–75,929) | 39,907.5 (39,874–39,946) |
+| Largest process high-water mark, KiB | 132,298 (132,164–132,532) | 66,980 (66,884–67,060) |
+| Launcher elapsed time, ms | 251.5 (251–282) | 215 (211–220) |
+
+This comparison covers one custom image while locked. The draft was
+never the stock release. Neither result lowers the recorded unlocked
+whole-system figures. The private logs are in `lw4/boxart-pairs.log`
+and `lw4/boxart-method.txt` under the same local evidence directory.
+
+### Earlier observations without verified unlock state
+
+An earlier browser-free check on the installed system found no
+windows and three dashboard rails.
 It did not record the lock marker. A later check found the marker
 and two swaylock processes. Neither check establishes the unlocked
 idle or core result. Keep the session unlocked for both acceptance
