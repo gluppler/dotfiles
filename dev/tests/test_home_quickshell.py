@@ -194,8 +194,11 @@ assert.equal(evaluate()[0].name, "DP-1");
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
         state = qml_source(ROOT / "config/quickshell/WallpaperState.qml")
         self.assertIn('StandardPaths.locate(StandardPaths.GenericDataLocation, "backgrounds/kingdom-hearts/active.jpg")', shell)
-        self.assertIn('personal.toString() ? "personal" : "title"', state)
-        self.assertIn("personal: root.customWallpaper", shell)
+        self.assertIn('appliedPersonal.toString() ? "personal" : "title"', state)
+        self.assertIn("personal: root.locateWallpaper()", shell)
+        opening = shell.split("onWallpaperRequested: {", 1)[1].split("}", 1)[0]
+        self.assertLess(opening.index("wallpaperState.personal = root.locateWallpaper()"),
+                        opening.index("wallpaperPicker.active = true"))
         self.assertIn("selection: wallpaperState.selected", shell)
 
     def test_wallpaper_decodes_to_physical_output_coverage(self) -> None:

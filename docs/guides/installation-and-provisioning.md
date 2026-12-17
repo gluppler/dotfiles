@@ -434,9 +434,17 @@ own art. The picker writes an image name to
 If the state file cannot be saved, the picker stays open for a retry.
 
 Without a saved choice, the desktop uses your staged `active.jpg` if
-present and the KH2FM title otherwise. After staging an image, sign in
-again to see **Personal image**. The picker leaves the original untouched.
-A missing or unreadable file falls back to the title.
+present and the KH2FM title otherwise. To add a personal image while
+signed in, put a JPEG at
+`${XDG_DATA_HOME:-$HOME/.local/share}/backgrounds/kingdom-hearts/active.jpg`.
+The picker also accepts a symlink at that path.
+
+Reopen **Pause → Display → Wallpaper** and press `End` to preview
+**Personal image**. Check the label before pressing `Enter`. If the file
+is missing, `End` selects the last stock wallpaper instead. `Esc` leaves
+the desktop unchanged. To replace or repair an image, reopen the picker
+and apply it again. The picker leaves the original file untouched.
+A missing or unreadable image at startup falls back to the title.
 
 Run `fastfetch` in Foot or in an attached tmux session to see the same
 SIXEL emblem. When terminals share a session, Foot shows the emblem

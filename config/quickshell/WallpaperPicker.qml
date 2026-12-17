@@ -10,7 +10,7 @@ FocusScope {
     required property real pixelRatio
     readonly property real unit: Math.min(width / 48, height / 15)
     readonly property int count: gallery.keys.length
-    property int index: gallery.keys.indexOf(gallery.selected)
+    property int index: Math.max(0, gallery.keys.indexOf(gallery.selected))
     readonly property string key: gallery.keys[index]
     readonly property bool canApply: view.ready
     readonly property string caption: {

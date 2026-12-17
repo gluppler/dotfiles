@@ -9,7 +9,7 @@ Rectangle {
     required property string selection
     property bool reducedMotion: false
     property bool preview: false
-    readonly property url requested: gallery.image(selection)
+    readonly property url requested: gallery.image(selection, preview)
     property url failed
     onSelectionChanged: failed = ""
     readonly property bool unavailable: requested.toString() !== "" && requested === failed

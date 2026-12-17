@@ -203,4 +203,73 @@ TestCase {
         compare(completion.signalArguments[1][0], true)
         compare(gallery().selected, "classic-style")
     }
+
+    function test_new_personal_file_data() {
+        return ["", "personal", "boxart", "unknown"].map(saved => ({tag: saved || "first", saved}))
+    }
+
+    function test_new_personal_file(row) {
+        failOnWarning(/.*/)
+        storage.data = row.saved
+        const picker = createTemporaryObject(chooser, test)
+        verify(!!picker)
+        const state = picker.gallery
+        const initial = row.saved === "boxart" ? "boxart" : "title"
+        compare(state.selected, initial)
+        const previous = state.image(initial)
+        state.personal = Qt.resolvedUrl("wallpapers/boxart.jpg")
+        compare(state.keys.length, 19)
+        compare(state.selected, initial)
+        picker.forceActiveFocus()
+        keyClick(Qt.Key_End)
+        compare(picker.key, "personal")
+        tryVerify(() => picker.canApply)
+        completion.target = picker
+        completion.clear()
+        keyClick(Qt.Key_Escape)
+        compare(completion.signalArguments[0][0], false)
+        compare(state.selected, initial)
+        compare(state.image(state.selected), previous)
+        compare(storage.data, row.saved)
+        storage.writable = false
+        keyClick(Qt.Key_Return)
+        verify(picker.saveFailed)
+        compare(state.selected, initial)
+        compare(storage.data, row.saved)
+        storage.writable = true
+        keyClick(Qt.Key_Return)
+        compare(state.selected, "personal")
+        compare(storage.data, "personal")
+        verify(String(state.image("personal")).startsWith(String(state.personal)))
+    }
+
+    function test_removed_file_does_not_replace_the_desktop_on_open() {
+        failOnWarning(/.*/)
+        const desktop = createTemporaryObject(viewer, test, {selection: "personal", preview: false})
+        verify(!!desktop)
+        const state = desktop.gallery
+        state.personal = Qt.resolvedUrl("wallpapers/boxart.jpg")
+        verify(state.apply("personal"))
+        tryVerify(() => desktop.ready)
+        const shown = desktop.requested
+        state.personal = ""
+        const picker = createTemporaryObject(chooser, test, {gallery: state})
+        verify(!!picker)
+        compare(picker.key, "title")
+        compare(state.selected, "personal")
+        compare(desktop.requested, shown)
+        compare(storage.data, "personal")
+        desktop.failed = shown
+        verify(desktop.unavailable)
+        state.personal = Qt.resolvedUrl("wallpapers/boxart.jpg")
+        picker.forceActiveFocus()
+        keyClick(Qt.Key_End)
+        tryVerify(() => picker.canApply)
+        verify(desktop.unavailable)
+        keyClick(Qt.Key_Return)
+        tryVerify(() => desktop.ready)
+        verify(desktop.requested !== shown)
+        picker.destroy()
+        tryVerify(() => !Qt.isQtObject(picker))
+    }
 }

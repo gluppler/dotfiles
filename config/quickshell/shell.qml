@@ -22,7 +22,6 @@ ShellRoot {
     property bool paletteReady: false
     readonly property string loadStamp: String(Date.now())
     readonly property real rightInset: dashboardState.active ? 0.1925 : 0.009
-    readonly property url customWallpaper: StandardPaths.locate(StandardPaths.GenericDataLocation, "backgrounds/kingdom-hearts/active.jpg")
     readonly property ShellScreen focusedScreen:
         Array.from(Quickshell.screens).find(screen => screen.name === compositorAdapter.focusedOutput) ?? null
     readonly property ShellScreen interactionScreen: focusedScreen ?? Quickshell.screens[0] ?? null
@@ -305,11 +304,15 @@ ShellRoot {
         }
     }
 
+    function locateWallpaper() {
+        return StandardPaths.locate(StandardPaths.GenericDataLocation, "backgrounds/kingdom-hearts/active.jpg")
+    }
+
     UI.WallpaperState {
         id: wallpaperState
         storage: wallpaperFile
         designs: root.palette.wallpaperDesigns ?? []
-        personal: root.customWallpaper
+        personal: root.locateWallpaper()
         title: root.palette.defaultWallpaper ?? ""
         directory: root.palette.wallpaperDirectory ?? ""
     }
@@ -372,7 +375,10 @@ ShellRoot {
             preferredReducedMotion: root.preferredReducedMotion
             preferredDnd: root.preferredDnd
             onDndToggled: root.preferredDnd = !root.preferredDnd
-            onWallpaperRequested: wallpaperPicker.active = true
+            onWallpaperRequested: {
+                wallpaperState.personal = root.locateWallpaper()
+                wallpaperPicker.active = true
+            }
             onCloseRequested: root.pauseMenuOpen = false
             onDriveFormSelected: index => root.applyDriveForm(index)
             onMotionToggled: preferences.motionOverride = !root.preferredReducedMotion

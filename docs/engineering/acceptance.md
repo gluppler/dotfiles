@@ -256,9 +256,19 @@ retry. The picker waits for [FileView](https://quickshell.org/docs/v0.3.2/types/
 to confirm the atomic write. Test again after changing the output scale
 and opening a new display.
 
-The missing-file check remains open for files absent at shell startup.
-The picker must discover newly staged files in the same session.
-Track this separately under `wallpaper-live-discovery` in [Progress](../PROGRESS.md).
+Start without a personal image. Try both a fresh state directory and a
+saved `personal` choice. [Stage an image](../guides/installation-and-provisioning.md#stage-local-theme-assets)
+while the shell runs, reopen the picker and press `End`. The nineteenth
+item must preview the image. Cancel and compare the desktop crop and
+saved choice with their original values. Reopen and apply. The crop
+must change and the selection must read `personal`. Remove the symlink,
+open the picker and cancel again. The desktop should keep its last image.
+
+The picker calls [StandardPaths.locate](https://doc.qt.io/qt-6/qml-qtcore-standardpaths.html#locate-method)
+when it opens. The [Loader](https://doc.qt.io/qt-6/qml-qtquick-loader.html#active-prop)
+releases the preview on close. Repeat the test with a corrupt file,
+repair it at the same path and verify that reopening and applying
+works without signing out. The broken preview must disable Apply.
 
 ### Dashboard layout
 

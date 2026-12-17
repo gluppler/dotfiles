@@ -18,18 +18,29 @@ QtObject {
     readonly property var keys: Object.keys(labels)
     property string choice: ""
     property int personalVersion: 0
-    Component.onCompleted: choice = storage.text().trim()
-    readonly property string selected: keys.includes(choice) ? choice : personal.toString() ? "personal" : "title"
+    property url appliedPersonal
+    Component.onCompleted: {
+        appliedPersonal = personal
+        choice = storage.text().trim()
+    }
+    readonly property string selected: choice !== "personal" && keys.includes(choice) ? choice
+        : appliedPersonal.toString() ? "personal" : "title"
 
-    function image(key) {
+    function image(key, preview = false) {
+        if (key === "personal") {
+            const source = preview ? personal : appliedPersonal
+            return source.toString() ? source : title
+        }
         if (!keys.includes(key) || key === "title") return title
-        if (key === "personal") return personalVersion ? personal + "?v=" + personalVersion : personal
         return directory.toString() + key + ".jpg"
     }
 
     function apply(key) {
         if (!keys.includes(key) || !storage.saveChoice(key)) return false
-        if (key === "personal") personalVersion++
+        if (key === "personal") {
+            personalVersion++
+            appliedPersonal = personal + "?v=" + personalVersion
+        }
         choice = key
         return true
     }
