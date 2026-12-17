@@ -167,10 +167,9 @@ and `c72707070` captures. The scenes changed between sets.
 The [capture notes](../../dev/README.md#desktop-captures) distinguish
 desktop views from previews. These files stay outside the runtime theme.
 
-The workspace uses one tile of static grain and eleven Re:Collection
-icons. Each generated image is at most 96 × 96 and 32 KiB, for a
-combined maximum of 384 KiB. The art build reads the pinned sources
-in [the shell module](../../config/quickshell/default.nix).
+The workspace uses eleven Re:Collection icons. Each generated image is
+at most 96 × 96 and 32 KiB, for a combined maximum of 352 KiB.
+The art build reads the pinned sources in [the shell module](../../config/quickshell/default.nix).
 The network listener builds with a separate 65,536-byte executable check.
 Its C source and build logic count toward the workspace module. The build
 uses the Nixpkgs LLVM linker wrapper. The listener runs without LLVM.

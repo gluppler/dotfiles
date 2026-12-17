@@ -34,14 +34,6 @@ FocusScope {
         }
     }
 
-    Image {
-        anchors.fill: parent
-        anchors.margins: root.width * 0.021
-        source: root.theme.workspaceGrain
-        fillMode: Image.Tile
-        opacity: 0.05
-    }
-
     function dayAt(index) {
         return new Date(year, month, 1 + index - offset, 12)
     }

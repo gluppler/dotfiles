@@ -43,10 +43,6 @@ Scope {
       GradientStop { position: 0.52; color: root.theme.workspaceGlassMiddle }
       GradientStop { position: 1; color: root.theme.workspaceGlassBottom }
     }
-    Image {
-      anchors.fill: parent; anchors.margins: root.px(8)
-      source: root.theme.workspaceGrain; fillMode: Image.Tile; opacity: 0.05
-    }
   }
 
   component CobaltGrad: Gradient {

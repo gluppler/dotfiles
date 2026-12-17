@@ -29,7 +29,6 @@ let
     MAGICK_THREAD_LIMIT = 1;
   } ''
     mkdir -p "$out"
-    magick -seed 32929 -size 96x96 xc:gray -colorspace Gray +noise Random -depth 8 -strip "$out/grain.png"
     ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: image:
       ''magick ${image} -resize '96x96>' -depth 8 -strip "$out/${name}.png"''
     ) icons)}
@@ -92,7 +91,6 @@ in
         wallpaperDesigns = wallpapers.designs;
         workspaceEmblem = "file://${workspaceEmblem}";
         workspaceIcons = lib.mapAttrs (name: _: "file://${workspaceArt}/${name}.png") icons;
-        workspaceGrain = "file://${workspaceArt}/grain.png";
         menuGlove = "file://${menuGlove}";
         workspaceGlassTop = "#a8345a88";
         workspaceGlassMiddle = "#e5152e50";

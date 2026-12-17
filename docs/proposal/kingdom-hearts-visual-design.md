@@ -22,7 +22,7 @@ captured images, and coordinates read from a renderer.
 
 Review a complete 2560 × 1440 render at 1× and narrower logical viewports for
 fractional display scaling. Verify focus, label legibility, smooth curve
-edges, and visible material grain. Check that keyboard interaction survives
+edges and even translucent fills. Check that keyboard interaction survives
 changes in logical viewport size.
 
 The stock `niri` and `nixos` profiles target `x86_64-linux`. Use an installed
@@ -46,11 +46,11 @@ guides the Command Menu, HUD, typography, selection feedback and motion.
 Use Niri and Quickshell for the desktop implementation.
 
 **Dashboard.** Keep the Niri work area reservation clear. The Quickshell
-window stays transparent across its entire surface. Draw the rounded
-gradient and grain only for the complete dashboard. Use an 84% tint
-behind the full set for contrast while scrolling. For smaller selections,
-give each card a 73% blue tint and let the wallpaper show between cards.
-Keep labels inside the tinted surfaces. Check the rounded edges against
+window stays transparent across its entire surface. The five metric cards
+and the player have separate rounded edges. Use an 86% blue tint for
+each card when all sections are visible and 73% for smaller selections.
+Let the wallpaper show through every gap. Outline the status title to
+keep it legible. Check the corners and gaps against
 both the KH2FM Title and Tres Style wallpapers in the Re:Collection set.
 
 **Hyper Aero.** Its desktop capture shows a navy and cyan workspace with
@@ -70,10 +70,10 @@ the prior window on dismissal. [Pinned ProjectNier showcase](https://github.com/
 [Shell overview](https://github.com/minthiex/NierProjectLinux/tree/2dac734bf125c6ac751a3c3cb50678b443f5dbbc#projectnier).
 
 **`space_dots` (Golden Era).** Use the screenshot's distinction between
-crisp terminal text and a translucent, visibly grainy backdrop. Wallpaper
+crisp terminal text and a translucent backdrop. Wallpaper
 detail carries through the terminal background, and a thin edge marks the
-window. The source sets terminal background opacity separately from the
-compositor's grain. The local reference checkout is the `space_dots/`
+window. Leave the reference's grain filter off throughout the desktop.
+The local reference checkout is the `space_dots/`
 sibling of the canonical worktree. The full-display shader bends the
 screen image. The window theme and terminal config account for the
 translucency. Treat those as separate design controls.
@@ -86,12 +86,11 @@ translucency. Treat those as separate design controls.
 | --- | --- | --- |
 | Hyper Aero | Group persistent controls at the edges. Leave an open center. Use light and color to show the active surface. | Keep the workspace strip, sound deck, and telemetry in fixed regions. Give running applications the central workspace and a clear focus edge. |
 | ProjectNier | Route from a top-level section through a left action list to a result. Keep the current action and exit controls visible. | Put tab, action, explanation, and result in stable positions. Show real controls in the work area and use the footer for keyboard hints and return. |
-| `space_dots` | Make the whole display feel curved. Use restrained window borders, transparent terminal fills, material grain, and compact Japanese labels. | Bend the wallpaper, text, window edges, and menus together. Use Japanese with kanji for primary labels. Keep commands, application names, and key names literal. |
+| `space_dots` | Make the whole display feel curved. Use restrained window borders, transparent terminal fills and compact Japanese labels. | Bend the wallpaper, text, window edges, and menus together. Use Japanese with kanji for primary labels. Keep commands, application names, and key names literal. |
 
 Verify the display curvature, pointer alignment, and capture behavior
-in the live Niri design. The terminal uses a 0.72 background opacity and
-Niri applies grain at 0.08 behind Foot windows with blur disabled.
-Review grain and transparency in focused and
+in the live Niri design. The terminal uses a 0.72 background opacity.
+Keep blur and noise off. Review transparency in focused and
 inactive terminal windows over both bright and dark wallpaper. Preserve
 crisp text and keyboard focus when effects are reduced.
 

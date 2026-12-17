@@ -42,16 +42,11 @@ Window {
                 fontData: dataFont.name,
                 lightSelectBarMid: "#bfe6ff",
                 lightDescStrip: "#d7e2ef",
-                workspaceCardFill: "#48335579",
                 accentInfo: "#76b5ed",
                 gaugeMpCobalt: "#3b82f6",
                 lightWatermark: "#e4e9f2",
                 lightCanvas: "#f8f9fb",
-                workspaceGlassBorder: "#7883bcf0",
-                workspaceRailTop: "#263f64",
-                workspaceRailMiddle: "#152e50",
-                workspaceRailBottom: "#0f233c",
-                workspaceGrain: ""
+                workspaceRailMiddle: "#152e50"
             })
             metrics: ({
                 cpu: 0.06, cpuModel: modelData, availableGiB: -1, memoryRatio: -1, diskUsed: -1,
@@ -122,22 +117,18 @@ Window {
         const stack = Array.from(rail.children).find(child => child.forceLayout && child.spacing !== undefined)
         const hud = Array.from(rail.children).find(child =>
             Array.from(child.children).some(item => item.sourceComponent !== undefined))
-        const backing = Array.from(rail.children).find(child => child.gradient !== undefined)
-        const grain = Array.from(backing?.children ?? []).find(child => child.fillMode === Image.Tile)
-        if (!stack || !hud || !grain) throw new Error("Missing dashboard content")
-        if (backing.opacity > 0.9 || backing.opacity < 0.7)
-            throw new Error("Full dashboard backing must be tinted and translucent")
+        if (!stack || !hud) throw new Error("Missing dashboard content")
+        if (rail.children.length !== 2) throw new Error("Unexpected dashboard backing")
         const cards = Array.from(stack.children).slice(1)
         if (cards.length !== 5) throw new Error("Expected five system cards")
         for (let mask = 1; mask <= Desktop.DashboardState.All; mask++) {
             rail.sections = mask
             stack.forceLayout()
             const full = mask === Desktop.DashboardState.All
-            if (backing.visible !== full || grain.visible !== full || stack.children[0].visible !== full)
-                throw new Error("Wrong dashboard backing for " + mask)
-            const fill = full ? rail.theme.workspaceCardFill : Qt.alpha(rail.theme.workspaceRailMiddle, 0.73)
-            if (!Qt.colorEqual(hud.color, fill) || cards.some(card => !Qt.colorEqual(card.color, fill)))
-                throw new Error("Wrong card tint for " + mask)
+            if (stack.children[0].visible !== full) throw new Error("Wrong title for " + mask)
+            const fill = Qt.alpha(rail.theme.workspaceRailMiddle, full ? 0.86 : 0.73)
+            if ([hud, ...cards].some(card => card.radius <= 0 || !Qt.colorEqual(card.color, fill)))
+                throw new Error("Wrong card shape or tint for " + mask)
             if (rail.height > rail.availableHeight + 1 || rail.height <= 0)
                 throw new Error("Invalid height for selection " + mask)
             let end = 0

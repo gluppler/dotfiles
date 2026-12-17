@@ -32,6 +32,11 @@ cards and the map. Restarting the idle timer twice left Keep awake on.
 The accelerated check recorded lock requests in place of locking the
 owner’s session. Physical suspend and sign-out remain untested.
 
+The owner reported two blocks behind the dashboard after `dacccd755`.
+Check the [gaps between cards](engineering/acceptance.md#check-the-dashboard-edges)
+with both the shared backing and the grain removed. The workspace pills,
+calendar, World menu and Foot also drop the noise effect.
+
 The calendar reached main at `391a46e7c`. The ThinkPad ran the candidate
 Niri and Home Manager files on a private 2560 × 1440 output. A clock
 click and `Super+Shift+C` opened the panel. After Escape or a click

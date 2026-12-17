@@ -188,8 +188,15 @@ assert.equal(cpuName("processor : 0\n"), "")
 """
         subprocess.run(["node", "-e", source.read_text("utf-8") + assertions], check=True)
 
-    def test_full_dashboard_uses_the_blue_rail_gradient(self):
-        panel = qml_source(ROOT / "config/quickshell/WorkspaceStatus.qml")
+    def test_workspace_and_terminal_skip_grain(self):
+        shell = ROOT / "config/quickshell"
+        for source in (shell / "default.nix", *shell.glob("*.qml")):
+            with self.subTest(source=source.name):
+                self.assertNotRegex(source.read_text("utf-8"), r"workspaceGrain|grain\.png|\+noise\b")
+        self.assertNotRegex((ROOT / "config/niri/default.nix").read_text("utf-8"), r"\bnoise\s+[\d.]")
+
+    def test_calendar_keeps_the_blue_rail_gradient(self):
+        panel = qml_source(ROOT / "config/quickshell/WorkspaceCalendar.qml")
         palette = (ROOT / "config/quickshell/default.nix").read_text(encoding="utf-8")
         stops = re.findall(r"GradientStop \{ position: [\d.]+; color: root\.theme\.(workspaceRail\w+) \}", panel)
         self.assertEqual(stops, ["workspaceRailTop", "workspaceRailMiddle", "workspaceRailBottom"])

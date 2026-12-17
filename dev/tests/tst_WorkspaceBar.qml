@@ -52,7 +52,7 @@ Item {
             workspaceGlassBorder: "#5382b6", accentMutedGold: "#c5a659",
             accentGold: "#ffd862", accentInfo: "#76b5ed", lightCanvas: "white",
             lightDescStrip: "#f0f5ff", surface1: "#18233c", gaugeMpCobalt: "#3b82f6",
-            lightSelectBarMid: "#478aec", workspaceGrain: "", workspaceEmblem: "",
+            lightSelectBarMid: "#478aec", workspaceEmblem: "",
             workspaceOverviewIcon: "", workspaceCommandIcon: ""
         })
         onCalendarRequested: tests.invoked.push("calendar")

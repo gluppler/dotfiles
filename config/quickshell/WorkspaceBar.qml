@@ -54,15 +54,6 @@ FocusScope {
         radius: height / 2
         border.width: Math.max(1, height * 0.018)
         border.color: root.theme.workspaceGlassBorder
-        Image {
-            anchors.fill: parent
-            anchors.margins: root.unit * 0.04
-            anchors.leftMargin: root.unit * 0.32
-            anchors.rightMargin: anchors.leftMargin
-            source: root.theme.workspaceGrain
-            fillMode: Image.Tile
-            opacity: 0.05
-        }
         gradient: Gradient {
             GradientStop { position: 0; color: root.theme.workspaceGlassTop }
             GradientStop { position: 0.52; color: root.theme.workspaceGlassMiddle }

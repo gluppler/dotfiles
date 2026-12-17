@@ -468,10 +468,11 @@ media respectively. Each combination adds the selected values.
 
 Run `python3 -B dev/check-dashboard-glass.py DIRECTORY` with Pillow.
 The test ignores the top bar, which grows when the panel hides. It checks
-the margins against the hidden view, including the gap between CPU and media.
+the margins and all five gaps between the six cards against the hidden
+view, plus the gap between CPU and media when only that pair is visible.
 Inspect the curved corners and the wallpaper through the cards at native size.
-The Qt fixture also checks the backing and card tint for every nonempty
-selection. On the ThinkPad the previous full panel painted the right gutter
+The Qt fixture rejects a shared backing and checks each rounded card’s
+tint for all 127 nonempty selections. On the ThinkPad the previous full panel painted the right gutter
 at 100%. The new full and compact layouts left it clear at all three scales.
 
 At each scale open Commands, then Pause → `8` → Dashboard. Close Pause,

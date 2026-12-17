@@ -41,7 +41,7 @@ Item {
     component Card: Rectangle {
         width: root.width - 2 * root.inset
         radius: 23 * root.unit
-        color: root.full ? root.theme.workspaceCardFill : Qt.alpha(root.theme.workspaceRailMiddle, 0.73)
+        color: Qt.alpha(root.theme.workspaceRailMiddle, root.full ? 0.86 : 0.73)
         border.color: Qt.alpha(root.theme.accentInfo, 0.28)
     }
 
@@ -109,27 +109,6 @@ Item {
         }
     }
 
-    Rectangle {
-        anchors.fill: parent
-        radius: root.unit * 37
-        visible: root.full
-        opacity: 0.84
-        border.color: root.theme.workspaceGlassBorder
-        gradient: Gradient {
-            GradientStop { position: 0; color: root.theme.workspaceRailTop }
-            GradientStop { position: 0.52; color: root.theme.workspaceRailMiddle }
-            GradientStop { position: 1; color: root.theme.workspaceRailBottom }
-        }
-
-        Image {
-            anchors.fill: parent
-            anchors.margins: root.unit * 12
-            source: visible ? root.theme.workspaceGrain : ""
-            fillMode: Image.Tile
-            opacity: 0.065
-        }
-    }
-
     Column {
         id: stack
         visible: root.cards
@@ -139,7 +118,9 @@ Item {
 
         Label {
             visible: root.full
-            x: 8 * root.unit
+            x: root.inset
+            style: Text.Outline
+            styleColor: root.theme.workspaceRailMiddle
             text: Lang.t("稼働状況")
             height: 32 * root.unit
             font.pixelSize: Math.round(18 * root.unit)

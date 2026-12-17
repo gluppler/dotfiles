@@ -11,7 +11,7 @@ Item {
         theme: ({
             fontData: "Sans", textPrimary: "white", accentGold: "#ffd862",
             workspaceRailTop: "#172743", workspaceRailMiddle: "#122031",
-            workspaceRailBottom: "#081236", workspaceGrain: "",
+            workspaceRailBottom: "#081236",
             workspaceEmblem: "", workspaceGlassBorder: "#5382b6",
             gaugeMpCobalt: "#173c82", accentInfo: "#78c0fe",
             lightDescStrip: "#f0f5ff", surface0: "#0d1223"
