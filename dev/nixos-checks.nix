@@ -668,6 +668,7 @@ in {
         PYTHON
         ${profile.pkgs.bash}/bin/bash ${./desktop-config-size.sh} ${configFiles} \
           ${lib.escapeShellArg (toString home.home-files)} ${lib.escapeShellArg journal} "$PWD/settings" > "$out"
+        LC_ALL=C.UTF-8 ${lib.getExe home.programs.foot.package} --check-config --config=${configFiles}/foot/foot.ini
         cd ${configFiles}/xdg-desktop-portal-wlr
         chooser=${lib.getExe profile.pkgs.fuzzel}
         grep -Fx "chooser_cmd=$chooser --dmenu --config=$(readlink -f picker.ini)" config

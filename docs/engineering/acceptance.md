@@ -243,6 +243,21 @@ the running application.
 | systemd 262.2 | List running user services and active VPN units. Neither query should include a heading or footer. Check that each VPN row begins with the service name. [Option handling](https://github.com/systemd/systemd/blob/v262.2/src/systemctl/systemctl.c) · [Current systemctl manual](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html#--legend=BOOL) |
 | LibreWolf 161.0-1 | Compare the toolbar and adjacent tabs in the installed browser. The selected tab should show pale text and a gold outline. Recheck these internal CSS variables on every update against the [161 toolbar](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/toolkit/themes/shared/design-system/src/toolbar.css), [161 tabs](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/browser/themes/shared/tabbrowser/tab.tokens.css), [current toolbar](https://github.com/mozilla-firefox/firefox/blob/main/toolkit/themes/shared/design-system/src/toolbar.css) and [current tabs](https://github.com/mozilla-firefox/firefox/blob/main/browser/themes/shared/tabbrowser/tab.tokens.css). |
 
+#### Visual terminal bell
+
+The `desktop-config-size` check runs the configured Foot binary against
+Home Manager’s generated `foot.ini`. The shell test checks that only the
+visual bell is enabled. Repeat the runtime check with focus in Foot, then
+with another window focused. Send BEL with `printf '\a'` in the test
+terminal. Its contents should flash briefly without stealing focus.
+
+On 20 December 2026, Foot 1.28.0 from `9d66b09ca` ran on a private
+ThinkPad display. In both cases the 640 × 160 sample changed and returned
+pixel for pixel. The private audio monitor detected a control tone before
+each test, then recorded 25,440 silent samples per bell at 16 kHz. Neither
+test produced a notification, urgency flag or activation request.
+These checks leave the shell’s selection sounds enabled.
+
 #### Playlist gloves
 
 In a fresh LibreWolf profile with the generated `userContent.css`,
