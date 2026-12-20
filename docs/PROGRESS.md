@@ -391,6 +391,11 @@ During a merge, Git hooks can read the atomic snapshot with
 `GIT_REFLOG_ACTION` fails immediately if it requests a lock held
 by the merge.
 
+The [Claude status line](engineering/telemetry.md#claude-status-line)
+now preserves the original expiry and local charges on a redraw.
+This recovers the fixes from `c4e71988c` and `9d400b8e9` for the
+current coordinator. The mock replay sent no work requests.
+
 Reviewers can check the [live queue](engineering/autonomous-loop.md#loop-execution-cycle)
 with `python3 -B tools/coord.py review-queue --owner <reviewing-peer>`.
 Use your own peer name and look for rows owned by Codex. The command
@@ -401,7 +406,7 @@ work to recover.
 | Area | Work to recover |
 | --- | --- |
 | Integration | Verify Pstack execution for the candidate (`e43fc36b5`). |
-| Quota | Bind Codex usage to its session (`e388e456e`). Keep cached Claude redraws from extending eligibility (`c4e71988c`, follow-up `9d400b8e9`). Recheck offline Antigravity hook evidence (`0dc49135f`) for cold starts under current dispatch rules. |
+| Quota | Bind Codex usage to its session (`e388e456e`). Recheck offline Antigravity hook evidence (`0dc49135f`) for cold starts under current dispatch rules. |
 | Library after desktop validation | Update the Niri notes (`9baad020a`) and Home Manager guide (`1b2cdd555`) for the current flake. Rework figures in chapters 03 and 06 (`f45980d1e`), 08 (`3257a9df4`) and 25 (`2ceb12371`) against the design checks and content floor. |
 
 ## Active ledger (2026-12-04)

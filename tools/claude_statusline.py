@@ -60,24 +60,34 @@ def observations(payload: dict[str, Any], now: datetime) -> list[dict[str, Any]]
 
 
 def record(payload: dict[str, Any], state_dir: Path, now: datetime) -> list[dict[str, Any]]:
+    parsed = observations(payload, now)
+    if not parsed:
+        return []
     recorded = []
-    for obs in observations(payload, now):
-        try:
-            coord.record_observation(
-                state_dir,
-                ROUTE_ID,
-                obs["window"],
-                obs["remaining_pct"],
-                obs["observed_at"],
-                obs["expires_at"],
-                SOURCE,
-                reset_at=obs["reset_at"],
-                reliability="verified_local",
-                monotonic_within_reset=True,
-            )
-        except ValueError:
-            continue
-        recorded.append(obs)
+    with coord._state_lock(state_dir):
+        state = coord._load_state(state_dir)
+        route = state["routes"][ROUTE_ID]
+        changed = False
+        for obs in parsed:
+            try:
+                changed |= coord._record_observation(
+                    state, ROUTE_ID, source=SOURCE, reliability="verified_local",
+                    monotonic_within_reset=True, redraw=True, **obs,
+                )
+            except ValueError:
+                continue
+            trusted = [
+                prev for prev in route["observations"]
+                if prev.get("window") == obs["window"]
+                and prev.get("reliability") in coord.TRUSTED_RELIABILITIES
+                and prev.get("observed_at")
+            ]
+            if len(trusted) == 1 and trusted[0].get("expires_at"):
+                sample = trusted[0]
+                if sample["remaining_pct"] == obs["remaining_pct"] and coord._parse_iso(sample["expires_at"]) > now:
+                    recorded.append({key: sample.get(key) for key in obs})
+        if changed:
+            coord._save_state(state_dir, state)
     return recorded
 
 

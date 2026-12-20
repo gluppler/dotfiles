@@ -226,62 +226,94 @@ def record_observation(
     reliability: str = "verified",
     monotonic_within_reset: bool = False,
 ) -> dict[str, Any]:
+    with _state_lock(state_dir):
+        state = _load_state(state_dir)
+        if _record_observation(
+            state, route_id, window, remaining_pct, observed_at, expires_at,
+            source, reset_at, reliability, monotonic_within_reset,
+        ):
+            _save_state(state_dir, state)
+        return state["routes"][route_id]
+
+
+def _record_observation(
+    state: dict[str, Any],
+    route_id: str,
+    window: str,
+    remaining_pct: float,
+    observed_at: str,
+    expires_at: str,
+    source: str,
+    reset_at: str | None,
+    reliability: str,
+    monotonic_within_reset: bool,
+    *,
+    redraw: bool = False,
+) -> bool:
     val = float(remaining_pct)
     if not math.isfinite(val) or val < 0.0 or val > 100.0:
         raise ValueError(f"Invalid remaining_pct: {remaining_pct}")
     obs_dt = _parse_iso(observed_at)
-    with _state_lock(state_dir):
-        state = _load_state(state_dir)
-        if route_id not in state["routes"]:
-            raise KeyError(f"Unknown route: {route_id}")
-        route = state["routes"][route_id]
-        trusted = reliability in TRUSTED_RELIABILITIES
-        obs = []
-        for prev in route.get("observations", []):
-            previous_trusted = prev.get("reliability") in TRUSTED_RELIABILITIES
-            if prev.get("window") != window or previous_trusted != trusted:
-                obs.append(prev)
-                continue
-            if not prev.get("observed_at"):
-                continue
-            if monotonic_within_reset and reset_at and prev.get("reset_at"):
-                previous_reset = _parse_iso(prev["reset_at"])
-                reported_reset = _parse_iso(reset_at)
-                if reported_reset < previous_reset:
-                    local_codex = (
-                        route_id == "codex:current-codex-session"
-                        and reliability == prev.get("reliability") == "verified_local"
-                        and source == prev.get("source")
-                    )
-                    tolerance = timedelta(seconds=2 if local_codex else 1)
-                    if previous_reset - reported_reset > tolerance or obs_dt >= reported_reset:
+    if route_id not in state["routes"]:
+        raise KeyError(f"Unknown route: {route_id}")
+    route = state["routes"][route_id]
+    trusted = reliability in TRUSTED_RELIABILITIES
+    obs = []
+    for prev in route.get("observations", []):
+        previous_trusted = prev.get("reliability") in TRUSTED_RELIABILITIES
+        if prev.get("window") != window or previous_trusted != trusted:
+            obs.append(prev)
+            continue
+        if not prev.get("observed_at"):
+            continue
+        previous_at = _parse_iso(prev["observed_at"])
+        if obs_dt < previous_at:
+            raise ValueError(f"Stale observation rejected for {route_id}/{window}")
+        previous_val = float(prev["remaining_pct"])
+        same_window = redraw
+        if monotonic_within_reset and reset_at and prev.get("reset_at"):
+            previous_reset = _parse_iso(prev["reset_at"])
+            reported_reset = _parse_iso(reset_at)
+            if reported_reset < previous_reset:
+                local_codex = (
+                    route_id == "codex:current-codex-session"
+                    and reliability == prev.get("reliability") == "verified_local"
+                    and source == prev.get("source")
+                )
+                tolerance = timedelta(seconds=2 if local_codex else 1)
+                if previous_reset - reported_reset > tolerance or obs_dt >= reported_reset:
+                    if not redraw or val >= previous_val or obs_dt >= reported_reset:
                         raise ValueError(f"Older reset window rejected for {route_id}/{window}")
-                    reset_at = prev["reset_at"]
-                if (obs_dt < previous_reset or reported_reset == previous_reset) and val > float(prev["remaining_pct"]):
-                    raise ValueError(f"Remaining rose within one reset window for {route_id}/{window}")
-            previous_at = _parse_iso(prev["observed_at"])
-            if obs_dt < previous_at:
-                raise ValueError(f"Stale observation rejected for {route_id}/{window}")
-            if obs_dt == previous_at:
-                if float(prev["remaining_pct"]) == val:
-                    return route
-                obs.append(prev)
-        obs.append(
-            {
-                "window": window,
-                "remaining_pct": val,
-                "observed_at": observed_at,
-                "expires_at": expires_at,
-                "reset_at": reset_at,
-                "source": source,
-                "reliability": reliability,
-            }
-        )
-        route["observations"] = obs
-        if val <= 0.0:
-            _trip_in_state(state, "route", route_id, "quota_exhausted", source, at=observed_at)
-        _save_state(state_dir, state)
-        return route
+                    expires_at = observed_at
+                reset_at = prev["reset_at"]
+            same_window = obs_dt < previous_reset or reported_reset == previous_reset
+            if redraw and obs_dt < previous_reset < reported_reset and val >= previous_val:
+                prev["reset_at"] = reset_at
+                return True
+        if same_window:
+            if val > previous_val:
+                raise ValueError(f"Remaining rose within one reset window for {route_id}/{window}")
+            if redraw and val == previous_val:
+                return False
+        if obs_dt == previous_at:
+            if previous_val == val:
+                return False
+            obs.append(prev)
+    obs.append(
+        {
+            "window": window,
+            "remaining_pct": val,
+            "observed_at": observed_at,
+            "expires_at": expires_at,
+            "reset_at": reset_at,
+            "source": source,
+            "reliability": reliability,
+        }
+    )
+    route["observations"] = obs
+    if val <= 0.0:
+        _trip_in_state(state, "route", route_id, "quota_exhausted", source, at=observed_at)
+    return True
 
 
 def _matches_scope(route: dict[str, Any], scope_type: str, scope_id: str | None) -> bool:
@@ -1338,12 +1370,9 @@ def main(argv: list[str] | None = None) -> int:
     p_init.add_argument("--spec-sha256")
     p_init.add_argument("--force", action="store_true")
 
-    p_obs = command("record-observation", "--route", "--window")
+    p_obs = command("record-observation", "--route", "--window", "--observed-at", "--expires-at", "--source")
     p_obs.add_argument("--remaining-pct", type=float, required=True)
-    p_obs.add_argument("--observed-at", required=True)
-    p_obs.add_argument("--expires-at", required=True)
-    p_obs.add_argument("--source", required=True)
-    p_obs.add_argument("--reset-at", default=None)
+    p_obs.add_argument("--reset-at")
     p_obs.add_argument("--reliability", default="verified")
 
     p_eval = command("evaluate-route", "--route", "--action")
