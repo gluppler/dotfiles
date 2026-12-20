@@ -4,9 +4,9 @@
 
 ### ThinkPad checks still open on 21 December
 
-- The [three-display retest](engineering/phase-11-session-validation.md#after-reboot-at-4662da5f3)
-  exceeded 512 MiB at idle and with the core apps open. Continue tuning
-  and measure power on AC and battery.
+- Tune the [three-display desktop](engineering/resources.md#thinkpad-three-displays-21-december-2026)
+  toward 512 MiB with the browser closed. Compare AC and battery power
+  on one revision with the same displays and workload.
 - Verify the [user bus policy](engineering/phase-11-session-validation.md#user-bus-policy)
   at the next login after reboot. The ThinkPad switched to `3d9ff8656`
   while the previous user broker was still running.
@@ -21,6 +21,14 @@
   require the owner.
 
 ### Latest results
+
+The [installed desktop at `3d9ff8656`](engineering/resources.md#thinkpad-three-displays-21-december-2026)
+used a median 1,435,260 KiB at idle and 1,496,492 KiB with the core
+apps open. CPU use stayed below 1% in both one-minute averages and
+swap use was zero. Ten separate [memory accounting checks](engineering/resources.md#how-linux-counted-available-memory)
+matched Linux exactly. The [battery reading](engineering/resources.md#power-during-undocking-and-reconnection)
+averaged 3.596 W with one display. Reconnecting AC and both external
+displays changed the workload, so the readings cannot be paired.
 
 The [ThinkPad lid test](engineering/t14-hardware-discovery.md#docked-lid-and-locked-resume-on-21-december-2026)
 passed at `59c22d36d`. Both external displays stayed active with the lid
@@ -40,8 +48,7 @@ of every usable display while awake, a different case from suspend.
 The [dashboard](engineering/resources.md#dashboard-reservation) now
 reserves its own width. The ThinkPad's private display used one fewer
 Quickshell render thread. All 30 comparisons matched the stock terminal
-geometry and focus. Repeat the whole-system check on the three displays
-after the next owner update.
+geometry and focus. The installed retest above includes this change.
 
 The [network audit](engineering/resources.md#ethernet-and-wi-fi-receive-drop-audit)
 at `884df279b` counted 44 wired and two wireless receive drops in a minute.

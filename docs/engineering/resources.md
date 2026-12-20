@@ -85,6 +85,118 @@ with 16 GB of RAM and Intel Iris Xe graphics (`i915`). Use the running
 kernel's `MemTotal` for each measurement. Keep VM functional results
 separate from physical performance measurements.
 
+## ThinkPad, three displays, 21 December 2026
+
+**All ten readings exceeded 512 MiB.** Linux 6.18.66 reported
+16,092,044 KiB of RAM. The owner switched the running system to
+`3d9ff8656` after the [dock test](t14-hardware-discovery.md#docked-lid-and-locked-resume-on-21-december-2026).
+Three full dashboards ran at 1920 × 1080 and about 60 Hz. The laptop
+used 125% scale and both external displays used 100%.
+
+The desktop had no windows at idle. For active use, one Foot window
+ran Yazi and another ran Neovim in tmux. Command Menu search had focus.
+Both workloads ran with the browser closed. Each settled for 60 seconds
+before a separate minute of CPU and network measurements, followed by
+five memory readings five seconds apart. The screen locked during
+the first active attempt. The figures below use the unlocked repeat.
+
+| Workload | Median KiB | Range KiB | Peak above 512 MiB, KiB | CPU across eight logical CPUs | Swap KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Idle | 1,435,260 | 1,431,336–1,438,120 | 913,832 | 0.177% | 0 |
+| Active core | 1,496,492 | 1,493,604–1,505,388 | 981,100 | 0.534% | 0 |
+
+Individual CPU use ranged from 0.100% to 0.283% at idle and from
+0.367% to 0.634% during active use. Each minute included SSH and
+recorded 44 Ethernet and two Wi-Fi receive drops. Neither interface
+reported errors or transmit drops.
+
+| Interface | Idle bytes in / out | Active bytes in / out |
+| --- | ---: | ---: |
+| Ethernet | 18,644 / 4,424 | 52,628 / 1,436 |
+| Wi-Fi | 12,459 / 530 | 46,294 / 0 |
+
+Separate samples put Quickshell at 193,922 KiB PSS idle and
+199,123 KiB active. Niri used 77,394 and 83,164 KiB PSS respectively.
+The cleanup script left one Yazi window open. We verified that the test
+owned it and closed it. A second check found the original workspace,
+zero windows, three dashboards and unchanged preferences.
+
+### What changed since login
+
+Idle median usage rose by 287,180 KiB since the
+[fresh boot at `4662da5f3`](phase-11-session-validation.md#after-reboot-at-4662da5f3).
+The later run followed builds, a suspend, display changes and a system
+switch. The comparison cannot isolate the effect of the dashboard change.
+
+| Counter from a separate idle reading | Fresh boot, KiB | Later, KiB |
+| --- | ---: | ---: |
+| Unreclaimable slab (`SUnreclaim`) | 106,324 | 224,080 |
+| Shared memory (`Shmem`) | 296,872 | 352,392 |
+| Anonymous pages (`AnonPages`) | 247,012 | 284,836 |
+| Reclaimable kernel memory (`KReclaimable`) | 30,828 | 582,056 |
+
+The largest increase shown is reclaimable. Linux already credits part
+of it to available memory. These readings cannot attribute the increase
+in unreclaimable slab to a specific cache. Keep the process and graphics
+measurements separate from the system totals.
+
+### How Linux counted available memory
+
+Two earlier sets of five readings on this ThinkPad reproduced
+[`si_mem_available()`](https://github.com/gregkh/linux/blob/v6.18.66/mm/show_mem.c#L30-L68)
+exactly. These were accounting checks outside the idle and active runs.
+The zone data stayed the same across each reading. The page size was
+4 KiB and the watermark boost was zero.
+
+For each zone, add the high watermark to the largest protection value
+from that zone's index onward. Cap the sum at its managed page count.
+The [reserve calculation](https://github.com/gregkh/linux/blob/v6.18.66/mm/page_alloc.c#L6024-L6053)
+gave 3,840 pages for DMA, 16,940 for DMA32 and 21,908 for Normal.
+Movable and Device contributed no reserve. The total was 170,752 KiB.
+The [low watermarks](https://github.com/gregkh/linux/blob/v6.18.66/mm/vmstat.c#L1688-L1702)
+totalled 84,600 KiB, including 32 pages from Movable.
+
+Work in whole pages. Start with free pages minus the reserve. Add
+active and inactive file pages as one pool, then add
+[`KReclaimable`](https://github.com/gregkh/linux/blob/v6.18.66/fs/proc/meminfo.c#L99-L102)
+once. For each pool deduct the smaller of half the pool rounded down
+and the total low watermark. Clamp the result at zero.
+
+Both pool deductions reached 84,600 KiB in each of the ten checks.
+The first reading in KiB was
+`6,848,032 + 7,461,568 + 557,064 − 170,752 − 84,600 − 84,600 = 14,526,712`.
+The 339,952 KiB deduction is part of the estimate. It varies with
+the counters and cannot count as savings. The fresh boot above
+had only 30,828 KiB of reclaimable kernel memory.
+
+### Power during undocking and reconnection
+
+Both runs used the [portable configuration](t14-hardware-discovery.md#9-installed-portable-configuration-on-20-december-2026).
+UPower was active. TLP and thermald were absent. All eight logical
+CPUs reported `intel_pstate`, `powersave` and `balance_performance`
+on both power sources.
+
+At `59c22d36d` on battery, the laptop used only the internal display.
+Its backlight read 3,103 of 19,393. The
+[battery energy counter](https://docs.kernel.org/6.18/power/power_supply_class.html)
+fell from 43,150,000 to 43,090,000 µWh in 60.065 seconds, an estimated
+**3.596 W** over that interval. On AC at `3d9ff8656` all three
+displays were active. The battery reported `Not charging` during
+60.059 seconds. Wall power remains unknown. Neither interval had
+readable Intel package energy counters as an ordinary user.
+
+The [power tool](../../tools/power_evidence.py) accepted each recording
+separately. Its comparison rejected the display mismatch and withheld
+the package difference. Repeat both intervals on one system revision
+with the same displays, brightness and workload. Measure AC input
+separately at the wall.
+
+The private evidence is under the Git common directory in
+`daily-driver-state/validation/codex-resume-20261220/`. See
+`live-3d9/` for the two workloads and cleanup, `size1/` for the fresh
+boot, `zone1/` for both calculations, `dock-live/` for the power
+recordings and `agy-power3/` for the replay.
+
 ## ThinkPad, three displays, 20 December 2026
 
 One terminal was open, with no browser. This workload falls outside
