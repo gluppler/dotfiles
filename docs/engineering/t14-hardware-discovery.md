@@ -102,11 +102,20 @@ into boot. That zone returned an I/O error. The CPU package sensor still
 reported 36 °C, and the other sampled zones returned values. The error was
 present on the minimal NixOS installation before these dotfiles were installed.
 
-To compare the journal and current firmware during the first authorized
-ThinkPad validation, run these read-only commands.
+On 20 December, Linux 6.18.66 on the same firmware logged the same
+missing symbol and disabled `SEN4`. It was `thermal_zone5` before
+the reboot and `thermal_zone6` afterwards.
+The journal identified a critical trip point on the disabled zone.
+The CPU package sensor still returned a temperature. That reading
+cannot establish whether the missing zone is safe to ignore.
+
+Use the current boot journal to identify the disabled zone and check its
+sensor name. On this boot the type was `SEN4`. An empty match on another
+boot is inconclusive.
 
 ```sh
-sudo journalctl --boot --dmesg --grep='DDNT|SEN4|thermal_zone6' --no-pager
+sudo journalctl --boot --dmesg --grep='DDNT|SEN4|thermal_zone[0-9]+' --no-pager
+grep -H '^SEN4$' /sys/class/thermal/thermal_zone*/type
 cat /sys/class/dmi/id/bios_version
 ```
 
@@ -218,3 +227,30 @@ and symlink entries in the graphics driver directory. Each system
 closure contained 1,669 paths and measured 13,959,263,088 bytes with
 `nix path-info -S`. The duplicate affected configuration, with no
 measured storage saving from its removal.
+
+## 9. Installed portable configuration on 20 December 2026
+
+The inspected workstation lock moved from `d577ba172` to `4662da5f3`.
+After the [normal boot](acceptance.md#limine-menu), NetworkManager
+and systemd-resolved were active. Both Ethernet and Wi-Fi were up.
+BlueZ, PipeWire, WirePlumber and the wlr portal were running. Tailscale
+was installed and inactive. The Swaylock PAM file placed password
+authentication before fingerprint authentication, with one fingerprint
+attempt and a five-second timeout. Pairing, traffic over the VPN,
+PAM unlock and passkeys still need interactive checks.
+
+The installed system had the Intel iHD driver. The check found no
+`libmfx-gen.so*` in `/run/opengl-driver/lib`. The unit manager had
+no TLP, thermald or power-profiles-daemon units. The CPU reported
+`intel_pstate`, `powersave` and `balance_performance`. The charge
+thresholds read 0 and 100. These readings describe the portable
+configuration. The [reference settings](../guides/installation-and-provisioning.md#thinkpad-t14-gen-2-intel-on-a-portable-install)
+are optional.
+
+The x86-64 Nix evaluation combined those settings with an Intel portable
+configuration, NetworkManager, the sample login `alex` and a three-generation
+boot menu. It resolved both media packages once each, enabled TLP and
+thermald, and retained the selected network manager and login. This
+was an evaluation only. The hardware observations are in
+`readiness/read-only.log`, `readiness/power.log` and `audit1/boot-verified.log` under
+`daily-driver-state/validation/codex-resume-20261220/` in the Git common directory.

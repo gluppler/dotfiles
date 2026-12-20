@@ -39,7 +39,8 @@ to select a boot entry and `Enter` to start it.
 
 **Boot splash** · NixOS and Re:Collection cards fade into credits, two
 pencil passes and this title. [Plymouth](docs/engineering/acceptance.md#plymouth-launch)
-rendered the frame below. The handoff during a physical boot still needs testing.
+rendered the frame below. The boot menu, splash and sign-in screen also
+passed a [visual check on the ThinkPad](docs/engineering/acceptance.md#limine-menu).
 
 [![Plymouth title with a silver heart and crown on the left and a painted illustration on the right](docs/images/splash-x86.png)](docs/images/splash-x86.png)
 
@@ -344,6 +345,12 @@ installer already sets CPU microcode and keeps a running NetworkManager. If
 you installed by hand, add them to `extraModules` in
 `/etc/nixos-workstation/flake.nix`, for example as an inline module
 `{ pkgs, ... }: { ... }`.
+
+In a generated `machine.nix`, change the first line to `{ pkgs, ... }:`
+before using a package such as `pkgs.vpl-gpu-rt`. The
+[T14 Gen 2 Intel example](docs/guides/installation-and-provisioning.md#thinkpad-t14-gen-2-intel-on-a-portable-install)
+shows how to use the reference media and power settings while keeping your
+own disk layout.
 
 - **Intel video** — The ThinkPad profile includes the [Intel VA-API driver](https://wiki.nixos.org/wiki/Accelerated_Video_Playback)
   and oneVPL runtime. On other machines the driver defaults to the Intel

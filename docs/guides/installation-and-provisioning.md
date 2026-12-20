@@ -169,6 +169,48 @@ configuration.
 · [Home Manager on NixOS](https://nix-community.github.io/home-manager/installation/nixos.html)
 · [Home Manager state versions](https://nix-community.github.io/home-manager/usage/upgrading.html)
 
+## ThinkPad T14 Gen 2 Intel on a portable install
+
+The installer carries over your disks and detects Intel microcode.
+The [reference host](../../hosts/nixos/hardware.nix) also specifies
+a kernel, disk paths, graphics and power settings. Keep your own
+hardware configuration. To opt into just the media and power settings
+on a matching T14, use the [locked editing session](../../README.md#edit-an-installed-workstation).
+
+Use the two `CHARGE_THRESH` lines only for a main battery that supports
+[charge thresholds](https://linrunner.de/tlp/settings/battery.html).
+With both lines, charging starts below 75% when you plug in and stops at
+80%. This reduces the charge available away from an outlet. Omit both
+lines to leave charging policy alone. Check for
+[conflicting power services](https://linrunner.de/tlp/faq/ppd.html)
+and merge any settings that are already present.
+
+In `machine.nix`, add `pkgs` to the argument list so it reads
+`{ pkgs, ... }:`. Merge these settings inside the existing braces.
+Keep the rest of the file, including the network and graphics settings
+the installer detected.
+
+```nix
+  hardware.graphics.extraPackages = [ pkgs.vpl-gpu-rt ];
+  services.thermald.enable = true;
+  services.power-profiles-daemon.enable = false;
+  services.tlp = {
+    enable = true;
+    settings = {
+      CPU_SCALING_GOVERNOR_ON_AC = "powersave";
+      CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
+      START_CHARGE_THRESH_BAT0 = 75;
+      STOP_CHARGE_THRESH_BAT0 = 80;
+    };
+  };
+```
+
+After your [rebuild](../../README.md#rebuild-after-editing), verify
+`systemctl status tlp thermald` and compare
+[`tlp-stat -p` on AC and battery](../engineering/resources.md#thinkpad-power-policy).
+Check the charge thresholds with `sudo tlp-stat -b`. These settings
+do not repair the [SEN4 firmware error](../engineering/t14-hardware-discovery.md#acpi-thermal-zone-error).
+
 ## Choose your login
 
 For the checked-in ThinkPad profile, set `desktopUser` near the start of `outputs` in [flake.nix](../../flake.nix)

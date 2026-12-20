@@ -60,11 +60,19 @@ actions, runtime APIs, and command-line flags. Record any deliberate divergence
 and the validation that supports it. Keep open findings in the
 [progress ledger](../PROGRESS.md).
 
-Evaluate the exact candidate in the x86-64 guest with Nix warnings treated as
+The [owner stopped VM testing](../PROGRESS.md#active-work-handoff) on
+17 December. Run the same x86-64 evaluation on the ThinkPad that
+previously ran in the guest. Keep the candidate and its lockfile fixed.
+
+Evaluate the exact candidate with Nix warnings treated as
 errors. Run the repository tests with Python and Node deprecation warnings
 treated as errors. Build the stock system, then exercise each changed path
 through the installed session and check its logs for deprecations. Run the
 applicable checks for optional profiles when they ship in the same release.
+
+Include service activation in the installed checks. Private displays
+supplement those checks. The owner controls activation, sign-in and reboot.
+Keep release approval pending until every required check passes.
 
 ```sh
 NIX_ABORT_ON_WARN=1 nix flake check --all-systems --no-build --no-write-lock-file
@@ -110,9 +118,21 @@ sample entries. We also checked the Japanese caption at 1080p and 4K.
 [Limine scales the font](https://github.com/Limine-Bootloader/Limine/blob/v12.11.3/common/lib/gterm.c#L784-L797)
 to the framebuffer. The image dimensions do not force a firmware mode.
 
-Loading from the EFI partition, firmware mode selection, keyboard
-navigation and a normal and recovery boot with this artwork still need
-an owner-authorized boot test.
+On 20 December the owner rebooted the ThinkPad and confirmed the boot
+menu, stock opening and sign-in screen looked right. The workstation lock
+pointed at `4662da5f3`. Its evaluated `opening` configuration matched
+the booted system. The current EFI entry was Limine, with no
+one-time entry pending. The booted and active system paths matched.
+Plymouth startup, quit and wait units reported success, SDDM was active
+and the session reached Niri on three displays. Neither the firmware
+framebuffer resolution nor playback timing was measured. Recovery and
+keyboard selection of a different entry remain unverified.
+
+The local record is `audit1/boot-verified.log` under
+`daily-driver-state/validation/codex-resume-20261220/` in the Git common
+directory. The evaluated style is in `audit3/installed-opening.log`.
+The README still and the firmware backdrop have different
+sources. The still comes from Plymouth.
 
 ### Plymouth launch
 
@@ -195,13 +215,23 @@ keeps its full resolution. The 1080p and 1440p pair captures match
 The ThinkPad repeated the 4K check during a Niri build. Each run had
 one draw above 33⅓ ms, at the initial display flush. Neither colour
 transition missed that budget. The concurrent workload differs from
-the earlier run. These private X11 measurements leave physical display
-pacing and the SDDM handoff unverified.
+the earlier run. The private X11 test could measure draw times only.
+The [subsequent boot](#limine-menu) reached SDDM. Physical frame pacing
+remains unmeasured.
 
 | 4K artwork | CPU seconds | Peak RSS (KiB) | 95th percentile draw | First draw | Slowest later draw |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Pair | 3.96 | 181,856 | 23.27 ms | 39.21 ms | 29.77 ms |
 | Ensemble | 4.34 | 197,300 | 25.38 ms | 36.23 ms | 30.08 ms |
+
+On 20 December the ThinkPad exercised the packaged opening four times
+at 3840 × 2160 on a private X11 display. The pair ran first and last,
+with two ensemble runs between them. The first draws took 29.11, 28.14,
+35.87 and 28.60 ms. Only the third exceeded 33⅓ ms. The slowest later
+draw through 12.4 seconds took 32.19 ms. Across the four runs the 95th
+percentile ranged from 20.42 to 22.85 ms. The measurements are in
+`daily-driver-state/validation/codex-resume-20261220/readiness/boot-pacing.log`
+under the Git common directory.
 
 #### Optional gallery
 
@@ -884,7 +914,7 @@ with the same portal backend process. Test a region screenshot separately.
 Compare the selected rectangle with both a full capture and an independent
 view of the display before and after capture. Report the number of
 different pixels and the largest channel difference. Keep the
-[private ThinkPad runs](phase-11-session-validation.md#thinkpad-portal-replay-on-december-17)
+[private ThinkPad runs](phase-11-session-validation.md#thinkpad-portal-replay-on-december-20)
 separate from tests on the internal panel and external monitors.
 
 #### Network route changes

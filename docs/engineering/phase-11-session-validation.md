@@ -532,3 +532,89 @@ and preview images are in `portal-twice` and `portal-intel-pixels`.
 The checks cover one nested output. Direct display transforms, choosing
 among physical monitors and activation by the signed-in user manager
 still need a test on the installed build.
+
+### ThinkPad portal replay on December 20
+
+A fresh Intel graphics run used the same stock NixOS output
+(`ijg5j06g`) as the build at `b34a16e29`. It ran on one private
+2560 × 1440 output. Two LibreWolf 161.0-1 sessions shared one running
+portal backend. In both sessions the region picker produced a
+262 × 142 image with a red centre. Escape cancelled source selection
+without creating a video node. After a fresh consent prompt the browser
+showed upright frames. The top left changed from red to magenta and
+the other three corners held their colours.
+
+Stopping each track removed its node while the browser stayed open.
+The backend kept its process ID through both runs. A separate 1885 × 1067
+`grim` crop matched all 2,011,295 corresponding pixels in Niri's full
+capture. Within that rectangle, the independent capture of the enclosing
+display differed from the crop at 2,267 pixels by at most one level per
+channel. Physical monitor selection, direct display transforms and
+activation by the signed-in user manager remain unverified.
+The local log is `portal-dec20/evidence.log` under
+`daily-driver-state/validation/codex-resume-20261220/` in the Git common directory.
+
+## ThinkPad resource measurements on December 20
+
+### After reboot at `4662da5f3`
+
+The owner restarted the ThinkPad and signed in. The active and booted
+systems matched. Linux 6.18.66 reported 16,092,044 KiB of RAM. All
+three displays ran at 1920 × 1080 and about 60 Hz with full dashboards.
+The laptop used 125% scale and both external displays used 100%.
+
+One idle run and one active run met the workload and lock checks
+on this boot. Each settled for 60 seconds before a separate one-minute
+CPU and network interval and five memory sweeps five seconds apart.
+The idle desktop had no windows. The owner authorized two temporary
+Foot windows for Yazi and Neovim in a separate tmux session. The
+Command Menu search field held focus. The first active attempt stopped
+when the desktop locked. The repeat started after unlock. Both attempts
+closed the temporary windows and restored the original workspace and
+dashboard settings.
+
+| Browser closed | Median KiB | Range KiB | Peak above 512 MiB, KiB | CPU across eight logical CPUs | Swap KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Idle | 1,148,080 | 1,146,936–1,184,712 | 660,424 | 0.119% | 0 |
+| Active core | 1,257,056 | 1,256,188–1,264,384 | 740,096 | 0.498% | 0 |
+
+Separate readings showed 180,113 KiB PSS for Quickshell and 75,324
+for Niri at idle. During active use those readings were 200,001 and
+81,503 KiB. Per-client i915 counters can include the same shared
+buffers. Do not add them to the system total. Ethernet again recorded
+44 receive drops in each minute. Wi-Fi counted two at idle and one
+during active use.
+
+Both workloads exceeded the memory ceiling. The [17 December run](resources.md#thinkpad-three-displays-17-december-2026)
+used an earlier build at a different uptime. The difference between
+these runs cannot establish the effect of any one change.
+The local evidence is in `size1/fresh-boot.log`, `size1/active-boot.log`
+(discarded) and `size1/core-rerun.log` under
+`daily-driver-state/validation/codex-resume-20261220/` in the Git common
+directory.
+
+### Earlier observation with one terminal
+
+With the installed flake at `b34a16e29`, the same three screens and
+all dashboard sections were active. One terminal remained open.
+The Quickshell process predated the update, so the observation cannot
+measure the effect of the new startup settings. After a minute to settle,
+CPU use over 60 seconds was 0.158% across eight logical CPUs
+(0.083–0.250% individually). Five memory samples five seconds apart
+ranged from 1,454,196 to 1,468,628 KiB. The median was **1,462,348 KiB**
+with zero swap use. A separate reading put Quickshell at 208,246 KiB
+PSS. Neither acceptance workload was running.
+
+The [network interface counters](https://docs.kernel.org/networking/statistics.html)
+included SSH. Over that minute Ethernet received 44,223 bytes and
+sent 574. Wi-Fi received 33,637 and sent 1,378. In a separate minute
+Ethernet received 137,096,326 bytes. Both intervals counted 44 receive
+drops on Ethernet and two on Wi-Fi, with zero interface errors or
+transmit drops. These observations do not identify the source of the
+traffic or the drops. Keep driver counters separate. In the second
+minute `ethtool -S` reported 46 Wi-Fi receive drops while the interface
+reported two.
+
+The private logs are `size1/measured-2.log` and `readiness/network.log`
+under `daily-driver-state/validation/codex-resume-20261220/` in the Git
+common directory.

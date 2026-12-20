@@ -2,6 +2,31 @@
 
 ## Active work handoff
 
+### ThinkPad checks still open on 20 December
+
+- The [three-display retest](engineering/phase-11-session-validation.md#after-reboot-at-4662da5f3)
+  exceeded 512 MiB at idle and with the core apps open. Continue tuning,
+  investigate the repeated receive drops and measure power on AC and battery.
+- Trace the two deprecated rules in the generated D-Bus session policy.
+  The broker reported that it ignores the `eavesdrop` attributes on
+  lines 27 and 29 of `/etc/dbus-1/session.conf`.
+- Verify recovery and repeat
+  the [one-time USB boot](guides/installation-and-provisioning.md#boot-an-attached-live-usb-from-the-desktop)
+  with the owner present. The [SEN4 error](engineering/t14-hardware-discovery.md#acpi-thermal-zone-error)
+  persisted under Linux 6.18.66. The kernel disabled that thermal zone.
+- Verify [docking, lid close, resume and peripherals](guides/installation-and-provisioning.md#check-displays-clamshell-mode-and-peripherals),
+  calendar dismissal and sharing across physical displays. Confirm audio,
+  Wi-Fi, Bluetooth and Tailscale routing on the installed desktop.
+  [Fingerprint and passkey checks](guides/installation-and-provisioning.md#fingerprint-unlock-and-passkeys)
+  require the owner.
+
+### Latest results
+
+The owner confirmed the appearance of the [boot menu, stock opening and sign-in
+screen](engineering/acceptance.md#limine-menu) at `4662da5f3`. The ThinkPad
+booted the active system through Limine. All three screens came up.
+The system and user managers reported zero failed units.
+
 The [installer size check](engineering/sizecoding.md#workstation-installer)
 used to return the same result for every program size. It now builds and
 measures the executable. On the ThinkPad, adding blank lines to a temporary
@@ -32,9 +57,8 @@ now covers paragraph breaks and keyboard scrolling in a narrow preview.
 The [Quickshell buffer test](engineering/resources.md#quickshell-depth-and-stencil-buffers)
 on one private ThinkPad output saved a median 32,276 KiB of resident
 graphics memory at idle. The shell now sets both defaults at startup.
-After the owner rebuilds and signs in again, repeat the
-[whole-system checks](engineering/resources.md#whole-system-acceptance)
-on three displays. The 512 MiB target remains open.
+The installed system has since restarted. The three-display test
+measured the whole system without isolating this change.
 
 On 17 December the owner chose to keep Niri’s current scrolling behavior.
 The two-column fitting experiment was withdrawn before integration.
@@ -44,10 +68,10 @@ intro cards, credits, pencil passes and the layered title on the ThinkPad's
 private display at 1920 × 1080, 2560 × 1440 and 3840 × 2160. The stock
 theme omits the Start Up and Esc Logs strips. The README shows the
 renderer’s original 4K title. The portraits fit inside the frame
-without enlarging the smaller original. Neither 4K colour transition
-exceeded 33⅓ ms in the latest check. The initial draw did. Password
-and question prompts restore the final title on dismissal. The
-installed boot image and greeter handoff need a physical check.
+without enlarging the smaller original. On 20 December one of four
+4K first draws exceeded 33⅓ ms. All later draws through 12.4 seconds
+stayed within budget. Password and question prompts restore the final
+title on dismissal.
 
 Use the live ThinkPad over SSH for the remaining tasks. Build without
 activation, keep test windows and input on a private display, and leave
@@ -60,15 +84,14 @@ On 17 December the ThinkPad booted the PSP-style theme. Its opaque
 crest cut into the rotating illustrations. On a private 1920 × 1080
 Plymouth display the [transparent crest](engineering/acceptance.md#plymouth-launch)
 left both worlds intact. This version remains available as the gallery.
-Check the default opening and SDDM handoff on the next authorized physical boot.
 
 The [ThinkPad portal replay](engineering/phase-11-session-validation.md#thinkpad-portal-replay-on-december-17)
 at `9b088b762` passed selection, cancellation, upright changing browser
 frames and stream cleanup twice per rendering path. The same backend
 survived both shares in each session. A region matched Niri’s full
 capture exactly. The outer display differed by at most one level per
-color channel. Testing the installed session across physical monitors
-remains open.
+color channel. A [fresh Intel run](engineering/phase-11-session-validation.md#thinkpad-portal-replay-on-december-20)
+repeated both shares on one private output.
 
 A [LibreWolf replay](engineering/acceptance.md#playlist-gloves) on the
 ThinkPad reproduced the four-way cursor. The playlist fixture now shows
@@ -145,7 +168,7 @@ Local main received the launcher and package actions at `bfb43680d`. In the inst
 The first calendar candidate moved from December 2026 to January 2027 in the x86-64 guest and returned input to Foot on Escape. Review caught two gaps in that run. Confirming today froze the date after midnight, and the backdrop covered only one display. The [calendar checks](engineering/acceptance.md#clock-calendar) now cover both cases. Two offscreen regressions failed before the midnight fix and passed after it.
 
 - At `a4dc5085a`, the Fastfetch emblem sat one pixel below the center of the nine text rows in Foot and attached tmux at 100% scale. Its center was 23.5 pixels above that midpoint at `5e8cacfbf`. [tmux 3.8](https://github.com/tmux/tmux/blob/3.8/screen-write.c#L2945-L2952) advances past the image. The launcher accounts for the extra row on a plain `fastfetch` invocation. Redirected output was free of terminal escapes.
-- P0 remains open for whole-system RAM across 30 browser-free samples over three VirGL boots. Stock medians come from 20 samples on two boots. Stock idle medians were 723,876 KiB at `7716bbccb` and 721,732 KiB at `b99aa012a` (lowest sample 721,520 KiB). Stock active-core medians were 791,612 KiB at `7716bbccb` (peak 791,688 KiB) and 776,616 KiB at `b99aa012a` (lowest sample 775,988 KiB), with zero swap. The `MALLOC_CONF=dirty_decay_ms:0` trial on `7716bbccb` was rejected due to a 12 KiB `MemTotal` mismatch and negligible memory shift. In the separate idle-CPU windows, usage was at or below 1% on one boot per revision. It measured `0.804%` over 60.39 s at `7716bbccb` (collector-flagged) and `0.986%` over 60.34 s at `b99aa012a` (one 15 s sub-window at `1.030%`). A clean repeat is still owed. For reload behavior, `post-7716bbccb9aa-replay-140956/watcher-live-candidate.json` passed all 14 nested Niri cases in the installed guest. That includes `same-mtime atomic main replacement` (155.7 ms), contrasting with `no-event` on baseline `8ad06a11b`. It recorded 0 switches in a separate 15.013 s quiet window. Post-workload watcher windows recorded 0 switches over 61.1 s (`7716bbccb`) and 60.98 s (`b99aa012a`). Physical ThinkPad T14 Gen 2 measurements remain separate.
+- Historical VM evidence covers 30 browser-free memory samples over three VirGL boots. Stock medians come from 20 samples on two boots. Stock idle medians were 723,876 KiB at `7716bbccb` and 721,732 KiB at `b99aa012a` (lowest sample 721,520 KiB). Stock active-core medians were 791,612 KiB at `7716bbccb` (peak 791,688 KiB) and 776,616 KiB at `b99aa012a` (lowest sample 775,988 KiB), with zero swap. The `MALLOC_CONF=dirty_decay_ms:0` trial on `7716bbccb` was rejected due to a 12 KiB `MemTotal` mismatch and negligible memory shift. In the separate idle-CPU windows, usage was at or below 1% on one boot per revision. It measured `0.804%` over 60.39 s at `7716bbccb` (collector-flagged) and `0.986%` over 60.34 s at `b99aa012a` (one 15 s sub-window at `1.030%`). A clean repeat is still owed. For reload behavior, `post-7716bbccb9aa-replay-140956/watcher-live-candidate.json` passed all 14 nested Niri cases in the installed guest. That includes `same-mtime atomic main replacement` (155.7 ms), contrasting with `no-event` on baseline `8ad06a11b`. It recorded 0 switches in a separate 15.013 s quiet window. Post-workload watcher windows recorded 0 switches over 61.1 s (`7716bbccb`) and 60.98 s (`b99aa012a`). Physical ThinkPad T14 Gen 2 measurements remain separate.
 - Local main passed all eight checks after `56d3397ce` and `7a7938563`. All 1,477 stock system paths, NAR hashes, sizes and references at `56d3397ce` matched `1fadaaba3`. The serial guest needed a guest-only Plymouth option to show four 2560 × 1440 splash frames. SDDM restored focus and accepted the fixture login.
 - At `b99aa012a`, [the split File Roller derivation](../pkgs/file-roller.nix) omitted `nautilus-51.1` and 21 exclusive dependencies. That saved 21 paths and 73,698,624 NAR bytes on stock (73,698,816 NAR bytes on guest). It retained `libnautilus-extension-51.1`, `.desktop`, `ArchiveManager1` activation, all 106 locale catalogs, and installed ZIP and TAR Unicode round-trips. The repeated browser-free run showed no measurable memory difference (one boot per side) and 0 watcher switches.
 - [Commands on two displays](engineering/phase-11-session-validation.md#commands-on-two-displays) passed at `1fadaaba3`. One action switched only the 125% secondary. After unplugging it at 150%, the keyboard switched the remaining primary. The physical dock and lid cycle remain open.
@@ -207,7 +230,7 @@ The first calendar candidate moved from December 2026 to January 2027 in the x86
 - The dashboard now keeps its right gutter and rounded corners clear. The old full-height window painted the margin navy. A second opaque plate surrounded smaller selections. The [ThinkPad checks](engineering/acceptance.md#dashboard-and-multi-display-checks) compare against the panel-hidden desktop and cover all seven individual sections. The older [workspace capture](images/workspace-x86.png) predates the transparency fix. Verify each reading with the corresponding service.
 - Qt previously warned that the dashboard’s custom `palette` overrode an inherited property. `WorkspaceStatus` switched to `theme` at `8ad06a11b`. The [menu and dashboard checks](engineering/acceptance.md#dashboard-and-multi-display-checks) on the ThinkPad found no palette override warning at 100%, 125% or 150%.
 - In the [private ThinkPad session](engineering/acceptance.md#network-route-changes), the dashboard cleared a lost route and discarded the previous interface’s rates. The top bar followed the speaker, volume and mute with Pause closed. It kept working with the dashboard hidden. The lock marker stopped the route listener in a separate test runtime directory. Confirm actual device changes and the full lock cycle in the installed session.
-- [Greeter keyboard checks](engineering/acceptance.md#greeter-focus-and-first-browser-launch) at 1080p and 1440p showed the highlight on User with no saved account and Password for a returning account. Confirm login at the installed greeter and check the boot illustrations during startup.
+- [Greeter keyboard checks](engineering/acceptance.md#greeter-focus-and-first-browser-launch) at 1080p and 1440p showed the highlight on User with no saved account and Password for a returning account. The owner confirmed the [startup artwork](engineering/acceptance.md#limine-menu). Verify focus and keyboard login at the installed greeter.
 - [Three connected outputs](engineering/t14-hardware-discovery.md#8-three-displays-and-peripherals-on-17-december-2026) reported their scales on the ThinkPad. Long mode lists passed the Pause regression. The [Intel video check](engineering/t14-hardware-discovery.md#intel-graphics-and-shared-defaults) found and removed a duplicate driver request. Verify dock removal, lid close and audio switching in person.
 
 - Main includes the supported Limine installer at `5c1c433a4`. The installed x86-64 VM booted the normal graphical system, the recovery entry with only the multi-user target, then the original graphical generation. The flake rejected a forced legacy installer. [Release checks](engineering/acceptance.md#workstation-release-compatibility)
@@ -357,7 +380,7 @@ All queued phases must enforce the `65,536 B` functional-module cap (`tools/chec
 | `P1` | `pause-menu-live-reload` | Restore Pause and the top bar when updating a running shell. Bring status icons closer to their labels. | Integrated in `dcfa8abd3`. [Upgrade checks](engineering/acceptance.md#dashboard-layout) cover explicit QML imports, saved visibility, icon spacing, the player label and CPU dial during transitions. |
 | `P1` | `home-manager-quickshell-refresh` | Refresh the stock Quickshell session after a Home Manager upgrade without restarting the desktop. | Integrated in `2cba560cd`. Four private [upgrade checks](engineering/acceptance.md#updating-a-running-shell) exercised link changes, notification ownership, retained actions and saved preferences. The systemd transport was simulated. The owner login still needs a real activation. |
 | `P1` | `window-focus-gold-outline` | Match the World pill outline on all four edges of focused terminals and applications at 100% and 125%. Preserve true fullscreen. | Integrated in `e178d437f`. Niri uses the same solid `accentMutedGold` as the World pill. The projected 1440p replay checks Foot and GTK, focus switching, tiling, maximizing, fullscreen and restoration. |
-| `P1` | `limine-uhd-menu` | Give Limine the same 4K artwork target as Plymouth without changing boot choices. | The [menu check](engineering/acceptance.md#limine-menu) built both captions on the ThinkPad. The host renderer displayed the countdown and recovery selection at four resolutions. Firmware testing remains open. |
+| `P1` | `limine-uhd-menu` | Give Limine the same 4K artwork target as Plymouth without changing boot choices. | The [menu check](engineering/acceptance.md#limine-menu) built both captions on the ThinkPad. The host renderer displayed the countdown and recovery selection at four resolutions. Check the firmware framebuffer mode, alternate entry selection and recovery on the laptop. |
 | `P1` | `kh-psp-startup` | Use the PSP Birth by Sleep title and save menus to guide Limine and the UMD launch presentation to guide Plymouth. Preserve selectable boot and recovery entries. | Integrated in `01141961d`. The menu and launch share the Re:Collection heart and crown. The [native renderer check](engineering/acceptance.md#plymouth-launch) covers five states at 1440p. Owner boot testing of this revision is pending. |
 | `P1` | `t14-resource-cpu-network` | Measure and reduce memory, per-core CPU work and network traffic with the full interactive shell. | The [three-display retest](engineering/resources.md#three-display-cpu-retest) met the idle CPU target. Whole-system memory still exceeds 512 MiB. Both links reported receive drops in the [earlier run](engineering/resources.md#thinkpad-three-displays-17-december-2026). |
 | `P0` | `t14-edge-surface-cost` | Reserve the top edge with the visible bar and preserve dashboard placement. | The [private ThinkPad comparison](engineering/resources.md#top-bar-reservation) saved a median 2,880 KiB of idle Quickshell PSS and one render thread on one output. All 25 layout comparisons matched. |
@@ -365,7 +388,7 @@ All queued phases must enforce the `65,536 B` functional-module cap (`tools/chec
 | `P1` | `t14-unlocked-idle-core` | Repeat the whole-system budget check with three physical displays, no browser and no lock screen. | The [three-display check](engineering/resources.md#thinkpad-three-displays-17-december-2026) measured 1,309,816 KiB median idle and 1,375,556 KiB with the core apps open. Both exceeded 524,288 KiB without swap. Wakeup and physical frame timing evidence remains open. |
 | `P1` | `t14-dashboard-idle-cpu` | Keep the live three-display dashboard at or below 1% aggregate CPU at idle. Preserve motion, image quality and current readings. | [Shorter gauge animations](engineering/resources.md#dashboard-animation-cost) landed at `cb64bc551`. [Two unlocked three-display runs](engineering/resources.md#three-display-cpu-retest) measured 0.100% and 0.106% aggregate CPU. Both exceeded the memory ceiling. |
 | `P1` | `wallpaper-uhd-stock` | Remove the 2560-wide packaging limit on the 16 patterned Re:Collection wallpapers. | [Desktop checks](engineering/acceptance.md#desktop-wallpapers) verify the source size and preview of all 18 entries in Qt. The [gallery budget](engineering/sizecoding.md#wallpaper-budget) remains 22 MiB. |
-| `P1` | `kingdom-hearts-wallpaper-selection` | Select a desktop background in Pause → Display and expand the launch gallery. | [Desktop checks](engineering/acceptance.md#desktop-wallpapers) cover 18 pinned images, preview, cancellation, saving and personal-file recovery. The ThinkPad rendered all 18 in a private session. [Plymouth](engineering/acceptance.md#plymouth-launch) rendered four stock colour plates on x86-64. Firmware handoff and the installed three-display session still need an owner test. |
+| `P1` | `kingdom-hearts-wallpaper-selection` | Select a desktop background in Pause → Display and expand the launch gallery. | [Desktop checks](engineering/acceptance.md#desktop-wallpapers) cover 18 pinned images, preview, cancellation, saving and personal-file recovery. The ThinkPad rendered all 18 in a private session. The [optional gallery](engineering/acceptance.md#optional-gallery) rendered four colour plates privately. Check its revised crest and playback during a real boot, and verify wallpaper changes across the three installed displays. |
 | `P1` (Owner directive 2026-12-16) | `nvim-embedded-debugger` | Add a debugger to the Neovim workflow, installed by Nix: `nvim-dap` with a UI, GDB's DAP mode for C, C++ and Rust, Delve for Go, and a board path through `probe-rs` or OpenOCD with the Arm GDB for embedded and Zephyr targets. Use LazyVim's `Space d` debug keys and move line diagnostics to `Space c d`, which already exists. Prove a breakpoint stops in a local program inside the `editor-workflows` check. | [Editor workflow](guides/development.md#debug-a-local-program) passed x86-64 Nix checks on the T14. GDB stopped C, C++ and Rust on the requested lines. Delve stopped Go. All resumed, exited and closed their panels. GDB accepted Arm. The OpenOCD request was checked locally without a board. Physical attachment remains untested. |
 | `P1` (Owner directive 2026-12-16) | `limine-kh-menu-theme` | Use the approved title composition, KH typography and live selection in Limine. Keep a working recovery entry. | The owner booted `27dc518ef`. The [menu check](engineering/acceptance.md#limine-menu) verifies the generated files. Limine centers the rows and reverses selection. Its native rows measure 16 pixels at 1080p and 32 at 1440p. |
 | `P1` (Owner directive 2026-12-16) | `fingerprint-passkey` | The ThinkPad fingerprint reader does not work for passkeys, although KeePassXC is set up. First find out what can work. Check that the reader is detected and supported by `fprintd`, whether `services.fprintd` is enabled, and whether any KeePassXC passkey or unlock path on Linux can use a fingerprint at all (check the KeePassXC documentation, do not assume). Then wire what works, for example `fprintd` through PAM for `sudo`, the lock screen and polkit, and tell the owner plainly what cannot work and why. Never enroll fingers or type the owner's password. The owner does that. | [Goodix and KeePassXC evidence](engineering/t14-hardware-discovery.md#7-fingerprint-reader-and-keepassxc-on-17-december-2026). The x86-64 build includes the reader service, password-first Swaylock and the missing Quick Unlock policy. D8 keeps Polkit password-based and `sudo` fingerprint use opt-in. Browser passkeys require a paired extension. [Enrollment, unlock and browser tests](guides/installation-and-provisioning.md#fingerprint-unlock-and-passkeys) remain with the owner. |

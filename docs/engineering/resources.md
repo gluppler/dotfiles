@@ -109,6 +109,10 @@ cause. The private script and results are in
 `daily-driver-state/validation/codex-resume-20261220/gal1/observed-updated.*`
 under the Git common directory.
 
+After the owner rebooted to `4662da5f3`, median RAM use was 1,148,080 KiB
+at idle and 1,257,056 KiB with the core applications open. Both exceeded
+the ceiling. See the [installed results and workload checks](phase-11-session-validation.md#after-reboot-at-4662da5f3).
+
 ## ThinkPad, three displays, 17 December 2026
 
 The installed three-display desktop exceeded both the **512 MiB** memory
