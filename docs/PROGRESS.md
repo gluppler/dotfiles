@@ -8,27 +8,34 @@
   exceeded 512 MiB at idle and with the core apps open. Continue tuning
   and measure power on AC and battery.
 - Verify the [user bus policy](engineering/phase-11-session-validation.md#user-bus-policy)
-  at the next login after reboot. The ThinkPad switched to `59c22d36d`
+  at the next login after reboot. The ThinkPad switched to `3d9ff8656`
   while the previous user broker was still running.
 - Verify recovery and repeat
   the [one-time USB boot](guides/installation-and-provisioning.md#boot-an-attached-live-usb-from-the-desktop)
   with the owner present. The [SEN4 error](engineering/t14-hardware-discovery.md#acpi-thermal-zone-error)
   persisted under Linux 6.18.66. The kernel disabled that thermal zone.
-- Verify [docking, lid close, resume and peripherals](guides/installation-and-provisioning.md#check-displays-clamshell-mode-and-peripherals),
-  calendar dismissal and sharing across physical displays. Confirm audio,
-  Wi-Fi, Bluetooth and Tailscale routing on the installed desktop.
+- Check [monitor audio](guides/installation-and-provisioning.md#check-displays-clamshell-mode-and-peripherals),
+  window focus after calendar dismissal and sharing across physical displays.
+  Confirm Wi-Fi, Bluetooth and Tailscale routing on the installed desktop.
   [Fingerprint and passkey checks](guides/installation-and-provisioning.md#fingerprint-unlock-and-passkeys)
   require the owner.
 
 ### Latest results
+
+The [ThinkPad lid test](engineering/t14-hardware-discovery.md#docked-lid-and-locked-resume-on-21-december-2026)
+passed at `59c22d36d`. Both external displays stayed active with the lid
+closed. Disconnecting the dock and both displays suspended the laptop.
+The owner confirmed a locked resume. Reconnecting restored all three
+displays at their original scales and positions. From HDMI, two presses
+of `Super+Alt+Left` reached the laptop via DisplayPort.
 
 The [Niri adapter](engineering/t14-hardware-discovery.md#hotplug-mixed-scale-last-output-and-clamshell-audit)
 at `59c22d36d` drops queued workspace actions after an output disappears.
 Quickshell now dismisses menus and cancels pending Situation Commands
 when the last usable screen disappears.
 The [private display test](engineering/acceptance.md#losing-the-last-display)
-restored focus without reopening the launcher. Physical unplug and
-lid checks remain open.
+restored focus without reopening the launcher. That test covers loss
+of every usable display while awake, a different case from suspend.
 
 The [dashboard](engineering/resources.md#dashboard-reservation) now
 reserves its own width. The ThinkPad's private display used one fewer
@@ -151,7 +158,8 @@ layer after dismissal. Audio captures recorded distinct hover and
 selection cues on World, workspace numbers, Pause controls, travel
 cards and the map. Restarting the idle timer twice left Keep awake on.
 The accelerated check recorded lock requests in place of locking the
-owner’s session. Physical suspend and sign-out remain untested.
+owner’s session. The later lid test verified physical suspend. Sign-out
+remains untested.
 
 The owner reported two blocks behind the dashboard after `dacccd755`.
 At `2873b357b`, all five [gaps between cards](engineering/acceptance.md#check-the-dashboard-edges)
@@ -167,8 +175,9 @@ connected DP-3 and HDMI-A-1. Niri reported all three outputs at 1920 × 1080,
 with the laptop at 125% and both external displays at 100%. After the
 system update, the calendar held keyboard focus on eDP-1 and the two
 external backdrop layers took no keyboard input. The running compositor
-still used the previous binary. Dismissal across physical displays on
-the patched version remains open.
+still used the previous binary. On 21 December the owner dismissed the
+calendar across displays. All three layers closed. Confirm the same
+application window keeps focus after dismissal.
 
 The ThinkPad reported one volume notch as both 120 angle units and
 15 pixels. The old calculation raised 50% to 51%. The bar now uses the
@@ -195,7 +204,7 @@ The first calendar candidate moved from December 2026 to January 2027 in the x86
 - Historical VM evidence covers 30 browser-free memory samples over three VirGL boots. Stock medians come from 20 samples on two boots. Stock idle medians were 723,876 KiB at `7716bbccb` and 721,732 KiB at `b99aa012a` (lowest sample 721,520 KiB). Stock active-core medians were 791,612 KiB at `7716bbccb` (peak 791,688 KiB) and 776,616 KiB at `b99aa012a` (lowest sample 775,988 KiB), with zero swap. The `MALLOC_CONF=dirty_decay_ms:0` trial on `7716bbccb` was rejected due to a 12 KiB `MemTotal` mismatch and negligible memory shift. In the separate idle-CPU windows, usage was at or below 1% on one boot per revision. It measured `0.804%` over 60.39 s at `7716bbccb` (collector-flagged) and `0.986%` over 60.34 s at `b99aa012a` (one 15 s sub-window at `1.030%`). A clean repeat is still owed. For reload behavior, `post-7716bbccb9aa-replay-140956/watcher-live-candidate.json` passed all 14 nested Niri cases in the installed guest. That includes `same-mtime atomic main replacement` (155.7 ms), contrasting with `no-event` on baseline `8ad06a11b`. It recorded 0 switches in a separate 15.013 s quiet window. Post-workload watcher windows recorded 0 switches over 61.1 s (`7716bbccb`) and 60.98 s (`b99aa012a`). Physical ThinkPad T14 Gen 2 measurements remain separate.
 - Local main passed all eight checks after `56d3397ce` and `7a7938563`. All 1,477 stock system paths, NAR hashes, sizes and references at `56d3397ce` matched `1fadaaba3`. The serial guest needed a guest-only Plymouth option to show four 2560 × 1440 splash frames. SDDM restored focus and accepted the fixture login.
 - At `b99aa012a`, [the split File Roller derivation](../pkgs/file-roller.nix) omitted `nautilus-51.1` and 21 exclusive dependencies. That saved 21 paths and 73,698,624 NAR bytes on stock (73,698,816 NAR bytes on guest). It retained `libnautilus-extension-51.1`, `.desktop`, `ArchiveManager1` activation, all 106 locale catalogs, and installed ZIP and TAR Unicode round-trips. The repeated browser-free run showed no measurable memory difference (one boot per side) and 0 watcher switches.
-- [Commands on two displays](engineering/phase-11-session-validation.md#commands-on-two-displays) passed at `1fadaaba3`. One action switched only the 125% secondary. After unplugging it at 150%, the keyboard switched the remaining primary. The physical dock and lid cycle remain open.
+- [Commands on two displays](engineering/phase-11-session-validation.md#commands-on-two-displays) passed at `1fadaaba3`. One action switched only the 125% secondary. After unplugging it at 150%, the keyboard switched the remaining primary. The [physical lid test](engineering/t14-hardware-discovery.md#docked-lid-and-locked-resume-on-21-december-2026) passed on 21 December.
 - Python 3.15 decoded a nested inbox that 3.13 rejected. A send could then replace the entire inbox. Sends and acknowledgements now preserve extra fields and unrecognized rows. They leave the file untouched if a nonempty inbox has no readable messages, nesting exceeds 64 containers or the encoded file would exceed 4 MiB.
 - The inbox reserves room for delivery status before prompting a peer. The CLI reports the reason for queueing. New entries on disk keep only `queued` or `delivered`, so a long diagnostic cannot leave a notified message queued for a second wake.
 - The electronics builder rounds the standing-wave coordinates explicitly to preserve the checked-in page across Python 3.13–3.15. No generated page changed.
@@ -255,7 +264,7 @@ The first calendar candidate moved from December 2026 to January 2027 in the x86
 - Qt previously warned that the dashboard’s custom `palette` overrode an inherited property. `WorkspaceStatus` switched to `theme` at `8ad06a11b`. The [menu and dashboard checks](engineering/acceptance.md#dashboard-and-multi-display-checks) on the ThinkPad found no palette override warning at 100%, 125% or 150%.
 - In the [private ThinkPad session](engineering/acceptance.md#network-route-changes), the dashboard cleared a lost route and discarded the previous interface’s rates. The top bar followed the speaker, volume and mute with Pause closed. It kept working with the dashboard hidden. The lock marker stopped the route listener in a separate test runtime directory. Confirm actual device changes and the full lock cycle in the installed session.
 - [Greeter keyboard checks](engineering/acceptance.md#greeter-focus-and-first-browser-launch) at 1080p and 1440p showed the highlight on User with no saved account and Password for a returning account. The owner confirmed the [startup artwork](engineering/acceptance.md#limine-menu). Verify focus and keyboard login at the installed greeter.
-- [Three connected outputs](engineering/t14-hardware-discovery.md#8-three-displays-and-peripherals-on-17-december-2026) reported their scales on the ThinkPad. Long mode lists passed the Pause regression. The [Intel video check](engineering/t14-hardware-discovery.md#intel-graphics-and-shared-defaults) found and removed a duplicate driver request. Verify dock removal, lid close and audio switching in person.
+- [Three connected outputs](engineering/t14-hardware-discovery.md#8-three-displays-and-peripherals-on-17-december-2026) reported their scales on the ThinkPad. Long mode lists passed the Pause regression. The [Intel video check](engineering/t14-hardware-discovery.md#intel-graphics-and-shared-defaults) found and removed a duplicate driver request. Switching audio to an external display still needs a listening test.
 
 - Main includes the supported Limine installer at `5c1c433a4`. The installed x86-64 VM booted the normal graphical system, the recovery entry with only the multi-user target, then the original graphical generation. The flake rejected a forced legacy installer. [Release checks](engineering/acceptance.md#workstation-release-compatibility)
 - At `55a24e1999`, GTK 4 still reported event sounds enabled and the `freedesktop` theme. At `1fadaaba3`, the [installed application checks](engineering/phase-11-session-validation.md#installed-application-appearance) confirmed dark settings and disabled event sounds in both GTK versions, a visual-only Foot bell and the stock wallpaper on first use. [GTK settings](https://docs.gtk.org/gtk4/property.Settings.gtk-application-prefer-dark-theme.html) · [GTK CSS](https://docs.gtk.org/gtk4/css-properties.html) · [Sound requirements](proposal/kingdom-hearts-visual-design.md) · [Foot settings](https://codeberg.org/dnkl/foot/src/tag/1.28.0/doc/foot.ini.5.scd#L538-L572)
@@ -298,7 +307,7 @@ The first calendar candidate moved from December 2026 to January 2027 in the x86
 - The stock x86-64 candidate `26b9308f6` installed on Btrfs, booted through Limine, applied Home Manager and authenticated at the 2560 × 1440 SDDM greeter. Niri created its Wayland and IPC sockets on the authenticated seat. The VM's software EGL device cannot produce stock KMS scanout. Validation on the physical ThinkPad remains open.
 - Niri is the sole active compositor. Quickshell remains part of the stock desktop. [Decision 0018](decisions.md#0018--compositor-selection-d18--niri-non-negotiable-4-pillar-acceptance-gate-and-design-before-build-gate-approval-accepted-by-owner-2026-12-04)
 - The [release compatibility gate](engineering/acceptance.md#workstation-release-compatibility) requires an upstream documentation check for each configured component and treats deprecations as release failures. The 2026-12-09 audit found that the pinned system's wlr capture backend differs from the GNOME backend recommended by Niri and the pinned NixOS Niri module. Keep the backend comparison open until the normal-transform replay covers the picker, changing frames, and teardown. [Niri ScreenCast guide](https://github.com/niri-wm/niri/blob/main/docs/wiki/Screencasting.md), [pinned NixOS Niri module](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/programs/wayland/niri.nix)
-- The current upstream guides confirm the Yazi tab actions and Fastfetch's raw SIXEL format with explicit logo dimensions. Niri documents automatic internal-panel switching when the lid moves, and systemd documents when `HandleLidSwitchDocked` applies. The ThinkPad still needs a docked lid cycle, mixed-scale placement, and display reconnect validation. [Yazi keymap](https://yazi-rs.github.io/docs/configuration/keymap/#tab_create), [Fastfetch logo options](https://github.com/fastfetch-cli/fastfetch/wiki/Logo-options#raw), [Niri switch events](https://niri-wm.github.io/niri/Configuration:-Switch-Events.html), [systemd logind](https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html)
+- The current upstream guides confirm the Yazi tab actions and Fastfetch's raw SIXEL format with explicit logo dimensions. Niri documents automatic internal-panel switching when the lid moves, and systemd documents when `HandleLidSwitchDocked` applies. The ThinkPad restored its mixed-scale layout after both lid reopening and dock reconnection. [Yazi keymap](https://yazi-rs.github.io/docs/configuration/keymap/#tab_create), [Fastfetch logo options](https://github.com/fastfetch-cli/fastfetch/wiki/Logo-options#raw), [Niri switch events](https://niri-wm.github.io/niri/Configuration:-Switch-Events.html), [systemd logind](https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html)
 
 The [editor check](../dev/tests/editor.lua) also covers defects seen during
 debugger validation. Accepting the arguments prompt now preserves each
@@ -397,7 +406,8 @@ All queued phases must enforce the `65,536 B` functional-module cap (`tools/chec
 | `P1` (Owner directive 2026-12-16) | `command-menu-app-launcher` | Turn the Command Menu into a type-to-search app launcher, so the owner can type an app's name and launch it instead of using the terminal. List every installed application from its desktop entry (Quickshell `DesktopEntries`), filter as the owner types by name, generic name and keywords, launch the selection with `Enter`, and close with `Esc`. Keep the existing commands reachable in the same list, keep the KH styling, and work from the keyboard alone. Check new strings with `test_recollection_stock_typography`, and screenshot the menu in a nested niri session before review. | Qt input tests pass at 100%, 125% and 150%. [Niri validation](engineering/acceptance.md#launcher-and-package-checks) covers Escape and focus restoration. |
 | `P1` (Owner directive 2026-12-16) | `launcher-nix-packages` | Enlarge the lower-left Command Menu. Search and confirm personal package installs and removals. Require explicit confirmation and authentication for a workstation update. Test cancellation and build failure. | The package tests cover failed switches, retained recovery roots and retry without backup loss. Search is read-only and every install uses the catalog shown at confirmation. [Interrupted update recovery](guides/maintenance-and-recovery.md#interrupted-launcher-update) keeps both input snapshots. |
 | `P1` (Owner directive 2026-12-16) | `workspace-calendar` | Open a calendar from the clock island by keyboard or pointer. Test adjacent months, leap years, today, dismissal and the active display. | The [clock calendar](engineering/acceptance.md#clock-calendar) shares the bar’s minute clock. Review found that wheel batching changed the selected day and Overview could leave the calendar holding focus. Regression tests cover both cases. |
-| `P1` | `calendar-backdrop-focus` | Preserve the original terminal when a click on another display dismisses the calendar. A keyboard monitor switch must still focus the requested display. | In the x86-64 guest at `3a45224f4`, `Super+Alt+Left` moved focus as intended. Clicking the primary backdrop with the calendar on the 125% display sent the next line of text to the primary terminal. The Niri patch now exempts the dismissal backdrop from focus changes on pointer, touch and tablet presses. A physical second display remains to be checked. |
+| `P1` | `calendar-backdrop-focus` | Preserve the original terminal when a click on another display dismisses the calendar. A keyboard monitor switch must still focus the requested display. | In the x86-64 guest at `3a45224f4`, `Super+Alt+Left` moved focus as intended. Clicking the primary backdrop with the calendar on the 125% display sent the next line of text to the primary terminal. The Niri patch now exempts the dismissal backdrop from focus changes on pointer, touch and tablet presses. The owner switched focus across all three displays. The calendar opened on the laptop and on HDMI. DisplayPort hosted a dismissal backdrop. Confirm input returns to the original window. |
+| `P1` | `t14-physical-dock-cycle` | Check mixed scaling, external input and locked resume. | The [two lid cycles](engineering/t14-hardware-discovery.md#docked-lid-and-locked-resume-on-21-december-2026) passed on the installed system. |
 | `P1` (Owner directive 2026-12-16) | `workspace-live-pills` | Give every island a useful action and live feedback. Replace status abbreviations with Re:Collection icons, preserve live readings and provide accessible names. Play the same movement cue on pointer entry and keyboard navigation and the same selection cue on click or confirm. Test mute, duplicate sound suppression, device loss, high-resolution scrolling, volume and focus restoration. | Integrated at `ef13ab462`. The ThinkPad [island tests](engineering/acceptance.md#top-bar-controls) recorded pointer and keyboard cues, a 50% to 55% wheel step, mute, replacement output, Do Not Disturb and restored terminal focus. |
 | `P1` (Owner directive 2026-12-16) | `workspace-dashboard-visibility` | Persist dashboard visibility and individual sections. Test media alone, no sections, full hide, restore, display changes and reclaimed window space. | Integrated in `dcfa8abd3`. The [dashboard controls](engineering/acceptance.md#dashboard-layout) share one layout across outputs. The Qt fixture checks 127 visible combinations at three scales. |
 | `P1` | `keyboard-english-japanese` | Switch between English typing and Japanese composition with one shortcut. Show the input mode without changing the interface language. Type ひらがな and カタカナ, select 漢字 from a candidate list, commit or cancel, then return to English. | [Alt+Shift+Space](guides/keyboard.md#english-and-japanese-typing) requests Fcitx 5 and Mozc on demand. The [generated profile](engineering/resources.md#english-and-japanese-input) passed private x86-64 checks in Foot, tmux, Neovim, LibreWolf and the launcher. The input shortcut stayed inactive while locked. |

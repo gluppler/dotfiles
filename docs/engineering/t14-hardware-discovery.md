@@ -246,16 +246,42 @@ Fixture and configuration checks against `config/niri/Adapter.qml`,
   could return −32 for a null screen at scale 1. The
   [shell now handles both cases](acceptance.md#losing-the-last-display).
 
-Physical hardware checks still require the owner in person:
+### Docked lid and locked resume on 21 December 2026
 
-1. Close the lid while docked at 125% (`eDP-1`) + 100% (`DP-3`, `HDMI-A-1`),
-   confirm external input/focus remains responsive, and reopen the lid to
-   confirm `eDP-1` restores at 125% scale and `0, 0`.
-2. Close the lid and unplug the dock and all external displays to confirm
-   suspend, locked resume (`swaylock`), and whether removing only the monitor
-   leaves the laptop awake while the dock remains connected.
-3. Reconnect the dock and verify saved `outputs.kdl` layout, pointer/focus
-   traversal across mixed-scale edges, and PipeWire audio sink routing.
+The owner ran the [display checks](../guides/installation-and-provisioning.md#check-displays-clamshell-mode-and-peripherals)
+on the ThinkPad at `59c22d36d`. Niri 26.04 kept the same process
+through both lid cycles. All active panels ran at 1920 × 1080 near
+60 Hz. The table gives horizontal positions in logical pixels.
+All top edges stayed at zero.
+
+| State | Laptop at 125% | DisplayPort at 100% | HDMI at 100% |
+| --- | ---: | ---: | ---: |
+| Open, docked | 0 | 1536 | 3456 |
+| Closed, docked | Off | 0 | 1920 |
+| Reopened | 0 | 1536 | 3456 |
+| Resumed, undocked | 0 | Disconnected | Disconnected |
+| Dock reconnected | 0 | 1536 | 3456 |
+
+With the lid closed, both external displays kept their own bar, dashboard
+and wallpaper. The owner could use external input. On reopening, the
+laptop had a new workspace. A single `Super+Alt+Left` from HDMI selected
+DisplayPort. The next press selected the laptop. Niri's workspace events
+confirmed both steps. The calendar opened on the laptop and, in a
+separate check, on HDMI. Only the calendar requested exclusive keyboard
+focus. Dismissing it removed both backdrops.
+
+On the second lid close the owner disconnected the dock and both external
+displays. At 01:56:43 Malaysia time the journal recorded the lock service
+starting and the system suspending. At 01:57:19 the system resumed. The
+kernel's successful suspend count rose from zero to one. The owner
+confirmed the lock screen required unlocking.
+
+The USB keyboard and mouse returned on reconnect. The speaker remained
+the default at 56% and neither systemd manager reported a failed unit.
+Switching playback to a monitor and removing just a monitor while
+keeping the dock connected remain separate checks. The private records
+are under `daily-driver-state/validation/codex-resume-20261220/dock-live`
+in the Git common directory.
 
 ### Intel graphics and shared defaults
 

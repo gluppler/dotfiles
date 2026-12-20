@@ -177,7 +177,7 @@ scroll through more columns.
 | `Super+I` | Hide the right panel and give its space to windows. The date stays midway between World and the status controls. Press again to restore your layout. |
 | `Super+Shift+I` | Open Pause → `8` → Dashboard. Choose Media only for cover art and a live spectrum during playback. Show all restores the compact controls. |
 | `Super+Alt+I` | Refresh the workspace status rail. |
-| `Super+Alt` + arrows | Focus the monitor in that direction. |
+| `Super+Alt` + arrows | Focus the next monitor in that direction. From the rightmost of three displays in a row, hold `Super+Alt` and tap `←` twice to reach the leftmost. |
 | `Super+Alt+Shift` + arrows | Move the focused window to the monitor in that direction. |
 | `Super+Ctrl+Alt` + arrows | Move the whole workspace, with its windows, to the monitor in that direction. Each monitor keeps its own workspaces. |
 | `Super+W` | Open the overview. Use the arrow keys to move between columns, windows and workspaces. Press `Enter` or `Esc` to leave with the current selection. |

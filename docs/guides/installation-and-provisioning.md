@@ -283,7 +283,12 @@ If a dock changes connector names, use the monitor's unique make, model,
 and serial string from `niri msg outputs` as its output name.
 
 1. Focus each monitor with `Super+Alt` and an arrow key. Check the keyboard
-   menus and the scales on the internal 1080p panel and the external display.
+   menus and scales on each panel. Each tap moves one display. If the laptop
+   is at the far left of three displays, hold `Super+Alt` and tap `←` twice
+   from the far right. Use `niri msg focused-output` to check the result.
+   With a window focused, open the calendar with `Super+Shift+C`. Click a
+   blank area on another display. The calendar should close and the
+   original window should still have keyboard focus.
 2. Close the lid. Confirm the external keyboard and pointer still work.
    Reopen the lid and check the panel's scale and position.
 3. Save your work and unmount any dock storage before unplugging the dock.

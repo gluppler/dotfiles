@@ -128,8 +128,9 @@ Pressing `3` then `2` advanced it to `presentation`. Both workspace
 transitions and the output scales are recorded in
 `parent-dual-action-20261213/post-1fadaaba3196-replay-231438/` under
 the shared `daily-driver-state/validation/stock-x86-native-release/`
-directory. The physical dock and lid cycle
-remain untested.
+directory. The owner later completed the
+[physical lid and dock test](t14-hardware-discovery.md#docked-lid-and-locked-resume-on-21-december-2026)
+on the ThinkPad at `59c22d36d`.
 
 ### Installed application appearance
 
