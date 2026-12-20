@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import subprocess
@@ -35,6 +36,10 @@ class PackageActions(unittest.TestCase):
             link.symlink_to(self.previous_system)
         self.env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}", HOME=str(self.root),
                         XDG_STATE_HOME=str(self.root / "state"),
+                        DETAILS=json.dumps(dict(name="hello-2.12", description="A greeting",
+                                                mainProgram="hello", longDescription="Print a greeting.",
+                                                license="Unlicense OR MIT",
+                                                homepage="https://example.org/hello")),
                         LOG=str(self.log), UPDATE="kh-workstation-update", LANG="en_US.UTF-8",
                         ACTIVE=str(self.active), PROFILE=str(self.profile),
                         READLINK=shutil.which("readlink"), MV=shutil.which("mv"))
@@ -42,10 +47,11 @@ class PackageActions(unittest.TestCase):
             "nix": """
 case "$*" in
     "flake metadata --json nixpkgs")
+        if [[ -n ${CATALOG:-} ]]; then echo "$CATALOG"; exit 0; fi
         if [[ -e $HOME/resolved ]]; then echo '{"path":"/nix/store/replacement"}'
         else touch "$HOME/resolved"; echo '{"path":"/nix/store/initial"}'; fi ;;
     *builtins.attrNames*) echo '["hello","hello-world","-option"]' ;;
-    *eval*) echo 'hello-2.12 · A greeting' ;;
+    *eval*) echo "$DETAILS"; exit "${DETAIL_STATUS:-0}" ;;
     "profile list --json")
         if [[ -f "$HOME/choices" && -n ${CHANGED_ELEMENTS:-} ]]; then echo "$CHANGED_ELEMENTS"
         else echo "${ELEMENTS:-}"; fi ;;
@@ -67,6 +73,11 @@ esac
 ln -s "$4" "$2"
 """,
             "fzf": """cat > "$HOME/choices"
+if [[ -n ${PREVIEW:-} ]]; then
+    while [[ $# -gt 0 && $1 != --preview ]]; do shift; done
+    [[ $# -gt 1 ]] || exit 2
+    [[ $2 == 'details {}' ]] && details hello > "$HOME/preview" || exit 1
+fi
 [[ -z "${CANCEL:-}" ]] || exit 130
 head -1 "$HOME/choices"
 """,
@@ -137,13 +148,46 @@ if [[ $1 == */.update.pending && -n ${KILL_CLEANUP:-} ]]; then kill -KILL "$PPID
         self.assertNotIn("sudo", self.log.read_text())
 
     def test_picker_preview_and_install_share_one_immutable_catalog(self):
-        result = self.invoke("install", "y\n")
+        result = self.invoke("install", "y\n", PREVIEW="1")
         self.assertEqual(result.returncode, 0, result.stderr)
+        preview = (self.root / "preview").read_text()
+        self.assertIn(preview, result.stdout.split("[y/N]")[0])
+        for field in ["nixpkgs#hello", "hello-2.12", "A greeting", "Print a greeting.",
+                      "Unlicense OR MIT", "https://example.org/hello", "Command"]:
+            self.assertIn(field, preview)
         commands = self.log.read_text()
         self.assertEqual(commands.count("nix flake metadata "), 1)
         self.assertIn("path:/nix/store/initial#legacyPackages.x86_64-linux", commands)
-        self.assertIn("nix eval --raw path:/nix/store/initial#hello ", commands)
+        self.assertEqual(commands.count("nix eval --json path:/nix/store/initial#hello "), 2)
         self.assertIn("nix profile add path:/nix/store/initial#hello\n", commands)
+
+    def test_preview_then_cancel_leaves_the_profile_untouched(self):
+        result = self.invoke("install", "y\n", LANG="ja_JP.UTF-8", PREVIEW="1", CANCEL="1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("ライセンス", (self.root / "preview").read_text())
+        self.assertNotIn("[y/N]", result.stdout)
+        calls = self.log.read_text()
+        self.assertIn("tab:toggle-preview", calls)
+        self.assertNotIn("nix profile", calls)
+        self.assertNotIn("nix build", calls)
+
+    def test_search_displays_only_available_metadata_as_plain_text(self):
+        data = dict(name="hello", version="1.0", license="MIT",
+                    description="Hello\x1b[2J\rworld\u009b\u202e!", homepage=None)
+        result = self.invoke("search", DETAILS=json.dumps(data))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for field in ["1.0", "MIT", "Hello", "world"]:
+            self.assertIn(field, result.stdout)
+        for missing in ["null", "Homepage", "Command", "\x1b", "\u009b", "\u202e"]:
+            self.assertNotIn(missing, result.stdout)
+
+    def test_missing_or_failed_metadata_cannot_reach_the_install_prompt(self):
+        for failure in [dict(DETAIL_STATUS="1"), dict(DETAILS="{}"), dict(DETAILS="broken"),
+                        dict(CATALOG='{"path":"/nix/store/source/../elsewhere"}')]:
+            result = self.invoke("install", "y\n", **failure)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertNotIn("[y/N]", result.stdout)
+        self.assertNotIn("profile add", self.log.read_text())
 
     def test_cancelling_or_rejecting_an_action_never_mutates(self):
         self.assertEqual(self.invoke("install", "y\n", CANCEL="1").returncode, 0)

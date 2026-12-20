@@ -401,6 +401,16 @@ Also record any input sent before that point separately. In Qt 6.12 a Wayland
 keyboard entry can precede [window activation](https://github.com/qt/qtbase/blob/6.12/src/plugins/platforms/wayland/qwaylanddisplay.cpp#L939-L1013).
 The launcher cannot replay keys Qt never delivered.
 
+Open **Install** and type `ripgrep`. Press `Tab`. Compare the preview with
+the [metadata](https://nixos.org/manual/nixpkgs/stable/#chap-meta) from the
+same registry snapshot. At the pinned revision the command is `rg` and
+the [license expression](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/lib/licenses/helpers.nix#L185-L223)
+is `Unlicense OR MIT`. Move to a different result and back. Press `Enter`
+and verify the same details before declining. Repeat in **Search** in a
+narrow window with Japanese labels. Look up `hello`, then `jq` without
+closing the preview. Check that no confirmation appears. Both runs must
+leave the profile unchanged.
+
 Enable reduced motion. The focused menu should appear immediately and
 close without a fade. Switching the setting during a fade should
 [finish it](https://doc.qt.io/qt-6/qml-qtquick-animation.html#complete-method)

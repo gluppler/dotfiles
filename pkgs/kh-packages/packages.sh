@@ -6,6 +6,7 @@ if [[ -f $language_file && -r $language_file ]]; then read -r language < "$langu
 if [[ $language == ja* ]]; then
   title='個人用パッケージ'
   prompt='検索'
+  hint='Tab 詳細  Shift+↑↓ スクロール'
   install='追加'
   remove='削除'
   empty='個人用の項目がありません'
@@ -18,6 +19,7 @@ if [[ $language == ja* ]]; then
 else
   title='Personal packages'
   prompt='Search'
+  hint='Tab Details  Shift+↑↓ Scroll'
   install='Install'
   remove='Remove'
   empty='No personal packages to remove'
@@ -36,9 +38,48 @@ finish() {
   fi
 }
 
+details() {
+  nix eval --json "path:$catalog#$1" --apply '
+    p: if (p.type or "") != "derivation" then throw "Not an installable package"
+    else let
+      lib = import '"$catalog"'/lib;
+      m = p.meta or {};
+      licenseName = l:
+        if builtins.isString l then l
+        else if l ? licenseType then lib.licenses.toSPDX l
+        else l.spdxId or l.shortName or l.fullName or "";
+    in {
+      inherit (p) name;
+      version = p.version or null;
+      description = m.description or null;
+      longDescription = m.longDescription or null;
+      homepage = m.homepage or null;
+      license = builtins.concatStringsSep ", " (map licenseName (lib.toList (m.license or [])));
+      mainProgram = m.mainProgram or null;
+    }
+  ' | jq -ers --arg attr "$1" --arg lang "$language" '
+    def clean: strings | gsub("[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]+"; " ") | select(test("\\S"));
+    def field($en; $ja; $value):
+      ($value | clean) as $text | (if $lang | startswith("ja") then $ja else $en end) + "  " + $text;
+    if length != 1 then error("Expected one package") else .[0] end |
+    ((.name | clean) // error("Missing package name")) as $name |
+    "nixpkgs#\($attr)  ·  \($name)",
+    (.description | clean),
+    field("Version"; "版"; .version | strings | select(. as $v | $name | endswith("-" + $v) | not)),
+    field("Command"; "コマンド"; .mainProgram),
+    field("License"; "ライセンス"; .license),
+    field("Homepage"; "公式サイト"; .homepage),
+    (.longDescription | strings | split("\n") | map(clean) | join("\n") | select(length > 0) | "\n" + .)
+  '
+}
+
 choose() {
   local status
-  if selection=$(fzf --layout=reverse --border=rounded --prompt="$1 › " --header="$title" --no-multi <<< "$choices"); then
+  if selection=$(
+    export -f details
+    export catalog language
+    fzf --layout=reverse --border=rounded --prompt="$1 › " --header="$title" --no-multi "${@:2}" <<< "$choices"
+  ); then
     [[ $selection =~ ^[a-zA-Z0-9_][a-zA-Z0-9_+.-]*$ && ! $selection =~ ^[0-9]+$ ]] || exit 1
   else
     status=$?
@@ -68,13 +109,18 @@ trap finish EXIT
 case ${1:-} in
   search|install)
     printf '%s · nixpkgs\n' "$title"
-    catalog=$(nix flake metadata --json nixpkgs | jq -er '.path | select(startswith("/nix/store/"))')
+    catalog=$(nix flake metadata --json nixpkgs | jq -er '.path | select(test("^/nix/store/[a-zA-Z0-9][a-zA-Z0-9+_.-]*\\z"))')
     choices=$(nix eval --json "path:$catalog#legacyPackages.x86_64-linux" --apply builtins.attrNames |
       jq -r '.[] | select(test("^[a-zA-Z0-9_][a-zA-Z0-9_+-]*$") and (test("^[0-9]+$") | not))')
-    if [[ $1 == search ]]; then choose "$prompt"; else choose "$install"; fi
+    if [[ $1 == install ]]; then prompt=$install; fi
+    title="$title  ·  $hint"
+    choose "$prompt" --with-shell "$BASH -c" --preview 'details {}' \
+      --preview-window='right,60%,wrap,hidden,<62(down,55%,wrap,hidden)' \
+      --color=header:3,pointer:3,prompt:6,hl:6,hl+:11,preview-border:3 \
+      --bind 'tab:toggle-preview,shift-up:preview-up,shift-down:preview-down'
     package="path:$catalog#$selection"
-    nix eval --raw "$package" --apply 'p: if (p.type or "") == "derivation" then p.name + " · " + (p.meta.description or "") else throw "Not an installable package"'
-    if [[ $1 == search ]]; then printf '\n'; exit 0; fi
+    details "$selection"
+    if [[ $1 == search ]]; then exit 0; fi
     printf '\n%s nixpkgs#%s? [y/N] ' "$install" "$selection"
     read -r reply || exit 0
     [[ $reply == y || $reply == Y ]] || exit 0

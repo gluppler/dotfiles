@@ -340,6 +340,13 @@ you installed by hand, add them to `extraModules` in
 
 ### Install more packages
 
+Press `Super+Space`, type `nix` and press `Enter`. Choose **Install**, type
+`ripgrep` and press `Tab` to read its description, command, license and
+homepage. Move through the results to compare packages. Press `Enter` to
+review your choice, then `y` to add it to your account. Press `Esc` in the
+list to cancel. [Search](docs/guides/keyboard.md#packages) lets you browse
+without an install prompt.
+
 Find a package's attribute name with `nix search nixpkgs <name>` or on
 [search.nixos.org](https://search.nixos.org/packages). The name you need is
 the part after `legacyPackages.x86_64-linux.`, such as `ripgrep`.

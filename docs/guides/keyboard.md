@@ -92,10 +92,18 @@ second display.
 
 Press `Super+Space`, type `nix` and press `Enter`. Select a task to open it in Foot.
 
+In **Search** or **Install**, type a top-level Nixpkgs name such as
+`ripgrep`. Press `Tab` to show or hide details for the highlighted result.
+Use `↑` and `↓` to compare packages and `Shift+↑` or `Shift+↓` to scroll
+the details. The preview shows the package name and version, description,
+command, license, homepage and longer notes when
+[Nixpkgs provides them](https://nixos.org/manual/nixpkgs/stable/#chap-meta).
+For example, the command for `ripgrep` is `rg`.
+
 | Action | What happens |
 | --- | --- |
-| Search | Type a top-level Nixpkgs name such as `jq`. Press `Enter` to see its version and description. Search leaves the profile unchanged. |
-| Install | Pick a package, review its version and description, then press `y` to add it to your [personal profile](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-profile-add). |
+| Search | Press `Enter` to read the selected package’s details in the terminal. Search leaves the profile unchanged. |
+| Install | Press `Enter` to review the details. Only `y` or `Y` adds the package to your [personal profile](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-profile-add). |
 | Remove | Pick a [profile entry](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-profile-remove) and confirm with `y`. Programs declared by NixOS or Home Manager stay installed. |
 | Update | Type `update` and authenticate with sudo. The helper [updates the inputs](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake-update) of `/etc/nixos-workstation`, builds the system and switches to it. The stock generation policy keeps one generation. |
 
