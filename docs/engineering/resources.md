@@ -194,8 +194,104 @@ separately at the wall.
 The private evidence is under the Git common directory in
 `daily-driver-state/validation/codex-resume-20261220/`. See
 `live-3d9/` for the two workloads and cleanup, `size1/` for the fresh
-boot, `zone1/` for both calculations, `dock-live/` for the power
-recordings and `agy-power3/` for the replay.
+boot and `zone1/` for both calculations. Match the system switch in
+`zone1/power/switch.log` to the display snapshots in
+`dock-live/{undocked,reconnected,stock-layout}.log`. The power recordings
+are in `dock-live/{battery-single,ac-reconnected}.log` and the replay
+is in `agy-power3/`.
+
+## Quickshell allocation arenas
+
+The [stock build](../../pkgs/quickshell-build.patch) sets the default
+maximum for jemalloc's [automatic arenas](https://jemalloc.net/jemalloc.3.html#opt.narenas)
+to two in the Quickshell executable. The ThinkPad's previous limit was
+32. Fewer arenas can reduce fragmentation at the cost of more contention
+between threads. The [configuration order](https://jemalloc.net/jemalloc.3.html#tuning)
+still lets users override the limit through `MALLOC_CONF`. The patch
+sets no environment variable for other programs.
+
+After switching generations, sign out and back in to start the new
+executable. A [configuration refresh](../../config/quickshell/refresh.sh)
+alone leaves the old process running.
+
+The [flake check](../../dev/nixos-checks.nix) reads the packaged
+executable's allocator statistics with the default limit and with a
+seven-arena override. It also round-trips typed lists, Japanese text and
+a nested JSON object. The build uses Qt's
+[sequence](https://doc.qt.io/qt-6/qmetasequence.html) and
+[association](https://doc.qt.io/qt-6/qmetaassociation.html) iterables
+and [CMake's current directory command](https://cmake.org/cmake/help/latest/command/make_directory.html).
+The T14 build cleared six Qt and 19 CMake deprecation warnings. Upstream
+compiler warnings remain, including strict aliasing and missing returns.
+The stripped x86-64 executable grew from 10,526,896 to 10,527,352 bytes.
+The closure grew by the same 456 bytes to 1,099,239,328 bytes with
+unchanged external references.
+
+### ThinkPad allocator comparison
+
+On 21 December 2026 the ThinkPad ran a private 2560 × 1440 Niri 26.04
+display on Weston GL with Intel Iris Xe graphics. It ran Linux 6.18.66
+on AC with the balanced profile. The installed desktop stayed open.
+Both runs used the Home Manager files from `3d9ff8656` and Quickshell
+0.3.2. Only the Quickshell package changed.
+
+Two batches warmed up each binary, then ran six pairs of fresh shell
+processes apiece. The first binary alternated within each batch and
+the second batch reversed the order. Idle and active readings use the
+median of three samples about 0.75 seconds apart. Active means Yazi,
+Neovim in tmux and the launcher with search ready. Each trial then
+opened Pause, closed the apps and sampled the shell again.
+
+| Quickshell PSS, KiB | Previous median | Patched median | Median paired change | Range of paired changes |
+| --- | ---: | ---: | ---: | ---: |
+| Idle | 106,510 | 104,102 | −1,881.5 | −4,104 to −381 |
+| Active | 117,592.5 | 114,504.5 | −3,290 | −4,033 to −713 |
+| Pause | 125,395 | 123,953.5 | −1,368 | −4,092 to +201 |
+| 1.55 seconds after closing | 118,653 | 121,041 | +1,683 | −3,817 to +6,957 |
+| 5.55 seconds after closing | 118,686 | 113,636 | −5,044 | −10,455 to +1,828 |
+| 13.55 seconds after closing | 117,429.5 | 106,639 | −10,823.5 | −12,828 to −4,386 |
+
+Each change compares two trials in the same pair. Anonymous PSS fell
+in all 12 pairs at idle, under load and at the last reading. At idle
+the median saving was 4,370 KiB. File-backed PSS rose by a median
+2,433.5 KiB. The previous build could share pages with the installed
+shell. A separate six-pair pilot used one executable and changed only
+the arena limit at startup. Its median PSS savings were 3,854 KiB idle,
+5,373 KiB active and 13,516.5 KiB at the last reading.
+
+Over about 22 seconds per trial, Quickshell took a median 1,808.5 fewer
+minor faults. Its paired CPU difference was zero at the median and ranged
+from −80 to +50 ms at 100 ticks per second. The Intel resident allocation
+varied in both directions. Neither Niri nor Quickshell used swap. These component
+measurements leave the [installed memory target](#thinkpad-three-displays-21-december-2026)
+open.
+
+For timing, 12 more pairs logged the same QML events on both builds.
+Timing starts in the menu toggle handler. The gaps cover swaps
+in the first 300 ms. Values show the previous executable followed by the
+patched one. These logs cannot measure physical input or scanout.
+
+| Menu | Median time to first swap, ms | Median gap, ms | 95th percentile gap, ms |
+| --- | ---: | ---: | ---: |
+| Command, first open | 27 → 28 | 17 → 17 | 35 → 34 |
+| Command, reopen | 41.5 → 41 | 17 → 17 | 27 → 28 |
+| Pause, first open | 46 → 45 | 17 → 17 | 31 → 31 |
+| Pause, reopen | 45 → 44 | 17 → 17 | 26 → 29 |
+
+All 24 comparisons matched Foot geometry and focus. They covered
+dashboard toggling with `Super+I`, calendar dismissal and shell restart
+at 2560 × 1440 with 100%, 125% and 150% scaling and at 1920 × 1080 with
+125% scaling. An initial run timed out on the previous build because
+the private compositor and shell looked in different configuration
+directories. The repeat shared the same Quickshell files. The 1080p
+run also loaded the generated Foot configuration.
+
+At 150% the capture tool returned 2560 × 1439 for both builds.
+The 100% desktop, launcher, Pause, calendar and restored window
+captures differed by at most one RGB level below the bar in the left
+80% of the image. The clock and live counters varied. Private records
+are in `allocator/`, `arenas1/`, `arena-view2/` and `arena-hd/`
+under the same evidence directory as the three-display test.
 
 ## ThinkPad, three displays, 20 December 2026
 
@@ -984,9 +1080,9 @@ on the Quickshell launch. Child processes could inherit that setting.
 
 The pair check rejected the comparison because the guest reported
 6,055,588 KiB and 6,055,592 KiB for `MemTotal`. Each boot can be scored
-separately. These results cannot establish the effect of the allocator
-setting. Stock still uses the default. After the workload, Niri’s
-configuration watcher made 120 and 119 voluntary context switches,
+separately. These results cannot establish the effect of immediate
+decay. Stock retains jemalloc's default dirty page decay. After the
+workload, Niri’s configuration watcher made 120 and 119 voluntary context switches,
 respectively, over 60 seconds per boot.
 
 ### Earlier revision `8ad06a11b`

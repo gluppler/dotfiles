@@ -1,0 +1,35 @@
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1 +1,4 @@
++#include <jemalloc/jemalloc.h>
+ #include "launch/main.hpp"
++
++const char* malloc_conf = "narenas:2";
+--- a/src/wayland/CMakeLists.txt
++++ b/src/wayland/CMakeLists.txt
+@@ -33 +33 @@
+-	make_directory(${PROTO_BUILD_PATH})
++	file(MAKE_DIRECTORY "${PROTO_BUILD_PATH}")
+--- a/src/io/jsonadapter.cpp
++++ b/src/io/jsonadapter.cpp
+@@ -3 +3 @@
+-#include <qassociativeiterable.h>
++#include <qmetaassociation.h>
+@@ -19 +19 @@
+-#include <qsequentialiterable.h>
++#include <qmetasequence.h>
+@@ -143 +143 @@
+-					if (val.canConvert<QAssociativeIterable>()) {
++					if (val.canConvert<QMetaAssociation::Iterable>()) {
+@@ -145 +145 @@
+-					} else if (val.canConvert<QSequentialIterable>()) {
++					} else if (val.canConvert<QMetaSequence::Iterable>()) {
+@@ -270 +270 @@
+-					if (variant.canConvert<QSequentialIterable>() && pval.canView<QSequentialIterable>()) {
++					if (variant.canConvert<QMetaSequence::Iterable>() && pval.canView<QMetaSequence::Iterable>()) {
+@@ -272 +272 @@
+-						auto target = targetv.view<QSequentialIterable>().metaContainer();
++						auto target = targetv.view<QMetaSequence::Iterable>().metaContainer();
+@@ -276 +276 @@
+-						for (QVariant item: variant.value<QSequentialIterable>()) {
++						for (QVariant item: variant.value<QMetaSequence::Iterable>()) {

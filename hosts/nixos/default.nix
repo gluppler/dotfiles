@@ -13,7 +13,10 @@
         patches = (old.patches or [ ]) ++ [ ../../pkgs/tmux-3.8-sixel-resize.patch ];
       });
       quickshell = previous.quickshell.overrideAttrs (old: {
-        patches = (old.patches or [ ]) ++ [ ../../pkgs/quickshell-virtual-source.patch ];
+        patches = (old.patches or [ ]) ++ [
+          ../../pkgs/quickshell-virtual-source.patch
+          ../../pkgs/quickshell-build.patch
+        ];
       });
     })
   ];

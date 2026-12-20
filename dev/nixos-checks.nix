@@ -700,10 +700,12 @@ in {
     quickshell-qml =
       let
         inherit (nixosConfigurations.niri) config pkgs;
+        home = config.home-manager.users.${desktopUser}.home;
+        quickshell = lib.getExe (packageNamed pkgs.quickshell.name home.packages);
         fonts = packageNamed "recollection-stock-typography" config.fonts.packages;
         qmlImportPath = "${pkgs.qt6.qtdeclarative}/${pkgs.qt6.qtbase.qtQmlPrefix}";
       in pkgs.runCommand "quickshell-qml" {
-        nativeBuildInputs = [ pkgs.qt6.qtdeclarative pkgs.python3 ];
+        nativeBuildInputs = [ pkgs.qt6.qtdeclarative pkgs.python3 pkgs.jq ];
         LC_ALL = "C.UTF-8";
         FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ fonts ]; };
         QT_PLUGIN_PATH = "${pkgs.qt6.qtbase}/${pkgs.qt6.qtbase.qtPluginPrefix}";
@@ -738,6 +740,14 @@ in {
         cp ${./tests/tst_WorkspaceCalendar.qml} config/quickshell/tst_WorkspaceCalendar.qml
         ln -s ${fonts}/share/fonts/opentype/KHData.otf dev/tests/KHData.otf
         export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
+        MALLOC_CONF=stats_print:true,stats_print_opts:J ${quickshell} --version 2> default.json
+        jq -e '.jemalloc.opt.narenas == 2' default.json
+        MALLOC_CONF=stats_print:true,stats_print_opts:J,narenas:7 ${quickshell} --version 2> override.json
+        jq -e '.jemalloc.opt.narenas == 7' override.json
+        echo '{"values":[1,2],"labels":["menu","設定"],"details":{"count":3}}' > adapter.json
+        cp ${./tests/QuickshellJson.qml} dev/tests/QuickshellJson.qml
+        HOME="$TMPDIR" JSON_TEST="$PWD/adapter.json" timeout 15 ${quickshell} --path "$PWD/dev/tests/QuickshellJson.qml"
+        jq -e '. == {"values":[1,2,7],"labels":["menu","設定"],"details":{"count":3}}' adapter.json
         for scale in 1 1.25 1.5; do
           QT_FATAL_WARNINGS=1 QT_SCALE_FACTOR="$scale" timeout 30 qml -a gui -I ${qmlImportPath} dev/tests/WorkspaceStatusChecks.qml
           QT_SCALE_FACTOR="$scale" python3 -IB dev/tests/command-menu-input.py config/quickshell -I ${qmlImportPath}
