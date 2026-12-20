@@ -692,6 +692,20 @@ in {
         ${profile.pkgs.bash}/bin/bash ${./desktop-config-size.sh} ${configFiles} \
           ${lib.escapeShellArg (toString home.home-files)} ${lib.escapeShellArg journal} "$PWD/settings" > "$out"
         LC_ALL=C.UTF-8 ${lib.getExe home.programs.foot.package} --check-config --config=${configFiles}/foot/foot.ini
+        (
+          export XDG_CONFIG_HOME=${configFiles} XDG_CACHE_HOME="$TMPDIR/cache"
+          fonts=${profile.config.environment.etc.fonts.source}
+          export FONTCONFIG_FILE="$TMPDIR/fonts.conf"
+          substitute "$fonts/fonts.conf" "$FONTCONFIG_FILE" --replace-fail /etc/fonts/conf.d "$fonts/conf.d"
+          check_family() {
+            actual=$(${profile.pkgs.fontconfig}/bin/fc-match -f '%{family}' "$1")
+            echo "$1 selected $actual"
+            test "$actual" = "$2"
+          }
+          check_family monospace 'OpenMono Nerd'
+          check_family monospace:charset=9aa8 'Noto Sans Mono CJK JP'
+          check_family monospace:charset=100000 'ReCollection File Icons'
+        )
         cd ${configFiles}/xdg-desktop-portal-wlr
         chooser=${lib.getExe profile.pkgs.fuzzel}
         grep -Fx "chooser_cmd=$chooser --dmenu --config=$(readlink -f picker.ini)" config

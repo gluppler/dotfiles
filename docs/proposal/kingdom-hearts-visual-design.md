@@ -285,8 +285,9 @@ Its Pomicons notice reserves the name Pomicons. The package installs
 `share/doc/openmono-nerd/`. [OpenMono licence](https://github.com/anomalyco/openmono/blob/v1.001/OFL.txt)
 
 The installed package has a 13 MiB cap. Fontconfig prefers OpenMono Nerd for
-monospace text and falls back to Inconsolata. Foot lists Symbols Nerd Font
-Mono separately for glyphs absent from its text font.
+monospace text, followed by Inconsolata and Noto Sans Mono CJK JP for
+[Japanese forms](../engineering/acceptance.md#japanese-forms-in-the-terminal).
+Foot lists Symbols Nerd Font Mono separately for glyphs absent from its text font.
 
 The nine local Re:Collection OTFs have proportional ASCII advances.
 `KHData.otf` covers all 95 printable ASCII characters across 25 advance
@@ -301,12 +302,17 @@ fixed 868-unit cell on a 1000-unit em. All 95 printable ASCII glyphs fit.
 Fontconfig reports monospace spacing, and the contour comparison confirms
 that each point moved only with its glyph's horizontal translation and
 normal coordinate rounding. The ASCII-only OTF was 10,764 bytes. Its
-fixed cell is wider than many original glyphs. The bundled Datascape JP
-sample advances 1000 units on the same 1000-unit em, so the installed
-terminal still needs a two-cell Japanese layout and readability comparison
-at 1440p. The local report is
+fixed cell is wider than many original glyphs. The local report is
 `daily-driver-state/validation/khdata-terminal-cell-metrics.json` under the
 shared Git directory.
+
+On the ThinkPad at 1440p and 100% scale, an 868-unit KHData trial reduced
+the terminal from 282 columns to 195. Local 600-unit trials of KHData
+and KHMenu preserved the grid by narrowing wide glyphs. KHData used small
+capitals for lowercase text. In KHMenu, `I` and `l` looked alike, as did
+`0` and `O`. Both trials relied on the existing symbol and language
+fallbacks. Keep the stock fonts until code, filenames and terminal
+symbols remain distinguishable at all supported scales.
 
 ### Icon Families (`Kingdom Hearts ReCollection/`)
 - **Lightweight Profile (Default for MiB-Strict Target):** `Minimal/` (`Chess Pieces`, `Config`, `Forms`, `Key Items`, `Magic`, `Summons`, `Worlds`) — smaller PNG/SVG textures, lower GPU/VRAM footprint.

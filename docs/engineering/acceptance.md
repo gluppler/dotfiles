@@ -302,6 +302,34 @@ On the installed system the two service queries returned 13 running
 user services and zero active or activating VPN units. Neither output
 included headings or footers. VPN connectivity needs a separate test.
 
+#### Japanese forms in the terminal
+
+On 21 December the ThinkPad ran Foot 1.28.0 on a private 2560 × 1440
+Niri display. With the previous Home Manager configuration, Fontconfig
+2.18.3 selected Noto Sans Mono CJK KR for 骨 even in a Japanese locale.
+In the new configuration the Japanese face follows OpenMono Nerd and
+Inconsolata. Both regional faces were already installed.
+
+Compare `書直骨辻返曜` in Foot with the Japanese and Korean faces set
+explicitly as fallbacks. Keep the same scale and rendering settings.
+The text region previously matched the Korean reference pixel for pixel.
+With the generated configuration it matched the Japanese reference at
+all three scales. The borders of the 40-column sample stayed aligned.
+
+| Scale | Cell width × height | Columns | Rows inside tmux |
+| --- | --- | ---: | ---: |
+| 100% | 9 × 20 | 282 | 70 |
+| 125% | 11 × 24 | 230 | 58 |
+| 150% | 13 × 29 | 195 | 47 |
+
+Neovim reported six cells for `日本語` and eight for each of `ひらがな`
+and `カタカナ` in tmux. Yazi displayed all seven Re:Collection icons
+beside the corresponding file types. The `desktop-config-size` check
+now loads the generated system and user Fontconfig rules and tests
+monospace text, 骨 (U+9AA8) and the folder icon (U+100000).
+The [Fontconfig guide](https://www.freedesktop.org/software/fontconfig/fontconfig-user.html)
+describes how family preferences affect matching.
+
 #### Japanese typography in GTK
 
 Preview `World 01 日本語 ひらがな カタカナ 漢字 無線未接続　世界` with

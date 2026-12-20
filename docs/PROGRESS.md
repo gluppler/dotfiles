@@ -24,6 +24,12 @@
 
 ### Latest results
 
+The [terminal](engineering/acceptance.md#japanese-forms-in-the-terminal)
+now selects Japanese forms for kanji. Foot, tmux, Neovim and all seven
+Yazi icon roles passed on the ThinkPad at 100%, 125% and 150% scale.
+The [Re:Collection font trials](proposal/kingdom-hearts-visual-design.md#typography-stack)
+still rely on fallback fonts for symbols.
+
 All 13 [development shells](guides/development.md) passed the
 [isolated checks](../dev/README.md#workstation-builds) on the x86-64 ThinkPad.
 Rust now links a Cargo build script without the desktop `cc`. WebAssembly

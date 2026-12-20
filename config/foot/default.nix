@@ -25,7 +25,7 @@ let
   };
 in
 {
-  fonts.fontconfig.defaultFonts.monospace = [ khPalette.fontMono "Inconsolata" ];
+  fonts.fontconfig.defaultFonts.monospace = [ khPalette.fontMono "Inconsolata" "Noto Sans Mono CJK JP" ];
   home.packages = [ openMonoNerd pkgs.inconsolata ];
 
   programs.foot = {

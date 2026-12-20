@@ -218,7 +218,7 @@ class HomeShellTests(unittest.TestCase):
         src = (ROOT / "config/foot/default.nix").read_text("utf-8")
         for token in (
             'font = "monospace:size=11, ${khPalette.fontMonoFallback}:size=11"',
-            'defaultFonts.monospace = [ khPalette.fontMono "Inconsolata" ]',
+            'defaultFonts.monospace = [ khPalette.fontMono "Inconsolata" "Noto Sans Mono CJK JP" ]',
             "colors-dark = {",
             "alpha = 0.72;",
             "OFL.txt NERD-FONTS.md",
