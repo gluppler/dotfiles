@@ -14,11 +14,11 @@ these shells.
 
 | Shell | Tools and use |
 | --- | --- |
-| `native` | Clang, clangd, LLVM, LLD, CMake, Make, Ninja, and GDB for C, C++, and x86, ARM, or MIPS assembly. Select a target with the toolchain's target flags. Bring the target's runtime or sysroot when linking against it. |
+| `native` | Clang, clangd, LLVM, LLD, CMake, Make, Ninja and GDB for C and C++. Use NASM for x86 or [llvm-mc](https://llvm.org/docs/CommandGuide/llvm-mc.html) with `--triple=arm-none-eabi` or `--triple=mips-none-elf` for assembly. |
 | `nix` | nixd for work on flakes and Nix modules. |
 | `kernel` | GCC, binutils, and the build dependencies for a separately supplied Linux source tree. |
-| `wasm` | Clang, LLD, and WABT for WebAssembly object files, disassembly, and interpreter tests. |
-| `rust`, `go`, `python` | Rust with rust-analyzer and GDB, Go with gopls and Delve, or Python with Pyright. |
+| `wasm` | Freestanding WebAssembly with `clang --target=wasm32`, `wasm-ld` and WABT. The [cross-compiler](https://clang.llvm.org/docs/CrossCompilation.html) skips the x86 wrapper. Supply a target sysroot if your program uses a C library. |
+| `rust`, `go`, `python` | Rust with a host linker for executables and [Cargo build scripts](https://doc.rust-lang.org/cargo/reference/build-scripts.html), rust-analyzer and GDB. Go includes gopls and Delve. Python includes Pyright. |
 | `electronics` | OpenOCD and Sigrok's CLI for attached debug adapters and instruments. |
 | `embedded` | Arm GNU Toolchain (`arm-none-eabi-gcc` and its GDB), the RISC-V `riscv32-none-elf-gcc`, OpenOCD, probe-rs, dfu-util and picocom for bare-metal C and assembly on Cortex-M and RISC-V boards. |
 | `rust-embedded` | Stable Rust from the pinned [rust-overlay](https://github.com/oxalica/rust-overlay) with the `thumbv6m`, `thumbv7m`, `thumbv7em` (soft and hard float), `thumbv8m.main` and `riscv32imc`/`riscv32imac` targets, plus probe-rs, flip-link, cargo-binutils and elf2uf2-rs. |

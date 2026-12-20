@@ -24,8 +24,8 @@ lib.mapAttrs shell {
   native = [ llvmPackages.clang llvmPackages.llvm llvmPackages.lld clang-tools cmake gnumake ninja gdb nasm ];
   nix = [ nixd ];
   kernel = [ gcc binutils gnumake bc bison flex openssl pkg-config elfutils pahole ncurses perl ];
-  wasm = [ llvmPackages.clang llvmPackages.lld wabt ];
-  rust = [ rustc cargo rustfmt clippy rust-analyzer gdb ];
+  wasm = [ (lib.getBin llvmPackages.clang-unwrapped) llvmPackages.lld wabt ];
+  rust = [ rustc cargo stdenv.cc rustfmt clippy rust-analyzer gdb ];
   go = [ pkgs.go gopls delve ];
   python = [ python3 pyright ];
   electronics = [ openocd sigrok-cli ];

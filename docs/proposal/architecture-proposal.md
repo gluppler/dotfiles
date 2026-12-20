@@ -16,8 +16,8 @@ builds are now exposed under `checks`.
 One NixOS configuration, shared across machines, that boots into a complete
 desktop designed around Kingdom Hearts interactions from the boot menu to
 the terminal (A1, A4, A13). **Niri (`pkgs.niri`, Decision `0018`)** is the sole approved daily-driver compositor. It carries the offline engineering and hardware-hacking
-library (A2, A3), uses per-project development shells instead of global
-toolchains, and keeps security research tools in opt-in profiles.
+library (A2, A3) and provides everyday development tools by default.
+Specialised kits have [per-project shells](../guides/development.md).
 
 **Not in scope:** a custom installer, a package build pipeline, helper-script
 frameworks, impermanence, home-grown configuration languages. The audit shows
@@ -28,7 +28,7 @@ these are what stalled the three earlier projects.
 | | NixOS + Home Manager | Conventional Linux + Nix + standalone Home Manager | Conventional Linux + traditional config management (Ansible, stow) |
 | --- | --- | --- | --- |
 | Whole-system reproducibility | Kernel, boot loader, services and user files from one locked flake | User files only; the base OS drifts on its own update cycle | Scripts describe steps, not results; drift is likely |
-| Rollback | Previous generations if retained, recovery console by default | User generations only | None built in |
+| Rollback | Previous generations if retained, plus an optional recovery console | User generations only | None built in |
 | Boot and login theming (bootloader, Plymouth, SDDM) | Declared as options | Done by hand on the host OS | Scripted, outside any rollback |
 | Hardware support | Mainline kernel and firmware; NVIDIA and PRIME through options | Distribution's own tools | Same as left |
 | Compatibility | Prebuilt Linux binaries expect `/lib` and `/usr` and fail to run; needs `nix-ld`, FHS environments or Flatpak | Few problems | Few problems |
@@ -65,31 +65,13 @@ use only, each case documented).
 
 ## 4. Repository layout
 
-```text
-flake.nix            inputs, one nixosConfiguration per host, checks, dev shells
-flake.lock
-hosts/
-  t14/               default.nix (hostname, user, which profiles), hardware.nix (generated on the machine)
-  omen15/            same shape
-modules/
-  system/            base, boot, nix settings, networking, audio, desktop session, security, users
-  home/              zsh, foot, tmux, neovim, git, ssh, yazi, Niri compositor, quickshell-ui, lock and idle, browser, library
-  hardware/          intel-graphics, nvidia-prime, laptop-power
-profiles/            opt-in: virtualisation, security-research, embedded, electronics (KiCad)
-theme/
-  kingdom-hearts/    palette.nix, fonts.nix, assets.nix, and folders for bootloader (limine/grub), plymouth, sddm, browser
-library/             offline library (already present)
-devshells/           per-workload shells: c-cpp, rust, go, python, embedded-arm, wasm, kernel, reverse-engineering
-dev/
-  nixos-checks.nix   NixOS checks, including the x86-64 and AArch64 guests
-  tests/             Unit tests and NixOS guest fixtures
-docs/                charter, audit, proposal, decisions, guides, progress
-```
+The [configuration map](../../README.md#configuration) covers the installed
+workstation. `hosts/nixos/` describes the ThinkPad. A new machine starts
+from `templates/workstation/` with its own hardware configuration.
 
-Rules: each file does one job; hosts import modules and profiles explicitly;
-shared modules never name a user, host, disk, interface, monitor or GPU. A
-handful of options under one prefix (for example `dd.user`, `dd.theme.assets`)
-pass the few values both system and user modules need. No other abstraction.
+The flake imports development shells from [dev/shells.nix](../../dev/shells.nix)
+and x86-64 checks from [dev/nixos-checks.nix](../../dev/nixos-checks.nix).
+[Contributor checks](../../dev/README.md) run separately from activation.
 
 ## 5. Desktop session
 
@@ -107,7 +89,7 @@ Niri (`pkgs.niri`) and Quickshell (Qt 6 and QML) form the approved desktop stack
 | Browser | LibreWolf (`D15`) with local `file://` persistence & local KH font overrides + unsigned KH theme add-on + minimal `userChrome.css`; DuckDuckGo/Startpage (`D16`) | A1, A6, M8 | No wrapper script |
 | Networking & VPN | `systemd-networkd`, `systemd-resolved`, `iwd` and on-demand Tailscale | Constitution §2, D0014 as amended | No VPN starts at boot by default |
 | Idle, lock, polkit, supervisor | Supervised `systemd --user` units (`M12`): `quickshell`, `swayidle`, `swaylock`, `polkit` agent; writable runtime override include (`M11`) | Constitution §3, M10–M12 | Pause Menu (`Super+Escape`) for Lock/Logout/Suspend/Reboot/Poweroff |
-| Secret storage | **KeePassXC** (`.kdbx`, sole Secret Service provider — no duplicate `gnome-keyring`), max 2 boot prompts (LUKS -> SDDM), optional fingerprint for sudo/lock only | D8, M9 | Vault synced via NAS/WireGuard or encrypted `restic` |
+| Secret storage | **KeePassXC** (`.kdbx`, Secret Service), optional fingerprint for sudo/lock. The ThinkPad uses SDDM with LUKS2 deferred. | D8, M9 | Vault synced via NAS/WireGuard or encrypted `restic` |
 | Screenshots | grim and slurp, bound to keys | New | |
 | Clipboard | wl-clipboard; cliphist history optional | New | |
 | Bluetooth controls | BlueZ (`bluetoothctl` / Quickshell integration) | Constitution Section 2 | |
@@ -215,9 +197,8 @@ hosts.
 * **Zsh** through Home Manager: XDG paths, 10k shared history, emacs keys, completion cache, fzf, zoxide, autosuggestions and syntax highlighting with no plugin manager; prompt in KH colours; visual bell only. Startup time measured with `hyperfine 'zsh -i -c exit'`.
 * **tmux** with KH colours, **OpenMono Nerd Font / Symbols Nerd Font Mono**, and `wl-copy` for copying.
 * **Neovim (`D7`, `M18`, confirmed):** Offline-ready **Nixpkgs-managed Neovim plugins and Treesitter grammars** (`mini.base16` KH palette, zero runtime `git clone`, Mason disabled) so Neovim launches cleanly offline within strict MiB RAM budgets. Language servers enter from each project's dev shell via `direnv` + `nix-direnv`.
-* **Dev shells (`M19`)** in `devshells/` for C/C++, Rust, Go, Python, ARM assembly and bare metal, WebAssembly, kernel work, and reverse engineering. Projects own their own lockfiles (`nix flake init -t`); a small per-host list of scratch shells is pinned via `system.extraDependencies` for offline readiness.
-* **Prebuilt binaries (`M15`):** `programs.nix-ld.enable = true` with a bounded core library set plus documented `udev` rule steps for unknown USB probes.
-* **Profiles** (opt-in per host): `virtualisation` (libvirt, QEMU, rootless Podman), `security-research` (Wireshark capture group; Ghidra/radare2/pwndbg in dev shells; isolated VM labs), `embedded` (named debug probe `udev` rules, `dialout` group), `electronics` (KiCad opt-in per `D11`).
+* **Development (`M19`)** includes everyday compilers, debuggers and KiCad through [workstation.development.enable](../../modules/system/development.nix). The [13 shells](../guides/development.md) remain available if a host disables that option. Fetch the tools before working offline and retain the required store paths across garbage collection.
+* **Proposed extensions** include `nix-ld` for prebuilt binaries (`M15`), virtualisation services, security research profiles and device permissions for specific probes. Entering a shell gives the user tools without changing device permissions or enabling services.
 
 ## 10. Security, storage, boot (`B2`, `B4`, `B5`, `M1`, `M3`, `M4`)
 
@@ -268,14 +249,14 @@ Each level proves only what it says (emulated vs native hardware claims are neve
 | D1 | Desktop shell / bar | **Confirmed:** Quickshell + QML unified Kingdom Hearts runtime | Constitution §2 |
 | D2 | Bootloader | **Confirmed:** Limine + theme-free recovery `specialisation` (`>= 1 GiB` ESP); GRUB fallback | Decision 0013 / 0017 |
 | D3 | Release channel | **Confirmed:** Locked `nixos-unstable` (evaluate `26.11` base option when released) | Decision 0017 |
-| D4 | Storage & encryption | **Confirmed:** LUKS2 + Btrfs (`compress=zstd`); ext4 fallback | Decision 0013 / 0017 |
+| D4 | Storage & encryption | Btrfs on the installed ThinkPad. LUKS2 remains a future provisioning choice. | [ThinkPad discovery](../engineering/t14-hardware-discovery.md) |
 | D5 | Mac QEMU evaluation route | **Confirmed:** Single shared HVF QEMU NixOS VM (`/tmp/dotfiles-nixos-vm/`, cleanup after every session) + T14 live USB for `x86_64` | Decision 0013 / 0016 / 0017 |
 | D6 | Terminal & font | **Confirmed:** `foot` only + **OpenMono Nerd Font / Symbols Nerd Font Mono** | Decision 0017 |
 | D7 | Neovim plugins | **Confirmed:** Offline Nixpkgs-managed plugins + Treesitter grammars (`mini.base16` KH palette) | Decision 0017 |
 | D8 | Secrets & login | **Confirmed:** KeePassXC (`.kdbx`, sole Secret Service provider), max 2 boot prompts, optional sudo/lock fingerprint | Decision 0017 |
 | D9 | Unfree allow-list | **Confirmed:** NVIDIA driver on Omen 15 only | Decision 0017 |
 | D10 | Install order | **Confirmed:** ThinkPad T14 Gen 2 first, then HP Omen 15 | Decision 0017 |
-| D11 | Profiles & apps | **Confirmed:** KiCad opt-in profile; no bundled chat/communication bloat | Decision 0017 |
+| D11 | Profiles & apps | KiCad is part of the default development tools. | `e5162fc46` |
 | D12 | Practice layer priority | **Confirmed:** Decoupled parallel track (static worked answers first, then hash-pinned JS + JSON export) | Decision 0017 |
 | D13 | Backup target | **Confirmed:** Encrypted `restic` to NAS over WireGuard + periodic external SSD snapshot | Decision 0017 |
 | D14 | KH asset staging | **Confirmed:** Local fixed path + `system.extraDependencies` GC root + `recollection.json` stand-in pack for VM/CI | Decision 0017 |

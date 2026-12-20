@@ -76,6 +76,15 @@ for each session. The check verifies Arm support in GDB and inspects the
 OpenOCD attachment request without opening a connection. A real board needs
 a separate [hardware check](../docs/guides/development.md#attach-to-an-arm-board).
 
+Run `python3 -B dev/check-development.py` separately on x86-64 Linux.
+It enters every [development shell](../docs/guides/development.md) with
+[a clean environment](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-develop.html)
+and a temporary home so tools on the desktop cannot mask missing inputs.
+The first run can fetch several GiB of toolchains into the Nix store.
+The check builds host programs, cross-compiles objects and runs a WebAssembly
+module. It checks tool startup for network, instrument and virtualisation
+work without capturing packets, opening a probe or starting a guest.
+
 The QML check runs the target model and dashboard calculations in Qt.
 It rejects window scans without a lock and cancels a pending move if
 a selected window closes. An offscreen fixture runs the notification

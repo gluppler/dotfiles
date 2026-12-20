@@ -24,6 +24,15 @@
 
 ### Latest results
 
+All 13 [development shells](guides/development.md) passed the
+[isolated checks](../dev/README.md#workstation-builds) on the x86-64 ThinkPad.
+Rust now links a Cargo build script without the desktop `cc`. WebAssembly
+returned `42` after removing x86 compiler flags from that shell. The two
+shells together went from 4,292,802,736 to 4,254,083,112 NAR bytes, counting
+shared store paths once. Both builds used `path:` flakes to hold Git
+revision metadata constant. The stock NixOS system path stayed identical.
+Board attachment, a kernel build and guest boot remain outside these checks.
+
 The ThinkPad has one system generation. The [recovery guide](guides/maintenance-and-recovery.md#2-rollback--generation-management)
 now separates console recovery from rollback. The installed rebuild
 tool selected the expected profile and action in an isolated test.
@@ -332,7 +341,7 @@ The first calendar candidate moved from December 2026 to January 2027 in the x86
 - Main enforces fatal Python and Node deprecations during candidate validation at `06b514628`. The disposable x86-64 guest passed `NIX_ABORT_ON_WARN=1 nix flake check --all-systems --no-build --no-write-lock-file` on `72c0e3621` using Nix 2.35.6. The check evaluated each declared profile. Main removed LibreWolf's old shutdown preference at `092956001` and retains the current cookies-and-storage setting. The Journal opened from its configured home page and from `Super+J` in the guest. Filtering `display` selected the display entry and Enter opened the reference document. The URL clipboard check timed out. [Contributor checks](../dev/README.md) · [Mozilla shutdown sanitizer](https://searchfox.org/firefox-main/source/browser/modules/Sanitizer.sys.mjs)
 - The settled 1440p x86-64 nested guest used a median 933,900 KiB of system RAM and zero swap. Quickshell's median PSS was 338,421 KiB. The guest's process and system CPU counters did not reconcile. [x86-64 memory sample](engineering/phase-11-session-validation.md#x86-64-software-rendered-idle-at-1440p)
 - The scaled Japanese greeter reached main at `4d2f6963a`. The disposable x86-64 system authenticated through PAM. Power-control actions and multiple-session selection still need installed checks. [Current English sign-in preview](images/sign-in-x86.png)
-- Main exposes nine opt-in development shells on x86-64 at `2fa4c4a5c`. Their derivations evaluated with the pinned guest Nix. Individual toolchain smoke tests remain open. [Development environments](guides/development.md)
+- At `2fa4c4a5c`, the pinned guest Nix evaluated nine x86-64 development shells. The [latest results](#latest-results) cover all 13 on the ThinkPad.
 - Main creates the per-output workspace bar and dashboard after loading the palette at `a9878cf51`. The installed 1440p x86-64 replay reported no undefined-palette warnings in those surfaces. The workspace tabs, sampled dashboard background, and sampled wallpaper matched the earlier settled capture pixel-for-pixel.
 - The stock x86-64 candidate `26b9308f6` installed on Btrfs, booted through Limine, applied Home Manager and authenticated at the 2560 × 1440 SDDM greeter. Niri created its Wayland and IPC sockets on the authenticated seat. The VM's software EGL device cannot produce stock KMS scanout. Validation on the physical ThinkPad remains open.
 - Niri is the sole active compositor. Quickshell remains part of the stock desktop. [Decision 0018](decisions.md#0018--compositor-selection-d18--niri-non-negotiable-4-pillar-acceptance-gate-and-design-before-build-gate-approval-accepted-by-owner-2026-12-04)
