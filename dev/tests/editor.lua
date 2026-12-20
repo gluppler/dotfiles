@@ -176,3 +176,20 @@ end
 dap.run, vim.notify, vim.fn.input = run, notify, input
 assert(vim.v.errmsg == "", vim.v.errmsg)
 print("C, C++, Rust and Go stopped at source breakpoints")
+
+vim.cmd.edit("native/main.c")
+local loose = vim.api.nvim_get_current_buf()
+vim.fn.mkdir("marked")
+vim.fn.writefile({}, "marked/Makefile")
+vim.fn.writefile(vim.fn.readfile("native/main.c"), "marked/main.c")
+vim.cmd.edit("marked/main.c")
+assert(vim.wait(10000, function()
+  local client = vim.lsp.get_clients({ name = "clangd", bufnr = 0 })[1]
+  return client and client.initialized
+end), "clangd did not attach to the Makefile project")
+local servers = vim.lsp.get_clients({ name = "clangd" })
+assert(#servers == 1 and servers[1].root_dir == vim.fn.getcwd() .. "/marked", "Expected one project clangd")
+assert(#vim.lsp.get_clients({ name = "clangd", bufnr = loose }) == 0, "clangd attached to a loose file")
+servers[1]:stop()
+assert(vim.wait(5000, function() return #vim.lsp.get_clients({ name = "clangd" }) == 0 end), "clangd did not stop")
+print("One clangd for the Makefile project, none for the loose file")

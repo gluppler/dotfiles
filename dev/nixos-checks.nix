@@ -235,7 +235,7 @@ in {
         home = profile.config.home-manager.users.${desktopUser};
         palette = import ../theme/kingdom-hearts/palette.nix;
       in profile.pkgs.runCommand "editor-workflows" {
-        nativeBuildInputs = [ home.programs.neovim.finalPackage ] ++ (with profile.pkgs; [ stdenv.cc rustc go gopls ]);
+        nativeBuildInputs = [ home.programs.neovim.finalPackage ] ++ (with profile.pkgs; [ stdenv.cc clang-tools rustc go gopls ]);
       } ''
         export HOME="$TMPDIR" GOPROXY=off GOTOOLCHAIN=local XDG_CONFIG_HOME="$TMPDIR/config"
         mkdir -p "$XDG_CONFIG_HOME/gdb"
@@ -287,6 +287,7 @@ in {
         if grep -iE 'deprecat|error detected|warning:' "$out"; then exit 1; fi
         grep -F 'live Go diagnostics passed' "$out"
         grep -F 'C, C++, Rust and Go stopped at source breakpoints' "$out"
+        grep -F 'One clangd for the Makefile project, none for the loose file' "$out"
       '';
     media-playback =
       let

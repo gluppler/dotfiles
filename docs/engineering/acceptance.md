@@ -243,6 +243,35 @@ the running application.
 | systemd 262.2 | List running user services and active VPN units. Neither query should include a heading or footer. Check that each VPN row begins with the service name. [Option handling](https://github.com/systemd/systemd/blob/v262.2/src/systemctl/systemctl.c) · [Current systemctl manual](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html#--legend=BOOL) |
 | LibreWolf 161.0-1 | Compare the toolbar and adjacent tabs in the installed browser. The selected tab should show pale text and a gold outline. Recheck these internal CSS variables on every update against the [161 toolbar](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/toolkit/themes/shared/design-system/src/toolbar.css), [161 tabs](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/browser/themes/shared/tabbrowser/tab.tokens.css), [current toolbar](https://github.com/mozilla-firefox/firefox/blob/main/toolkit/themes/shared/design-system/src/toolbar.css) and [current tabs](https://github.com/mozilla-firefox/firefox/blob/main/browser/themes/shared/tabbrowser/tab.tokens.css). |
 
+#### Shell, editor and Japanese input
+
+On 20 December 2026 the ThinkPad ran the generated application profile
+from `6d8f2a3a2` in a temporary home on a private Niri display.
+
+- Zsh 5.9.2 used the Emacs keymap. An interactive startup trace showed
+  one `compinit` call. Completion, fzf, zoxide and the direnv hook loaded.
+- direnv 2.38.2 rejected a new test `.envrc`. After explicit approval its
+  variable appeared only in that project. Editing the file blocked it
+  again. Use a disposable project for this check.
+- Neovim 0.12.6 kept its transparent background and gold accent. Opening
+  a loose C file started no language server. Opening the same code under
+  a Makefile started one clangd 21.1.8 client at the project root.
+  The definition request resolved to line one. The client stopped on
+  request.
+- The `editor-workflows` flake check passed live Go diagnostics and
+  stopped at source breakpoints in C, C++, Rust and Go.
+
+`Alt+Shift+Space` started Fcitx5 on demand. Mozc committed Japanese in
+Foot, tmux, Neovim, the launcher and LibreWolf. `Ctrl+Space` then `c`
+opened a new tmux window. The launcher kept focus after accepting
+`ひらがな`. In GTK 3 and 4, separate editable fields both returned
+`ひらがなカタカナ漢字hello`. Check the committed text, since the first
+conversion offered for `kanji` can vary.
+
+On the installed system the two service queries returned 13 running
+user services and zero active or activating VPN units. Neither output
+included headings or footers. VPN connectivity needs a separate test.
+
 #### Japanese typography in GTK
 
 Preview `World 01 日本語 ひらがな カタカナ 漢字 無線未接続　世界` with

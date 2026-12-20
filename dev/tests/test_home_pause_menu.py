@@ -57,7 +57,7 @@ class HomePauseMenuTests(unittest.TestCase):
                 rfkill.write_text(f"#!/bin/sh\ncase \"$*\" in *wlan) echo {wlan};; *) echo {bluetooth}; echo {wlan};; esac\n")
                 rfkill.chmod(0o755)
                 command = json.loads(switches[label][1])
-                env = {"PATH": f"{directory}:/usr/bin:/bin"}
+                env = {"PATH": f"{directory}:{os.environ['PATH']}"}
                 return subprocess.run(command, env=env, check=False).returncode == 0
             self.assertTrue(probe("Wi-Fi radio", "unblocked", "blocked"))
             self.assertFalse(probe("Wi-Fi radio", "blocked", "unblocked"))
