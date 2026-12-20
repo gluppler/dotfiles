@@ -226,9 +226,15 @@ in {
           amdHome = amdCfg.home-manager.users.sam;
         in lib.hasInfix "iwctl" (wifi home) && lib.hasInfix "nmtui" (wifi amdHome)
           && !(backend home) && backend amdHome;
-      builtins.seq self.packages.x86_64-linux.workstation-install.drvPath
-      (builtins.seq cfg.system.build.toplevel.drvPath
-        (builtins.seq amdCfg.system.build.toplevel.drvPath (host.pkgs.writeText "consumer-install" "ok")));
+      builtins.seq cfg.system.build.toplevel.drvPath
+        (builtins.seq amdCfg.system.build.toplevel.drvPath (host.pkgs.runCommand "consumer-install" { } ''
+          installer=${self.apps.x86_64-linux.install.program}
+          test -x "$installer"
+          size=$(wc -c < "$installer")
+          echo "workstation-install $size bytes"
+          test "$size" -le 65536
+          printf ok > "$out"
+        ''));
     editor-workflows =
       let
         profile = nixosConfigurations.niri;

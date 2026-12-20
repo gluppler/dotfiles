@@ -44,6 +44,18 @@ comments and readable names. Avoid obfuscation, minification, unnecessary
 metaprogramming or language changes, fragile micro-optimizations and
 line-count abstractions.
 
+## Workstation installer
+
+On x86-64 Linux, run
+`nix build -L --no-link .#checks.x86_64-linux.consumer-install`.
+The check builds the [install app](../../flake.nix), verifies that its
+program is executable and counts its bytes without running it. The
+65,536-byte limit includes the shell wrapper, runtime paths and any
+[flake revision](https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-flake.html#flake-inputs)
+embedded by [the package](../../pkgs/workstation-install/default.nix).
+Run the check from a clean Git checkout to include the revision.
+`tools/check_size.py` measures the installer sources separately.
+
 ## Stock desktop deployment check
 
 On x86-64 Linux, run `nix build .#checks.x86_64-linux.desktop-config-size`.

@@ -2,6 +2,13 @@
 
 ## Active work handoff
 
+The [installer size check](engineering/sizecoding.md#workstation-installer)
+used to return the same result for every program size. It now builds and
+measures the executable. On the ThinkPad, adding blank lines to a temporary
+copy produced programs of 65,535, 65,536 and 65,537 bytes. The first two
+passed and the last failed. The unmodified path build measured 9,417 bytes.
+None of these checks ran the installer.
+
 The [installer](../README.md#install) used to treat closed input as
 permission to test the desktop. It now asks before reusing a saved
 configuration. Only a complete `y` or `yes` reply at the final prompt
