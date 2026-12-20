@@ -151,7 +151,7 @@ for (const [path, method] of [[2, "stepSection"], [2, "moveSelection"], [3, "mov
             declared = set(re.findall(r"\bproperty\s+[\w.<>]+\s+(\w+)", src)) | builtin
             if "HoverHandler {" in src:
                 declared.add("hovered")
-            if "WheelHandler {" in src:
+            if "WheelHandler {" in src or "Loader {" in src:
                 declared.add("active")
             if "TapHandler {" in src:
                 declared.add("pressed")
@@ -243,7 +243,7 @@ const keys = {NoModifier: 0, KeypadModifier: 1, ShiftModifier: 2, Key_1: 49, Key
 const menu = vm.createContext({
     Qt: keys, driveSelecting: true, selectedIndex: 0, currentDriveForm: -1, soundCue: null,
     keyMapOpen: false, keySearching: false, keyQuery: "", pendingConfirmIndex: -1, sectionIndex: 0,
-    sections: vm.runInNewContext(pause.match(/property var sections: (\[[\s\S]+?\n    \])/)[1], {UI: {DashboardState:{}}}),
+    sections: vm.runInNewContext(pause.match(/property var sections: (\[[\s\S]+?\n    \])/)[1], {UI: {DashboardState:{}}, theme: {}}),
     selectSection(index) { menu.sectionIndex = index; menu.selectedIndex = 0; },
     closeRequested() { root.pauseMenuOpen = false; },
     driveFormSelected(index) { root.applyDriveForm(index); },

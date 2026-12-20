@@ -14,13 +14,19 @@
   the [one-time USB boot](guides/installation-and-provisioning.md#boot-an-attached-live-usb-from-the-desktop)
   with the owner present. The [SEN4 error](engineering/t14-hardware-discovery.md#acpi-thermal-zone-error)
   persisted under Linux 6.18.66. The kernel disabled that thermal zone.
-- Check [monitor audio](guides/installation-and-provisioning.md#check-displays-clamshell-mode-and-peripherals),
-  window focus after calendar dismissal and sharing across physical displays.
-  Confirm Wi-Fi, Bluetooth and Tailscale routing on the installed desktop.
+- Check [monitor audio](guides/installation-and-provisioning.md#check-displays-clamshell-mode-and-peripherals)
+  and unplug one monitor while keeping the dock connected. Check app focus
+  after dismissing the calendar on another screen and share each display.
+  Verify Wi-Fi failover, a paired Bluetooth device and a Tailscale route.
   [Fingerprint and passkey checks](guides/installation-and-provisioning.md#fingerprint-unlock-and-passkeys)
   require the owner.
 
 ### Latest results
+
+The [Pause menu check](engineering/t14-hardware-discovery.md#dock-audio-and-network-links-on-21-december-2026)
+found a disconnected HDMI output and two working interfaces marked
+unmanaged. The revised menu showed three playback choices and
+both connected links on the ThinkPad without changing the installed system.
 
 The [Quickshell allocator test](engineering/resources.md#thinkpad-allocator-comparison)
 on one private ThinkPad display saved a median 1,881.5 KiB of process

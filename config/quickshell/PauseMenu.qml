@@ -29,6 +29,7 @@ Rectangle {
     property string shownDescription: ""
     property string selectedDeviceKey: ""
     property var audioChoice: null
+    property var outputAvailability: null
     property var wifiNetworks: []
     property var usbMedia: null
     property string requestedSection: ""
@@ -112,6 +113,82 @@ Rectangle {
             }
         }
     }
+
+    Loader {
+        id: outputPorts
+        readonly property bool wanted: root.open && !root.keyMapOpen && !root.inputMode && root.action?.action === "audio-device"
+        property bool failed: false
+        active: wanted && !failed
+        onWantedChanged: failed = false
+        onActiveChanged: if (!active) root.outputAvailability = null
+
+        function lost(session) {
+            if (!active || item !== session) return
+            root.audioChoice = null
+            failed = true
+        }
+
+        sourceComponent: OutputWatch {}
+    }
+
+    component OutputWatch: Item {
+        id: ports
+        readonly property alias busy: probe.running
+        Timer { id: handshake; running: true; interval: 3000; onTriggered: outputPorts.lost(ports) }
+        Timer { interval: 150; running: handshake.running; onTriggered: hello.running = true }
+        Process { id: hello; command: ["timeout", "2s", root.theme.pactl, "info"] }
+        Process {
+            id: probe
+            property bool pending: false
+            command: ["timeout", "3s", root.theme.pactl, "-f", "json", "list", "sinks"]
+            environment: ({ LC_ALL: "C" })
+            stdout: StdioCollector { id: sinks }
+            function refresh() {
+                if (outputPorts.item === ports && root.audioChoice) root.audioChoice = {node: null}
+                if (running) pending = true
+                else running = true
+            }
+            onExited: code => {
+                if (!outputPorts.active || outputPorts.item !== ports) return
+                const snapshot = code === 0 ? Lang.parse(sinks.text) : null
+                if (!Array.isArray(snapshot)) return outputPorts.lost(ports)
+                root.readOutputPorts(snapshot)
+                if (pending) {
+                    pending = false
+                    running = true
+                }
+            }
+        }
+        Process {
+            running: true
+            command: [root.theme.pactl, "subscribe"]
+            environment: ({ LC_ALL: "C" })
+            onExited: outputPorts.lost(ports)
+            stdout: SplitParser {
+                onRead: line => {
+                    if (handshake.running || line.includes(" on card ") || /'(new|remove)' on sink /.test(line)) {
+                        handshake.stop()
+                        probe.refresh()
+                    }
+                }
+            }
+        }
+    }
+
+    function readOutputPorts(sinks) {
+        const next = new Map()
+        for (const sink of sinks) {
+            if (!sink?.name) continue
+            const ports = sink.ports
+            next.set(sink.name, !(Array.isArray(ports) && ports.length
+                && ports.every(port => port?.availability === "not available")))
+        }
+        for (const node of Array.from(Pipewire.nodes.values))
+            if (!next.has(node.name) && outputAvailability?.has(node.name)) next.set(node.name, false)
+        outputAvailability = next
+        if (next.get(audioChoice?.node?.name) === false) audioChoice = {node: null}
+    }
+
     readonly property var selectedWifi: wifiNetworks.find(network => network.path === selectedDeviceKey)
     required property date now
     readonly property real unit: Math.min(width, height * 16 / 9) / 100
@@ -124,8 +201,8 @@ Rectangle {
     readonly property bool sharedInput: inputMode && audioNode?.isSink === true
     readonly property var inputNode: inputMode && !sharedInput ? audioNode : null
     readonly property var audio: !sharedInput && audioNode?.ready ? audioNode.audio : null
-    readonly property var audioDevices: open && action?.action === "audio-device" && Pipewire.ready
-        ? Array.from(Pipewire.nodes.values).filter(audioEndpoint) : []
+    readonly property var audioDevices: open && action?.action === "audio-device" && Pipewire.ready && (inputMode || outputAvailability)
+        ? Array.from(Pipewire.nodes.values).filter(node => audioEndpoint(node) && (inputMode || outputAvailability.get(node.name) !== false)) : []
     readonly property var selectedAudioDevice: audioChoice
         ? audioDevices.find(node => node === audioChoice.node) : null
     readonly property var bluetoothAdapter: open && section?.label === "Bluetooth" ? Bluetooth.defaultAdapter : null
@@ -150,7 +227,8 @@ Rectangle {
         ] },
         { label: "Network", title: Lang.t("通信"), slots: [
             { label: "Network links", title: Lang.t("接続状態"), desc: Lang.t("接続状態を表示"), action: "inspect",
-              command: ["networkctl", "list", "--no-pager"] },
+              command: theme.networkManager ? ["nmcli", "-c", "no", "-f", "DEVICE,TYPE,STATE", "device", "status"]
+                  : ["networkctl", "list", "--no-pager"] },
             { label: "Current Wi-Fi", title: Lang.t("接続中の無線"), desc: Lang.t("接続中の無線と信号を表示"), action: "inspect",
               command: ["wifi-now"] },
             { label: "Saved Wi-Fi", title: Lang.t("保存済み Wi-Fi"), desc: Lang.t("Enterで保存済み無線を表示。左・右で選択、Enterで接続、Rで再読込"), action: "wifi" },
@@ -339,6 +417,7 @@ Rectangle {
     }
 
     function openRequestedSection() {
+        if (!sections) return
         if (driveSelecting) {
             selectSection(0)
             selectedIndex = Math.max(0, currentDriveForm)
@@ -391,7 +470,7 @@ Rectangle {
             return
         }
         if (action.action === "audio-device") {
-            if (audioDevices.length) {
+            if (audioDevices.length && !outputPorts.item?.busy) {
                 const current = audioChoice ? selectedAudioDevice : audioNode
                 audioChoice = {node: nextDevice(audioDevices, current, step)}
             }
@@ -418,7 +497,35 @@ Rectangle {
         return node && !node.isStream && (node.type & role) === role ? node : null
     }
 
+    function detailText() {
+        const kind = action.action
+        if (driveSelecting) return currentDriveForm === selectedIndex ? Lang.t("使用中") : Lang.t("Enter · 決定")
+        if (pendingConfirmIndex >= 0) return Lang.t("3秒以内にEnterまたはLで決定、Escで取消")
+        if (kind === "usb-boot")
+            return usbMedia?.name || (usbProbe.running ? Lang.t("読込中") : Lang.t("USB 起動先なし\nEnterで再読込"))
+        if (section.label === "Dashboard") {
+            const shown = visibleSections
+            if (!shown) return Lang.t("非表示")
+            return Lang.t("表示中") + "\n\n" + slots.filter(item => item.part & shown)
+                .map(item => item.title).join("  ·  ")
+        }
+        if (section.label === "Audio") return deviceSummary()
+        if (kind === "bluetooth-device" || kind === "bluetooth-power")
+            return bluetoothSummary()
+        if (kind === "wifi" && wifiNetworks.length) {
+            return result + "\n\n" + wifiNetworks.map(network =>
+                (network === selectedWifi ? "> " : "  ") + network.name + (network.connected ? Lang.t(" · 接続済み") : "")).join("\n")
+        }
+        if (kind === "language") return Lang.t("言語") + " · " + (Lang.code === "ja" ? "日本語" : "English")
+        if (kind === "dnd") return preferredDnd ? Lang.t("通知停止 · 有効") : Lang.t("通知停止 · 無効")
+        if (kind === "switch")
+            return switchState === "" ? Lang.t("読込中") : action.title + " · " + (switchState === "on" ? Lang.t("入") : Lang.t("切"))
+        if (kind === "motion") return preferredReducedMotion ? Lang.t("動作軽減設定 · 有効") : Lang.t("動作軽減設定 · 無効")
+        return result || Lang.t("Enter · 決定")
+    }
+
     function deviceSummary() {
+        if (outputPorts.failed) return Lang.t("出力先の読込失敗。Enterで再読込")
         if (!Pipewire.ready) return Lang.t("PipeWireに接続中")
         const unavailable = inputMode ? Lang.t("音声入力なし") : Lang.t("音声出力なし")
         if (action.action !== "audio-device") {
@@ -428,6 +535,7 @@ Rectangle {
             return (audioNode.description || audioNode.name) + "\n"
                 + Math.round(audio.volume * 100) + "% · " + (audio.muted ? Lang.t("消音中") : Lang.t("消音なし"))
         }
+        if (!inputMode && !outputAvailability) return Lang.t("読込中")
         if (!audioDevices.length && !audioChoice) return unavailable
         const preferred = inputMode ? Pipewire.preferredDefaultAudioSource : Pipewire.preferredDefaultAudioSink
         const labels = audioDevices.map(node => node.description || node.nickname || node.name)
@@ -437,7 +545,8 @@ Rectangle {
             const suffix = labels.indexOf(label) === labels.lastIndexOf(label) ? "" : " [" + node.id + "]"
             return (node === selectedAudioDevice ? "> " : "  ") + label + suffix + status
         })
-        if (audioChoice && !selectedAudioDevice) rows.unshift(action.title + Lang.t("が切断。再選択"))
+        if (audioChoice && !selectedAudioDevice)
+            rows.unshift(inputMode ? action.title + Lang.t("が切断。再選択") : Lang.t("出力先変更。再選択"))
         return rows.join("\n")
     }
 
@@ -524,7 +633,13 @@ Rectangle {
             return
         }
         const item = action
-        if (item.action === "audio-device" && !selectedAudioDevice) return
+        if (item.action === "audio-device") {
+            if (!inputMode && outputPorts.failed) {
+                outputPorts.failed = false
+                return
+            }
+            if (!selectedAudioDevice || outputPorts.item?.busy) return
+        }
         if (item.action === "usb-boot" && !usbMedia) {
             if (!usbProbe.running) refreshUsbName()
             return
@@ -697,6 +812,162 @@ Rectangle {
     component FooterLabel: MenuLabel {
         Layout.fillWidth: true
         font.pixelSize: Math.max(12, root.unit * 0.8)
+    }
+
+    component ActionRow: Rectangle {
+        required property var modelData
+        required property int index
+        readonly property bool selected: index === root.selectedIndex
+        width: list.width
+        height: root.rowHeight
+        color: selected ? "transparent" : Qt.alpha(root.theme.border, 0.14)
+
+        Rectangle {
+            width: Math.max(1, root.unit * 0.17)
+            height: parent.height
+            color: parent.selected ? root.theme.accentMutedGold : root.theme.border
+        }
+        MenuLabel {
+            anchors.fill: parent
+            leftPadding: root.rowHeight * 1.1
+            rightPadding: modelData.part ? root.rowHeight : root.unit * 0.3
+            verticalAlignment: Text.AlignVCenter
+            text: root.driveSelecting ? (index + 1) + " · " + modelData.title : modelData.title
+            enabled: !root.keyMapOpen
+            focus: parent.selected
+            onFocusChanged: if (focus && !parent.selected) choose()
+            Accessible.role: Accessible.MenuItem
+            Accessible.name: text
+            Accessible.checkable: !!modelData.part
+            Accessible.checked: !!(modelData.part & root.visibleSections)
+            Accessible.selectable: true
+            Accessible.selected: parent.selected
+            Accessible.onPressAction: choose()
+            elide: Text.ElideRight
+        }
+        Rectangle {
+            visible: !!modelData.part
+            anchors.right: parent.right
+            anchors.rightMargin: width
+            anchors.verticalCenter: parent.verticalCenter
+            width: root.rowHeight * 0.32
+            height: width
+            radius: width / 2
+            border.color: root.theme.lightTextActive
+            color: modelData.part & root.visibleSections ? root.theme.lightTextActive : "transparent"
+        }
+        function choose() {
+            if (!root.open || root.keyMapOpen) return
+            if (selected) {
+                root.triggerSlot()
+            } else {
+                root.soundCue?.play("button-pressed", true)
+                root.clearSelectionFeedback()
+                root.selectedIndex = index
+            }
+            if (!root.keyMapOpen) list.forceActiveFocus()
+        }
+        HoverHandler {
+            enabled: !root.keyMapOpen
+            onHoveredChanged: root.hover(hovered)
+        }
+        TapHandler { onTapped: choose() }
+    }
+
+    readonly property alias work: panel.viewport
+
+    component InspectionPane: Rectangle {
+        property alias viewport: work
+        height: Math.min(parent.height, workHeader.height + work.detailHeight + root.unit * 1.7)
+        color: root.theme.lightCanvas
+        border.color: root.theme.lightRule
+        radius: root.theme.radius
+        clip: true
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 0
+
+            Rectangle {
+                id: workHeader
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.rowHeight
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: root.theme.surface1 }
+                    GradientStop { position: 1; color: root.theme.surface3 }
+                }
+
+                MenuLabel {
+                    anchors.left: parent.left
+                    anchors.leftMargin: root.unit
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.keyMapOpen ? (root.currentKeyPage[0] ?? "") : root.action.title
+                    color: root.theme.textPrimary
+                }
+            }
+
+            Flickable {
+                id: work
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                readonly property real detailHeight: root.keyMapOpen ? shortcuts.implicitHeight : details.implicitHeight
+                contentHeight: detailHeight + root.unit * 1.3
+                boundsBehavior: Flickable.StopAtBounds
+
+                GridLayout {
+                    id: shortcuts
+                    visible: root.keyMapOpen
+                    focus: root.open && root.keyMapOpen
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: root.keyMapText
+                    x: details.x
+                    y: details.y
+                    width: details.width
+                    columns: 2
+                    columnSpacing: details.font.pixelSize
+                    rowSpacing: Math.round(details.font.pixelSize * 0.15)
+
+                    Repeater {
+                        model: Math.max(0, root.currentKeyPage.length - 1) * 2
+                        delegate: Text {
+                            required property int index
+                            readonly property bool shortcut: index % 2 === 0
+                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+                            Layout.fillWidth: !shortcut
+                            Layout.maximumWidth: shortcut ? shortcuts.width * 0.48 : Infinity
+                            text: root.currentKeyPage[1 + Math.floor(index / 2)]?.[index % 2] ?? ""
+                            textFormat: Text.PlainText
+                            wrapMode: Text.Wrap
+                            font: details.font
+                            color: shortcut ? root.theme.surface3 : details.color
+                            Accessible.ignored: true
+                        }
+                    }
+                }
+
+                MenuLabel {
+                    id: details
+                    visible: !root.keyMapOpen
+                    Accessible.name: text
+                    x: root.unit
+                    y: root.unit * 0.65
+                    width: Math.max(0, work.width - 2 * x)
+                    text: root.detailText()
+                    wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
+                    font.pixelSize: Math.max(12, root.unit * 0.86)
+                }
+            }
+
+            Rectangle {
+                Layout.preferredWidth: parent.width * root.confirmLeft
+                Layout.preferredHeight: Math.max(2, root.unit * 0.12)
+                visible: root.pendingConfirmIndex >= 0
+                color: root.theme.stateDanger
+            }
+        }
     }
 
     Rectangle {
@@ -879,79 +1150,21 @@ Rectangle {
                             spacing: root.rowPitch - root.rowHeight
                             Repeater {
                                 model: root.slots
-                                delegate: Rectangle {
-                                    required property var modelData
-                                    required property int index
-                                    readonly property bool selected: index === root.selectedIndex
-                                    width: list.width
-                                    height: root.rowHeight
-                                    color: selected ? "transparent" : Qt.alpha(root.theme.border, 0.14)
-
-                                    Rectangle {
-                                        width: Math.max(1, root.unit * 0.17)
-                                        height: parent.height
-                                        color: parent.selected ? root.theme.accentMutedGold : root.theme.border
-                                    }
-                                    MenuLabel {
-                                        anchors.fill: parent
-                                        leftPadding: root.rowHeight * 1.1
-                                        rightPadding: modelData.part ? root.rowHeight : root.unit * 0.3
-                                        verticalAlignment: Text.AlignVCenter
-                                        text: root.driveSelecting ? (index + 1) + " · " + modelData.title : modelData.title
-                                        enabled: !root.keyMapOpen
-                                        focus: parent.selected
-                                        onFocusChanged: if (focus && !parent.selected) choose()
-                                        Accessible.role: Accessible.MenuItem
-                                        Accessible.name: text
-                                        Accessible.checkable: !!modelData.part
-                                        Accessible.checked: !!(modelData.part & root.visibleSections)
-                                        Accessible.selectable: true
-                                        Accessible.selected: parent.selected
-                                        Accessible.onPressAction: choose()
-                                        elide: Text.ElideRight
-                                    }
-                                    Rectangle {
-                                        visible: !!modelData.part
-                                        anchors.right: parent.right
-                                        anchors.rightMargin: width
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: root.rowHeight * 0.32
-                                        height: width
-                                        radius: width / 2
-                                        border.color: root.theme.lightTextActive
-                                        color: modelData.part & root.visibleSections ? root.theme.lightTextActive : "transparent"
-                                    }
-                                    function choose() {
-                                        if (!root.open || root.keyMapOpen) return
-                                        if (selected) {
-                                            root.triggerSlot()
-                                        } else {
-                                            root.soundCue?.play("button-pressed", true)
-                                            root.clearSelectionFeedback()
-                                            root.selectedIndex = index
-                                        }
-                                        if (!root.keyMapOpen) list.forceActiveFocus()
-                                    }
-                                    HoverHandler {
-                                        enabled: !root.keyMapOpen
-                                        onHoveredChanged: root.hover(hovered)
-                                    }
-                                    TapHandler { onTapped: choose() }
-                                }
+                                delegate: ActionRow {}
                             }
                         }
 
-                    Image {
-                        id: pauseGloveCursor
-                        x: root.unit * 0.34
-                        y: slab.y + (slab.height - height) / 2
-                        width: root.rowHeight * 0.75
-                        height: width * 0.75
-                        source: root.theme.menuGlove ?? ""
-                        fillMode: Image.PreserveAspectFit
-                        mipmap: true
-                        sourceSize.width: Math.ceil(width * 2)
-                    }
+                        Image {
+                            id: pauseGloveCursor
+                            x: root.unit * 0.34
+                            y: slab.y + (slab.height - height) / 2
+                            width: root.rowHeight * 0.75
+                            height: width * 0.75
+                            source: root.theme.menuGlove ?? ""
+                            fillMode: Image.PreserveAspectFit
+                            mipmap: true
+                            sourceSize.width: Math.ceil(width * 2)
+                        }
                     }
 
                     Text {
@@ -967,124 +1180,11 @@ Rectangle {
                         font.pixelSize: Math.max(12, root.unit)
                     }
 
-                    Rectangle {
+                    InspectionPane {
+                        id: panel
                         anchors.left: actionDescription.right
                         anchors.leftMargin: body.gap
                         anchors.right: parent.right
-                        height: Math.min(body.height, workHeader.height + work.detailHeight + root.unit * 1.7)
-                        color: root.theme.lightCanvas
-                        border.color: root.theme.lightRule
-                        radius: root.theme.radius
-                        clip: true
-
-                        ColumnLayout {
-                            anchors.fill: parent
-                            spacing: 0
-
-                            Rectangle {
-                                id: workHeader
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: root.rowHeight
-                                gradient: Gradient {
-                                    orientation: Gradient.Horizontal
-                                    GradientStop { position: 0; color: root.theme.surface1 }
-                                    GradientStop { position: 1; color: root.theme.surface3 }
-                                }
-
-                                MenuLabel {
-                                    anchors.left: parent.left
-                                    anchors.leftMargin: root.unit
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: root.keyMapOpen ? (root.currentKeyPage[0] ?? "") : root.action.title
-                                    color: root.theme.textPrimary
-                                }
-                            }
-
-                            Flickable {
-                                id: work
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                clip: true
-                                readonly property real detailHeight: root.keyMapOpen ? shortcuts.implicitHeight : details.implicitHeight
-                                contentHeight: detailHeight + root.unit * 1.3
-                                boundsBehavior: Flickable.StopAtBounds
-
-                                GridLayout {
-                                    id: shortcuts
-                                    visible: root.keyMapOpen
-                                    focus: root.open && root.keyMapOpen
-                                    Accessible.role: Accessible.StaticText
-                                    Accessible.name: root.keyMapText
-                                    x: details.x
-                                    y: details.y
-                                    width: details.width
-                                    columns: 2
-                                    columnSpacing: details.font.pixelSize
-                                    rowSpacing: Math.round(details.font.pixelSize * 0.15)
-
-                                    Repeater {
-                                        model: Math.max(0, root.currentKeyPage.length - 1) * 2
-                                        delegate: Text {
-                                            required property int index
-                                            readonly property bool shortcut: index % 2 === 0
-                                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                            Layout.fillWidth: !shortcut
-                                            Layout.maximumWidth: shortcut ? shortcuts.width * 0.48 : Infinity
-                                            text: root.currentKeyPage[1 + Math.floor(index / 2)]?.[index % 2] ?? ""
-                                            textFormat: Text.PlainText
-                                            wrapMode: Text.Wrap
-                                            font: details.font
-                                            color: shortcut ? root.theme.surface3 : details.color
-                                            Accessible.ignored: true
-                                        }
-                                    }
-                                }
-
-                                MenuLabel {
-                                    id: details
-                                    visible: !root.keyMapOpen
-                                    Accessible.name: text
-                                    x: root.unit
-                                    y: root.unit * 0.65
-                                    width: Math.max(0, work.width - 2 * x)
-                                    text: {
-                                        if (root.driveSelecting) return root.currentDriveForm === root.selectedIndex ? Lang.t("使用中") : Lang.t("Enter · 決定")
-                                        if (root.pendingConfirmIndex >= 0) return Lang.t("3秒以内にEnterまたはLで決定、Escで取消")
-                                        if (root.action.action === "usb-boot")
-                                            return root.usbMedia?.name || (usbProbe.running ? Lang.t("読込中") : Lang.t("USB 起動先なし\nEnterで再読込"))
-                                        if (root.section.label === "Dashboard") {
-                                            const shown = root.visibleSections
-                                            if (!shown) return Lang.t("非表示")
-                                            return Lang.t("表示中") + "\n\n" + root.slots.filter(item => item.part & shown)
-                                                .map(item => item.title).join("  ·  ")
-                                        }
-                                        if (root.section.label === "Audio") return root.deviceSummary()
-                                        if (root.action.action === "bluetooth-device" || root.action.action === "bluetooth-power")
-                                            return root.bluetoothSummary()
-                                        if (root.action.action === "wifi" && root.wifiNetworks.length) {
-                                            return root.result + "\n\n" + root.wifiNetworks.map(network =>
-                                                (network === root.selectedWifi ? "> " : "  ") + network.name + (network.connected ? Lang.t(" · 接続済み") : "")).join("\n")
-                                        }
-                                        if (root.action.action === "language") return Lang.t("言語") + " · " + (Lang.code === "ja" ? "日本語" : "English")
-                                        if (root.action.action === "dnd") return root.preferredDnd ? Lang.t("通知停止 · 有効") : Lang.t("通知停止 · 無効")
-                                        if (root.action.action === "switch")
-                                            return root.switchState === "" ? Lang.t("読込中") : root.action.title + " · " + (root.switchState === "on" ? Lang.t("入") : Lang.t("切"))
-                                        if (root.action.action === "motion") return root.preferredReducedMotion ? Lang.t("動作軽減設定 · 有効") : Lang.t("動作軽減設定 · 無効")
-                                        return root.result || Lang.t("Enter · 決定")
-                                    }
-                                    wrapMode: Text.Wrap
-                                    textFormat: Text.PlainText
-                                    font.pixelSize: Math.max(12, root.unit * 0.86)
-                                }
-                            }
-
-                            Rectangle {
-                                Layout.preferredWidth: parent.width * root.confirmLeft
-                                Layout.preferredHeight: Math.max(2, root.unit * 0.12)
-                                visible: root.pendingConfirmIndex >= 0
-                                color: root.theme.stateDanger
-                            }
-                        }
                     }
                 }
             }

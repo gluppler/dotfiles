@@ -92,6 +92,7 @@ in
       "quickshell/palette.json".text = builtins.toJSON (khPalette // {
         inherit (cfg) reducedMotion;
         networkManager = osConfig.networking.networkmanager.enable;
+        pactl = lib.getExe' pkgs.pulseaudio "pactl";
         language = osConfig.workstation.language;
         defaultWallpaper = "file://${defaultWallpaper}";
         wallpaperDirectory = "file://${wallpapers}/";

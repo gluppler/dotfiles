@@ -283,6 +283,56 @@ keeping the dock connected remain separate checks. The private records
 are under `daily-driver-state/validation/codex-resume-20261220/dock-live`
 in the Git common directory.
 
+### Dock audio and network links on 21 December 2026
+
+With both monitors attached, PipeWire listed four playback nodes. The
+installed Pause menu offered all four. The card reported HDMI1 and HDMI2
+available, HDMI3 disconnected and the built-in speaker's availability
+unknown. Both displays advertised stereo LPCM. The speaker was the default.
+
+The revised [output picker](../../config/quickshell/PauseMenu.qml) reads
+[port availability](https://man.archlinux.org/man/pactl.1.en) only while
+the output row is open. The picker waits for the first event from
+`pactl subscribe` before asking for the list. In four private sessions
+the ThinkPad's PipeWire Pulse server sent a client event on startup.
+With an explicit server address and a separate runtime directory it
+stayed silent. The picker runs `pactl info` once after 150 ms of silence
+to generate a client event. Both [one-shot timers](https://doc.qt.io/qt-6/qml-qtqml-timer.html#repeat-prop)
+stop on the first event. If none arrives in three seconds, press
+`Enter` to retry.
+
+The picker hides an output when all its ports report a
+disconnect or a later report omits it while PipeWire still lists it.
+An output that only PipeWire knows about stays available. A card change
+or a new or removed output clears any pending choice before the next
+report arrives. If a query times out, gives an invalid report or
+loses the event listener, the picker clears the selection and asks for
+a retry. A late reply from the old query cannot populate the new list.
+Against the live graph, the built menu showed the two display outputs
+and the speaker before and after reopening the row. The default stayed
+unchanged.
+
+In a separate private PipeWire session, removing and reconnecting a
+test output required a fresh selection. Stopping the menu's event
+listener and pressing `Enter` restored it without switching outputs.
+The [handler tests](../../dev/tests/test_home_pause_menu.py) also cover
+delayed PipeWire removals, a reconnect faster than the port query and
+pressing `Enter` before the report arrives. Physical monitor playback
+still needs a listening check.
+
+This host kept NetworkManager. Both Ethernet and Wi-Fi were connected.
+IPv4 and IPv6 default routes had metrics of 100 for Ethernet and 600
+for Wi-Fi. Both route lookups selected Ethernet. The installed menu used
+[`networkctl`](https://www.freedesktop.org/software/systemd/man/latest/networkctl.html)
+and showed both interfaces as unmanaged. The new NetworkManager build
+uses [`nmcli device status`](https://networkmanager.pages.freedesktop.org/NetworkManager/NetworkManager/nmcli.html)
+and showed both links connected. The networkd profile keeps `networkctl`.
+Bluetooth was powered with no paired device. Tailscale was inactive.
+No test changed a connection or sent audio to the monitors.
+
+The private records are under `daily-driver-state/validation/codex-resume-20261220/mon`
+in the Git common directory.
+
 ### Intel graphics and shared defaults
 
 At `ed6b011e7` the shared module and ThinkPad profile both requested

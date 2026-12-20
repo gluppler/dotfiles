@@ -63,7 +63,9 @@ class DesignQualityChecklistTests(unittest.TestCase):
 
         pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")
         self.assertIn("SequentialAnimation", pause)
-        self.assertNotIn("Timer {", pause)
+        self.assertEqual(len(re.findall(r"\bTimer\s*\{", pause)), 2)
+        self.assertRegex(pause, r"\bTimer\s*\{\s*id: handshake\b")
+        self.assertNotRegex(pause, r"\bTimer\s*\{[^}]*\brepeat\s*:")
 
         sit = qml_source(ROOT / "config/quickshell/SituationCommand.qml")
         for token in ("gaugeHpEmerald", "NumberAnimation", "SequentialAnimation"):

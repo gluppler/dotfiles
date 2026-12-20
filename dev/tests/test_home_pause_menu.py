@@ -20,7 +20,12 @@ class HomePauseMenuTests(unittest.TestCase):
         for feature in ("Qt.Key_Tab", "Qt.Key_Backtab", "Qt.Key_PageDown", "Pipewire.defaultAudioSink",
                         '["timeout", seconds].concat(command)', 'root.queryKey === root.selectionKey'):
             self.assertIn(feature, pause)
-        self.assertNotIn("Timer {", pause)
+        listener = pause.split("id: outputPorts", 1)[1].split("function readOutputPorts", 1)[0]
+        self.assertIn("active: wanted && !failed", listener)
+        self.assertRegex(listener, r"Timer\s*\{\s*id: handshake; running: true; interval: 3000; onTriggered: outputPorts.lost\(ports\)\s*\}")
+        self.assertIn('running: handshake.running; onTriggered: hello.running = true', listener)
+        self.assertIn('["timeout", "2s", root.theme.pactl, "info"]', listener)
+        self.assertNotRegex(pause, r"handshake\.(?:(?:start|restart)\(|(?:repeat|running)\s*=)")
         self.assertNotIn("--list-generations", pause)
         self.assertIn('"--no-pager", "--legend=no"', pause)
         for command in ('["foot", "--hold", "-e", "vpn-switch", "menu"]',
@@ -93,7 +98,7 @@ for (const term of ["Print", "Ctrl+c", "Mod+Ctrl+F", "Mod+Alt+I", "Bluetooth",
 const state = vm.createContext({
     Qt: {NoModifier:0, ShiftModifier:1, KeypadModifier:4, Key_Tab:9, Key_Backtab:10, Key_1:49,
         Key_Left:11, Key_Right:12, Key_Up:13, Key_Down:14, Key_Escape:15, Key_Return:16, Key_H:17},
-    driveSelecting:false, requestedSection:"Key Map", keyPages:pages, soundCue:null,
+    driveSelecting:false, requestedSection:"Audio", sections:undefined, keyPages:pages, soundCue:null,
     keyMapOpen:false, keyPage:0, selectedIndex:2, sectionIndex:5, pendingConfirmIndex:2,
     work:{contentY:18, height:100, contentHeight:302}, action:{action:"keymap"},
     closed:false, closeRequested() { state.closed = true }
@@ -105,6 +110,12 @@ for (const name of ["openRequestedSection","dismiss","triggerSlot","selectSectio
     state[name] = vm.runInContext("(" + src.slice(start, src.indexOf("\n    }", start) + 6) + ")", state)
 }
 const press = vm.runInContext("(" + src.match(/Keys\.onPressed: ([\s\S]+?\n    })/)[1] + ")", state)
+state.openRequestedSection()
+assert.equal(state.sectionIndex,5)
+state.sections = [{label:"Status"}, {label:"Audio"}]
+state.openRequestedSection()
+assert.equal(state.sectionIndex,1)
+state.requestedSection = "Key Map"
 state.openRequestedSection()
 assert.ok(state.keyMapOpen)
 assert.equal(state.pendingConfirmIndex,-1)
@@ -464,13 +475,31 @@ assert.equal(probe.running, false);
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_network_links_use_the_configured_manager(self) -> None:
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const source = require("node:fs").readFileSync(0, "utf8");
+const item = source.match(/\{ label: "Network links",[^}]+\}/)[0];
+function command(networkManager) {
+    const context = {theme: {networkManager}};
+    return Array.from(vm.runInNewContext("(" + item + ")", context).command);
+}
+assert.deepEqual(command(false), ["networkctl", "list", "--no-pager"]);
+assert.deepEqual(command(true), ["nmcli", "-c", "no", "-f", "DEVICE,TYPE,STATE", "device", "status"]);
+"""],
+            input=qml_source(ROOT / "config/quickshell/PauseMenu.qml"), text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_disappeared_devices_require_a_new_selection(self) -> None:
         result = subprocess.run(
             ["node", "-e", r"""
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const source = require("node:fs").readFileSync(0, "utf8");
-const sections = vm.runInNewContext(source.match(/property var sections: (\[[\s\S]+?\n    \])/)[1], {UI: {DashboardState: {}}});
+const sections = vm.runInNewContext(source.match(/property var sections: (\[[\s\S]+?\n    \])/)[1], {UI: {DashboardState: {}}, theme: {}});
 const controls = sections.find(section => section.label === "Audio").slots;
 assert.deepEqual(Array.from(controls, item => item.label), [
     "Output device", "Output volume", "Mute output", "Input device", "Input volume", "Mute input"
@@ -489,7 +518,8 @@ const state = { section:{label:"Audio"}, action: controls[0], open: true, select
     BluetoothDeviceState: { Connected: 1, Disconnected: 0 },
     BluetoothAdapterState: { Enabled: 1, Disabled: 0 },
     keyMapOpen: false, driveSelecting: false, wifiNetworks: [], inspect: { running: false }, selectionKey: "network:2",
-    work: {contentY:0}, audioChoice: null, theme: {},
+    work: {contentY:0}, audioChoice: null, theme: {}, outputAvailability: null,
+    outputPorts: {active:true, failed:false, item:{get busy() { return probe.running; }}},
 };
 const context = vm.createContext(state);
 for (const name of ["inputMode", "inputNode", "audioNode", "sharedInput", "audio", "audioDevices", "selectedAudioDevice",
@@ -497,15 +527,145 @@ for (const name of ["inputMode", "inputNode", "audioNode", "sharedInput", "audio
     const binding = source.match(new RegExp("property (?:var|bool) " + name + ":([\\s\\S]+?)\\n    (?:readonly|required) property"))[1];
     Object.defineProperty(state, name, { get: () => vm.runInContext(binding, context) });
 }
-for (const name of ["nextDevice", "adjustSelection", "triggerSlot", "deviceSummary", "audioEndpoint", "nmWifiNetworks", "readWifiNetworks",
+for (const name of ["nextDevice", "adjustSelection", "triggerSlot", "deviceSummary", "audioEndpoint", "readOutputPorts", "nmWifiNetworks", "readWifiNetworks",
     "runInspection", "listWifiNetworks", "dismiss", "clearSelectionFeedback"]) {
     const start = source.indexOf("    function " + name + "(");
     const end = source.indexOf("\n    }", start) + 6;
     vm.runInContext(source.slice(start, end), context);
 }
+const phantom = node("missing-hdmi", true);
+nodes.values.unshift(phantom);
+assert.equal(state.audioDevices.length, 0, "wait for the first port inventory before choosing an output");
+assert.equal(state.deviceSummary(), "読込中");
+const ports = state.outputPorts.item;
+const probe = vm.createContext({root: state, outputPorts:state.outputPorts, ports, running:false, pending:false,
+    sinks:{text:""}, Lang:{parse:JSON.parse}});
+const inventory = source.slice(source.indexOf("id: outputPorts"), source.indexOf("function readOutputPorts"));
+const loader = vm.createContext(state.outputPorts);
+loader.root = state;
+vm.runInContext(inventory.match(/function lost\(session\) \{[\s\S]*?\n +\}/)[0], loader);
+vm.runInContext(inventory.match(/function refresh\(\) \{[\s\S]*?\n +\}/)[0], probe);
+const finish = vm.runInContext(inventory.match(/^( +)onExited: (code => \{[\s\S]*?\n\1\})/m)[2], probe);
+function report(ports) {
+    assert.equal(probe.running, true);
+    probe.sinks.text = JSON.stringify(ports);
+    probe.running = false;
+    finish(0);
+}
+const off = {availability: "not available"};
+const availablePort = {availability: "available"};
+for (const invalid of [[null], [{ports:[off]}], [{name:"x", ports:[null]}]]) {
+    state.readOutputPorts(invalid);
+    assert.equal(Array.from(state.outputAvailability.values()).includes(false), false);
+}
+assert.doesNotMatch(inventory, /onStarted:\s*probe\.refresh/, "spawning the listener does not confirm subscription");
+const handshake = {running:true, stop() {this.running = false;}};
+const event = vm.runInNewContext(inventory.match(/^( +)onRead: (line => \{[\s\S]*?\n\1\})/m)[2], {probe, handshake});
+event("Event 'change' on client #7");
+assert.equal(handshake.running, false);
+assert.equal(probe.running, true);
+event("Event 'new' on client #8");
+assert.equal(probe.pending, false, "the inventory client must not trigger another probe");
+report([{name:headphones.name, ports:[off]}]);
+assert.ok(!state.audioDevices.includes(headphones), "disconnect before listener registration must reach the first list");
+event("Event 'new' on sink #9");
+report([{name:headphones.name, ports:[availablePort]}]);
+assert.ok(state.audioDevices.includes(headphones));
+const devices = [
+    {name: phantom.name, ports:[off]},
+    {name: speakers.name, ports:[{availability:"availability unknown"}]},
+    {name: headphones.name, ports:[off, availablePort]},
+    {name:"virtual", ports:[]},
+    {name:"loopback"}
+];
+state.readOutputPorts(devices);
+assert.equal(state.outputAvailability.get(phantom.name), false);
+assert.deepEqual(Array.from(state.audioDevices), [speakers, headphones], "exclude disconnected ports even when the sink survives");
 state.adjustSelection(1);
 assert.equal(state.selectedAudioDevice, headphones);
-nodes.values = nodes.values.filter(n => n !== headphones);
+const nativeOnly = node("native-only", true);
+nodes.values.push(nativeOnly);
+state.readOutputPorts(devices.filter(sink => sink.name === speakers.name));
+assert.deepEqual(Array.from(state.audioDevices), [speakers, nativeOnly], "an omitted sink may linger in PipeWire");
+state.triggerSlot();
+assert.equal(state.Pipewire.preferredDefaultAudioSink, speakers);
+assert.match(state.deviceSummary(), /再選択/);
+nodes.values.pop();
+state.readOutputPorts(devices);
+state.triggerSlot();
+assert.equal(state.Pipewire.preferredDefaultAudioSink, speakers, "reappearing ports need a new choice");
+state.clearSelectionFeedback();
+state.adjustSelection(1);
+probe.refresh();
+probe.refresh();
+report([{name:headphones.name, ports:[off]}]);
+report(devices);
+state.triggerSlot();
+assert.equal(state.Pipewire.preferredDefaultAudioSink, speakers, "a queued replug cannot erase an observed disconnect");
+assert.match(state.deviceSummary(), /再選択/);
+state.clearSelectionFeedback();
+state.adjustSelection(1);
+probe.refresh();
+probe.refresh();
+state.triggerSlot();
+assert.equal(state.Pipewire.preferredDefaultAudioSink, speakers, "wait for the port refresh before committing");
+report(devices);
+state.adjustSelection(1);
+assert.equal(state.selectedAudioDevice, undefined, "ignore arrows while another report is pending");
+report(devices);
+state.triggerSlot();
+assert.equal(state.Pipewire.preferredDefaultAudioSink, speakers, "a quick replug can yield two connected reports");
+assert.match(state.deviceSummary(), /再選択/);
+state.adjustSelection(1);
+state.adjustSelection(1);
+state.triggerSlot();
+assert.equal(state.Pipewire.preferredDefaultAudioSink, headphones);
+state.Pipewire.preferredDefaultAudioSink = speakers;
+const lost = inventory.slice(inventory.indexOf('"subscribe"')).match(/onExited: (.*)/)[1];
+for (const failure of ["offline", "timeout", "invalid"]) {
+    state.clearSelectionFeedback();
+    state.adjustSelection(1);
+    assert.equal(state.selectedAudioDevice, headphones);
+    probe.refresh();
+    if (failure === "offline") vm.runInContext(lost, probe);
+    else {
+        probe.sinks.text = "null";
+        probe.running = false;
+        finish(failure === "timeout" ? 124 : 0);
+    }
+    assert.equal(loader.failed, true);
+    loader.active = false;
+    loader.item = null;
+    vm.runInContext(inventory.match(/onActiveChanged: (.*)/)[1], loader);
+    state.Pipewire.ready = false;
+    assert.match(state.deviceSummary(), /Enter/, "show retry even when PipeWire is offline");
+    state.Pipewire.ready = true;
+    assert.match(state.deviceSummary(), /Enter/);
+    state.triggerSlot();
+    assert.equal(loader.failed, false);
+    loader.active = true;
+    loader.item = {get busy() { return probe.running; }};
+    probe.sinks.text = JSON.stringify(devices);
+    probe.running = false;
+    finish(15);
+    finish(0);
+    vm.runInContext(lost, probe);
+    assert.equal(loader.failed, false, "late exits cannot disconnect the new monitor");
+    assert.equal(state.audioDevices.length, 0, "a canceled query cannot publish after retry");
+    state.adjustSelection(1);
+    state.triggerSlot();
+    assert.equal(state.Pipewire.preferredDefaultAudioSink, speakers);
+    probe.ports = loader.item;
+    probe.refresh();
+    report(devices);
+    state.triggerSlot();
+    assert.equal(state.Pipewire.preferredDefaultAudioSink, speakers, "retry never confirms the old choice");
+}
+state.clearSelectionFeedback();
+state.adjustSelection(1);
+assert.equal(state.selectedAudioDevice, headphones);
+nodes.values = nodes.values.filter(n => n !== headphones && n !== phantom);
+state.readOutputPorts(devices.filter(sink => sink.name === speakers.name));
 assert.equal(state.selectedAudioDevice, undefined);
 state.Pipewire.preferredDefaultAudioSink = null;
 state.triggerSlot();
