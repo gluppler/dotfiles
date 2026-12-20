@@ -14,13 +14,18 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class HomeQuickshellTests(unittest.TestCase):
-    def test_texture_budget_is_a_shell_local_default(self) -> None:
-        shell = (ROOT / "config/quickshell/shell.qml").read_text()
-        self.assertEqual(shell.splitlines()[:2], [
+    def test_render_defaults_are_local_to_the_2d_shell(self) -> None:
+        directory = ROOT / "config/quickshell"
+        shell = (directory / "shell.qml").read_text()
+        self.assertEqual(shell.splitlines()[:4], [
             "//@ pragma DefaultEnv QSG_ATLAS_WIDTH = 512",
             "//@ pragma DefaultEnv QSG_ATLAS_HEIGHT = 512",
+            "//@ pragma DefaultEnv QSG_NO_DEPTH_BUFFER = 1",
+            "//@ pragma DefaultEnv QSG_NO_STENCIL_BUFFER = 1",
         ])
         self.assertNotIn("QSG_RENDER_LOOP", shell)
+        for view in (*directory.rglob("*.qml"), ROOT / "config/niri/Adapter.qml"):
+            self.assertNotRegex(view.read_text(), r"(?m)^\s*import\s+QtQuick3D\b", view.name)
 
     def test_sound_cues_overlap_and_ignore_key_repeat(self) -> None:
         shell = qml_source(ROOT / "config/quickshell/shell.qml")

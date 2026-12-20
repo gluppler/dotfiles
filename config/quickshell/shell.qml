@@ -1,5 +1,7 @@
 //@ pragma DefaultEnv QSG_ATLAS_WIDTH = 512
 //@ pragma DefaultEnv QSG_ATLAS_HEIGHT = 512
+//@ pragma DefaultEnv QSG_NO_DEPTH_BUFFER = 1
+//@ pragma DefaultEnv QSG_NO_STENCIL_BUFFER = 1
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland

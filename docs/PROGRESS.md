@@ -2,6 +2,13 @@
 
 ## Active work handoff
 
+The [Quickshell buffer test](engineering/resources.md#quickshell-depth-and-stencil-buffers)
+on one private ThinkPad output saved a median 32,276 KiB of resident
+graphics memory at idle. The shell now sets both defaults at startup.
+After the owner rebuilds and signs in again, repeat the
+[whole-system checks](engineering/resources.md#whole-system-acceptance)
+on three displays. The 512 MiB target remains open.
+
 On 17 December the owner chose to keep Niri’s current scrolling behavior.
 The two-column fitting experiment was withdrawn before integration.
 

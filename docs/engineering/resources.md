@@ -80,10 +80,34 @@ Inspect the workload, swap activity, CPU, wakeups and frame times before
 accepting a change. Keep process PSS and graphics allocations separate
 from the system estimate to avoid counting shared pages twice.
 
-Run final resource tuning on the x86-64 Intel ThinkPad T14 Gen 2. The
-current reference unit reports 16,092,328 KiB of usable memory and uses
-the Intel Iris Xe iGPU with `i915`. Keep VM functional results separate
-from physical performance measurements. [ThinkPad hardware inventory](t14-hardware-discovery.md)
+Run final resource tuning on the [x86-64 ThinkPad T14 Gen 2](t14-hardware-discovery.md)
+with 16 GB of RAM and Intel Iris Xe graphics (`i915`). Use the running
+kernel's `MemTotal` for each measurement. Keep VM functional results
+separate from physical performance measurements.
+
+## ThinkPad, three displays, 20 December 2026
+
+One terminal was open, with no browser. This workload falls outside
+both acceptance cases. The first observation stopped when the installed
+system changed. On the next run, system `fl5klpwx` matched the package
+helper and the shell, gauges, status and cover art files at `6270c4bf5`.
+All three 1920 × 1080 displays were on, each with a dashboard. The two
+external panels used 100% scale and the laptop used 125%.
+
+After a minute to settle, CPU use over the next minute was 0.381%
+across eight logical CPUs (0.300–0.550% individually). Five subsequent
+memory samples ranged from 1,442,076 to 1,447,584 KiB, with a median
+of **1,445,124 KiB** and zero swap use. Quickshell accounted for
+209,782 KiB PSS in a separate reading. The whole system still exceeded
+512 MiB before the [buffer comparison](#quickshell-depth-and-stencil-buffers).
+
+The minute included SSH. Ethernet received 52,201 bytes and sent 2,258.
+Wi-Fi received 37,539 and sent 62. Ethernet counted 44 receive drops,
+the same count as on 17 December. Wi-Fi counted none. Neither interface
+reported errors or transmit drops. These counters cannot identify the
+cause. The private script and results are in
+`daily-driver-state/validation/codex-resume-20261220/gal1/observed-updated.*`
+under the Git common directory.
 
 ## ThinkPad, three displays, 17 December 2026
 
@@ -367,6 +391,82 @@ Quickshell, Niri and the larger swaylock process reported PSS of
 reported 280,480 and 226,268 KiB of resident i915 allocations, including
 79,232 and 128,400 KiB tagged as [shared](https://docs.kernel.org/gpu/drm-usage-stats.html).
 Never add these overlapping counters to the whole-system estimate.
+
+## Quickshell depth and stencil buffers
+
+The 2D shell uses less graphics memory with
+[`QSG_NO_DEPTH_BUFFER` and `QSG_NO_STENCIL_BUFFER`](https://doc.qt.io/qt-6/qquickgraphicsconfiguration.html#setDepthBufferFor2D)
+set to `1`. These [Quickshell startup defaults](https://quickshell.org/docs/v0.3.2/guide/advanced/)
+take effect when Quickshell starts, typically at the next sign-in.
+A soft reload keeps the old settings.
+Qt can batch fewer items this way. Recheck before adding a 3D view or
+a [rotated clip](https://doc.qt.io/qt-6/qtquick-visualcanvas-scenegraph-renderer.html#clipping).
+The notification diamond rotates inside a stationary clip.
+
+The ThinkPad ran `6270c4bf5` with and without these settings on a
+private 2560 × 1440 Niri output at 60 Hz. Both used Qt 6.12.0, the
+512 × 512 atlas and the [texture test workload](#quickshell-texture-memory-on-intel-graphics)
+below. After one warmup, six pairs alternated launch order. All 12
+launches completed with zero Quickshell swap. The table shows the shell's
+[i915 resident allocation](https://docs.kernel.org/gpu/drm-usage-stats.html).
+The last column compares each pair before taking the median.
+
+| State | Stock median KiB | Without buffers, median KiB | Paired reduction, KiB (range) |
+| --- | ---: | ---: | ---: |
+| Desktop | 171,760 | 139,228 | 32,276 (31,952–32,848) |
+| Core apps and launcher | 165,714 | 133,016 | 32,648 (32,164–33,148) |
+| Pause | 242,164 | 168,314 | 65,890 (41,112–90,376) |
+| After closing | 192,474 | 135,062 | 57,456 (56,912–58,644) |
+
+Shared allocations matched within each pair on the desktop and with
+the launcher open (medians of 65,600 and 71,744 KiB). They varied in
+Pause. PSS differences went both ways in every state. These graphics
+counters include shared pages and cannot establish a whole-system
+RAM saving.
+
+At 100%, 125% and 150% the wallpaper crops matched exactly. The static
+Command Menu and Pause crops differed by at most one level per 8-bit
+color channel. Clocks and live counters changed between captures. At
+150% both captures measured 2560 × 1439 on the 2560 × 1440 output.
+
+The first 12 pairs opened Command Menu and Pause twice per shell. All
+96 openings succeeded, with a median Qt frame interval of 17 ms in
+both versions. More intervals exceeded 25 ms without the buffers
+(59 of 581 against 46 of 593). We measured the first 245 ms of Qt
+swap callbacks after search focus or the first Pause swap.
+
+A repeat used the two Home Manager builds with the same timing probes
+on temporary copies. Each of 16 pairs opened both menus four times
+per shell. All 256 openings passed. Each build had a median interval
+of 17 ms and a 95th percentile of 33 ms. Intervals above 25 ms
+accounted for 164 of 1,549 intervals with stock settings and 156 of
+1,553 without the buffers. Each build had the lower rate in eight
+pairs. The longest interval rose from 40 to 45 ms.
+
+The first Command Menu opening still had more long intervals without
+the buffers (35 of 183 against 31 of 187). A separate 24-pair run
+tested only that opening, varying the wait before each pair. Both
+versions took a median 29 ms to the first swap and produced a median
+12 swaps in the measured window. Search focus took a median 52 ms with stock
+settings and 51.5 ms without the buffers. The long interval rates
+were 70 of 263 and 68 of 255 respectively.
+
+Quickshell used a median 124 CPU ticks in both builds over eight
+openings. Its i915 render engine time fell in every pair, by a median
+33.6 ms (8.6–59.8 ms). Niri's engine time moved in both directions.
+This test cannot measure physical input latency or panel refresh.
+
+On a private output at the laptop's 1920 × 1080 resolution and 125%
+scale, both uninstrumented shells opened
+[Nixpkgs search](../guides/keyboard.md#packages) from the keyboard.
+The GNU Hello details matched pixel for pixel. Foot inherited none of
+the shell's graphics defaults. Scrolling seven notifications through a
+five-row list kept the selection visible. Escape restored terminal input.
+
+Local evidence under `daily-driver-state/validation/codex-resume-20261220/`
+includes `buf-pairs` for allocations, `buf-swaps` and `buf-reverse`
+for the first traces, `buf-replication` for the repeat, `buf-first-open`
+for cold starts and `buf0` for the visual comparisons.
 
 ## Quickshell texture memory on Intel graphics
 
