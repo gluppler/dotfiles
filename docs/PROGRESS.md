@@ -2,15 +2,15 @@
 
 ## Active work handoff
 
-### ThinkPad checks still open on 20 December
+### ThinkPad checks still open on 21 December
 
 - The [three-display retest](engineering/phase-11-session-validation.md#after-reboot-at-4662da5f3)
   exceeded 512 MiB at idle and with the core apps open. After the feature
   queue, resume tuning, investigate receive drops and measure power on AC
   and battery.
-- After the next owner rebuild and reboot, verify the [user bus policy](engineering/phase-11-session-validation.md#user-bus-policy)
-  in the installed session. The private broker passed startup, messaging
-  and reload without either deprecation warning.
+- Verify the [user bus policy](engineering/phase-11-session-validation.md#user-bus-policy)
+  at the next login after reboot. The ThinkPad switched to `54581fbf3`
+  while the previous user broker was still running.
 - Verify recovery and repeat
   the [one-time USB boot](guides/installation-and-provisioning.md#boot-an-attached-live-usb-from-the-desktop)
   with the owner present. The [SEN4 error](engineering/t14-hardware-discovery.md#acpi-thermal-zone-error)
@@ -22,6 +22,11 @@
   require the owner.
 
 ### Latest results
+
+The [ThinkPad shortcut replay](engineering/phase-11-session-validation.md#thinkpad-shortcuts-and-motion)
+found a visibility loop when holding Tab and a frozen flash on a critical
+alert. Both fixes passed on the private display. Keyboard controls also
+followed the active mpv player across pause, resume and exit.
 
 The owner confirmed the appearance of the [boot menu, stock opening and sign-in
 screen](engineering/acceptance.md#limine-menu) at `4662da5f3`. The ThinkPad
@@ -210,7 +215,7 @@ The first calendar candidate moved from December 2026 to January 2027 in the x86
 - The first dashboard wrap fix addressed 12 clipped cases on Qt 6.11 for macOS. Check the clock, Japanese lettering and terminal edges at native size before accepting a change to projection.
 - The installed `eb18b2e61` guest drove a 2560 × 1440 output directly with Niri on VirGL. All ten browser-free observations exceeded 524,288 KiB. Peak use reached 725,596 KiB idle and 789,064 KiB with core tools. The separate LibreWolf run peaked at 1,251,812 KiB. Swap stayed unused. The [physical three-display run](engineering/resources.md#thinkpad-three-displays-17-december-2026) used a later installation.
 - The [RAM check](engineering/resources.md#whole-system-acceptance) rejected a copied idle trace, reversed workloads, a short sampling interval and a change in total RAM. All four previously passed.
-- The x86 guest built the patched Niri 26.04. The packaged editor at `8edfc9436` loaded the palette and parsers, received the Go diagnostic and cleared it after saving. The isolated mpv test played, paused and changed tracks in both directions. The desktop media bindings still need a session replay.
+- The x86 guest built the patched Niri 26.04. The packaged editor at `8edfc9436` loaded the palette and parsers, received the Go diagnostic and cleared it after saving. The isolated mpv test played, paused and changed tracks in both directions. The [ThinkPad replay](engineering/phase-11-session-validation.md#thinkpad-shortcuts-and-motion) later exercised both sets of desktop media keys.
 - The generated boot module at `9c78e6188` measured 21,829 bytes including the Limine installer and configuration. The VPN switch measured 3,353 bytes and the USB wrapper and Python program together measured 10,476. The x86 network listener executable was 14,432 bytes.
 - The x86 guest at `eb18b2e61` passed strict flake evaluation and all 12 deployment size groups. The largest was Quickshell at 63,702 bytes. The screen-sharing prompt passed Fuzzel validation with UTF-8 enabled for the check.
 - Each of the 107 Key Map rows now stores a shortcut and an action separately. The old parser split a test key containing two spaces. Qt 6.11 offscreen checks matched all 87 frames and layouts across seven viewports. The held Tab strip and the ten topics still need the installed Wayland focus check.
@@ -398,7 +403,7 @@ All queued phases must enforce the `65,536 B` functional-module cap (`tools/chec
 | `P1` (Coordination defect 2026-12-08) | `review-gate-squash-integrated` | Stop the Decision 0026 review gate from listing candidates that are already on `main` through a squashed integration commit. Count a candidate as integrated when merging it into `main` changes nothing; keep conflicting and partly applied candidates owed. Add a regression test and record the root cause (recurring failure 14). | Integrated at `965cd5376`. Reviewed candidate `104b81f0f`. |
 | `P1` (Coordination defect 2026-12-08) | `scratch-clone-local-main` | Give every `tools/scratch.py` clone a local `main` equal to the canonical `main`, so reviewers' gates that compare against `main` do not fail falsely when the caller's worktree is on another branch. Add a regression test and record the root cause (recurring failure 15). | Integrated at `965cd5376`. Reviewed candidate `5b5945942`. |
 | `P0` (Owner directive 2026-12-07) | `phase-24a-desktop-mockup-redesign` | Rebuild `tools/build_kh_mockups.py` and `docs/mockups/` to [Decision 0022](decisions.md#0022--universal-design--library-quality-control-gate-across-all-peers-owner-directive-2026-12-07): Hyper Aero edge composition with an open center, ProjectNier tab, action, description and work-area hierarchy for the Pause Menu, Kingdom Hearts identity, purposeful motion on every state change with a reduced-motion path, no 3D. Remove the three `phase-24a` entries from `docs/engineering/design-quality.json`, pass `tools/check_design.py`, and review rendered frames and a motion sequence. | **Integrated into `main` at `353f10e80`** (Claude Code, Goldfish rounds 1 to 7) |
-| `P0` (Owner directive 2026-12-07) | `phase-24b-quickshell-motion` | Add a shared `reducedMotion` setting and purposeful QML motion to `CommandMenu`, `HudGauges`, `Notifications`, `PauseMenu`, `SituationCommand` and `shell.qml`. Slide the command cursor, trail HP loss with a damage segment, bring panels in from their own edge and bind every infinite loop to `running: visible`. Keep `dev/tests/test_home_quickshell.py`, size and policy gates green, and remove the six `phase-24b` entries. | Claude integrated `353f10e80`. The originally requested VM replay remains incomplete. The owner moved live checks to the ThinkPad. At `52be44d52` Qt exercised reduced motion at rest and during both launcher fades. The ThinkPad ran the menus, notifications, dashboard and travel layers. Verify the remaining animation timing and reduced-motion paths during a live session. |
+| `P0` (Owner directive 2026-12-07) | `phase-24b-quickshell-motion` | Add a shared `reducedMotion` setting and purposeful QML motion to `CommandMenu`, `HudGauges`, `Notifications`, `PauseMenu`, `SituationCommand` and `shell.qml`. Slide the command cursor, trail HP loss with a damage segment, bring panels in from their own edge and bind every infinite loop to `running: visible`. Keep `dev/tests/test_home_quickshell.py`, size and policy gates green, and remove the six `phase-24b` entries. | Claude integrated `353f10e80`. At `52be44d52` Qt exercised both launcher fades. The owner moved runtime checks to the ThinkPad. [The 21 December replay](engineering/phase-11-session-validation.md#thinkpad-shortcuts-and-motion) covered focus, notification actions, interrupted motion and three overlay exits. Physical frame timing and dashboard animations across the docked screens remain open. |
 | `P0` (Owner directive 2026-12-07) | `phase-24c-library-chapter-motion` | Electronics chapters 13 to 20: animate at least 25% of top-level figures (and at least one) where motion explains the content, such as a Smith chart impedance sweep, a plane wave, the Jacobian manipulability ellipse, a particle filter, Clarke and Park vectors and a timing diagram. A turnable 3D figure does not count as motion. Antigravity animated chapters 21 to 26 in `ee9767037`. Pass `library/electronics-src/build.py --check` and remove the 8 `phase-24c` entries. | **Integrated into `main` at `e0bb544b9`** (Gemini) |
 | `P0` (Owner directive 2026-12-07) | `phase-24d-library-notes-motion` | Library portal (`library/index.html`), 17 note shelves and The Book of Secret Knowledge (from `library/notes-src/build.py`), and the Arm, C, C++, Go and Rust reference shelves (`library/reference_layout.py` and their builders), 198 tracked pages: add navigation and reading feedback motion with a reduced-motion path, and add explanatory figures to note pages that teach a mechanism. Pass `library/notes-src/build.py --check` and remove the `phase-24d` entries. Then extend `design-quality.json` coverage below each shelf's top level. | **Integrated into `main` at `0e4525634`** (Gemini) |
 | `P2` (Defect queued 2026-12-07) | `phase-24i-rustdoc-external-embeds` | Strip or rewrite the 37 external `src="https://..."` / embed links in upstream `library/rust-reference/{clippy,edition-guide}/` via `library/rust-src/build.py` so `rust-reference` subtrees can join `html_surfaces` in `docs/engineering/design-quality.json`. | Unclaimed |

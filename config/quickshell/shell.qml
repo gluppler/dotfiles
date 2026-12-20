@@ -623,7 +623,7 @@ ShellRoot {
             left: Math.round(16 * unit)
         }
         screen: held ? root.commandScreen : root.focusedScreen
-        visible: held ? screen !== null : root.shortcutMenuOpen && !root.shortcutMenuBlocked
+        visible: held ? root.commandScreen !== null : root.shortcutMenuOpen && !root.shortcutMenuBlocked
         implicitWidth: Math.round(268 * unit)
         implicitHeight: Math.round(156 * unit)
         exclusionMode: ExclusionMode.Ignore

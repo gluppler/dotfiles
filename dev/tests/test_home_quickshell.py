@@ -422,16 +422,15 @@ const Qt = {KeypadModifier: 1, ControlModifier: 4, Key_Tab: 9, Key_Backtab: 1677
 const state = {
     Qt, open: true, category: 1, selectedIndex: 2, shortcutReady: true, shortcutHeld: false,
     commandScreen: {name: "DP-1"}, focusedScreen: {name: "eDP-1"},
-    shortcutMenuOpen: false, shortcutMenuBlocked: true,
+    shortcutMenuOpen: false, shortcutMenuBlocked: true, screen: null,
 };
 state.root = state;
 state.commandMenuLoader = {item: state};
 const context = vm.createContext(state);
 const evaluate = expression => vm.runInContext(expression, context);
-for (const name of ["held", "screen"]) {
-    const binding = panel.match(new RegExp("\\b" + name + ": ([^\\n]+)"))?.[1];
-    Object.defineProperty(state, name, {get: () => binding ? evaluate(binding) : false});
-}
+const held = panel.match(/\bheld: ([^\n]+)/)[1];
+Object.defineProperty(state, "held", {get: () => evaluate(held)});
+const targetScreen = () => evaluate(panel.match(/\bscreen: ([^\n]+)/)[1]);
 const visible = () => evaluate(panel.match(/\bvisible: ([^\n]+)/)[1]);
 evaluate(menu.match(/function handleKey\(event\) \{[\s\S]+?\n    }/)[0]);
 const press = state.handleKey;
@@ -440,8 +439,9 @@ press(event(Qt.Key_Tab, 2));
 press(event(Qt.Key_Tab, 0, true));
 assert.equal(visible(), false, "modified and repeated Tab cannot reveal the strip");
 press(event(Qt.Key_Tab));
-assert.equal(visible(), true, "plain Tab reveals the existing shortcut strip");
-assert.equal(state.screen, state.commandScreen);
+assert.equal(visible(), true, "plain Tab reveals the strip before its window has a screen");
+assert.equal(targetScreen(), state.commandScreen);
+state.screen = targetScreen();
 assert.equal(state.shortcutMenuOpen, false);
 const release = evaluate("(" + menu.match(/Keys\.onReleased: ([\s\S]+?\n    })/)[1] + ")");
 release(event(Qt.Key_Tab, 0, true));
@@ -460,6 +460,8 @@ assert.equal(visible(), false, "input loss clears the hold");
 state.shortcutReady = true;
 assert.equal(visible(), false, "recovering input does not restore the strip");
 press(event(Qt.Key_Tab));
+state.commandScreen = null;
+assert.equal(visible(), false, "a stale window screen cannot keep the strip visible after target loss");
 evaluate(shell.match(/onCommandScreenChanged: ([^\n]+)/)[1]);
 assert.equal(visible(), false, "the held strip cannot migrate during output loss");
 """

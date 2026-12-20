@@ -203,6 +203,7 @@ Scope {
 
                 Rectangle {
                     id: alarm
+                    objectName: "criticalPulse"
                     visible: card.alert
                     anchors.fill: parent
                     radius: parent.radius
@@ -215,6 +216,7 @@ Scope {
                 SequentialAnimation {
                     running: alarm.visible && root.shown > 0 && !root.reducedMotion
                     loops: 3
+                    onRunningChanged: if (!running) alarm.opacity = 0
                     NumberAnimation { target: alarm; property: "opacity"; to: 0.85; duration: 260; easing.type: Easing.OutCubic }
                     NumberAnimation { target: alarm; property: "opacity"; to: 0; duration: 420; easing.type: Easing.InCubic }
                 }
@@ -231,6 +233,9 @@ Scope {
 
                 Connections {
                     target: root
+                    function onReducedMotionChanged() {
+                        if (root.reducedMotion && arrival.running) arrival.complete()
+                    }
                     function onLatestChanged() {
                         if (root.latest !== null && !root.reducedMotion) arrival.restart()
                     }
@@ -243,6 +248,7 @@ Scope {
 
                     Crest {
                         id: crest
+                        objectName: "bannerCrest"
                         alert: card.alert
                     }
 

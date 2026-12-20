@@ -602,6 +602,62 @@ The private logs are `audit4/portal-properties.log`, `audit4/reload-baseline.log
 and `bus1/fix-c.log` under `daily-driver-state/validation/codex-resume-20261220/`
 in the Git common directory.
 
+## ThinkPad shortcuts and motion
+
+On 21 December the ThinkPad ran the generated Home Manager files on a
+private 2560 × 1440 Intel display. Niri 26.04 used the stock bindings
+with Super as the nested modifier. The test started Quickshell 0.3.2
+itself, omitted other startup commands and local display overrides,
+and used a separate session bus, temporary home and null audio sink.
+The owner switched systems during one run. The results below use
+repeats that started and ended on the same system.
+
+Holding Tab in the Command Menu caused two visibility binding loops in
+two attempts. The strip had checked its own window's screen while opening.
+It now checks the Command Menu's target screen. Both release and Esc
+hid the strip without closing the menu or logging a binding loop.
+Holding Super+Space or Super+F1 opened the requested menu. Tab visited
+ten distinct Key Map headings and wrapped. Shift+Tab returned to the
+last heading. After closing the menu, Foot received the typed line.
+Holding Super+Q closed just one of two temporary terminals.
+
+Both the media keys and Super+Alt shortcuts controlled mpv. Holding
+Next advanced one track in a three-track playlist. With two players the
+second title stayed visible through pause. Closing that player returned
+the title and controls to the first. Mute toggled once on hold. The
+volume keys took the test sink from 50% to 55% and back.
+
+### Critical alerts and reduced motion
+
+Enabling reduced motion during a critical alert left a thick red border.
+In the same crop, 7,235 pixels stayed red after 2.25 seconds, compared
+with 3,443 at rest. Qt also caught the crest partway through its entrance.
+The change clears the pulse and [finishes the entrance](https://doc.qt.io/qt-6/qml-qtquick-animation.html#complete-method)
+when the setting changes. All three states now show 3,443 red pixels.
+The Qt test passed 20 consecutive runs with the alert still actionable.
+
+In each mode, five timed notifications and one resident notification
+listed the default action second. Super+R invoked only that action,
+once per notification. After Super+Shift+R the message
+remained in the inbox until Delete. Replacement, expiry, Do Not Disturb,
+opening the menu and the private lock marker left no stale action.
+An explicit command took priority. The lock check exercised the shell's
+state file without locking the laptop or testing authentication.
+
+| Time in milliseconds | Normal | Reduced motion |
+| --- | ---: | ---: |
+| Notification request to Situation Command layer, five trials | 42–53 | 42–53 |
+| Command Menu close to layer removal, three trials | 186–204 | 34–54 |
+| Pause close to layer removal, three trials | 273–283 | 180–196 |
+| Situation Command dismissal to layer removal, three trials | 283–301 | 182–200 |
+
+These ranges round outwards. Timing includes IPC and ends when Niri
+reports the layer change. Physical display latency remains unmeasured.
+The private evidence is in `daily-driver-state/validation/codex-resume-20261220/motion1`
+under the Git common directory. See `key-first`, `media-keys-after`,
+`pulse`, `alert-after` for border and exit timings, and `actions-fixed`
+for the two notification runs starting in normal mode.
+
 ## ThinkPad resource measurements on December 20
 
 ### After reboot at `4662da5f3`

@@ -88,6 +88,7 @@ Item {
         function cleanup() {
             prompt.dismiss()
             banners.clearBanner()
+            banners.reducedMotion = true
             banners.open = false
             banners.dnd = false
             banners.menuOpen = false
@@ -249,6 +250,25 @@ Item {
             verify(banners.wanted && !prompt.active, "No action means no Situation Command")
             prompt.dismiss()
             verify(!banners.wanted, "Super+Shift+R must clear a critical banner that has no action")
+        }
+
+        function test_enabling_reduced_motion_settles_active_critical_banner() {
+            banners.reducedMotion = false
+            fixture.server.publish(alarm)
+            const window = Array.from(banners.objects).find(object => object.contentItem)
+            verify(window, "The notification window should exist")
+            const pulse = findChild(window.contentItem, "criticalPulse")
+            const crest = findChild(window.contentItem, "bannerCrest")
+            verify(pulse && crest, "The critical pulse and banner crest should exist")
+            tryVerify(() => pulse.opacity > 0 && Math.abs(crest.scale - 1) > 0.01, 1000,
+                "The critical pulse and crest arrival should be in progress")
+
+            banners.reducedMotion = true
+            compare(pulse.opacity, 0, "The critical pulse should clear immediately")
+            compare(crest.scale, 1, "The banner crest should settle immediately")
+            verify(banners.wanted && banners.critical && prompt.active)
+            compare(banners.current, alarm)
+            compare(banners.ttlLeft, 1)
         }
     }
 }
