@@ -30,8 +30,8 @@ class DotfilesReadmeTests(unittest.TestCase):
         images = re.findall(r"!\[[^\]]+\]\(([^)]+)\)", README)
         views = (
             "workspace", "fastfetch", "sign-in", "splash", "idle", "lock",
-            "yazi", "command-menu", "pause", "librewolf", "web-search", "islands",
-            "world-travel", "notifications",
+            "wallpaper", "yazi", "command-menu", "packages", "pause", "media",
+            "librewolf", "web-search", "islands", "world-travel", "notifications",
         )
         self.assertEqual(images, [f"docs/images/{view}-x86.png" for view in views])
         for image in images:
@@ -63,7 +63,7 @@ class DotfilesReadmeTests(unittest.TestCase):
         self.assertEqual(sources["plymouth-renderer"], ["splash-x86.png"])
         self.assertEqual(record["plymouth"]["frame"], "3840x2160/title.png")
         self.assertEqual(sources["private-swaylock"], ["lock-x86.png"])
-        self.assertEqual(len(sources["private-niri"]), 11)
+        self.assertCountEqual(sources["private-niri"], paths - {"sign-in-x86.png", "splash-x86.png", "lock-x86.png"})
         manifest = json.loads((ROOT / "docs/engineering/functional-modules.json").read_text())
         gallery = next(budget for budget in manifest["asset_budgets"]
                        if budget["category"] == "x86-64 workstation gallery")

@@ -166,18 +166,17 @@ Measure the installed session separately.
 
 ## Desktop captures
 
-Thirteen [README](../README.md) images use the x86-64 build below.
-The separate Plymouth record identifies the updated splash package,
-script digest, check output and exact frame.
-The [capture record](../docs/images/captures.json) groups each PNG by
-capture method and records its SHA-256 digest.
+The ThinkPad produced all 17 [README](../README.md) images from this
+x86-64 build on 20 December 2026. The [capture record](../docs/images/captures.json)
+groups the PNGs by source and records their SHA-256 digests. It also
+identifies the Plymouth package, script digest, check output and frame.
 
 | Input | Value |
 | --- | --- |
-| Revision | `52be44d526a42e582ebb025f9ba4fae4bf4472d1` |
-| NixOS system | `/nix/store/rnq2iilvy19hc1ri7klaxzanv2ngnash-nixos-system-nixos-27.05.20261201.c555305` |
-| Home Manager | `/nix/store/k034pgy6lqxwnygrx9wad0ixg6f4yyln-home-manager-generation` |
-| Output | 2560 × 1440, 60 Hz, scale 1 |
+| Revision | `9f3c895c3a00d0afb045c19f672fd8dbe7b7129b` |
+| NixOS system | `/nix/store/frnlp6gwx7mrmbwl9z2xc9svnbvlihaz-nixos-system-nixos-27.05.20261201.c555305` |
+| Home Manager | `/nix/store/2f46ql1j7ayghrg48ji2nd4jwdrn07xh-home-manager-generation` |
+| Desktop output | 2560 × 1440, 60 Hz, scale 1 |
 | Hardware | ThinkPad T14 Gen 2i, Intel Iris Xe |
 
 The ThinkPad ran the built Niri and Quickshell binaries on a private
@@ -185,7 +184,7 @@ Weston display. Both processes reported Intel i915 clients. The session
 used a fresh home, its own D-Bus and PipeWire, and a virtual audio sink
 set to 50%. Startup commands and the personal output override were
 omitted. The main Niri surface used the stock projection and the
-Japanese language setting. `grim` captured the eleven desktop views.
+Japanese language setting. `grim -l 9` captured the fourteen desktop views.
 The greeter, splash and lock used the separate capture paths below.
 The installed login session and boot default stayed unchanged.
 
@@ -272,10 +271,17 @@ for budget decisions.
   must contain no terminal escapes.
 - **Workspace.** Open `config/quickshell/WorkspaceReadings.js` in Yazi,
   then open `config/neovim/debugger.lua` read-only in Neovim inside tmux.
-  The first Foot window measured 2075 × 1350 with the dashboard in place.
-  Niri reported 1033 × 1350 per window after tiling. The Command Menu
+  Niri reported 1033 × 1350 per window with both open. The Command Menu
   opens with `Super+Space`. Press `Super+Escape`, then `8`, for the
   dashboard controls shown in the Pause image.
+- **Packages.** Open `kh-packages search` in Foot, type `hello` and press
+  `Tab`. Wait for the GNU Hello description and license, then capture.
+  The test exited with `Esc` and left the temporary profile empty.
+- **Media only.** Select **Media only** in the dashboard settings. Play
+  a local FLAC with mpv. The test used synthetic audio and Televo’s
+  detailed Destiny Islands emblem as the embedded cover. Check that the
+  [spectrum follows the output](../docs/engineering/acceptance.md#media-only-playback)
+  and that pausing releases the audio monitor.
 - **Sign-in.** [SDDM test mode](https://github.com/sddm/sddm/wiki/Theming)
   loaded the built English `kingdom-hearts` theme on a private Weston
   output. The username field is empty. This run did not authenticate.
@@ -285,10 +291,14 @@ for budget decisions.
   display handoff need a separate boot test.
 - **Lock.** The stock `swaylock-effects` binary ran in the foreground
   on a fresh private Niri display with the Home Manager configuration
-  and Japanese backdrop. The parent display captured the clock and
+  and Japanese Title backdrop. The parent display captured the clock and
   lock badge. No password was entered. The earlier
   [installed lock check](../docs/engineering/phase-11-session-validation.md#direct-x86-64-lock-readiness)
   covers a different release.
+- **Wallpaper.** Open Pause → Display → Wallpaper with no saved choice.
+  Press `T` then `→` to preview Box Art for the lock screen. After the
+  capture, `Enter` saved `boxart` for the lock screen alone. Reopening
+  and cancelling preserved that choice.
 - **Browser.** Start LibreWolf with a new managed profile, open the local
   Journal, hide the bookmarks toolbar with `Ctrl+Shift+B` and type
   `NixOS Home Manager` in the address bar. The browser had only loopback
@@ -297,10 +307,8 @@ for budget decisions.
   and [minimal fruit](https://github.com/Televo/kingdom-hearts-recollection/blob/579980371785c1d382e7d38098f86667dc3a0cba/Minimal/Worlds/Destiny%20Islands.png)
   by Televo in two `imv -s none` windows. Refocus the first with
   `Super+Home` and press `r`, then `c`, before opening the calendar
-  with `Super+Shift+C`. This capture shows the centered result.
-  In the initial layout the first illustration was clipped and a gap
-  remained on the right. Track `niri-second-column-fit` in the
-  [work queue](../docs/PROGRESS.md).
+  with `Super+Shift+C`. The image shows the centered result with
+  [Niri’s existing scrolling behavior](../docs/PROGRESS.md#active-work-handoff).
 - **Worlds and notifications.** Switch to workspace 2 and press
   `Super+Shift+W` to show the available worlds. The separate notification
   image shows a sample keyboard tip sent to the private desktop through
@@ -321,7 +329,6 @@ python3 -B -m unittest dev.tests.test_dotfiles_readme
 
 For an installed release, capture the active generation on its native
 output. Label private-session previews, theme tests and renderer frames
-separately. Keep the original resolution. The current set used lossless
-ZopfliPNG encoding with identical decoded RGBA pixels. Verify that
-comparison before replacing any original and keep all 14 PNGs within
-the 30 MiB gallery budget.
+separately. Preserve the original resolution. This set retains the
+capture tools’ PNGs byte for byte, including the 3840 × 2160 title
+verified against the renderer output. Keep the gallery within 30 MiB.

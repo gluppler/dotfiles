@@ -11,8 +11,8 @@ The Pause Menu controls the system and the Journal opens in LibreWolf.
 [![Yazi and Neovim tiled beside the system dashboard](docs/images/workspace-x86.png)](docs/images/workspace-x86.png)
 
 Open an image to see the 3840 × 2160 splash or 2560 × 1440 desktop.
-The desktop captures come from a private ThinkPad T14 Gen 2 Intel session
-on build `52be44d52`. Plymouth rendered the new splash on the same laptop.
+The desktop captures come from private sessions on a ThinkPad T14 Gen 2
+Intel running build `9f3c895c3`. The same laptop rendered the Plymouth title.
 The system defaults to English. Run `workstation-language ja` for the
 Japanese desktop shown here. [Capture details](dev/README.md#desktop-captures)
 
@@ -27,7 +27,7 @@ session and the capture tools.
 </details>
 
 <details>
-<summary>Sign-in, boot splash, idle desktop and lock screen</summary>
+<summary>Sign-in, boot splash, idle desktop and lock wallpaper</summary>
 
 **Sign-in** · SDDM theme preview in English
 
@@ -52,17 +52,20 @@ For the rotating gallery and progress marker set `workstation.khBoot.splashStyle
 
 **Lock screen** · `Super+Alt+L`
 
-To change its background, open Pause → Display → Wallpaper. Press `T`
-or click **Lock screen**, browse the 18 stock images and press `Enter`.
-Your choice appears the next time you lock. Desktop keeps its own wallpaper.
-Select Title with `Home` and apply to restore the original lock background.
+[![Lock screen with a gold heart crest, clock ring and lock badge over the Title wallpaper](docs/images/lock-x86.png)](docs/images/lock-x86.png)
 
-[![Lock screen with Re:coded heart crest, Keyblade lock badge and live clock ring over the wallpaper](docs/images/lock-x86.png)](docs/images/lock-x86.png)
+**Lock wallpaper** · Pause → Display → Wallpaper
+
+Press `T` or click **Lock screen**, browse the 18 stock images and press
+`Enter`. Your choice appears the next time you lock. The desktop keeps
+its own wallpaper. Press `Home` then `Enter` to restore the Title image.
+
+[![Lock wallpaper picker previewing the second image, KH2FM Box Art](docs/images/wallpaper-x86.png)](docs/images/wallpaper-x86.png)
 
 </details>
 
 <details>
-<summary>Yazi, Command Menu and Pause Menu</summary>
+<summary>Yazi, Command Menu and Nixpkgs</summary>
 
 **Yazi · `Super+Alt+2`**
 
@@ -72,17 +75,36 @@ Select Title with `Home` and apply to restore the original lock background.
 
 [![Command Menu open over the tiled workspace](docs/images/command-menu-x86.png)](docs/images/command-menu-x86.png)
 
+**Nixpkgs** · Type `nix` in the Command Menu and press `Enter`.
+
+Choose **Search** or **Install** and type a name. Press `Tab` to preview
+the highlighted package. Use `↑` and `↓` to compare results, or hold
+`Shift` with either arrow to scroll the description. **Search** leaves
+your profile unchanged. **Install** asks for `y` before adding anything.
+[Package shortcuts](docs/guides/keyboard.md#packages)
+
+[![Nixpkgs search with GNU Hello selected and its version, command, license, homepage and description on the right](docs/images/packages-x86.png)](docs/images/packages-x86.png)
+
+</details>
+
+<details>
+<summary>Pause Menu, dashboard and media player</summary>
+
 **Pause Menu · `Super+Escape` → `8`**
 
 Press `Super+Shift+I` to choose which cards to keep. They stack from the
-top in their usual order. **Media only** puts the player at the top right.
-Start a track to see a square cover and a live spectrum for the current
-audio output.
-Reduced motion keeps the cover and hides the bars. Choose **Show all**
-to return to compact playback controls beside the gauges.
-`Super+I` hides and restores the panel without losing the selection.
+top in their usual order. `Super+I` hides and restores the panel without
+losing the selection.
 
 [![Pause Menu showing the dashboard visibility controls](docs/images/pause-x86.png)](docs/images/pause-x86.png)
+
+**Media only** · Start a track to see its cover and the live spectrum at
+the top right. This example uses a test track with an embedded Destiny
+Islands cover. The note appears when a local cover is unavailable.
+Reduced motion keeps the cover and hides the bars. Choose **Show all**
+to return to compact controls beside the gauges.
+
+[![Media only with the Destiny Islands cover, spectrum and playback controls at the top of the dashboard](docs/images/media-x86.png)](docs/images/media-x86.png)
 
 </details>
 
