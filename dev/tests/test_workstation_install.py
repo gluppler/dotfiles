@@ -96,7 +96,7 @@ class WorkstationInstallTests(unittest.TestCase):
     def install(self, answers: str, **env: str) -> subprocess.CompletedProcess:
         self.trace.write_text("")
         settings = {
-            "PATH": f"{self.stubs}:/usr/bin:/bin", "TRACE": str(self.trace), "INSTALL_ROOT": str(self.root),
+            "PATH": f"{self.stubs}:{os.environ['PATH']}", "TRACE": str(self.trace), "INSTALL_ROOT": str(self.root),
             "TEMPLATE": str(TEMPLATE), "WORKSTATION_REV": "0123abcd", "SUDO_USER": "alex",
             "ID_U": "0", "ARCH": "x86_64", "MANAGER": "1", "SSHD": "0",
         }

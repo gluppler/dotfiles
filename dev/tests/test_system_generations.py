@@ -1,3 +1,4 @@
+import os
 import subprocess
 import tempfile
 import unittest
@@ -20,7 +21,7 @@ class SystemGenerationsTests(unittest.TestCase):
             fake.chmod(0o755)
             subprocess.run(["bash", "-c", f'source "{SCRIPT}"'], check=True, env={
                 "systemProfile": str(root / "profile"), "systemConfig": str(root / activated),
-                "keep": "1", "nixEnv": str(fake), "PATH": "/usr/bin:/bin"})
+                "keep": "1", "nixEnv": str(fake), "PATH": os.environ["PATH"]})
             lines = log.read_text().splitlines() if log.exists() else []
             return [line.replace(str(root), "<root>") for line in lines]
 
