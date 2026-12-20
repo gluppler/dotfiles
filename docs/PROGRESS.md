@@ -346,7 +346,23 @@ report a missing source file for a valid launch.
 At `f9dab7789`, 41 old Codex review requests referred to 36 commits.
 Codex withdrew 30 superseded requests and recorded a reason for each.
 All 41 tasks kept their original candidate and checkpointed status.
-The other eleven needed fresh candidates on current main.
+Eleven needed fresh candidates on current main.
+
+Two of those requests, `defed8bf3` and `8b97db983`, concerned claims
+and integration. The [coordinator](../tools/coord.py) now checks the
+claimed revision against main and reads the constitution from that
+commit. It checks the history of each candidate against other tasks
+before and after validation. [Git tests](../dev/tests/test_review_gate.py)
+cover a late checkpoint, blocked reviews with and without reports,
+a changed approval report and tasks that share a commit. A block
+without a report keeps the candidate in the review queue. Carrying
+approval to a byte-identical rebase preserves each task's review
+requirement on the original commit. A new approval on the rebased
+commit also preserves the group when its checkpoint names the original.
+During a merge, Git hooks can read the atomic snapshot with
+`coord.py status`. A hook that inherits the coordinator's
+`GIT_REFLOG_ACTION` fails immediately if it requests a lock held
+by the merge.
 
 Reviewers can check the [live queue](engineering/autonomous-loop.md#loop-execution-cycle)
 with `python3 -B tools/coord.py review-queue --owner <reviewing-peer>`.
@@ -357,7 +373,7 @@ work to recover.
 
 | Area | Work to recover |
 | --- | --- |
-| Claims and integration | Check main and its committed constitution when claiming work (`defed8bf3`). Reject a different task's unreviewed commit in a stack (`8b97db983`). Verify Pstack execution for the candidate (`e43fc36b5`). |
+| Integration | Verify Pstack execution for the candidate (`e43fc36b5`). |
 | Quota | Bind Codex usage to its session (`e388e456e`). Keep cached Claude redraws from extending eligibility (`c4e71988c`, follow-up `9d400b8e9`). Recheck offline Antigravity hook evidence (`0dc49135f`) for cold starts under current dispatch rules. |
 | Library after desktop validation | Update the Niri notes (`9baad020a`) and Home Manager guide (`1b2cdd555`) for the current flake. Rework figures in chapters 03 and 06 (`f45980d1e`), 08 (`3257a9df4`) and 25 (`2ceb12371`) against the design checks and content floor. |
 

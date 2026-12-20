@@ -17,8 +17,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 
 import coord
 
@@ -260,13 +259,13 @@ class CoordQuotaTests(unittest.TestCase):
             coord.init_state(state, _write_seed(root), spec_sha256="spec")
             paths = {}
             for task, candidate in (("quickshell", "b" * 40), ("key-map", "c" * 40)):
-                coord.claim_task(state, task, "Codex", "spec", "a" * 40, "fixture")
+                coord._store_claim(state, task, "Codex", "spec", "a" * 40, "fixture")
                 payload = _cp_payload(task, str(codex), "a" * 40, candidate)
                 payload["pending_reviews"] = [f"{task} independent review"]
                 paths[task] = coord.write_checkpoint(state, payload)
 
             raw = subprocess.check_output(
-                [sys.executable, "-B", str(ROOT / "tools/coord.py"), "status"],
+                [sys.executable, "-B", coord.__file__, "status"],
                 cwd=other, text=True,
             )
             ledger = json.loads(raw)
@@ -278,7 +277,7 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertEqual(ledger["checkpoints"]["codex"]["path"], str(paths["key-map"]))
             relative = Path("..") / paths["quickshell"].relative_to(root.resolve())
             raw = subprocess.check_output(
-                [sys.executable, "-B", str(ROOT / "tools/coord.py"), "transfer-task",
+                [sys.executable, "-B", coord.__file__, "transfer-task",
                  "--task", "quickshell", "--new-owner", "Gemini", "--checkpoint", str(relative)],
                 cwd=other, text=True,
             )
@@ -290,8 +289,10 @@ class CoordQuotaTests(unittest.TestCase):
         with _seeded_state("spec") as state:
             root = state.parent
             baseline, old_candidate, new_candidate = "a" * 40, "b" * 40, "c" * 40
-            coord.claim_task(state, "t", "Codex", "spec", baseline, "fixture")
+            coord._store_claim(state, "t", "Codex", "spec", baseline, "fixture")
             old_payload = _cp_payload("t", str(root), baseline, old_candidate)
+            with self.assertRaisesRegex(ValueError, "candidate_sha"):
+                coord.write_checkpoint(state, dict(old_payload, candidate_sha=[old_candidate]))
             old = coord.write_checkpoint(state, old_payload)
             transferred = coord.transfer_task(state, "t", "Claude", old)
             self.assertNotIn("checkpoint_path", transferred)
@@ -314,7 +315,7 @@ class CoordQuotaTests(unittest.TestCase):
         with _seeded_state("spec") as state:
             root = state.parent
             baseline, old_candidate, new_candidate = "a" * 40, "b" * 40, "c" * 40
-            coord.claim_task(state, "t", "Codex", "spec", baseline, "fixture")
+            coord._store_claim(state, "t", "Codex", "spec", baseline, "fixture")
             old_payload = _cp_payload("t", str(root), baseline, old_candidate)
             old = coord.write_checkpoint(state, old_payload)
             transferred = coord.transfer_task(state, "t", "Claude", old)
@@ -350,7 +351,7 @@ class CoordQuotaTests(unittest.TestCase):
             git("add", "docs/CONSTITUTION.md")
             git("commit", "-m", "Initial policy")
             coord.init_state(state, _write_seed(root), spec_sha256=original_spec)
-            coord.claim_task(state, "t", "Codex", original_spec, git("rev-parse", "HEAD"), "fixture")
+            coord.claim_task(state, "t", "Codex", original_spec, git("rev-parse", "HEAD"), "fixture", repo=repo)
 
             _write_constitution(repo, "Revised policy\n")
             git("commit", "-am", "Revise constitution")
@@ -783,7 +784,7 @@ class CoordQuotaTests(unittest.TestCase):
             scratch = base / "validation-scratch"
             scratch.mkdir()
             leases = scratch / "leases"
-            validate_cli = [sys.executable, "-B", str(ROOT / "tools/coord.py"), "--state-dir", str(sdir),
+            validate_cli = [sys.executable, "-B", coord.__file__, "--state-dir", str(sdir),
                             "validate-candidate", "--repo", str(wt_dir), "--candidate"]
             env = {**os.environ, "TMPDIR": str(scratch), "DOTFILES_SCRATCH_BASE": str(leases)}
             rejected = subprocess.run([*validate_cli, cand_sha], capture_output=True, text=True, env=env)
@@ -863,9 +864,9 @@ class CoordQuotaTests(unittest.TestCase):
                         with contextlib.suppress(ProcessLookupError):
                             os.kill(int(marker.read_text()), signal.SIGKILL)
 
-            coord.claim_task(sdir, "t-1", "Codex", digest, base_sha, "test task")
+            coord.claim_task(sdir, "t-1", "Codex", digest, base_sha, "test task", repo=wt_dir)
             with self.assertRaises(RuntimeError):
-                coord.claim_task(sdir, "t-1", "Gemini", digest, base_sha, "hijack")
+                coord.claim_task(sdir, "t-1", "Gemini", digest, base_sha, "hijack", repo=wt_dir)
 
             cp_path = coord.write_checkpoint(sdir, _cp_payload("t-1", str(wt_dir), base_sha, cand_sha))
             transferred = coord.transfer_task(sdir, "t-1", "Gemini", cp_path)
@@ -874,7 +875,7 @@ class CoordQuotaTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
             bypass = subprocess.run(
-                [sys.executable, "-B", str(ROOT / "tools/coord.py"), "--state-dir", str(sdir),
+                [sys.executable, "-B", coord.__file__, "--state-dir", str(sdir),
                  "integrate-candidate", "--repo", str(repo), "--candidate", cand_sha,
                  "--owner", "Gemini", "--task", "t-1", "--no-require-review"],
                 capture_output=True,
@@ -1017,7 +1018,7 @@ class CoordQuotaTests(unittest.TestCase):
             state = json.loads((sdir / "state.json").read_text())
             self.assertEqual(state["tasks"]["t-1"]["integration_commit"], cand_sha)
 
-            coord.claim_task(sdir, "t-historical", "Gemini", digest, base_sha, "record an earlier landing")
+            coord.claim_task(sdir, "t-historical", "Gemini", digest, newer_main, "record an earlier landing", repo=repo)
             coord.record_review(sdir, "t-historical", cand_sha, "Codex", "approved", str(report))
             recovered = coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-historical")
             self.assertTrue(recovered["already_integrated"])
@@ -1026,7 +1027,7 @@ class CoordQuotaTests(unittest.TestCase):
             state = json.loads((sdir / "state.json").read_text())
             self.assertEqual(state["tasks"]["t-historical"]["integration_commit"], cand_sha)
 
-            coord.claim_task(sdir, "t-no-history", "Gemini", digest, base_sha, "reflog history expired")
+            coord.claim_task(sdir, "t-no-history", "Gemini", digest, newer_main, "reflog history expired", repo=repo)
             coord.record_review(sdir, "t-no-history", cand_sha, "Codex", "approved", str(report))
             subprocess.run(["git", "-C", str(repo), "reflog", "expire", "--expire=all", "refs/heads/main"], check=True)
             with self.assertRaisesRegex(RuntimeError, "retained main reflog"):
@@ -1060,7 +1061,7 @@ class CoordQuotaTests(unittest.TestCase):
             for owner in ("Gemini", "Codex"):
                 with self.subTest(owner=owner):
                     with self.assertRaisesRegex(RuntimeError, "already integrated"):
-                        coord.claim_task(sdir, "t-1", owner, digest, cand_sha, "replayed task")
+                        coord.claim_task(sdir, "t-1", owner, digest, newer_main, "replayed task", repo=repo)
                     self.assertEqual(coord._load_state(sdir)["tasks"]["t-1"], accepted)
 
     def test_conflicting_merge_aborts_safely(self) -> None:
@@ -1086,11 +1087,11 @@ class CoordQuotaTests(unittest.TestCase):
             subprocess.run(["git", "-C", str(wt_dir), "commit", "-m", "agy"], capture_output=True, check=True)
             cand_sha = subprocess.run(["git", "-C", str(wt_dir), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
 
+            coord.claim_task(sdir, "t-conf", "Gemini", digest, base_sha, "conflict", repo=repo)
             (repo / "f.txt").write_text("main-conflict\n", encoding="utf-8")
             subprocess.run(["git", "-C", str(repo), "add", "f.txt"], check=True)
             subprocess.run(["git", "-C", str(repo), "commit", "-m", "main-advance"], capture_output=True, check=True)
 
-            coord.claim_task(sdir, "t-conf", "Gemini", digest, base_sha, "conflict")
             report = base / "review.md"
             report.write_text(f"Reviewed {cand_sha}\n", encoding="utf-8")
             coord.record_review(sdir, "t-conf", cand_sha, "Codex", "approved", str(report))

@@ -13,8 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import coord
 import review_gate as gate
 import scratch
@@ -32,7 +31,12 @@ class ReviewGateTests(unittest.TestCase):
         self.repo.parent.mkdir(parents=True, exist_ok=True)
         git = ["git", "-C", str(self.repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
         subprocess.run(["git", "init", "-q", "-b", "main", str(self.repo)], check=True)
-        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "base"], check=True)
+        self.policy = self.repo / "docs/CONSTITUTION.md"
+        self.policy.parent.mkdir()
+        self.policy.write_bytes(b"Policy\n")
+        self.digest = hashlib.sha256(self.policy.read_bytes()).hexdigest()
+        subprocess.run([*git, "add", "docs/CONSTITUTION.md"], check=True)
+        subprocess.run([*git, "commit", "-q", "-m", "base"], check=True)
         self.merged = subprocess.run([*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
         subprocess.run([*git, "checkout", "-q", "-b", "side"], check=True)
         (self.repo / "side.txt").write_text("side\n")
@@ -99,11 +103,14 @@ class ReviewGateTests(unittest.TestCase):
 
     def test_a_blocked_review_hands_back_only_the_sha_its_report_names(self) -> None:
         self.task("codex-open", "Codex", self.side)
+        with self.assertRaisesRegex(ValueError, "40-char"):
+            coord.record_review(self.state_dir, "codex-open", self.side[:9], "Claude", "blocked")
         coord.record_review(self.state_dir, "codex-open", self.side, "Claude", "blocked")
         self.assertEqual(self.owed("Claude"), ["codex-open"])
         report = self.root / "review.md"
         report.write_text(f"Blocked {self.side}\n")
-        coord.record_review(self.state_dir, "codex-open", self.side, "Claude", "blocked", str(report))
+        reviewed = coord.record_review(self.state_dir, "codex-open", self.side, "Claude", "blocked", str(report))
+        self.assertIsNone(reviewed.get("unreported_block_sha"))
         self.assertEqual(self.owed("Claude"), [])
         self.task("codex-open", "Codex", "e" * 40, review_verdict="blocked", reviewed_sha=self.side)
         self.assertEqual(self.owed("Claude"), ["codex-open"])
@@ -176,15 +183,34 @@ class ReviewGateTests(unittest.TestCase):
         self.assertTrue(seen[0].endswith(":/inherited/objects"))
         self.assertIn(store.replace('"', '\\"'), seen[0])
 
+    def claim(self, baseline: str, digest: str) -> dict:
+        args = ["--state-dir", str(self.state_dir), "claim-task", "--task", "new", "--owner", "Claude",
+                "--spec-sha256", digest, "--baseline", baseline, "--description", "Independent work"]
+        out = io.StringIO()
+        previous = Path.cwd()
+        os.chdir(self.repo)
+        try:
+            with mock.patch.object(scratch, "leftovers", return_value=[]), contextlib.redirect_stdout(out):
+                self.assertEqual(coord.main(args), 0)
+        finally:
+            os.chdir(previous)
+        return json.loads(out.getvalue())
+
+    def test_claim_requires_committed_main_and_its_constitution(self) -> None:
+        self.policy.write_text("Uncommitted\n")
+        dirty = hashlib.sha256(self.policy.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(RuntimeError, "Canonical main"):
+            self.claim(self.side, self.digest)
+        with self.assertRaisesRegex(RuntimeError, "constitution"):
+            self.claim(self.merged, dirty)
+        self.assertEqual(coord._load_state(self.state_dir)["tasks"], {})
+        self.assertEqual(self.claim(self.merged, self.digest)["baseline_sha"], self.merged)
+        self.assertEqual(self.policy.read_text(), "Uncommitted\n")
+
     def test_claim_can_continue_while_both_peers_wait_for_review(self) -> None:
         self.task("codex-open", "Codex", self.side)
         self.task("claude-open", "Claude", self.side)
-        args = ["--state-dir", str(self.state_dir), "claim-task", "--task", "new", "--owner", "Claude",
-                "--spec-sha256", "s", "--baseline", self.merged, "--description", "Independent work"]
-        out = io.StringIO()
-        with mock.patch.object(scratch, "leftovers", return_value=[]), contextlib.redirect_stdout(out):
-            self.assertEqual(coord.main(args), 0)
-        self.assertEqual(json.loads(out.getvalue())["status"], "claimed")
+        self.assertEqual(self.claim(self.merged, self.digest)["status"], "claimed")
         self.assertEqual(self.owed("Claude"), ["codex-open"])
         self.assertEqual(self.owed("Codex"), ["claude-open"])
         with self.assertRaisesRegex(RuntimeError, "lacks independent review approval"):
@@ -232,8 +258,7 @@ class CarriedApprovalTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def git(self, *args: str) -> str:
-        return subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
-                               *args], capture_output=True, text=True, check=True).stdout.strip()
+        return subprocess.check_output(["git", "-C", str(self.repo), *args], text=True).strip()
 
     def lines(self, at: int, text: str, extra: str = "") -> str:
         return "".join(f"{text if n == at else n}\n" for n in range(1, 21)) + extra
@@ -241,6 +266,8 @@ class CarriedApprovalTests(unittest.TestCase):
     def commit_files(self, files: dict[str, str | bytes], message: str, init: bool = False) -> str:
         if init:
             subprocess.run(["git", "init", "-q", "-b", "main", str(self.repo)], check=True)
+            self.git("config", "--local", "user.name", "Fixture")
+            self.git("config", "--local", "user.email", "fixture@example.invalid")
         for name, body in files.items():
             path = self.repo / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -317,7 +344,7 @@ class CarriedApprovalTests(unittest.TestCase):
                          (self.approved, gate.change_id(self.approved, self.repo)))
 
     def test_a_failed_or_superseded_landing_attempt_is_not_credited(self) -> None:
-        self.commit_files({"g.txt": "unrelated\n"}, "main moves on")
+        base = self.commit_files({"g.txt": "unrelated\n"}, "main moves on")
         rebased = self.rebase_onto_main("same", self.approved)
         real = subprocess.run
 
@@ -330,8 +357,8 @@ class CarriedApprovalTests(unittest.TestCase):
                 self.assertRaisesRegex(RuntimeError, "failed safely"):
             self.integrate(rebased)
         self.assertNotIn("landing_attempt", coord._load_state(self.state_dir)["tasks"]["t"])
+        self.assertEqual(self.git("rev-parse", "main"), base)
 
-        base = self.git("rev-parse", "main")
         with coord._state_lock(self.state_dir):
             state = coord._load_state(self.state_dir)
             state["tasks"]["t"]["landing_attempt"] = {"owner": "Claude", "candidate": rebased, "id": "interrupted-before-git"}
@@ -390,6 +417,147 @@ class CarriedApprovalTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "directly on main"):
             self.integrate(stacked)
         self.assertEqual(self.git("rev-parse", "main"), self.git("rev-parse", "extra~1"))
+
+    def test_moved_main_invalidates_a_direct_claim_even_with_cached_policy(self) -> None:
+        head = self.commit_files({"docs/CONSTITUTION.md": "New policy\n"}, "revise policy")
+        for revision, message in ((self.base, "Canonical main"), (head, "constitution")):
+            with self.subTest(revision=revision), self.assertRaisesRegex(RuntimeError, message):
+                coord.claim_task(self.state_dir, "new", "Codex", self.spec, revision, "test", repo=self.repo)
+        self.assertNotIn("new", coord._load_state(self.state_dir)["tasks"])
+
+    def checkpoint_other(self, sha: object) -> None:
+        with coord._state_lock(self.state_dir):
+            state = coord._load_state(self.state_dir)
+            state["tasks"]["other"].update(status="checkpointed", candidate_sha=sha)
+            coord._save_state(self.state_dir, state)
+
+    def test_another_task_in_the_stack_must_land_first(self) -> None:
+        tip = self.branch_commit("top", self.approved, {"tip": "top\n"}, "top")
+        coord.claim_task(self.state_dir, "other", "Codex", self.spec, self.base, "top", repo=self.repo)
+        report = self.root / "tip.md"
+        report.write_text(f"Approved {tip}\n")
+        coord.record_review(self.state_dir, "other", tip, "Claude", "approved", str(report))
+        with mock.patch.object(coord, "_validate_integration_tree", return_value=[]) as validate:
+            for merge in (True, False):
+                with self.assertRaisesRegex(RuntimeError, "task t "):
+                    coord.integrate_candidate(self.state_dir, self.repo, tip, "Codex", "other", no_ff=merge)
+            validate.assert_not_called()
+            self.assertEqual(self.git("rev-parse", "main"), self.base)
+            self.integrate(self.approved)
+            coord.integrate_candidate(self.state_dir, self.repo, tip, "Codex", "other")
+            self.assertEqual(self.git("rev-parse", "main"), tip)
+
+    def test_a_checkpoint_during_validation_blocks_the_merge(self) -> None:
+        ancestor = self.branch_commit("early", self.base, {"child": "early\n"}, "early")
+        tip = self.branch_commit("late", ancestor, {"child": "late\n"}, "late")
+        coord.claim_task(self.state_dir, "other", "Codex", self.spec, self.base, "early", repo=self.repo)
+        report = self.root / "late.md"
+        report.write_text(f"Approved {tip}\n")
+        coord.record_review(self.state_dir, "t", tip, "Claude", "approved", str(report))
+        with mock.patch.object(coord, "_validate_integration_tree", side_effect=lambda *_: self.checkpoint_other(ancestor)):
+            with self.assertRaisesRegex(RuntimeError, "task other "):
+                coord.integrate_candidate(self.state_dir, self.repo, tip, "Codex", "t")
+        self.assertEqual(self.git("rev-parse", "main"), self.base)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertIsNone(coord._load_state(self.state_dir)["integration_lock"])
+
+    def test_a_shared_tip_needs_both_approvals(self) -> None:
+        coord.claim_task(self.state_dir, "other", "Codex", self.spec, self.base, "shared", repo=self.repo)
+        self.checkpoint_other(self.approved)
+        with self.assertRaisesRegex(RuntimeError, "task other "):
+            self.integrate(self.approved)
+        report = self.root / "shared.md"
+        report.write_text(f"Approved {self.approved}\n")
+        coord.record_review(self.state_dir, "other", self.approved, "Claude", "approved", str(report))
+        report.write_text(f"Changed {self.approved}\n")
+        with self.assertRaisesRegex(RuntimeError, "review report changed"):
+            self.integrate(self.approved)
+        report.write_text(f"Approved {self.approved}\n")
+        self.assertTrue(self.integrate(self.approved)["integrated"])
+
+    def test_carrying_approval_preserves_a_shared_review(self) -> None:
+        coord.claim_task(self.state_dir, "other", "Codex", self.spec, self.base, "shared", repo=self.repo)
+        self.checkpoint_other(self.approved)
+        coord.record_review(self.state_dir, "other", self.approved, "Claude", "blocked")
+        current = self.commit_files({"g.txt": "another task\n"}, "advance main")
+        rebased = self.rebase_onto_main("carry", self.approved)
+        with self.assertRaisesRegex(RuntimeError, "task other "):
+            self.integrate(rebased)
+        self.assertEqual(self.git("rev-parse", "main"), current)
+        report = self.root / "other.md"
+        report.write_text(f"Approved {self.approved}\n")
+        coord.record_review(self.state_dir, "other", self.approved, "Claude", "approved", str(report))
+        self.checkpoint_other(rebased)
+        self.assertEqual(self.integrate(rebased)["main_head"], rebased)
+
+    def test_an_exact_rebase_review_preserves_the_original_review_group(self) -> None:
+        coord.claim_task(self.state_dir, "other", "Codex", self.spec, self.base, "shared", repo=self.repo)
+        self.checkpoint_other(self.approved)
+        coord.record_review(self.state_dir, "other", self.approved, "Claude", "blocked")
+        current = self.commit_files({"g.txt": "another task\n"}, "advance main")
+        rebased = self.rebase_onto_main("fresh", self.approved)
+        report = self.root / "fresh.md"
+        report.write_text(f"Approved {rebased}\n")
+        coord.record_review(self.state_dir, "t", rebased, "Claude", "approved", str(report))
+        with self.assertRaisesRegex(RuntimeError, "task other "):
+            self.integrate(rebased)
+        self.assertEqual(self.git("rev-parse", "main"), current)
+        old = self.root / "other.md"
+        old.write_text(f"Approved {self.approved}\n")
+        coord.record_review(self.state_dir, "other", self.approved, "Claude", "approved", str(old))
+        self.checkpoint_other(rebased)
+        old.write_text(f"Different {self.approved}\n")
+        with self.assertRaisesRegex(RuntimeError, "review report changed"):
+            self.integrate(rebased)
+        old.write_text(f"Approved {self.approved}\n")
+        self.assertEqual(self.integrate(rebased)["main_head"], rebased)
+
+    def test_post_merge_hook_reads_the_snapshot_without_waiting_for_its_parent(self) -> None:
+        hooks = self.root / "hooks"
+        hooks.mkdir()
+        self.git("config", "--local", "core.hooksPath", str(hooks))
+        hook = hooks / "post-merge"
+        result = self.root / "post-merge-result"
+        hook.write_text(f"""#!{sys.executable}
+import json, pathlib, subprocess, sys
+cmd = [sys.executable, "-B", {coord.__file__!r}, "--state-dir", {str(self.state_dir)!r}]
+snapshot = json.loads(subprocess.check_output(cmd + ["status"], timeout=3))
+assert snapshot["integration_lock"]["candidate_sha"] == "{self.approved}"
+blocked = subprocess.run(cmd + ["record-review", "--task", "t", "--candidate", "{self.approved}",
+                               "--reviewer", "Claude", "--verdict", "blocked"], timeout=3)
+assert blocked.returncode != 0
+pathlib.Path({str(result)!r}).write_text("ok")
+""")
+        hook.chmod(0o700)
+        self.assertEqual(self.integrate(self.approved)["main_head"], self.approved)
+        self.assertTrue(result.exists(), "merge hook could not read status or block recursive writes")
+        self.assertEqual(coord._load_state(self.state_dir)["tasks"]["t"]["review_verdict"], "approved")
+
+    def test_a_malformed_old_checkpoint_cannot_hide_a_review_or_break_unrelated_work(self) -> None:
+        coord.claim_task(self.state_dir, "other", "Codex", self.spec, self.base, "other", repo=self.repo)
+        self.checkpoint_other([self.base])
+        coord.record_review(self.state_dir, "other", self.approved, "Claude", "blocked")
+        with self.assertRaisesRegex(RuntimeError, "task other "):
+            self.integrate(self.approved)
+        coord.record_review(self.state_dir, "other", self.base, "Claude", "blocked")
+        self.assertEqual(self.integrate(self.approved)["main_head"], self.approved)
+
+    def test_a_blocked_review_is_visible_before_the_next_checkpoint(self) -> None:
+        coord.claim_task(self.state_dir, "other", "Codex", self.spec, self.base, "other", repo=self.repo)
+        self.checkpoint_other(self.base)
+        args = ["--state-dir", str(self.state_dir), "record-review", "--task", "other",
+                "--candidate", self.approved, "--reviewer", "Claude", "--verdict", "blocked"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(coord.main(args), 0)
+        with self.assertRaisesRegex(RuntimeError, "task other "):
+            self.integrate(self.approved)
+        self.assertEqual(self.git("rev-parse", "main"), self.base)
+        report = self.root / "blocked.md"
+        report.write_text(f"Blocked {self.approved}\n")
+        coord.record_review(self.state_dir, "other", self.approved, "Claude", "blocked", str(report))
+        with self.assertRaisesRegex(RuntimeError, "task other "):
+            self.integrate(self.approved)
+        self.assertEqual(self.git("rev-parse", "main"), self.base)
 
 
 if __name__ == "__main__":

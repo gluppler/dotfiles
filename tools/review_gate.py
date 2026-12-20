@@ -8,7 +8,10 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-import coord
+if __package__:
+    from . import coord
+else:
+    import coord
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -70,6 +73,40 @@ def carried(approved: Any, candidate: str, repo: Path) -> str | None:
         return None
     found = change_id(approved, repo)
     return found if found and found == change_id(candidate, repo) else None
+
+
+def require_stack(tasks: dict[str, Any], task_id: str, candidate: str, ancestors: set[str], repo: Path) -> None:
+    registered: dict[str, set[str]] = {}
+    for key, task in tasks.items():
+        for field in ("candidate_sha", "reviewed_sha", "unreported_block_sha", "review_approved_sha"):
+            sha = task.get(field)
+            if not isinstance(sha, str):
+                continue
+            if key != task_id and sha in ancestors:
+                raise RuntimeError(f"Integrate task {key} first ({sha})")
+            registered.setdefault(sha, set()).add(key)
+
+    tips = {candidate, tasks[task_id]["review_approved_sha"]}
+    pending = list(tips)
+    checked: set[str] = set()
+    while pending:
+        tip = pending.pop()
+        for key in registered.get(tip, ()):
+            if key in checked:
+                continue
+            checked.add(key)
+            task = tasks[key]
+            approved = task.get("review_approved_sha")
+            for sha in (task.get("candidate_sha"), approved):
+                if isinstance(sha, str) and sha not in tips and carried(sha, candidate, repo):
+                    tips.add(sha)
+                    pending.append(sha)
+            if key == task_id:
+                continue
+            if (task.get("review_verdict") != "approved" or not isinstance(approved, str)
+                    or approved not in tips or (approved != candidate and ancestors)):
+                raise RuntimeError(f"Review task {key} before integrating the shared candidate")
+            coord._require_review_report(task, approved)
 
 
 def _report_names(path: Any, sha: str) -> bool:
