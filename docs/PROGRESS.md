@@ -2,6 +2,12 @@
 
 ## Active work handoff
 
+The [installer](../README.md#install) used to treat closed input as
+permission to test the desktop. It now asks before reusing a saved
+configuration. Only a complete `y` or `yes` reply at the final prompt
+can change the boot default. The [regression tests](../dev/tests/test_workstation_install.py)
+use a temporary NixOS directory and record calls to stand-in commands.
+
 The [wallpaper scaling check](engineering/resources.md#wallpaper-scaling)
 on the ThinkPad caught repeated loading and fading of the same artwork.
 The revised view kept the wallpaper visible through six scale changes

@@ -160,8 +160,11 @@ Press `Super+N` to open the notification inbox and `Super+Shift+N` to toggle Do 
 
 Start from a minimal x86-64 UEFI NixOS install: no Git, no flakes and no
 desktop. You need a `wheel` account, and an Ethernet cable or a Wi-Fi
-connection your installed NixOS already uses. Back up anything in your home
-directory first.
+connection your installed NixOS already uses. Back up your home directory.
+The installer leaves your files in `/etc/nixos` in place. By default,
+switching keeps one system generation. If you want older versions in the
+boot menu, set [`workstation.keepGenerations`](#hardware-options-extramodules)
+before switching.
 
 Log in to your own account on the text console and run the installer:
 
@@ -169,8 +172,9 @@ Log in to your own account on the text console and run the installer:
 sudo nix --extra-experimental-features 'nix-command flakes' run github:gluppler/dotfiles#install
 ```
 
-The installer works through these steps. It writes nothing until you confirm
-its summary, and it changes the boot default only if you say so.
+Press `Enter` to accept a displayed default. Closing input at a
+confirmation declines that step. Starting the desktop and changing the
+boot default are [separate steps](https://nixos.org/manual/nixos/stable/#sec-changing-config).
 
 1. It checks that the machine runs x86-64 NixOS in UEFI mode.
 2. It sets up the desktop for the account that ran `sudo`, and keeps that
@@ -189,11 +193,12 @@ its summary, and it changes the boot default only if you say so.
    untested. It asks whether to allow SSH logins on this network, and the
    default is no. If `sshd` runs now, it warns that the desktop turns SSH off
    unless you answer yes.
-4. It shows a summary. When you confirm, it creates `/etc/nixos-workstation`
+4. It shows a summary. Press `Enter` to create `/etc/nixos-workstation`
    from the [workstation template](templates/workstation/) with your
    `hardware-configuration.nix` and a `machine.nix` for the detected
-   settings. `/etc/nixos` stays untouched, and no disk or partition changes.
-5. It pins every input in `flake.lock` to the installer's revision, builds
+   settings. Type `n` to stop before creating the directory. The installer
+   leaves the partition layout alone.
+5. It records the desktop revision and its inputs in `flake.lock`, builds
    the system and starts it with `nixos-rebuild test`. The first build
    downloads several gigabytes. Home Manager renames clashing files in your
    home with a `.hm-bak` suffix.
@@ -201,13 +206,16 @@ its summary, and it changes the boot default only if you say so.
    check, such as an account that only signs in with an SSH key.
 7. It asks whether to make the desktop the boot default. Before you answer,
    check that a second console (`Ctrl+Alt+F2`) accepts your login, then sign
-   in at the greeter and choose Niri. Type `y` to run `nixos-rebuild switch`,
-   which also replaces your boot menu with Limine. Press `Enter` to stop
-   instead. A reboot then returns you to your previous system.
+   in at the greeter and choose Niri. Type `y` or `yes` and press `Enter` to
+   run `nixos-rebuild switch`, which sets up Limine on a fresh installation.
+   Press `Enter` alone to keep the current boot default. Rebooting restores
+   that system. Changes to home files and passwords persist.
 
 If the desktop does not keep NetworkManager, it uses `iwd`. Reconnect Wi-Fi
 with `Super+Alt+W`. Run the same command again to resume after an
-interrupted build. It reuses `/etc/nixos-workstation` and its lock file.
+interrupted build. It asks before building and testing the saved
+configuration in `/etc/nixos-workstation` and reuses its existing lock file.
+You still decide separately whether to change the boot default.
 
 The desktop builds from the GitHub revision pinned in
 `/etc/nixos-workstation/flake.lock`. To update, press `Super+Space`, type
@@ -220,9 +228,9 @@ The [offline library](library/README.md) is not part of the system. Its pages
 are prebuilt and committed, so `git pull` in a clone updates it without a
 rebuild.
 
-Intel and QEMU x86-64 builds are tested in the VM. An AMD + `systemd-boot`
-+ NetworkManager profile is evaluated in Nix checks. NVIDIA configurations
-are untested.
+The x86-64 desktop builds and runs on an Intel ThinkPad T14 Gen 2.
+Nix checks evaluate an AMD profile with `systemd-boot` and NetworkManager.
+NVIDIA configurations remain untested.
 
 <details>
 <summary>Install by hand</summary>
@@ -241,8 +249,8 @@ the **Hardware options** below.
 
 2. **Create your machine configuration.** This downloads the
    [workstation template](templates/workstation/) into a new directory and
-   copies your hardware settings. `/etc/nixos` stays untouched, so you can
-   always boot back to it.
+   copies your hardware settings. You can use the original files in
+   `/etc/nixos` to rebuild your previous configuration.
 
    ```sh
    nix flake new /etc/nixos-workstation --template github:gluppler/dotfiles#workstation || exit 1
@@ -357,7 +365,11 @@ you installed by hand, add them to `extraModules` in
 - **Keep `systemd-boot` (or GRUB):** `boot.loader.limine.enable = false; boot.loader.systemd-boot.enable = true;`
 - **Keep NetworkManager:** `networking.networkmanager.enable = true; networking.wireless.iwd.enable = false;`
 - **Allow SSH logins:** `services.openssh.enable = true;` (the desktop keeps SSH off otherwise)
-- **Keep more than one generation:** `workstation.keepGenerations = 3;`. By default each switch deletes every older system generation, and the boot menu shows only the newest one and its recovery entry. A weekly garbage collection frees their disk space. Raise the number if you want older generations to roll back to.
+- **Keep older generations.** To keep up to three, decline the final switch,
+  add `workstation.keepGenerations = 3;` in the [locked editing session](#edit-an-installed-workstation)
+  and [rebuild](#rebuild-after-editing). The stock recovery entry starts a
+  console on the same generation. [Rollback](docs/guides/maintenance-and-recovery.md#2-rollback--generation-management)
+  requires a retained older generation.
 - **Splash without boot text:** load the GPU driver in the initrd, for example `boot.initrd.kernelModules = [ "i915" ];` (Intel; `"xe"` on newer Intel, `"amdgpu"` on AMD). `lspci -k` names the driver in use. The installer adds this line when it finds one of these drivers. Without it, the splash starts on the firmware framebuffer and boot text can show when the real driver takes over the screen.
 
 ### Install more packages

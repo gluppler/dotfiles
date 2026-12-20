@@ -22,8 +22,8 @@ ask() {
 
 confirm() {
   local reply=""
-  read -r -p "$1 [$2] " reply || true
-  [[ ${reply:-$2} == [Yy]* ]]
+  read -r -p "$1 [$2] " reply || return 1
+  [[ ${reply:-$2} =~ ^[Yy]([Ee][Ss])?$ ]]
 }
 
 valid() {
@@ -48,6 +48,7 @@ if [[ -f $target/flake.nix ]]; then
   say "Reusing the existing configuration in $target."
   login=$(sed -n 's/^ *login = "\([^"]*\)";.*/\1/p' "$target/flake.nix")
   [[ -n $login ]] || fail "$target/flake.nix has no login; finish editing it or move it aside"
+  confirm "Build and start the saved desktop for $login until reboot?" Y || fail "stopped before building the desktop"
   keepManager=0
   grep -q 'networking.networkmanager.enable = true' "$target/machine.nix" 2>/dev/null && keepManager=1
 else
@@ -137,8 +138,8 @@ else
   if ((${#kept[@]})); then
     say "" "Other accounts declared in /etc/nixos are kept: ${kept[*]}."
   fi
-  say "" "/etc/nixos stays untouched, and no disk or partition is changed."
-  confirm "Continue?" Y || fail "stopped before writing anything"
+  say "" "The installer leaves /etc/nixos and your partition layout in place."
+  confirm "Create this configuration and start the desktop until reboot?" Y || fail "stopped before writing anything"
 
   mkdir -p "$target"
   lock_workstation
@@ -190,9 +191,10 @@ say "" "The desktop runs until the next reboot. Your boot menu has not changed."
 if ((!keepManager)); then
   say "Wi-Fi now uses iwd. If it drops, reconnect with Super+Alt+W."
 fi
+say "The default keeps one system generation. To keep more, set workstation.keepGenerations before switching."
 if confirm "Make the desktop the boot default now?" N; then
   nixos-rebuild switch --no-update-lock-file --flake "$target#workstation"
   say "" "Done. For later updates, run kh-packages update."
 else
-  say "" "Not switched. Reboot to return to your previous system. To keep the desktop later, rerun the installer."
+  say "" "Not switched. The boot default is unchanged. Rerun the installer to switch later."
 fi

@@ -175,6 +175,30 @@ class WorkstationInstallTests(unittest.TestCase):
                 self.assertIn(message, result.stderr)
                 self.assertFalse((self.root / "etc/nixos-workstation").exists())
 
+    def test_closed_or_partial_confirmation_cannot_start_install(self) -> None:
+        for answers in ("", "\n\n\n", "\n\n\ny", "\n\n\nyesterday\n"):
+            with self.subTest(answers=answers):
+                result = self.install(answers)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse((self.root / "etc/nixos-workstation").exists())
+                self.assertEqual(self.calls(), [])
+
+    def test_reusing_an_install_requires_confirmation_before_build(self) -> None:
+        self.assertEqual(self.install("\n\n\n\n").returncode, 0)
+        for answers in ("", "n\n", "yes"):
+            with self.subTest(answers=answers):
+                self.assertNotEqual(self.install(answers).returncode, 0)
+                self.assertEqual(self.calls(), [])
+
+    def test_boot_switch_requires_a_complete_yes(self) -> None:
+        self.assertEqual(self.install("\n\n\n\n").returncode, 0)
+        for answer in ("", "y", "yes", "yellow\n", "\n", "YeS\n"):
+            with self.subTest(answer=answer):
+                result = self.install("y\n" + answer)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                expected = "switch" if answer == "YeS\n" else "test"
+                self.assertTrue(self.calls()[-1].startswith(f"nixos-rebuild {expected} "), self.calls())
+
     def test_a_local_checkout_or_fork_can_replace_the_pinned_source(self) -> None:
         result = self.install("\n\n\n\n", WORKSTATION_SOURCE="path:/mnt/candidate")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -230,7 +254,7 @@ class WorkstationInstallTests(unittest.TestCase):
         self.assertIn("SSH is running now. The desktop turns it off unless you keep it.", result.stdout)
         self.assertIn("services.openssh.enable = true;", self.target("machine.nix"))
         self.assertEqual(self.calls()[-1], "nixos-rebuild test --no-update-lock-file --flake .#workstation", "the Y answered SSH, not the switch")
-        for answers in ("\n\nY\ny\n\n", "\n\n\n\n"):
+        for answers in ("\n\nY\ny\n\n", "\n\n\n\n", "\n\nyesterday\ny\nn\n"):
             with self.subTest(answers=answers):
                 shutil.rmtree(self.root / "etc/nixos-workstation")
                 result = self.install(answers)
@@ -269,7 +293,7 @@ class WorkstationInstallTests(unittest.TestCase):
     def test_rerun_reuses_the_configuration_and_its_lock(self) -> None:
         self.assertEqual(self.install("\n\n\n\nn\n").returncode, 0)
         (self.root / "etc/nixos-workstation/flake.lock").write_text("{}\n")
-        result = self.install("n\n")
+        result = self.install("y\nn\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Reusing the existing configuration", result.stdout)
         self.assertEqual(self.calls(), [
