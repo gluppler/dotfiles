@@ -113,6 +113,50 @@ After the owner rebooted to `4662da5f3`, median RAM use was 1,148,080 KiB
 at idle and 1,257,056 KiB with the core applications open. Both exceeded
 the ceiling. See the [installed results and workload checks](phase-11-session-validation.md#after-reboot-at-4662da5f3).
 
+### Ethernet and Wi-Fi receive drop audit
+
+A read-only 60.005-second counter audit on Linux 6.18.66 (`ThinkPad T14 Gen 2i`,
+system generation `54581fbf3` unchanged before and after, `NetworkManager` and
+`systemd-resolved` active, zero packet capture) inspected the interface,
+softnet, and protocol counters using
+`python3 -B tools/rx_drop_audit.py --capture --seconds 60 --json`, tracking
+hardware error counters and `rx_dropped` independently per
+[Linux 6.18 networking statistics](https://docs.kernel.org/networking/statistics.html):
+
+- **Link / carrier loss (0):** `carrier` remained `1`, `operstate` remained
+  `up`, and `carrier_changes` stayed unchanged on both `enp0s31f6` and
+  `wlp0s20f3`, with no `e1000e` errors or link flaps in the kernel journal.
+- **Driver / NIC hardware errors (0):** all `/sys/class/net/<iface>/statistics/*`
+  error counters (`rx_missed_errors`, `rx_fifo_errors`, `rx_over_errors`,
+  `rx_crc_errors`, `rx_frame_errors`, `rx_length_errors`, and `rx_errors`)
+  had zero deltas (`ethtool` is absent on the target profile, so sysfs
+  statistics cover the hardware/driver counters).
+- **Host-wide softnet / NAPI backlog (0):** `/proc/net/softnet_stat` recorded
+  `7,086` processed packets, `0` dropped, and `0` `time_squeeze`.
+- **Host-wide L3/L4 protocol and reverse-path filter drops (0):** `/proc/net/snmp`,
+  `/proc/net/snmp6`, and `/proc/net/netstat` recorded zero deltas across
+  `InUnknownProtos`, `InNoRoutes`, `InDiscards`, `InAddrErrors`, `InHdrErrors`,
+  `IPReversePathFilter`, `Ip6InNoRoutes`, `Ip6InDiscards`, and `TCPRcvQDrop`
+  (`rp_filter=2` on both interfaces).
+- **Per-interface `rx_dropped` (`netdev_rx_dropped_only`):** `enp0s31f6`
+  counted `44` receive drops across `21,792` RX packets (`31,426,772` bytes),
+  and `wlp0s20f3` counted `2` across `33` RX packets (`3,975` bytes). Six
+  10-second sub-intervals recorded a steady wired baseline of `7` drops per
+  10 seconds (`7, 9, 7, 7, 7, 7`), including an idle 10-second window with `7`
+  RX packets, `7` drops, `0` multicast, `0` IPv4 receives, and `0` IPv6
+  receives, and a loaded 10-second window with `21,695` Ethernet RX packets
+  that still recorded `7` drops; the single `+2` Ethernet bump in the second
+  10-second interval coincided with the `2` Wi-Fi drops.
+
+`/proc/net/ptype` listed only `0800` (IPv4), `0806` (ARP), `86dd` (IPv6), and
+`888e` (`af_packet`), which does not identify the dropped frames. Unregistered
+L2 EtherTypes or other pre-IP `netdev` RX discards remain a hypothesis
+consistent with the counters; identifying exact frame types requires packet
+inspection (out of scope for this read-only audit). No host or driver
+configuration change is warranted from these counters. The raw private capture
+is stored in `daily-driver-state/validation/t14-rx-drop-audit/` under the Git
+common directory.
+
 ## ThinkPad, three displays, 17 December 2026
 
 The installed three-display desktop exceeded both the **512 MiB** memory
