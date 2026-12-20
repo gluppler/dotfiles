@@ -18,7 +18,7 @@ QtObject {
     property alias lockOnTargetId: targets.lockOnTargetId
     readonly property var lockOnTarget: targets.window
     readonly property bool gatherReady: _stream.connected && _windowsReady && _workspacesReady
-        && /^\d+$/.test(focusedWorkspace?.id ?? "")
+        && Boolean(focusedWorkspace?.output) && /^\d+$/.test(focusedWorkspace?.id ?? "")
     property string _focusedWindowId: ""
     property string _commandMenuWindowId: ""
     readonly property TargetModel targetModel: TargetModel {
@@ -132,10 +132,12 @@ QtObject {
     }
 
     function activeWorkspaceOn(output) {
+        if (!output) return 0
         return workspaces.find(workspace => workspace.output === output && workspace.is_active)?.idx ?? 0
     }
 
     function workspaceOn(output, index) {
+        if (!output) return undefined
         return workspaces.find(workspace => workspace.output === output && workspace.idx === index)
     }
 
@@ -223,10 +225,10 @@ QtObject {
     }
 
     function focusWorkspaceNamed(name) {
-        const workspace = workspaces.find(candidate => candidate.name === name)
+        const workspace = workspaces.find(candidate => candidate.name === name && Boolean(candidate.output))
         if (!workspace) return false
         return _focusWorkspaceId(workspace.id, () => workspaces.some(candidate =>
-            candidate.id === workspace.id && candidate.name === name))
+            candidate.id === workspace.id && candidate.name === name && Boolean(candidate.output)))
     }
 
     function focusWindow(id) {

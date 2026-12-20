@@ -217,6 +217,47 @@ ignore while docked. [Niri handles the internal screen](https://niri-wm.github.i
 The [hands-on checks](../guides/installation-and-provisioning.md#check-displays-clamshell-mode-and-peripherals)
 still cover lid close, unplugging the dock, input, sound routing and resume.
 
+### Hotplug, mixed-scale, last-output, and clamshell audit
+
+Fixture and configuration checks against `config/niri/Adapter.qml`,
+`config/niri/default.nix`, `modules/system/base.nix`, and
+`dev/tests/test_compositor_niri.py` verified:
+
+- **Hotplug and clamshell workspace migration:** when `eDP-1` disconnects or
+  turns off and Niri migrates workspaces to an external monitor, queued
+  `focusWorkspaceOn("eDP-1", ...)` actions drop before dispatch and
+  `focusedOutput` / `activeWorkspaceOn` track the surviving output.
+- **Last-output removal (`output: null`):** `config/niri/Adapter.qml` now
+  guards `activeWorkspaceOn`, `workspaceOn`, `focusWorkspaceNamed`, and
+  `gatherReady` against orphaned workspaces whose `output` is `null` or empty,
+  preventing `activeWorkspaceOn(null)` collisions, stale queued workspace
+  switches, and `gatherReady` reporting ready without an attached output, while
+  `_activateWorkspace` preserves Niri `v26.04` `WorkspaceActivated` `Option`
+  output equality.
+- **Mixed 125%/100% scaling and clamshell fallback:** `config.kdl` keeps
+  `outputs.kdl` optional with no hardcoded `output "eDP-1"` or `off` directives
+  and no `switch-events` override suppressing Niri's automatic internal-panel
+  lid handling; `logind` sets `HandleLidSwitch = "suspend"` and
+  `HandleLidSwitchDocked = "ignore"`; `swayidle` keeps `before-sleep` lock
+  unconditional; and `lockScreen` / `screenRecord` `jq` queries guard
+  `current_mode != null` and empty/null outputs.
+- **Shell layer observations (outside Niri adapter):** in
+  `config/quickshell/shell.qml`, when `Quickshell.screens` becomes empty,
+  `commandMenuOpen` / `pauseMenuOpen` / `targetModel.open` stay set while their
+  windows are hidden, and `shotlockWindow.implicitWidth` evaluates negative
+  when `screen === null`.
+
+Physical hardware checks still require the owner in person:
+
+1. Close the lid while docked at 125% (`eDP-1`) + 100% (`DP-3`, `HDMI-A-1`),
+   confirm external input/focus remains responsive, and reopen the lid to
+   confirm `eDP-1` restores at 125% scale and `0, 0`.
+2. Close the lid and unplug the dock and all external displays to confirm
+   suspend, locked resume (`swaylock`), and whether removing only the monitor
+   leaves the laptop awake while the dock remains connected.
+3. Reconnect the dock and verify saved `outputs.kdl` layout, pointer/focus
+   traversal across mixed-scale edges, and PipeWire audio sink routing.
+
 ### Intel graphics and shared defaults
 
 At `ed6b011e7` the shared module and ThinkPad profile both requested

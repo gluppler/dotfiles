@@ -1,6 +1,7 @@
 import json
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -629,6 +630,151 @@ assert.deepEqual(requests.slice(1), [action(ids[0])], "disconnect stops the rest
         ):
             self.assertIn(token, niri_src)
         self.assertNotIn("services.polkit-gnome.enable = true", niri_src)
+
+    def test_hotplug_and_last_output_disconnect_guard_orphaned_workspaces(self) -> None:
+        source = (ROOT / "config/niri/Adapter.qml").read_text("utf-8")
+        result = subprocess.run(
+            ["node", "-e", r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const source = require("node:fs").readFileSync(0, "utf8");
+const state = {
+    windows: [], workspaces: [], lockOnTargetId: "", _focusedWindowId: "",
+    commandMenuOpen: false, _commandMenuWindowId: "", overviewOpen: false,
+    _actionQueue: [], _actionPending: null, _stream: {connected: true},
+    _commands: {connected: true, requests: [], write(request) {
+        this.request = request;
+        this.requests.push(request);
+    }, flush() {}},
+    _reconnectTimer: {restart() {}}, _windowsReady: true, _workspacesReady: true,
+};
+state.root = state;
+const context = vm.createContext(state);
+for (const name of [
+    "_parseEvent", "_hasWindow", "_activateWorkspace", "activeWorkspaceOn",
+    "workspaceOn", "_settleAction", "_dropCommands", "_disconnect",
+    "_drainQueue", "_exec", "focusWorkspaceOn", "focusWorkspaceNamed", "_focusWorkspaceId",
+]) {
+    const start = source.indexOf("    function " + name + "(");
+    const end = source.indexOf("\n    }", start) + 6;
+    assert.ok(start >= 0 && end > start, name);
+    vm.runInContext(source.slice(start, end), context);
+}
+for (const prop of ["focusedWorkspace", "activeWorkspace", "focusedOutput", "gatherReady"]) {
+    const match = source.match(new RegExp("readonly property (?:var|int|string|bool) " + prop + ":([\\s\\S]*?)\\n    (?:readonly )?property "));
+    assert.ok(match, prop);
+    Object.defineProperty(state, prop, {get: () => vm.runInContext(match[1], context)});
+}
+const onRead = (() => {
+    const start = source.indexOf("function(line) {", source.indexOf("property var _stream:"));
+    const end = source.indexOf("\n        }\n    }", start);
+    return vm.runInContext("(" + source.slice(start, end).trimEnd() + ")", context);
+})();
+
+onRead(JSON.stringify({WorkspacesChanged: {workspaces: [
+    {id: 1, idx: 1, name: "engineering", output: "eDP-1", is_active: true, is_focused: true},
+    {id: 2, idx: 1, name: "research", output: "DP-3", is_active: true, is_focused: false},
+    {id: 3, idx: 1, name: "focus", output: "HDMI-A-1", is_active: true, is_focused: false},
+]}}));
+assert.equal(state.focusedOutput, "eDP-1");
+assert.equal(state.activeWorkspaceOn("eDP-1"), 1);
+assert.equal(state.gatherReady, true);
+
+state._actionPending = {};
+state._commands.requests.length = 0;
+assert.equal(state.focusWorkspaceOn("eDP-1", 1), true);
+assert.equal(state._actionQueue.length, 1);
+assert.equal(state._commands.requests.length, 0);
+onRead(JSON.stringify({WorkspacesChanged: {workspaces: [
+    {id: 1, idx: 2, name: "engineering", output: "DP-3", is_active: false, is_focused: false},
+    {id: 2, idx: 1, name: "research", output: "DP-3", is_active: true, is_focused: true},
+    {id: 3, idx: 1, name: "focus", output: "HDMI-A-1", is_active: true, is_focused: false},
+]}}));
+state._actionPending = null;
+state._drainQueue();
+assert.equal(state._commands.requests.length, 0);
+assert.equal(state._actionQueue.length, 0);
+assert.equal(state.focusWorkspaceOn("eDP-1", 1), false);
+assert.equal(state.activeWorkspaceOn("eDP-1"), 0);
+assert.equal(state.focusedOutput, "DP-3");
+
+state._actionPending = {};
+state._commands.requests.length = 0;
+assert.equal(state.focusWorkspaceNamed("engineering"), true);
+assert.equal(state._actionQueue.length, 1);
+assert.equal(state._commands.requests.length, 0);
+onRead(JSON.stringify({WorkspacesChanged: {workspaces: [
+    {id: 1, idx: 1, name: "engineering", output: null, is_active: true, is_focused: true},
+    {id: 2, idx: 2, name: "research", output: null, is_active: true, is_focused: false},
+]}}));
+assert.equal(state.activeWorkspaceOn(null), 0);
+assert.equal(state.activeWorkspaceOn(""), 0);
+assert.equal(state.workspaceOn(null, 1), undefined);
+assert.equal(state.workspaceOn("", 1), undefined);
+assert.equal(state.gatherReady, false);
+assert.equal(state.focusWorkspaceNamed("engineering"), false);
+state._actionPending = null;
+state._drainQueue();
+assert.equal(state._commands.requests.length, 0);
+assert.equal(state._actionQueue.length, 0);
+
+onRead(JSON.stringify({WorkspaceActivated: {id: 1, focused: false}}));
+assert.equal(state.workspaces[0].is_active, true);
+assert.equal(state.workspaces[1].is_active, false);
+
+onRead(JSON.stringify({WorkspacesChanged: {workspaces: [
+    {id: 1, idx: 1, name: "engineering", output: "eDP-1", is_active: true, is_focused: true},
+    {id: 2, idx: 1, name: "research", output: "DP-3", is_active: true, is_focused: false},
+]}}));
+assert.equal(state.focusedOutput, "eDP-1");
+assert.equal(state.activeWorkspaceOn("eDP-1"), 1);
+assert.equal(state.gatherReady, true);
+state._actionPending = null;
+assert.equal(state.focusWorkspaceNamed("research"), true);
+assert.equal(state._commands.requests.length, 1);
+"""],
+            input=source,
+            text=True,
+            capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_mixed_scale_clamshell_and_zero_output_guards(self) -> None:
+        config = (ROOT / "config/niri/default.nix").read_text("utf-8")
+        self.assertIn('include optional=true ${builtins.toJSON outputLayout}', config)
+        kdl = config.split('xdg.configFile."niri/config.kdl".text = \'\'\n', 1)[1].split("\n  '';", 1)[0]
+        self.assertNotIn('output "eDP-1"', kdl)
+        self.assertNotIn("switch-events", kdl)
+        self.assertNotRegex(kdl, r"(?m)^\s*off\b")
+        idle = config.split("services.swayidle = {", 1)[1].split("\n  };", 1)[0]
+        self.assertIn("before-sleep = lockSession;", idle)
+
+        jq_expr = re.search(r"\$\{lib\.getExe pkgs\.jq\} -e '([^']+)'", config)[1]
+        self.assertIn("select(.current_mode != null)", jq_expr)
+        if shutil.which("jq"):
+            fixtures = [
+                (1, {
+                    "eDP-1": {"current_mode": 0, "logical": {"scale": 1.25}, "modes": [{"width": 1920, "height": 1080}]},
+                    "DP-3": {"current_mode": 0, "logical": {"scale": 1.0}, "modes": [{"width": 1920, "height": 1080}]},
+                    "HDMI-A-1": {"current_mode": 0, "logical": {"scale": 1.0}, "modes": [{"width": 1920, "height": 1080}]},
+                }),
+                (0, {
+                    "eDP-1": {"current_mode": 0, "logical": {"scale": 1.25}, "modes": [{"width": 1920, "height": 1080}]},
+                    "DP-3": {"current_mode": 0, "logical": {"scale": 1.5}, "modes": [{"width": 3840, "height": 2160}]},
+                }),
+                (1, {
+                    "eDP-1": {"current_mode": None, "logical": None, "modes": [{"width": 1920, "height": 1080}]},
+                    "DP-3": {"current_mode": 0, "logical": {"scale": 1.0}, "modes": [{"width": 1920, "height": 1080}]},
+                }),
+                (1, {}),
+                (1, {"eDP-1": {"current_mode": None, "logical": None, "modes": [{"width": 1920, "height": 1080}]}}),
+            ]
+            for expected_rc, payload in fixtures:
+                res = subprocess.run(["jq", "-e", jq_expr], input=json.dumps(payload), text=True, capture_output=True)
+                self.assertEqual(res.returncode, expected_rc, res.stderr)
+
+            rec_res = subprocess.run(["jq", "-r", ".name // empty"], input="null", text=True, capture_output=True, check=True)
+            self.assertEqual(rec_res.stdout.strip(), "")
 
 
 if __name__ == "__main__":
