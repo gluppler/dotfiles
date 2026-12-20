@@ -554,6 +554,54 @@ activation by the signed-in user manager remain unverified.
 The local log is `portal-dec20/evidence.log` under
 `daily-driver-state/validation/codex-resume-20261220/` in the Git common directory.
 
+### Installed portal services on December 20
+
+At `4662da5f3` the user manager and all three portal processes agreed on
+the Wayland display and Niri session. The portal, GTK and wlr service
+processes owned their D-Bus names and had zero automatic restarts.
+The installed configuration routed both capture interfaces to wlr.
+With automatic activation disabled for these queries, the frontend and
+backend reported Screenshot version 2 and ScreenCast version 6. Their
+owners stayed the same. These queries checked running services. Starting
+them on demand and sharing a physical display remain open.
+
+### User bus policy
+
+The installed user broker logged two warnings at startup. The NixOS
+[configuration builder](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/pkgs/by-name/ma/makeDBusConf/package.nix)
+includes two `eavesdrop` attributes from the classic session policy.
+[Broker 37](https://github.com/bus1/dbus-broker/blob/v37/src/launch/policy.c#L415-L420)
+ignores these attributes and keeps the send and
+[receive rules](https://github.com/bus1/dbus-broker/blob/v37/src/launch/policy.c#L499-L520).
+
+The new user unit loads `/etc/dbus-broker/session.conf` through
+[`--config-file`](https://github.com/bus1/dbus-broker/blob/v37/docs/dbus-broker-launch.rst).
+It keeps the original send rule and explicitly accepts messages from any
+sender, which the broker already allowed. The Nix check compares every
+other line against the original. The system bus, classic daemon and
+original session file keep their NixOS defaults.
+
+On the ThinkPad, a private broker using the built policy answered four
+calls and rediscovered the service list across two reloads. A temporary
+entry appeared and disappeared. Both dconf and the portal were listed.
+There were no deprecation or policy errors. The same test with the
+original policy repeated the warnings on reload. The service and socket
+passed `systemd-analyze verify`.
+
+After the owner activates the change and boots, verify the running
+user broker's command, check its startup journal and exercise dconf,
+Japanese input and both portal pickers in the installed desktop.
+Keep the existing bus running until then.
+
+```sh
+systemctl --user show dbus-broker.service -p ExecStart -p ActiveState -p NRestarts
+journalctl --user --boot --unit=dbus-broker.service --no-pager
+```
+
+The private logs are `audit4/portal-properties.log`, `audit4/reload-baseline.log`
+and `bus1/fix-c.log` under `daily-driver-state/validation/codex-resume-20261220/`
+in the Git common directory.
+
 ## ThinkPad resource measurements on December 20
 
 ### After reboot at `4662da5f3`

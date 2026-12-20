@@ -2,6 +2,13 @@
 
 let
   unlockPolicy = "share/polkit-1/actions/org.keepassxc.KeePassXC.policy";
+  dbus = config.services.dbus;
+  useBroker = dbus.enable && dbus.implementation == "broker";
+  brokerSession = pkgs.runCommand "dbus-broker-session.conf" { } ''
+    substitute ${config.environment.etc."dbus-1".source}/session.conf "$out" \
+      --replace-fail '<allow send_destination="*" eavesdrop="true"/>' '<allow send_destination="*"/>' \
+      --replace-fail '<allow eavesdrop="true"/>' '<allow receive_sender="*"/>'
+  '';
 in
 {
   imports = [
@@ -43,6 +50,16 @@ in
 
   services.seatd.enable = true;
   programs.dconf.enable = lib.mkDefault true;
+  environment.etc."dbus-broker/session.conf" = lib.mkIf useBroker {
+    source = brokerSession;
+  };
+  systemd.user.services.dbus-broker = lib.mkIf useBroker {
+    restartTriggers = [ brokerSession ];
+    serviceConfig.ExecStart = [
+      ""
+      "${dbus.brokerPackage}/bin/dbus-broker-launch --scope user --config-file=/etc/dbus-broker/session.conf"
+    ];
+  };
   security.polkit.enable = true;
   services.fprintd = {
     enable = lib.mkDefault true;

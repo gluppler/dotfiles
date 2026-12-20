@@ -107,8 +107,10 @@ the generated files with both templates before adjusting the checks.
 The final list of boot entries depends on generations retained at activation.
 The report measures the generated
 `vpn-switch` in `system-vpn` and counts both the deployed USB wrapper and its
-Python program in `system-removable-boot`. The generated Swaylock PAM service
-counts towards `system-base`. Each module has the same 65,536-byte
+Python program in `system-removable-boot`. The generated Swaylock PAM service,
+the [D-Bus session policy](phase-11-session-validation.md#user-bus-policy)
+and its systemd user override count together in `system-base`.
+Each module has the same 65,536-byte
 ceiling. Theme artwork has its separate budgets.
 
 The Limine menu uses one 3840×2160 baseline JPEG up to 384 KiB and one

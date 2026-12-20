@@ -20,10 +20,14 @@ class SystemArtifactSizeTests(unittest.TestCase):
             (self.plymouth / name).write_bytes(b"x")
         for name in ("Main.qml", "metadata.desktop", "theme.conf"):
             (self.sddm / name).write_bytes(b"x")
-        self.plymouth_config = root / "plymouthd.conf"
-        self.sddm_config = root / "00-nixos.conf"
-        self.plymouth_config.write_bytes(b"x")
-        self.sddm_config.write_bytes(b"x")
+        self.etc = root / "etc"
+        self.lock_pam = self.etc / "pam.d/swaylock"
+        self.broker_session = self.etc / "dbus-broker/session.conf"
+        self.broker_unit = self.etc / "systemd/user/dbus-broker.service.d/overrides.conf"
+        for artifact in (self.etc / "plymouth/plymouthd.conf", self.etc / "sddm.conf.d/00-nixos.conf",
+                         self.lock_pam, self.broker_session, self.broker_unit):
+            artifact.parent.mkdir(parents=True)
+            artifact.write_bytes(b"x")
         shell = f"/nix/store/{'a' * 32}-bash-5.3p9/bin/bash"
         self.limine = root / "limine-install.sh"
         self.settings = root / f"{'c' * 32}-limine-install.json"
@@ -34,8 +38,6 @@ class SystemArtifactSizeTests(unittest.TestCase):
         self.limine.write_text(self.limine_preamble + self.limine_call + "\n")
         self.vpn = root / "vpn-switch"
         self.vpn.write_bytes(b"x")
-        self.lock_pam = root / "swaylock"
-        self.lock_pam.write_bytes(b"x")
         self.wrapper = root / "kh-boot-usb"
         self.payload = root / f"{'g' * 32}-removable-boot.py"
         self.python = f"/nix/store/{'h' * 32}-python3-3.13.13/bin/python3"
@@ -54,8 +56,7 @@ class SystemArtifactSizeTests(unittest.TestCase):
     def run_check(self):
         return subprocess.run(
             [sys.executable, "-IB", str(ROOT / "dev/system-artifact-size.py"),
-             self.plymouth, self.sddm, self.plymouth_config, self.sddm_config,
-             self.vpn, self.wrapper, self.payload, self.limine, self.lock_pam],
+             self.plymouth, self.sddm, self.etc, self.vpn, self.wrapper, self.payload, self.limine],
             capture_output=True, text=True,
         )
 
@@ -70,7 +71,7 @@ class SystemArtifactSizeTests(unittest.TestCase):
         for module, artifact, other_bytes in (
             ("system-kh-boot", target, 6 + self.limine.stat().st_size + self.settings.stat().st_size),
             ("system-vpn", self.vpn, 0),
-            ("system-base", self.lock_pam, 0),
+            ("system-base", self.lock_pam, self.broker_session.stat().st_size + self.broker_unit.stat().st_size),
             ("system-removable-boot", self.payload, self.wrapper.stat().st_size),
         ):
             for size in (65535, 65536, 65537):
@@ -82,6 +83,15 @@ class SystemArtifactSizeTests(unittest.TestCase):
                     if size > 65536:
                         self.assertIn(f"{module} deployment uses {size} bytes", result.stderr)
             artifact.write_bytes(b"x")
+
+    def test_requires_both_installed_broker_files(self):
+        for path in (self.broker_session, self.broker_unit):
+            with self.subTest(path=path):
+                path.unlink()
+                result = self.run_check()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(str(path.relative_to(self.etc)), result.stderr)
+                path.write_bytes(b"x")
 
     def test_rejects_retired_startup_overlay(self):
         (self.plymouth / "bands.png").write_bytes(b"x")

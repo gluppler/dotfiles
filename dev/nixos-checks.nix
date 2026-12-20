@@ -94,6 +94,21 @@ in {
       assert pam.swaylock.rules.auth.fprintd.settings == { max-tries = 1; timeout = 5; };
       assert builtins.elem pkgs.keepassxc config.home-manager.users.${desktopUser}.home.packages;
       pkgs.runCommand "desktop-authentication" { } ''
+        etc=${config.system.build.etc}/etc
+        unit=$etc/systemd/user/dbus-broker.service.d/overrides.conf
+        session=$etc/dbus-broker/session.conf
+        XDG_RUNTIME_DIR="$TMPDIR" SYSTEMD_UNIT_PATH="$etc/systemd/user" \
+          ${config.systemd.package}/bin/systemd-analyze --user --generators=no --man=no --recursive-errors=no \
+          verify "$etc/systemd/user/dbus-broker.service" "$etc/systemd/user/dbus.socket"
+        grep -Fxq 'X-ReloadIfChanged=true' "$unit"
+        grep -Fxq 'ExecStart=${config.services.dbus.brokerPackage}/bin/dbus-broker-launch --scope user --config-file=/etc/dbus-broker/session.conf' "$unit"
+        if grep -F 'eavesdrop=' "$session"; then
+          echo "The user broker ignores deprecated eavesdrop attributes" >&2
+          exit 1
+        fi
+        sed -e 's/ send_destination="\*" eavesdrop="true"/ send_destination="*"/' \
+            -e 's/<allow eavesdrop="true"/<allow receive_sender="*"/' \
+            "$etc/dbus-1/session.conf" | cmp - "$session"
         rules=${config.environment.etc."pam.d/swaylock".source}
         awk '
           $1 == "auth" && $2 == "sufficient" && $3 ~ /\/pam_unix[.]so$/ { password = NR }
@@ -145,6 +160,7 @@ in {
             {
               hardware.cpu.amd.updateMicrocode = true;
               workstation.development.enable = false;
+              services.dbus.implementation = "dbus";
               security.pam.services.sudo.fprintAuth = true;
               boot.loader.limine.enable = false;
               boot.loader.systemd-boot.enable = true;
@@ -213,6 +229,8 @@ in {
       assert lib.hasInfix ''require("workstation.debugger").setup("gdb", "dlv")'' amdCfg.home-manager.users.sam.programs.neovim.initLua;
       assert amdCfg.boot.loader.systemd-boot.enable && !amdCfg.boot.loader.limine.enable;
       assert amdCfg.networking.networkmanager.enable && !amdCfg.networking.wireless.iwd.enable;
+      assert !(amdCfg.environment.etc ? "dbus-broker/session.conf");
+      assert !(amdCfg.systemd.user.services ? dbus-broker);
       assert !amdCfg.networking.useNetworkd && !amdCfg.systemd.network.enable;
       assert cfg.networking.useNetworkd && cfg.systemd.network.enable;
       assert cfg.workstation.keepGenerations == 1 && cfg.boot.loader.limine.maxGenerations == 1;
@@ -519,13 +537,11 @@ in {
         sddm = packageNamed "kh-sddm-theme" config.services.displayManager.sddm.extraPackages;
         vpn = packageNamed "vpn-switch" config.environment.systemPackages;
         removable = packageNamed "kh-boot-usb" config.environment.systemPackages;
-        inherit (config.environment) etc;
       in pkgs.runCommand "system-artifact-size" { } ''
         ${pkgs.python3}/bin/python3 -IB ${./system-artifact-size.py} \
           ${plymouth}/share/plymouth/themes/kingdom-hearts ${sddm}/share/sddm/themes/kingdom-hearts \
-          ${etc."plymouth/plymouthd.conf".source} ${etc."sddm.conf.d/00-nixos.conf".source} \
-          ${vpn}/bin/vpn-switch ${removable}/bin/kh-boot-usb ${../modules/system/removable-boot.py} \
-          ${config.system.build.installBootLoader} ${etc."pam.d/swaylock".source} > "$out"
+          ${config.system.build.etc}/etc ${vpn}/bin/vpn-switch ${removable}/bin/kh-boot-usb \
+          ${../modules/system/removable-boot.py} ${config.system.build.installBootLoader} > "$out"
       '';
     fastfetch-terminal =
       let
