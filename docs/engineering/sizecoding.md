@@ -180,7 +180,10 @@ resource budget. Shaders, embedded scripts and other executable content count
 as implementation wherever stored.
 
 The desktop and offline preview share a 72 KiB budget for
-`theme/kingdom-hearts/fonts/datascape-jp.woff2` and its license. To add characters after
+`theme/kingdom-hearts/fonts/datascape-jp.woff2` and its license. The font
+uses 67,796 bytes and the OFL notice uses 4,322, leaving 1,610 bytes.
+The 431 mappings cover stock labels, basic kana, the Japanese typing
+sample and ordinary, nonbreaking and full-width spaces. To add characters after
 changing a label, run `python3 -B pkgs/recollection-stock-typography/extend.py`
 with fontTools and Brotli. It verifies the same source pinned for LibreWolf,
 retains all existing characters and writes the `KHData`-proportioned `Datascape JP`

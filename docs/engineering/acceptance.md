@@ -243,6 +243,25 @@ the running application.
 | systemd 262.2 | List running user services and active VPN units. Neither query should include a heading or footer. Check that each VPN row begins with the service name. [Option handling](https://github.com/systemd/systemd/blob/v262.2/src/systemctl/systemctl.c) · [Current systemctl manual](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html#--legend=BOOL) |
 | LibreWolf 161.0-1 | Compare the toolbar and adjacent tabs in the installed browser. The selected tab should show pale text and a gold outline. Recheck these internal CSS variables on every update against the [161 toolbar](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/toolkit/themes/shared/design-system/src/toolbar.css), [161 tabs](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/browser/themes/shared/tabbrowser/tab.tokens.css), [current toolbar](https://github.com/mozilla-firefox/firefox/blob/main/toolkit/themes/shared/design-system/src/toolbar.css) and [current tabs](https://github.com/mozilla-firefox/firefox/blob/main/browser/themes/shared/tabbrowser/tab.tokens.css). |
 
+#### Japanese typography in GTK
+
+Preview `World 01 日本語 ひらがな カタカナ 漢字 無線未接続　世界` with
+`gtk-builder-tool` and `gtk4-builder-tool` at 100%, 125% and 150%. Keep
+the full-width space before 世界. Check the Pango glyph count and fonts
+at 96, 120 and 144 DPI. A readable label can still hide a font substitution.
+
+On 20 December 2026 the ThinkPad test used an isolated settings database,
+the generated font configuration and a private Wayland display. The old
+typing sample produced two missing glyphs at each DPI. With the extended
+font, Pango reported zero missing glyphs for the full line and selected
+only KHData and Datascape JP. All 376 original glyphs retained their
+outlines and advance widths. Other text can still use fallback fonts.
+
+GTK 3.24.52 and 4.24.1 loaded their respective styles without deprecation
+warnings. Both used Fcitx. Their settings agreed with the portal on
+KHData 10, the size-32 glove, dark mode, disabled event sounds and the
+`kingdom-hearts` sound theme.
+
 #### Visual terminal bell
 
 The `desktop-config-size` check runs the configured Foot binary against

@@ -26,7 +26,16 @@ class ReCollectionStockTypographyTests(unittest.TestCase):
         with TTFont(ROOT / "theme/kingdom-hearts/fonts/datascape-jp.woff2") as font:
             self.assertEqual(font["name"].getBestFamilyName(), "Datascape JP")
             available = font.getBestCmap()
+            for space in " \u00a0\u3000":
+                with self.subTest(space=ord(space)):
+                    self.assertIn(ord(space), available)
+                    glyph = available[ord(space)]
+                    self.assertEqual(font["glyf"][glyph].numberOfContours, 0)
+                    self.assertGreater(font["hmtx"][glyph][0], 0)
+        with self.subTest(text="Japanese typing examples"):
+            self.assertEqual([c for c in "ひらがなカタカナ漢字" if ord(c) not in available], [])
         files = sorted((ROOT / "config/quickshell").glob("*.qml"))
+        files.append(ROOT / "config/language/en.json")
         files.extend(ROOT / name for name in ("modules/system/kh-boot.nix", "modules/system/vpn.nix"))
         for file in files:
             with self.subTest(file=file.relative_to(ROOT)):

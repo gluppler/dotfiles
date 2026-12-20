@@ -14,6 +14,11 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "theme/kingdom-hearts/fonts/datascape-jp.woff2"
+TYPING_GLYPHS = (
+    " \u00a0\u3000漢字"
+    "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょ"
+    "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンッャュョ"
+)
 UNUSED_GLYPHS = {ord(c) for c in "\u2581\u2582\u2583\u2588\u2591"}
 SUBSET_OPTIONS = dict(
     hinting=False,
@@ -93,6 +98,7 @@ def extend(rebuild: bool = False) -> None:
         existing = set(current.getBestCmap()) - UNUSED_GLYPHS
     files = [
         *sorted((ROOT / "config/quickshell").glob("*.qml")),
+        ROOT / "config/language/en.json",
         ROOT / "modules/system/kh-boot.nix",
         ROOT / "modules/system/vpn.nix",
     ]
@@ -101,6 +107,7 @@ def extend(rebuild: bool = False) -> None:
         for file in files
         for c in re.findall(r"[\u3000-\u30ff\u3400-\u9fff]", file.read_text(encoding="utf-8"))
     }
+    characters.update(map(ord, TYPING_GLYPHS))
     if not rebuild and characters <= existing:
         return
     OUTPUT.write_bytes(build(fetch_pinned_source(), existing | characters))

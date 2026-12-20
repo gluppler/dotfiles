@@ -22,6 +22,9 @@ runCommand "recollection-stock-typography" { nativeBuildInputs = [ stockPython ]
   import sys
   from fontTools.ttLib import TTFont
   with TTFont(sys.argv[1], recalcTimestamp=False) as font:
+      for char in " \u00a0\u3000ひらがなカタカナ漢字無線未接続":
+          if ord(char) not in font.getBestCmap():
+              raise ValueError(f"Datascape JP lacks U+{ord(char):04X}. Run extend.py.")
       font.flavor = None
       font.save(sys.argv[2])
   FONT
