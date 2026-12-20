@@ -2,6 +2,16 @@
 
 ## Active work handoff
 
+The [wallpaper scaling check](engineering/resources.md#wallpaper-scaling)
+on the ThinkPad caught repeated loading and fading of the same artwork.
+The revised view kept the wallpaper visible through six scale changes
+and updated both dimensions of a personal image together.
+The median Quickshell CPU time for the sequence fell from 1,815 to
+910 ms on one private output. First Command Menu focus took longer
+in two small samples. A larger comparison that tracked visible frames
+did not reproduce a consistent delay. The 95th percentile gap between
+visible swaps during the reveal was 18 ms in both builds.
+
 The package picker dropped blank lines in longer Nixpkgs descriptions.
 The [ThinkPad check](engineering/acceptance.md#launcher-and-package-checks)
 now covers paragraph breaks and keyboard scrolling in a narrow preview.

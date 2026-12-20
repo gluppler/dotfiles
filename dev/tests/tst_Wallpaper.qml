@@ -85,6 +85,7 @@ TestCase {
     }
 
     SignalSpy { id: completion; signalName: "finished" }
+    SignalSpy { id: fade; signalName: "opacityChanged" }
 
     function gallery(personal = "") {
         const value = createTemporaryObject(factory, test, {personal})
@@ -142,6 +143,101 @@ TestCase {
     Component {
         id: original
         Image { cache: false; visible: false }
+    }
+
+    function artwork(view) {
+        return Array.from(view.children).find(item => item.sourceSize !== undefined)
+    }
+
+    function test_wait_for_output_geometry() {
+        failOnWarning(/.*/)
+        const view = createTemporaryObject(viewer, test, {selection: "title", width: 0, height: 0})
+        const image = artwork(view)
+        compare(image.status, Image.Null)
+        view.width = 480
+        compare(image.status, Image.Null)
+        view.height = 270
+        tryVerify(() => view.ready)
+        compare(image.sourceSize.width, 480)
+    }
+
+    function test_rescale_preserves_physical_coverage() {
+        const view = createTemporaryObject(viewer, test, {selection: "title", preview: false})
+        const image = artwork(view)
+        tryVerify(() => view.ready)
+        const requests = []
+        image.sourceSizeChanged.connect(() => requests.push(image.sourceSize.width))
+        view.pixelRatio = 1.25
+        wait(90)
+        view.width = 384
+        wait(90)
+        view.height = 216
+        wait(220)
+        compare(requests, [])
+        compare(image.sourceSize.width, 480)
+        view.width = 640
+        tryVerify(() => view.ready && image.sourceSize.width === 800)
+        verify(requests.length > 0)
+        for (const width of requests) compare(width, 800)
+    }
+
+    function test_resize_keeps_art_visible() {
+        const view = createTemporaryObject(viewer, test, {selection: "boxart", preview: false})
+        const image = artwork(view)
+        tryVerify(() => view.ready)
+        compare(image.opacity, 1)
+        fade.target = image
+        fade.clear()
+        view.width = 790
+        tryVerify(() => view.ready && image.sourceSize.width === 790)
+        compare(fade.count, 0)
+        view.selection = "classic-style"
+        tryVerify(() => view.ready)
+        verify(fade.count > 0)
+    }
+
+    function test_decode_coverage_data() {
+        return [
+            {tag: "doubled", width: 960, height: 540, scale: 2, expected: Qt.size(1920, 0)},
+            {tag: "fractional", width: 1707, height: 960, scale: 1.5, expected: Qt.size(2561, 0)},
+            {tag: "portrait", width: 900, height: 1600, scale: 1, expected: Qt.size(2667, 0)}
+        ]
+    }
+
+    function test_decode_coverage(row) {
+        const view = createTemporaryObject(viewer, test, {
+            selection: "title",
+            width: row.width, height: row.height, pixelRatio: row.scale
+        })
+        tryVerify(() => view.ready)
+        compare(artwork(view).sourceSize, row.expected)
+    }
+
+    function test_personal_resize() {
+        failOnWarning(/.*/)
+        const view = createTemporaryObject(viewer, test, {selection: "personal"})
+        const image = artwork(view)
+        view.gallery.personal = Qt.resolvedUrl("wallpapers/boxart.jpg")
+        tryVerify(() => view.ready && image.source === view.gallery.personal)
+        compare(image.sourceSize, Qt.size(480, 270))
+        const sizes = []
+        image.sourceSizeChanged.connect(() => sizes.push([image.sourceSize.width, image.sourceSize.height]))
+        view.pixelRatio = 2
+        tryVerify(() => view.ready && image.sourceSize.width === 960)
+        compare(image.sourceSize, Qt.size(960, 540))
+        for (const size of sizes) compare(size, [960, 540])
+    }
+
+    function test_preview_cache() {
+        const view = createTemporaryObject(viewer, test, {selection: "title"})
+        const image = artwork(view)
+        for (const preview of [false, true]) {
+            view.preview = preview
+            for (const key of ["title", "boxart", "personal"]) {
+                view.selection = key
+                compare(image.cache, key === "title" || (!preview && key === "boxart"))
+            }
+        }
     }
 
     function test_real_catalog_decodes() {

@@ -392,6 +392,99 @@ reported 280,480 and 226,268 KiB of resident i915 allocations, including
 79,232 and 128,400 KiB tagged as [shared](https://docs.kernel.org/gpu/drm-usage-stats.html).
 Never add these overlapping counters to the whole-system estimate.
 
+## Wallpaper scaling
+
+The shell used to load the wallpaper before Niri supplied the output
+dimensions. Switching a 2560 × 1440 output from 100% to 125% then
+requested widths of 3200 and 3000 before returning to 2560. Each
+[sourceSize change](https://doc.qt.io/qt-6/qml-qtquick-image.html#sourceSize-prop)
+can reload the image.
+
+The [wallpaper view](../../config/quickshell/WallpaperView.qml) uses
+the first valid size immediately. Later geometry changes restart a
+[one-shot timer](https://doc.qt.io/qt-6/qml-qtqml-timer.html#restart-method).
+The view keeps the image visible and requests the final size after
+150 ms without a change. Selecting another image still uses the
+existing transition and respects reduced motion. A personal image
+needs both dimensions. Changing them separately made Qt request
+480 × 540 on the way from 480 × 270 to 960 × 540. The view now sets
+both in [one size](https://doc.qt.io/qt-6/qml-size.html).
+The [Qt test](../../dev/tests/tst_Wallpaper.qml) checks each size Qt
+reports while loading a real JPEG. It also changes scale, width and
+height 90 ms apart and waits for the last change to settle. Replacing
+`restart()` with `start()` in a temporary copy exposed a 563-wide
+request on the way back to 480. The original timer made no new request.
+
+On 20 December the ThinkPad ran the generated desktop against
+`2c60cc302` on a private 2560 × 1440 Niri output at 60 Hz. After
+one warmup pair, six pairs alternated launch order. Each run started
+at 100%, switched to 125%, 150%, 200%, 100%, 125% and 100%, then
+opened and closed the Command Menu. Both builds used the same Title
+image, Qt 6.12.0, Intel graphics and AC power. No shell or compositor
+swapped. The table reports Quickshell medians. The last column takes
+the median of the six paired differences.
+
+| Metric | Previous | Revised | Paired reduction (range) |
+| --- | ---: | ---: | ---: |
+| CPU time across six changes, ms | 1,815 | 910 | 910 (690–960) |
+| Intel render engine time across six changes, ms | 179.8 | 90.4 | 89.1 (82.6–97.4) |
+| PSS after about 2 seconds, KiB | 117,386.5 | 108,974.5 | 7,879 (2,407–12,570) |
+| PSS after about 9 seconds, KiB | 117,363.5 | 108,582.5 | 8,719 (3,823–9,514) |
+
+CPU and render time cover the interval from the first scale change
+through the two-second sample. Initial PSS varied in both directions.
+The revised shell's paired median i915 resident allocation was 20,324
+KiB **higher** at two seconds and 116 KiB higher at nine seconds.
+These counters overlap system memory. This test establishes no
+whole-system idle saving.
+
+The external Command Menu search check took a median 75.8 ms before
+and 101.6 ms after the change. This interval includes the IPC calls
+and the test client's readiness checks. In six more pairs, timestamps
+inside Qt put the first frame swap at 29 and 30 ms and search focus
+at 59.5 and 77 ms. The 95th percentile gap between swaps during the
+first 285 ms rose from 29 to 43 ms in that run.
+
+A second trace recorded six openings per shell in six pairs. First
+focus again took longer at the median, 67 versus 81 ms. All 30 later
+openings per build reached focus in a median 49 ms. During the 220 ms
+reveal after focus, the median gap between Qt swap notifications was
+17 ms in both builds. Wallpaper size and opacity had stopped changing
+at least 3.29 seconds before the first toggle.
+
+To check the first opening separately, a third trace distinguished
+swaps while the menu was transparent from swaps with positive opacity.
+The two generated shell directories matched except for `WallpaperView.qml`.
+Each pair started two fresh processes and repeated the six scale changes.
+The wait before the toggle varied between pairs but matched within each
+pair. After one warmup pair, each build ran first eight times.
+
+| First opening, 16 pairs | Previous | Revised |
+| --- | ---: | ---: |
+| Median time to first swap, ms | 28 | 28 |
+| Median time to search focus, ms | 59.5 | 51 |
+| Median time to first swap with positive opacity, ms | 88.5 | 76 |
+| 95th percentile gap between visible swaps during reveal, ms | 18 | 18 |
+
+The revised shell reached focus earlier in nine pairs, later in six
+and at the same time in one. Across all 28 instrumented pairs, the
+median paired change was −0.5 ms and the range was −70 to +52 ms.
+The initial delay did not reproduce consistently. These Qt callbacks
+do not measure keypress-to-display latency on a physical screen.
+
+Wallpaper crops matched the previous build pixel for pixel at all
+four scales on both 2560 × 1440 and 3840 × 2160 outputs. In the 4K
+run, selecting Classic for the lock screen left the Box Art desktop
+unchanged. A symlink to Tres Style also worked as a personal image
+at 100% and 125%. These checks used the picker without locking the
+owner's desktop.
+
+The private logs and comparison scripts are in `output-repeat`,
+`output-trace`, `output-repeat-focus`, `output-cold-block`,
+`output-pixels` and `output-uhd` under
+`daily-driver-state/validation/codex-resume-20261220` in the Git
+common directory.
+
 ## Quickshell depth and stencil buffers
 
 The 2D shell uses less graphics memory with

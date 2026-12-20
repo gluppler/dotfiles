@@ -20,19 +20,41 @@ Rectangle {
         GradientStop { position: 1; color: root.theme.surface0 ?? "black" }
     }
 
+    readonly property size physicalSize: Qt.size(width * pixelRatio, height * pixelRatio)
+    property size decodeSize
+    onPhysicalSizeChanged: {
+        if (physicalSize.width <= 0 || physicalSize.height <= 0) resize.stop()
+        else if (decodeSize.width > 0) resize.restart()
+        else decodeSize = physicalSize
+    }
+
+    Timer {
+        id: resize
+        interval: 150
+        onTriggered: root.decodeSize = root.physicalSize
+    }
+
     Image {
         id: wallpaper
         anchors.fill: parent
         readonly property bool packaged: root.selection !== "personal" || root.unavailable
-        source: root.unavailable ? (root.preview ? "" : root.gallery.title) : root.requested
-        onStatusChanged: if (status === Image.Error && !root.unavailable) root.failed = source
+        property url displayed
+        sourceSize: packaged
+            ? Qt.size(Math.ceil(Math.max(root.decodeSize.width, root.decodeSize.height * 5 / 3)), 0)
+            : Qt.size(Math.ceil(root.decodeSize.width), Math.ceil(root.decodeSize.height))
+        source: {
+            if (root.decodeSize.width <= 0) return ""
+            return root.unavailable ? (root.preview ? "" : root.gallery.title) : root.requested
+        }
+        onStatusChanged: {
+            if (status !== Image.Loading) displayed = status === Image.Ready ? source : ""
+            if (status === Image.Error && !root.unavailable) root.failed = source
+        }
         fillMode: Image.PreserveAspectCrop
-        sourceSize.height: packaged ? 0 : Math.ceil(height * (root.pixelRatio || 1))
-        sourceSize.width: Math.ceil((packaged ? Math.max(width, height * 5 / 3) : width) * (root.pixelRatio || 1))
         asynchronous: true
         cache: packaged && (!root.preview || root.selection === root.gallery.selected)
         retainWhileLoading: true
-        opacity: status === Image.Ready ? 1 : 0
+        opacity: status === Image.Ready || (status === Image.Loading && source === displayed) ? 1 : 0
         Behavior on opacity {
             NumberAnimation { duration: root.reducedMotion ? 0 : root.preview ? 110 : 420; easing.type: Easing.OutCubic }
         }

@@ -206,35 +206,6 @@ assert.equal(evaluate()[0].name, "DP-1");
                         opening.index("wallpaperPicker.active = true"))
         self.assertIn("selection: wallpaperState.selected", shell)
 
-    def test_wallpaper_decodes_to_physical_output_coverage(self) -> None:
-        code = r"""
-const assert = require("node:assert/strict");
-const vm = require("node:vm");
-const text = require("node:fs").readFileSync(0, "utf8");
-const expression = text.match(/sourceSize\.width:\s*([\s\S]*?)\n\s*asynchronous:/)[1];
-const cache = text.match(/id: wallpaper\n[\s\S]*?\bcache:\s*([^\n]+)/)[1];
-for (const packaged of [false, true])
-    for (const preview of [false, true])
-        for (const selection of ["title", "boxart"]) {
-            const root = {preview, selection, gallery: {selected: "title"}};
-            assert.equal(vm.runInNewContext(cache, {packaged, root}), packaged && (!preview || selection === "title"));
-        }
-const decode = (width, height, pixelRatio, packaged = true) =>
-    vm.runInNewContext(expression, {width, height, root: {pixelRatio}, packaged});
-assert.equal(decode(960, 540, 2), 1920, "a 2x 1080p output must not load half-width wallpaper");
-assert.equal(decode(1707, 960, 1.5), 2561);
-assert.equal(decode(900, 1600, 1), 2667);
-assert.equal(decode(960, 540, 2, false), 1920);
-const height = text.match(/sourceSize\.height:\s*([^\n]+)/)[1];
-assert.equal(vm.runInNewContext(height, {height: 540, root: {pixelRatio: 2}, packaged: false}), 1080);
-assert.equal(vm.runInNewContext(height, {height: 540, root: {pixelRatio: 2}, packaged: true}), 0);
-"""
-        result = subprocess.run(
-            ["node", "-e", code], text=True, capture_output=True,
-            input=qml_source(ROOT / "config/quickshell/WallpaperView.qml"),
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-
     def test_drive_forms_select_cancel_and_restore_preferences_in_place(self) -> None:
         code = r"""
 const assert = require("node:assert/strict");
