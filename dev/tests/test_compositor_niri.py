@@ -319,7 +319,7 @@ function loadFunctions(qml, target, names) {
 }
 loadFunctions(source, context, ["_parseEvent", "_hasWindow", "_activateWorkspace", "activeWorkspaceOn",
     "workspaceOn", "_settleAction", "_dropCommands", "_disconnect", "_drainQueue", "_exec",
-    "focusWindow", "focusWorkspace", "_focusWorkspaceId", "focusWorkspaceOn", "focusWorkspaceNamed", "spawnCommand", "gatherTargets",
+    "focusWindow", "focusWorkspace", "_focusWorkspaceId", "focusWorkspaceOn", "focusWorkspaceNamed", "spawnCommand", "moveTarget",
     "toggleCommandMenu", "toggleTarget", "cycleTarget", "focusTarget"]);
 function parser(anchor) {
     const start = source.indexOf("function(line) {", source.indexOf(anchor));
@@ -456,18 +456,21 @@ Object.defineProperties(state, {
 });
 const picker = {
     adapter: state, open: true, selectedIds: [], phase: "selecting",
-    destination: null, feedback: "", _attempt: 0,
+    destination: null, feedback: "", _batch: null, _report: null, _deadline: {stop() {}, restart() {}},
 };
 picker.root = picker;
 Object.defineProperties(picker, {
     ready: {get: () => state.gatherReady},
     windows: {get: () => state.windows},
+    workspaces: {get: () => state.workspaces},
 });
-loadFunctions(model, vm.createContext(picker), ["availabilityChanged", "reset", "dismiss", "reconcile", "mark", "advance"]);
+loadFunctions(model, vm.createContext(picker), ["availabilityChanged", "reset", "dismiss", "reconcile",
+    "checkWorkspace", "placed", "reportPlacement", "interrupt", "mark", "advance", "progress"]);
 function event(line) {
-    const {ready, windows} = picker;
+    const {ready, windows, workspaces} = picker;
     onRead(line);
     if (picker.ready !== ready) picker.availabilityChanged();
+    if (picker.destination && picker.workspaces !== workspaces) picker.checkWorkspace();
     if (picker.windows !== windows) picker.reconcile();
 }
 const destination = "18446744073709551614";
@@ -525,20 +528,25 @@ windowsSnapshot();
 picker.mark(ids[1]);
 picker.advance();
 event('{"WorkspaceActivated":{"id":' + remote + ',"focused":true}}');
-picker.advance();
 assert.equal(picker.feedback, "workspace");
+assert.equal(picker.phase, "selecting");
 assert.equal(requests.length, 0, "destination must be reconfirmed after switching workspaces");
 event(snapshot);
 picker.advance();
 picker.advance();
 assert.deepEqual(requests, [action(ids[0])], "send one move and wait for its acknowledgement");
 commandReply('{"Ok":"Handled"}');
+assert.deepEqual(requests, [action(ids[0])], "Handled does not prove that the window arrived");
+event('{"WindowOpenedOrChanged":{"window":{"id":' + ids[0] + ',"workspace_id":' + destination + '}}}');
 assert.deepEqual(requests, [action(ids[0]), action(ids[1])], "keep exact high IDs and avoid taking focus");
+event('{"WindowOpenedOrChanged":{"window":{"id":' + ids[1] + ',"workspace_id":' + destination + '}}}');
+assert.equal(picker.open, true, "an early placement event still needs the matching reply");
 commandReply('{"Ok":"Handled"}');
 assert.equal(picker.open, false);
 assert.equal(picker.selectedIds.length, 0);
 
 requests.length = 0;
+windowsSnapshot();
 picker.open = true;
 picker.mark(ids[0]);
 picker.mark(ids[1]);
@@ -550,6 +558,7 @@ assert.deepEqual(requests, [action(ids[0])], "a close during execution removes t
 assert.equal(picker.feedback, "lost");
 assert.equal(picker.phase, "selecting");
 windowsSnapshot();
+assert.deepEqual(Array.from(picker.selectedIds), [ids[0]], "a reused window ID must not revive a closed target");
 picker.mark(ids[1]);
 picker.advance();
 picker.advance();
@@ -557,6 +566,15 @@ commandReply('{"Err":"test compositor rejection"}');
 assert.equal(picker.feedback, "failed");
 assert.equal(picker.phase, "selecting");
 assert.deepEqual(requests, [action(ids[0]), action(ids[0])], "an IPC error stops the remaining actions");
+
+requests.length = 0;
+picker.advance();
+picker.advance();
+commandReply("malformed");
+assert.equal(picker.feedback, "failed");
+assert.equal(state._actionPending, null);
+assert.equal(state.moveTarget(ids[0], {id: "bad"}, () => true, () => {}), false);
+assert.deepEqual(requests, [action(ids[0])]);
 
 requests.length = 0;
 state.spawnCommand(["foot"]);
@@ -582,6 +600,36 @@ windowsSnapshot();
 assert.equal(picker.phase, "selecting");
 assert.equal(picker.selectedIds.length, 0, "new snapshots cannot revive stale selections");
 assert.deepEqual(requests.slice(1), [action(ids[0])], "disconnect stops the rest of the batch");
+
+requests.length = 0;
+state.spawnCommand(["foot"]);
+picker.mark(ids[0]);
+picker.mark(ids[1]);
+picker.advance();
+picker.advance();
+state.focusWorkspace(2);
+event('{"WindowOpenedOrChanged":{"window":{"id":' + ids[0] + ',"workspace_id":' + destination + '}}}');
+commandReply('{"Ok":"Handled"}');
+assert.equal(requests.length, 2, "a queued move invalidated by external placement cannot overlap a focus request");
+assert.match(state._actionPending.action, /FocusWorkspace/);
+assert.equal(picker.phase, "selecting", "a skipped request does not have a reply");
+assert.equal(picker.open, true);
+assert.deepEqual(Array.from(picker.selectedIds), [ids[1]]);
+commandReply('{"Ok":"Handled"}');
+assert.equal(requests.length, 2);
+
+requests.length = 0;
+state.spawnCommand(["first"]);
+state._exec("{}", () => false, () => state.spawnCommand(["last"]));
+state.spawnCommand(["middle"]);
+commandReply('{"Ok":"Handled"}');
+assert.equal(requests.length, 2, "a synchronous callback cannot overwrite a pending request");
+assert.match(state._actionPending.action, /middle/);
+commandReply('{"Ok":"Handled"}');
+assert.equal(requests.length, 3);
+assert.match(state._actionPending.action, /last/);
+commandReply('{"Ok":"Handled"}');
+assert.equal(state._actionPending, null);
 """],
             input=json.dumps([source.read_text("utf-8"), qml_source(ROOT / "config/quickshell/TargetModel.qml")]),
             text=True,

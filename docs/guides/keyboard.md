@@ -171,7 +171,7 @@ scroll through more columns.
 | `Super+R` / `Super+Shift+R` | Run or dismiss the Situation Command. A notification with a default action offers it while the banner is visible. |
 | `Super+Shift+W` | Open the world switcher (`世界選択`) to see each active workspace and its windows. Clicking `世界` on the top-left island opens it too. |
 | `Super+T` | Lock onto the focused window or release the current target. |
-| `Super+Shift+T` | Gather windows into the current workspace. Navigate with `↑` and `↓`, mark at least two with `Space`, and press `Enter` twice to confirm. Press `Escape` before confirming to cancel. |
+| `Super+Shift+T` | Open Shotlock. Move with `↑` / `↓` or `K` / `J`. Mark at least two windows with `Space`. Press `Enter` to check the destination workspace and display, then `Enter` again to gather the windows. |
 | `Super+]` / `Super+[` | Lock onto and focus the next or previous window. |
 | `Super+Shift+Esc` | Switch shortcut handling between the local desktop and an app that requested the keys. |
 | `Super+I` | Hide the right panel and give its space to windows. The date stays midway between World and the status controls. Press again to restore your layout. |
@@ -182,6 +182,17 @@ scroll through more columns.
 | `Super+Ctrl+Alt` + arrows | Move the whole workspace, with its windows, to the monitor in that direction. Each monitor keeps its own workspaces. |
 | `Super+W` | Open the overview. Use the arrow keys to move between columns, windows and workspaces. Press `Enter` or `Esc` to leave with the current selection. |
 | Brightness keys | Adjust the built-in display brightness by 5%. |
+
+In Shotlock, `Escape` closes the picker and clears the marks. Before
+the second `Enter`, this cancels everything. During a move, it stops
+further requests. A request already sent can still finish.
+
+If a move stops with the picker still open, check how many windows moved,
+were already there, remain elsewhere or closed. A late move updates
+the marks and counts. If the marks change during confirmation, review
+them again. Pressing `Space` starts a new selection from the current
+marks. Confirming again starts a new attempt. Losing the connection
+to the window list clears the selection.
 
 Notification banners appear in the top-right corner of the workspace and
 hide after five seconds. A critical notice, such as a low battery, turns

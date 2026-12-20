@@ -23,6 +23,12 @@
 
 ### Latest results
 
+[Shotlock](engineering/phase-15-keyboard-validation.md#shotlock-on-the-thinkpad)
+now waits for Niri to report the window at its destination before
+requesting another move. In a private ThinkPad session, two windows
+moved and the third kept keyboard input. A separate request for a
+nonexistent workspace returned `Handled` without moving anything.
+
 The [Pause menu check](engineering/t14-hardware-discovery.md#dock-audio-and-network-links-on-21-december-2026)
 found a disconnected HDMI output and two working interfaces marked
 unmanaged. The revised menu showed three playback choices and

@@ -76,21 +76,47 @@
 - **Runtime resource costs:** Event-driven state updates only; `< 1 MiB` overhead.
 - **Accessibility & reduced-motion:** Persistent text/title badge in HUD (`LOCKED: <app_id>`) so lock state is readable without color or reticle animation.
 - **Failure & recovery behavior:** Window close or IPC disconnect immediately clears `LOCKED` state; stale IDs are never dispatched.
-- **Acceptance criteria:** Lock survives title changes and focus changes; invoking focus-by-ID returns focus to the locked window; closing the locked window clears the lock within one event cycle.
+- The lock survives title and focus changes. Focusing the locked ID returns to that window. Closing the window clears the lock on its close event. See the [Lock-On trial](../engineering/phase-15-keyboard-validation.md#phase-24-target-selection-tests).
 
 ### 4. Shotlock Multi-Target Batch Action (BBS / KH3)
-- **Original game & behavior:** Hold `R1+L1` to enter targeting reticle, sweep/mark multiple targets up to Focus capacity, release to execute synchronized strike.
-- **Verified reference material:** Re:Collection Focus/Shotlock visual cues (`Preview.png`).
-- **Desktop equivalent:** Multi-window selection mode inside `TargetModel`: mark 1..N windows across workspaces and apply one batch action (gather to current workspace, tile/group, minimize/close, move to tag).
-- **Practical productivity value:** Fast workspace cleanup and multi-window rearrangement without mouse dragging.
-- **Input requirements:** `Super+Shift+T` enters multi-select; `Space` toggles mark on highlighted window; `Enter` opens batch action confirm; `Esc` clears selection.
-- **State transitions:** `IDLE -> SELECTING(set<id>) -> CONFIRMING(action) -> EXECUTING -> IDLE`.
-- **Required compositor functionality:** The pinned Niri IPC supports focus by window ID. Verify each move, close, or workspace action separately before exposing it through `CompositorAdapter`.
-- **Required Quickshell functionality:** Shared `TargetModel` selection set + `CommandRegistry` batch action filter (exposes only actions verified on the active compositor).
-- **Runtime resource costs:** Bounded to open window count; zero background work when `IDLE`.
-- **Accessibility & reduced-motion:** Numbered selection badges (`[1]`, `[2]`) and explicit confirmation prompt before destructive batch close.
-- **Failure & recovery behavior:** If any selected window closes mid-selection, remove it from `set<id>` automatically; abort batch if set becomes empty.
-- **Acceptance criteria:** Multi-select accurately applies verified batch focus/gather actions across >= 2 windows in Niri. Disable unverified batch actions and remove closed windows before dispatch.
+
+In [Birth by Sleep](https://www.khwiki.com/Shotlock), the player aims at
+several targets within the Focus limit before committing an attack.
+The desktop keeps that sequence without a time limit on selection.
+Shotlock gathers windows from several workspaces to the focused one.
+The pointer uses `Detailed/Config/Menu Glove.png` from the owner's
+`kingdom-hearts/Kingdom Hearts ReCollection/` collection. See its
+`Preview.png` and the [asset inventory](kingdom-hearts-inventory.md).
+
+1. Open with `Super+Shift+T`. Move with the arrows or `J` / `K`. Press
+   `Space` to toggle a target. Quickshell numbers the marks and exposes
+   checked states to accessibility tools. Reduced motion skips the fade.
+2. Mark at least two windows. The first `Enter` shows the workspace and
+   display. A rename updates the label. A change of destination requires
+   confirmation again. The second `Enter` starts the moves.
+3. `TargetModel` skips windows already there. The Niri adapter sends one
+   [move](https://docs.rs/niri-ipc/latest/niri_ipc/enum.Action.html#variant.MoveWindowToWorkspace)
+   at a time by window and workspace ID, with `focus` off. Require both
+   the reply and the destination in the window snapshot in either order.
+   The selection and placement report use space bounded by the window count.
+   The picker unloads on dismissal and no timer polls for placement.
+4. Stop on a closed target, changed destination, error or unconfirmed
+   placement after two seconds. Show observed positions and keep the
+   outstanding live windows marked. If a late move arrives, refresh the
+   counts and marks without resuming the batch. A changed set during a
+   retry requires confirmation again. Editing a mark or committing a new
+   attempt ends this tracking. Losing the event stream clears all marks.
+   `Esc` dismisses the picker and cancels unsent moves. A sent request
+   may still take effect.
+5. A command that receives no reply for three seconds expires. Close
+   its [command socket](https://quickshell.org/docs/v0.3.0/types/Quickshell.Io/Socket/).
+   If the event stream remains connected, recheck the unsent requests
+   on a fresh connection. Never resend the expired request automatically.
+
+The [acceptance test](../engineering/phase-15-keyboard-validation.md#shotlock-on-the-thinkpad)
+must gather two windows from distinct workspaces, preserve the focus of
+an unmarked window and return keyboard input to it. An acknowledgement
+alone must never advance the selection or close the picker.
 
 ### 5. Reaction & Situation Commands (KH2 / KH3)
 - **Original game & behavior:** Triangle (`Δ`) prompt appears contextually above the Command Menu for high-priority situational actions (e.g., open chest, parry, finisher) with a countdown bar.

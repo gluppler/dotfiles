@@ -109,16 +109,34 @@ QtObject {
         path: root.socketPath
         onConnectedChanged: {
             if (connected) root._drainQueue()
-            else root._dropCommands()
+            else if (root._actionPending?.timedOut && root._stream.connected) {
+                root._settleAction("failed")
+                if (root._actionQueue.length) connected = true
+            } else root._dropCommands()
         }
-        onError: root._dropCommands()
+        onError: if (!root._actionPending?.timedOut) root._dropCommands()
         parser: SplitParser {
             onRead: function(line) {
-                const reply = JSON.parse(line)
-                if (reply.Err) console.warn("Niri action:", reply.Err)
-                root._settleAction(reply.Ok === "Handled" ? "" : "failed")
+                if (root._actionPending?.timedOut) return
+                let reply
+                try {
+                    reply = JSON.parse(line)
+                } catch (error) {
+                    console.warn("Invalid Niri response:", error.message)
+                }
+                if (reply?.Err) console.warn("Niri action:", reply.Err)
+                root._settleAction(reply?.Ok === "Handled" ? "" : "failed")
                 root._drainQueue()
             }
+        }
+    }
+
+    property Timer _commandTimeout: Timer {
+        interval: 3000
+        running: root._actionPending !== null
+        onTriggered: {
+            root._actionPending.timedOut = true
+            root._commands.connected = false
         }
     }
 
@@ -183,8 +201,7 @@ QtObject {
     }
 
     function _drainQueue() {
-        if (!_commands.connected || _actionPending) return
-        while (_actionQueue.length > 0) {
+        while (_commands.connected && !_actionPending && _actionQueue.length > 0) {
             const next = _actionQueue.shift()
             if (next.valid && !next.valid()) {
                 if (next.settled) next.settled("invalid")
@@ -236,39 +253,13 @@ QtObject {
         return _exec('{"FocusWindow":{"id":' + id + '}}', () => _hasWindow(id))
     }
 
-    function gatherTargets(ids, destination, active, finished) {
-        if (ids.length < 2 || new Set(ids).size !== ids.length || ids.some(id => !/^\d+$/.test(id))) {
-            finished("lost")
-            return
-        }
-        function unavailable() {
-            if (!root.gatherReady) return "unavailable"
-            if (root.focusedWorkspace.id !== destination) return "workspace"
-            if (!ids.every(id => root._hasWindow(id))) return "lost"
-            return ""
-        }
-        function move(index) {
-            if (!active()) return
-            const reason = unavailable()
-            if (reason) {
-                finished(reason)
-                return
-            }
-            while (index < ids.length && root.windows.find(window => window.id === ids[index]).workspace_id === destination)
-                index++
-            if (index === ids.length) {
-                finished("")
-                return
-            }
-            const action = '{"MoveWindowToWorkspace":{"window_id":' + ids[index]
-                + ',"reference":{"Id":' + destination + '},"focus":false}}'
-            if (!root._exec(action, () => active() && !unavailable(), result => {
-                if (!active()) return
-                if (result === "") move(index + 1)
-                else finished(result === "invalid" ? unavailable() : result)
-            })) finished("unavailable")
-        }
-        move(0)
+    function moveTarget(id, destination, active, finished) {
+        if (!/^\d+$/.test(id) || !/^\d+$/.test(destination.id)) return false
+        const action = '{"MoveWindowToWorkspace":{"window_id":' + id
+            + ',"reference":{"Id":' + destination.id + '},"focus":false}}'
+        return _exec(action, () => active() && root.gatherReady
+            && root.focusedWorkspace.id === destination.id && root.focusedWorkspace.output === destination.output
+            && root.windows.some(w => w.id === id && w.workspace_id !== destination.id), finished)
     }
 
     function spawnCommand(cmd) {

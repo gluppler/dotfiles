@@ -733,6 +733,7 @@ in {
         cp ${./tests/command-menu-input.py} dev/tests/command-menu-input.py
         cp ${./tests/tst_CommandMenuInput.qml} dev/tests/tst_CommandMenuInput.qml
         cp ${./tests/tst_DashboardState.qml} config/quickshell/tst_DashboardState.qml
+        cp ${./tests/tst_Shotlock.qml} config/quickshell/tst_Shotlock.qml
         cp ${./tests/tst_Wallpaper.qml} config/quickshell/tst_Wallpaper.qml
         ln -s ${pkgs.callPackage ../theme/kingdom-hearts/wallpapers.nix { }} config/quickshell/wallpapers
         ln -s ${pkgs.callPackage ../theme/kingdom-hearts/workspace-wallpaper.nix { }} config/quickshell/title.jpg
@@ -748,10 +749,16 @@ in {
         cp ${./tests/QuickshellJson.qml} dev/tests/QuickshellJson.qml
         HOME="$TMPDIR" JSON_TEST="$PWD/adapter.json" timeout 15 ${quickshell} --path "$PWD/dev/tests/QuickshellJson.qml"
         jq -e '. == {"values":[1,2,7],"labels":["menu","設定"],"details":{"count":3}}' adapter.json
+        cp ${../config/niri/Adapter.qml} dev/tests/Adapter.qml
+        cp ${../config/quickshell/TargetModel.qml} dev/tests/TargetModel.qml
+        cp ${./tests/ShotlockQueue.qml} dev/tests/ShotlockQueue.qml
+        HOME="$TMPDIR" NIRI_SOCKET="$XDG_RUNTIME_DIR/shotlock-test.sock" \
+          timeout 15 ${quickshell} --path "$PWD/dev/tests/ShotlockQueue.qml" > queue.log 2>&1 || { cat queue.log; exit 1; }
+        grep -F 'Shotlock queue recovered' queue.log
         for scale in 1 1.25 1.5; do
           QT_FATAL_WARNINGS=1 QT_SCALE_FACTOR="$scale" timeout 30 qml -a gui -I ${qmlImportPath} dev/tests/WorkspaceStatusChecks.qml
           QT_SCALE_FACTOR="$scale" python3 -IB dev/tests/command-menu-input.py config/quickshell -I ${qmlImportPath}
-          for test in DashboardState Wallpaper WorkspaceBar WorkspaceCalendar; do
+          for test in DashboardState Shotlock Wallpaper WorkspaceBar WorkspaceCalendar; do
             QT_SCALE_FACTOR="$scale" timeout 30 qmltestrunner -input "config/quickshell/tst_$test.qml" -import ${qmlImportPath}
           done
         done

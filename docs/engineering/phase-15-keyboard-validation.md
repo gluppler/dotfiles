@@ -1,9 +1,9 @@
 # Phase 15 keyboard validation and visual handoff
 
-The owner rejected the current visual direction on 2026-12-07
+The owner rejected the initial visual direction on 2026-12-07
 (Asia/Kuala_Lumpur) and assigned the full-environment mockup queue to
-Gemini. Visual acceptance remains open. The VM results below establish
-which behaviors can be reproduced ahead of the redesign.
+Gemini. The VM sections record behavior before the redesign. The
+[ThinkPad run](#shotlock-on-the-thinkpad) covers the later picker.
 
 ## Build and session
 
@@ -56,3 +56,57 @@ describe the surfaces and keyboard states the mockups should cover.
 Test scripts, cropped asset-free captures, and the sanitized run summary
 are available in the Git common directory under
 `daily-driver-state/validation/phase15-vm-4a53207c/`.
+
+## Phase 24 target selection tests
+
+The original AArch64 trials used Niri 26.04 nested in Weston at
+`a25c86e0a`. The old `Mod+T` binding cycled windows. The Lock-On
+prototype pinned one ID without moving focus. It survived a title and
+focus change. Both cycling directions and release worked. Closing the
+target or losing the event stream cleared the pin.
+
+The Shotlock trial moved two windows without taking focus from a third.
+The destination's ID survived a rename. Niri replied `Handled` to a move
+involving a closed window and to a move targeting an unknown workspace.
+Neither changed a window's position. An earlier move remained in effect.
+The original records are in `lock-on-keyboard-a25c86e0/evidence.json`
+and `shotlock-niri-actions-a25c86e0/evidence.json` under
+`daily-driver-state/validation/` in the shared Git directory.
+
+## Shotlock on the ThinkPad
+
+On 21 December 2026, the x86-64 test used the built Home Manager files
+and an isolated Niri session on the ThinkPad. Three foot windows started
+on Engineering, Research and Focus. The first two had fixture titles
+`Yazi` and `Neovim`. The test recorded window IDs, workspace IDs and
+focus before and after the [keyboard sequence](../guides/keyboard.md#command-states-and-notifications).
+
+- After the first `Enter`, `Esc` restored input with the snapshot unchanged.
+- Confirming twice moved the first two windows to Focus. The third kept
+  focus and received the next typed line. Repeating the selection showed
+  two already present. Closing a marked window during confirmation left
+  the other one selected.
+- `Super+T` pinned the third window. After a separate focus change,
+  `lockOn focus` returned to its ID. Both bracket keys cycled correctly.
+  Releasing the pin left a subsequent focus change intact.
+- A separate move in the private compositor targeted a nonexistent
+  workspace. Niri again returned `Handled` with an unchanged snapshot.
+  The shell checks both the [reply](https://docs.rs/niri-ipc/latest/niri_ipc/enum.Response.html)
+  and [window events](https://docs.rs/niri-ipc/latest/niri_ipc/enum.Event.html).
+
+The Qt tests control reply order and simulate timeouts, late moves,
+cancellations, renames, output changes, partial moves and windows closing.
+Run them with `nix build --no-link .#checks.x86_64-linux.quickshell-qml`.
+The [adapter test](../../dev/tests/test_compositor_niri.py) puts a focus
+request behind a move, then places the window before Niri receives the
+move request. Only the focus request may proceed. The picker stays open.
+
+The [queue test](../../dev/tests/ShotlockQueue.qml) runs the packaged
+Quickshell against a private socket. The server withholds the first
+reply. After the picker times out, the test queues two focus requests
+and a confirmed retry, then closes one focus target. Before the fix,
+the server received one request in total. Afterward the fresh connection
+received one valid focus request and both retry moves.
+
+The separate desktop test exercised real Niri and Quickshell without
+activating a system or moving any windows in the owner's session.
