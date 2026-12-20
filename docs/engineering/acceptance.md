@@ -277,6 +277,21 @@ each test, then recorded 25,440 silent samples per bell at 16 kHz. Neither
 test produced a notification, urgency flag or activation request.
 These checks leave the shell’s selection sounds enabled.
 
+#### LibreWolf toolbar and input
+
+On 20 December 2026 the ThinkPad ran LibreWolf 161.0-1 from `6d8f2a3a2`
+on a private Wayland display. With two local pages open, Ctrl+Tab moved
+the gold outline, pale text and lighter fill to the second tab.
+Ctrl+Shift+Tab returned to the first. The entire 2000 × 240 capture
+matched the original pixel for pixel. Ctrl+W closed each tab separately.
+In a separate session the Japanese Journal opened in the dark theme.
+The address bar accepted `ひらがなカタカナ漢字hello` without submitting it.
+
+The [first-launch check](#greeter-focus-and-first-browser-launch)
+again counted two HTTP cache diagnostics on first launch and zero on
+relaunch in each profile. All four launches loaded the Journal, fetched
+the shared script once across two local pages and exited normally.
+
 #### Playlist gloves
 
 In a fresh LibreWolf profile with the generated `userContent.css`,
@@ -296,6 +311,12 @@ stylesheet's URL scope changes to point at that local document.
 Record the cursor at rest, on press, during drag and after drop.
 Confirm that the browser received all three native drag events.
 This does not verify which variant a signed-in account receives.
+
+The 20 December replay at 100%, 125% and 150% matched all 16 reference
+captures per scale. Each run delivered `dragstart`, `drop` and `dragend`.
+The open hand closed on press and reopened after release. Ordinary links,
+automatic suggestions, disabled rows and unrelated move and crosshair
+cursors retained their original behavior.
 
 #### Greeter focus and first browser launch
 
