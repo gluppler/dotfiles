@@ -24,6 +24,11 @@ Scope {
         ? Array.from(banners.latest.actions).find(action => action.identifier === "default") : null
     readonly property bool active: ready && screen !== null && (ttlCountdown.running || !!bannerAction)
 
+    onScreenChanged: if (!screen) {
+        ttlCountdown.stop()
+        actionCommand = []
+    }
+
     Behavior on shown {
         NumberAnimation {
             duration: root.active ? (root.reducedMotion ? 120 : 220) : (root.reducedMotion ? 90 : 140)

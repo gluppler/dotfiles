@@ -316,6 +316,159 @@ bannerWorld = {{}};
 assert.deepEqual(update(null), [true, false], "later arrivals remain visible");
 """], check=True)
 
+    def test_workspace_chrome_waits_for_the_palette(self) -> None:
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        model = re.search(r"Variants \{\s+model: ([^\n]+)\s+Scope \{", shell)[1]
+        code = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const screens = [{name: "eDP-1", width: 2560, height: 1440}, {name: "DP-1", width: 1920, height: 1080}];
+const Quickshell = {screens};
+const context = {Quickshell, root: {paletteReady: false}};
+const {root} = context;
+Object.defineProperty(root, "usableScreens", {get: () => vm.runInNewContext(process.argv[2], context)});
+const evaluate = () => vm.runInNewContext(process.argv[1], context);
+assert.equal(evaluate().length, 0, "chrome must not be instantiated with an empty palette");
+root.paletteReady = true;
+assert.equal(evaluate()[0], screens[0]);
+screens.shift();
+assert.equal(evaluate()[0].name, "DP-1");
+screens.push({name: "", width: 0, height: 0});
+assert.equal(evaluate().length, 1, "a placeholder must not get its own chrome during unplug");
+screens.shift();
+assert.equal(evaluate().length, 0, "a placeholder must not get chrome after the last output disappears");
+"""
+        usable = re.search(r"readonly property var usableScreens:\s*([^\n]+)", shell)[1]
+        result = subprocess.run(
+            ["node", "-e", code, model, usable],
+            text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_shotlock_width_has_a_positive_minimum(self) -> None:
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        width = re.search(r"id: shotlockWindow.*?implicitWidth: ([^\n]+)", shell, re.S)[1]
+        code = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const measure = screen => vm.runInNewContext(process.argv[1], {
+    screen, root: {interactionScale: 1, interactionScreen: screen}, margins: {right: 16},
+});
+assert.equal(measure(null), 1, "Shotlock must keep a valid size with no screen");
+assert.equal(measure({width: 24}), 1, "margins must not make a small screen's width negative");
+assert.equal(measure({width: 360}), 328);
+assert.equal(measure({width: 2560}), 440);
+"""
+        subprocess.run(["node", "-e", code, width], check=True)
+
+    def test_last_output_loss_discards_open_overlays(self) -> None:
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        code = r"""
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const shell = require("node:fs").readFileSync(0, "utf8");
+const display = {name: "eDP-1", width: 2560, height: 1440};
+const placeholder = {name: "", width: 0, height: 0};
+const outputChange = shell.match(/onUsableScreensChanged: (.*)/)[1];
+const context = vm.createContext({
+    Quickshell: {screens: [display]}, wallpaperPicker: {active: true},
+    notifications: {open: true}, paletteReady: true,
+    compositorAdapter: {
+        focusedOutput: display.name, commandMenuOpen: true,
+        targetModel: {open: true, dismiss() { this.open = false; }},
+        toggleCommandMenu() { this.commandMenuOpen = !this.commandMenuOpen; },
+    },
+    pauseMenuOpen: true, pauseShowing: true, cmdShowing: true, shortcutMenuOpen: true,
+    calendarScreen: display, navigatingPills: true,
+    requestedPauseScreen: display, requestedCommandScreen: display, requestedPauseSection: "Network",
+});
+context.root = context;
+const run = source => vm.runInContext(source, context);
+for (const name of ["usableScreens", "focusedScreen", "interactionScreen"]) {
+    const match = shell.match(new RegExp("readonly property \\w+ " + name + ":\\s*([^\\n]+)"));
+    Object.defineProperty(context, name, {get: () => run(match[1])});
+}
+for (const name of ["reconcileScreens", "toggleCommandMenu", "togglePauseMenu"]) {
+    run(shell.match(new RegExp("function " + name + "\\([^]*?\\n    \\}"))[0]);
+}
+const update = screens => {
+    context.Quickshell.screens = screens;
+    run(outputChange);
+};
+update(process.argv[1] === "placeholder" ? [placeholder] : []);
+assert.equal(context.pauseMenuOpen, false, "output loss must close Pause");
+assert.equal(context.interactionScreen, null);
+assert.equal(context.wallpaperPicker.active, false);
+assert.equal(context.pauseShowing, false);
+assert.equal(context.cmdShowing, false);
+assert.equal(context.shortcutMenuOpen, false);
+assert.equal(context.calendarScreen, null);
+assert.equal(context.navigatingPills, false);
+assert.equal(context.requestedPauseScreen, null);
+assert.equal(context.requestedCommandScreen, null);
+assert.equal(context.requestedPauseSection, "");
+assert.equal(context.notifications.open, false);
+assert.equal(context.compositorAdapter.commandMenuOpen, false);
+assert.equal(context.compositorAdapter.targetModel.open, false);
+for (const open of [
+    'togglePauseMenu(null, "Network")',
+    "toggleCommandMenu()",
+    ...["notifications", "shotlock"].map(target => shell.split('target: "' + target + '"')[1]
+        .match(/function toggle\(\): void \{([^]*?)\n        \}/)[1]),
+]) run("(() => {" + open + "})()");
+update([display]);
+assert.equal(context.interactionScreen, display);
+assert.equal(context.pauseMenuOpen, false);
+assert.equal(context.notifications.open, false);
+assert.equal(context.compositorAdapter.commandMenuOpen, false);
+assert.equal(context.compositorAdapter.targetModel.open, false);
+"""
+        for shape in ("empty", "placeholder"):
+            with self.subTest(shape=shape):
+                result = subprocess.run(
+                    ["node", "-e", code, shape], input=shell, text=True, capture_output=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_commands_follow_the_pressed_bar_until_its_output_is_removed(self) -> None:
+        shell = qml_source(ROOT / "config/quickshell/shell.qml")
+        self.assertIn("function toggle(): void { root.toggleCommandMenu() }", shell)
+        self.assertIn("commandScreen: availableScreen(requestedCommandScreen)", shell)
+        self.assertIn("implicitWidth: Math.round(352 * root.commandScale)", shell)
+        handlers = re.findall(
+            r"    function (?:toggleCommandMenu|availableScreen|screenScale|reconcileScreens)\(.*?\n    \}",
+            shell, re.S,
+        )
+        self.assertEqual(len(handlers), 4)
+        code = r"""
+const assert = require("node:assert/strict")
+const interactionScreen = {width: 2560, height: 1440}
+const dock = {width: 2048, height: 1152}
+const root = {interactionScreen, usableScreens: [interactionScreen, dock]}
+const notifications = {open: true}, menuSounds = {play() {}}
+const compositorAdapter = {
+    targetModel: {dismiss() {}}, commandMenuOpen: false,
+    toggleCommandMenu() { this.commandMenuOpen = !this.commandMenuOpen }
+}
+const display = () => availableScreen(root.requestedCommandScreen)
+toggleCommandMenu(dock)
+assert.equal(display(), dock)
+assert.equal(screenScale(display()), 0.8)
+assert.equal(notifications.open, false)
+root.usableScreens.pop()
+reconcileScreens()
+assert.equal(display(), interactionScreen)
+assert.equal(screenScale(display()), 1)
+assert.equal(root.requestedCommandScreen, null)
+assert.equal(compositorAdapter.commandMenuOpen, true)
+root.usableScreens.push(dock)
+toggleCommandMenu()
+assert.equal(display(), interactionScreen)
+toggleCommandMenu()
+assert.equal(display(), interactionScreen)
+"""
+        subprocess.run(["node", "-e", "\n".join(handlers) + code], check=True)
+
     def test_calendar_layer_bindings_and_screen_selection(self):
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
         bar = qml_source(ROOT / "config/quickshell/WorkspaceBar.qml")
@@ -335,11 +488,12 @@ assert.deepEqual(update(null), [true, false], "later arrivals remain visible");
         shortcut = re.search(r'function toggle\(\): void \{ (root\.toggleCalendar\(.*?\)) \}', shell).group(1)
         focus_change = re.search(r"onFocusedScreenChanged: (\{.*?\n    \})", shell, re.S).group(1)
         handlers = [re.search(rf"function {name}\(.*?\n +\}}", shell, re.S).group()
-                    for name in ("toggleCalendar", "onScreensChanged")]
+                    for name in ("toggleCalendar", "reconcileScreens")]
         code = """
 const assert = require("node:assert/strict")
-const internal = {}, dock = {}, Quickshell = { screens: [internal, dock] }
-const root = { calendarScreen: null, focusedScreen: null, interactionScreen: internal }
+const internal = {width: 2560, height: 1440}, dock = {width: 1920, height: 1080}
+const interactionScreen = internal
+const root = { calendarScreen: null, focusedScreen: null, usableScreens: [internal, dock] }
 const paletteReady = true, activeMenu = false, workspaceMetrics = { unlocked: true }
 const compositorAdapter = { overviewOpen: false }, notifications = { open: false }, worldTravel = { open: false }
 const cues = [], menuSounds = { play: cue => cues.push(cue) }
@@ -368,13 +522,13 @@ assert.equal(root.calendarScreen, dock)
 focus(internal)
 assert.equal(root.calendarScreen, null)
 toggleCalendar(dock)
-onScreensChanged()
+reconcileScreens()
 assert.equal(root.calendarScreen, dock)
 toggleCalendar(internal)
 assert.equal(root.calendarScreen, null)
 toggleCalendar(dock)
-Quickshell.screens = [internal]
-onScreensChanged()
+root.usableScreens = [internal]
+reconcileScreens()
 assert.equal(root.calendarScreen, null)
 press()
 assert.equal(root.calendarScreen, internal)

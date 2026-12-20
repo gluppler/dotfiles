@@ -24,9 +24,10 @@ ShellRoot {
     property bool paletteReady: false
     readonly property string loadStamp: String(Date.now())
     readonly property real rightInset: dashboardState.active ? 0.1925 : 0.009
+    readonly property var usableScreens: Array.from(Quickshell.screens).filter(screen => screen.width > 0 && screen.height > 0)
     readonly property ShellScreen focusedScreen:
-        Array.from(Quickshell.screens).find(screen => screen.name === compositorAdapter.focusedOutput) ?? null
-    readonly property ShellScreen interactionScreen: focusedScreen ?? Quickshell.screens[0] ?? null
+        usableScreens.find(screen => screen.name === compositorAdapter.focusedOutput) ?? null
+    readonly property ShellScreen interactionScreen: focusedScreen ?? usableScreens[0] ?? null
     readonly property real interactionScale: screenScale(interactionScreen)
     property ShellScreen requestedCommandScreen: null
     readonly property ShellScreen commandScreen: availableScreen(requestedCommandScreen)
@@ -78,6 +79,27 @@ ShellRoot {
         id: compositorAdapter
     }
 
+    onUsableScreensChanged: reconcileScreens()
+    Component.onCompleted: reconcileScreens()
+
+    function reconcileScreens() {
+        if (!root.usableScreens.includes(root.calendarScreen)) root.calendarScreen = null
+        if (!root.usableScreens.includes(root.requestedCommandScreen)) root.requestedCommandScreen = null
+        if (!root.usableScreens.includes(root.requestedPauseScreen)) root.requestedPauseScreen = null
+        if (root.usableScreens.length) return
+
+        root.navigatingPills = false
+        root.shortcutMenuOpen = false
+        root.pauseMenuOpen = false
+        root.requestedPauseSection = ""
+        root.pauseShowing = false
+        wallpaperPicker.active = false
+        if (compositorAdapter.commandMenuOpen) compositorAdapter.toggleCommandMenu()
+        root.cmdShowing = false
+        notifications.open = false
+        if (compositorAdapter.targetModel?.open) compositorAdapter.targetModel.dismiss()
+    }
+
     onPauseMenuOpenChanged: {
         if (pauseMenuOpen) pauseShowing = true
         else wallpaperPicker.active = false
@@ -115,10 +137,11 @@ ShellRoot {
     }
 
     function availableScreen(preferred) {
-        return preferred && Array.from(Quickshell.screens).includes(preferred) ? preferred : interactionScreen
+        return root.usableScreens.includes(preferred) ? preferred : root.interactionScreen
     }
 
     function toggleCommandMenu(screen, fromBar) {
+        if (!root.interactionScreen) return
         compositorAdapter.targetModel.dismiss()
         root.pauseMenuOpen = false
         notifications.open = false
@@ -147,6 +170,7 @@ ShellRoot {
     }
 
     function togglePauseMenu(screen, section, fromBar) {
+        if (!root.interactionScreen) return
         if (section) wallpaperPicker.active = false
         compositorAdapter.targetModel.dismiss()
         if (compositorAdapter.commandMenuOpen) compositorAdapter.toggleCommandMenu()
@@ -172,6 +196,7 @@ ShellRoot {
     IpcHandler {
         target: "notifications"
         function toggle(): void {
+            if (!root.interactionScreen) return
             compositorAdapter.targetModel.dismiss()
             if (compositorAdapter.commandMenuOpen) {
                 compositorAdapter.toggleCommandMenu()
@@ -212,7 +237,7 @@ ShellRoot {
             situationCommand.dismiss()
         }
         function push(title: string, detail: string, cmd: string): void {
-            situationCommand.push(title, detail, cmd ? ["sh", "-c", cmd] : [])
+            if (root.interactionScreen) situationCommand.push(title, detail, cmd ? ["sh", "-c", cmd] : [])
         }
     }
 
@@ -246,14 +271,14 @@ ShellRoot {
 
     property ShellScreen calendarScreen: null
     readonly property bool calendarBlocked: !paletteReady || !workspaceMetrics.unlocked
-        || activeMenu || notifications.open || worldTravel.open || compositorAdapter.overviewOpen
+        || interactionScreen === null || activeMenu || notifications.open || worldTravel.open || compositorAdapter.overviewOpen
 
     property bool navigatingPills: false
     readonly property bool pillsBlocked: calendarBlocked || calendarScreen !== null || focusedScreen === null
     onPillsBlockedChanged: if (pillsBlocked) navigatingPills = false
 
     function toggleCalendar(screen, fromBar) {
-        if (root.calendarBlocked || (!root.calendarScreen && !screen)) return
+        if (root.calendarBlocked || (!root.calendarScreen && !root.usableScreens.includes(screen))) return
         root.calendarScreen = root.calendarScreen ? null : screen
         if (!fromBar) menuSounds.play("button-pressed", true)
     }
@@ -262,13 +287,6 @@ ShellRoot {
     onFocusedScreenChanged: {
         navigatingPills = false
         if (calendarScreen && focusedScreen && focusedScreen !== calendarScreen) calendarScreen = null
-    }
-
-    Connections {
-        target: Quickshell
-        function onScreensChanged() {
-            if (!Array.from(Quickshell.screens).includes(root.calendarScreen)) root.calendarScreen = null
-        }
     }
 
     IpcHandler {
@@ -385,7 +403,7 @@ ShellRoot {
     }
 
     Variants {
-        model: Quickshell.screens
+        model: root.usableScreens
 
         PanelWindow {
             id: wallpaperWindow
@@ -425,15 +443,15 @@ ShellRoot {
     WorldTravel {
         id: worldTravel; theme: root.palette; adapter: compositorAdapter
         rightInset: root.rightInset
-        screen: outputName ? Array.from(Quickshell.screens).find(s => s.name === outputName) ?? null : root.interactionScreen
+        screen: outputName ? root.usableScreens.find(s => s.name === outputName) ?? null : root.interactionScreen
         unit: root.screenScale(worldTravel.screen); ready: root.paletteReady && workspaceMetrics.unlocked
-        menuOpen: root.activeMenu || notifications.open || root.calendarScreen !== null
+        menuOpen: root.interactionScreen === null || root.activeMenu || notifications.open || root.calendarScreen !== null
         reducedMotion: root.reducedMotion; soundCue: menuSounds
         onOverviewRequested: compositorAdapter.openOverview()
     }
 
     Variants {
-        model: root.paletteReady ? Quickshell.screens : []
+        model: root.paletteReady ? root.usableScreens : []
 
         Scope {
             required property ShellScreen modelData
@@ -594,7 +612,7 @@ ShellRoot {
 
         Loader {
             id: commandMenuLoader
-            active: root.paletteReady && root.cmdShowing
+            active: commandWindow.visible
             focus: true
             anchors.fill: parent
             sourceComponent: cmdMenuComp
@@ -708,7 +726,7 @@ ShellRoot {
 
         Loader {
             id: pauseMenuLoader
-            active: root.paletteReady && root.pauseShowing
+            active: root.pauseScreen !== null && root.paletteReady && root.pauseShowing
             focus: !wallpaperPicker.active
             enabled: !wallpaperPicker.active
             anchors.fill: parent
@@ -745,7 +763,7 @@ ShellRoot {
         margins { top: 16 * root.interactionScale; right: 16 * root.interactionScale }
         screen: root.interactionScreen
         visible: root.interactionScreen !== null && compositorAdapter.targetModel?.open === true
-        implicitWidth: Math.min(440 * root.interactionScale, (screen?.width ?? 0) - 2 * margins.right)
+        implicitWidth: Math.max(1, Math.min(440 * root.interactionScale, (root.interactionScreen?.width ?? 0) - 2 * margins.right))
         implicitHeight: shotlockLoader.item?.implicitHeight ?? 1
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "workstation-shotlock"

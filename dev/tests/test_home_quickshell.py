@@ -144,24 +144,6 @@ for (const [path, method] of [[2, "stepSection"], [2, "moveSelection"], [3, "mov
                 self.assertNotIn("property var palette", item)
                 self.assertIn("required property var theme", item)
 
-    def test_workspace_chrome_waits_for_the_palette(self) -> None:
-        shell = qml_source(ROOT / "config/quickshell/shell.qml")
-        model = re.search(r"Variants \{\s+model: ([^\n]+)\s+Scope \{", shell)[1]
-        code = r"""
-const assert = require("node:assert/strict");
-const vm = require("node:vm");
-const root = {paletteReady: false};
-const screens = [{name: "eDP-1"}, {name: "DP-1"}];
-const evaluate = () => vm.runInNewContext(process.argv[1], {root, Quickshell: {screens}});
-assert.equal(evaluate().length, 0, "chrome must not be instantiated with an empty palette");
-root.paletteReady = true;
-assert.equal(evaluate(), screens);
-screens.shift();
-assert.equal(evaluate()[0].name, "DP-1");
-"""
-        result = subprocess.run(["node", "-e", code, model], text=True, capture_output=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
-
     def test_change_handlers_name_properties_or_framework_signals(self) -> None:
         builtin = {"running", "visible", "width", "height", "opacity", "text", "x", "y", "enabled", "focus", "activeFocus", "status"}
         for qml in sorted((ROOT / "config/quickshell").glob("*.qml")):
@@ -233,6 +215,7 @@ const adapter = {
 };
 const root = {
     driveFormIndex: -1, pauseMenuOpen: false, requestedPauseSection: "",
+    interactionScreen: {width: 2560, height: 1440},
     preferredReducedMotion: true, preferredDnd: true,
 };
 const state = vm.createContext({
@@ -479,7 +462,7 @@ const shell = require("node:fs").readFileSync(0, "utf8");
 const panel = shell.split("id: shortcutWindow")[1].split("    PanelWindow {")[0];
 const toggle = shell.match(/target: "shortcutMenu"\s*function toggle\(\): void \{([^}]+)\}/)[1];
 const dismiss = shell.match(/onShortcutMenuBlockedChanged: ([^\n]+)/)[1];
-const screens = [{name: "eDP-1"}, {name: "DP-1"}];
+const screens = [{name: "eDP-1", width: 2560, height: 1440}, {name: "DP-1", width: 1920, height: 1080}];
 const compositorAdapter = {focusedOutput: "DP-1", workspaceSnapshotReady: true, targetModel: {open: false}};
 const state = {
     Quickshell: {screens}, compositorAdapter, paletteReady: true, shortcutMenuOpen: false,
@@ -488,10 +471,10 @@ const state = {
 state.root = state;
 const context = vm.createContext(state);
 const evaluate = expression => vm.runInContext(expression, context);
-for (const name of ["focusedScreen", "interactionScreen", "shortcutMenuBlocked"]) {
-    const match = shell.match(new RegExp("readonly property (?:ShellScreen|bool) " + name +
+for (const name of ["usableScreens", "focusedScreen", "interactionScreen", "shortcutMenuBlocked"]) {
+    const match = shell.match(new RegExp("readonly property \\w+ " + name +
         ":([^]*?)\\n    (?:readonly )?property "));
-    if (match) Object.defineProperty(state, name, {get: () => evaluate(match[1])});
+    Object.defineProperty(state, name, {get: () => evaluate(match[1])});
 }
 const screen = panel.match(/\bscreen: ([^\n]+)/)[1];
 const visible = panel.match(/\bvisible: ([^]*?)\n        implicitWidth:/)[1];
@@ -562,6 +545,11 @@ for (const name of ["push", "dismiss", "trigger"]) {
     const start = source.indexOf("    function " + name + "(");
     vm.runInContext(source.slice(start, source.indexOf("\n    }", start) + 6), context);
 }
+const onScreenChanged = source.match(/onScreenChanged: ([^]*?\n    \})/)[1];
+const display = screen => {
+    context.screen = screen;
+    vm.runInContext(onScreenChanged, context);
+};
 const notify = id => {
     banner.latest = {tracked: true, summary: "<b>untrusted</b>", actions: [
         {identifier: "delete", invoke() { assert.fail("secondary action"); }},
@@ -600,10 +588,23 @@ context.push("Title", "Detail", ["explicit"]);
 context.trigger();
 context.trigger();
 assert.deepEqual(events, [3, ["explicit"]]);
+context.push("Display", "", ["stale"]);
+display({});
+assert.equal(context.active, true, "moving to another display keeps the prompt");
+display(null);
+display({});
+context.trigger();
+assert.deepEqual(events, [3, ["explicit"]], "reconnecting must not revive a pending command");
+assert.equal(context.actionCommand.length, 0);
+notify(6);
+display(null);
+display({});
+context.trigger();
+assert.deepEqual(events, [3, ["explicit"], 6], "display loss must preserve the current notification");
 context.push("Deadline", "", ["expired"]);
 context.ttlCountdown.stop();
 context.trigger();
-assert.deepEqual(events, [3, ["explicit"]]);
+assert.deepEqual(events, [3, ["explicit"], 6]);
 assert.ok(sounds.length > 0, "choosing a banner action plays the select cue");
 assert.deepEqual([...new Set(sounds)], ["button-pressed"], "a banner arriving plays nothing; only choosing it does");
 """
@@ -719,8 +720,8 @@ assert.deepEqual(sounds, [], "a focus change from the lid, a monitor or a keybin
             "pauseMenuOpen",
             "Component {",
             "WlrLayershell.keyboardFocus",
-            "active: root.paletteReady && root.cmdShowing",
-            "active: root.paletteReady && root.pauseShowing",
+            "active: commandWindow.visible",
+            "active: root.pauseScreen !== null && root.paletteReady && root.pauseShowing",
             "backgrounds/kingdom-hearts/active.jpg",
         ):
             self.assertIn(token, shell_src)
@@ -934,39 +935,6 @@ assert.equal(metrics.memoryRatio, 0.25);
                 shell,
                 f"{condition} must avoid reentering visible when its window announces a screen",
             )
-
-    def test_commands_follow_the_pressed_bar_until_its_output_is_removed(self) -> None:
-        shell = qml_source(ROOT / "config/quickshell/shell.qml")
-        self.assertIn("function toggle(): void { root.toggleCommandMenu() }", shell)
-        self.assertIn("commandScreen: availableScreen(requestedCommandScreen)", shell)
-        self.assertIn("implicitWidth: Math.round(352 * root.commandScale)", shell)
-        handlers = re.findall(r"    function (?:toggleCommandMenu|availableScreen|screenScale)\(.*?\n    \}", shell, re.S)
-        self.assertEqual(len(handlers), 3)
-        code = r"""
-const assert = require("node:assert/strict")
-const interactionScreen = {width: 2560, height: 1440}
-const dock = {width: 2048, height: 1152}
-const Quickshell = {screens: [interactionScreen, dock]}
-const root = {}, notifications = {open: true}, menuSounds = {play() {}}
-const compositorAdapter = {
-    targetModel: {dismiss() {}}, commandMenuOpen: false,
-    toggleCommandMenu() { this.commandMenuOpen = !this.commandMenuOpen }
-}
-const display = () => availableScreen(root.requestedCommandScreen)
-toggleCommandMenu(dock)
-assert.equal(display(), dock)
-assert.equal(screenScale(display()), 0.8)
-assert.equal(notifications.open, false)
-Quickshell.screens.pop()
-assert.equal(display(), interactionScreen)
-assert.equal(screenScale(display()), 1)
-Quickshell.screens.push(dock)
-toggleCommandMenu()
-assert.equal(display(), dock)
-toggleCommandMenu()
-assert.equal(display(), interactionScreen)
-"""
-        subprocess.run(["node", "-e", "\n".join(handlers) + code], check=True)
 
     def test_fullscreen_keeps_command_menu_and_inbox_keyboard_reachable(self) -> None:
         shell = qml_source(ROOT / "config/quickshell/shell.qml")

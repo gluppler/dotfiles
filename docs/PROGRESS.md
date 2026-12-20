@@ -7,10 +7,8 @@
 - The [three-display retest](engineering/phase-11-session-validation.md#after-reboot-at-4662da5f3)
   exceeded 512 MiB at idle and with the core apps open. Continue tuning
   and measure power on AC and battery.
-- Check menu state and window sizes when the last output disappears.
-  The Shotlock width can become negative with no screen attached.
 - Verify the [user bus policy](engineering/phase-11-session-validation.md#user-bus-policy)
-  at the next login after reboot. The ThinkPad switched to `54581fbf3`
+  at the next login after reboot. The ThinkPad switched to `59c22d36d`
   while the previous user broker was still running.
 - Verify recovery and repeat
   the [one-time USB boot](guides/installation-and-provisioning.md#boot-an-attached-live-usb-from-the-desktop)
@@ -23,6 +21,14 @@
   require the owner.
 
 ### Latest results
+
+The [Niri adapter](engineering/t14-hardware-discovery.md#hotplug-mixed-scale-last-output-and-clamshell-audit)
+at `59c22d36d` drops queued workspace actions after an output disappears.
+Quickshell now dismisses menus and cancels pending Situation Commands
+when the last usable screen disappears.
+The [private display test](engineering/acceptance.md#losing-the-last-display)
+restored focus without reopening the launcher. Physical unplug and
+lid checks remain open.
 
 The [dashboard](engineering/resources.md#dashboard-reservation) now
 reserves its own width. The ThinkPad's private display used one fewer
@@ -403,7 +409,7 @@ All queued phases must enforce the `65,536 B` functional-module cap (`tools/chec
 | `P1` | `t14-resource-cpu-network` | Measure and reduce memory, per-core CPU work and network traffic with the full interactive shell. | The [three-display retest](engineering/resources.md#three-display-cpu-retest) met the idle CPU target. Whole-system memory still exceeds 512 MiB. The [receive counters](engineering/resources.md#ethernet-and-wi-fi-receive-drop-audit) alone do not justify changing the network configuration. |
 | `P0` | `t14-edge-surface-cost` | Reserve the top edge with the visible bar and preserve dashboard placement. | The [private ThinkPad comparison](engineering/resources.md#top-bar-reservation) saved a median 2,880 KiB of idle Quickshell PSS and one render thread on one output. All 25 layout comparisons matched. |
 | `P0` | `t14-quickshell-right-surface` | Remove the dashboard's extra window. | [Twelve pairs](engineering/resources.md#dashboard-reservation) saved a median 3,930 KiB of Quickshell PSS at idle and 3,753.5 KiB with the core apps and launcher open. |
-| `P1` | `t14-shell-no-outputs` | Dismiss stale overlays and keep window sizes valid on last-output removal. | Open. Check reconnection and migration to a remaining screen separately. |
+| `P1` | `t14-shell-no-outputs` | Dismiss stale overlays and keep window sizes valid on last-output removal. | The [screen tests](engineering/acceptance.md#losing-the-last-display) cover empty and zero-size outputs, reconnection, reload and an available second screen. |
 | `P1` | `t14-unlocked-memory-audit` | Reject locked and unverifiable runs before accepting a browser-free RAM result. | Integrated in `f3fff99ea`. The [collector](engineering/resources.md#whole-system-acceptance) checks session state, lock service, lock marker and process inventory. The installed desktop passed the evidence checks in all ten sweeps. |
 | `P1` | `t14-unlocked-idle-core` | Repeat the whole-system budget check with three physical displays, no browser and no lock screen. | The [three-display check](engineering/resources.md#thinkpad-three-displays-17-december-2026) measured 1,309,816 KiB median idle and 1,375,556 KiB with the core apps open. Both exceeded 524,288 KiB without swap. Wakeup and physical frame timing evidence remains open. |
 | `P1` | `t14-dashboard-idle-cpu` | Keep the live three-display dashboard at or below 1% aggregate CPU at idle. Preserve motion, image quality and current readings. | [Shorter gauge animations](engineering/resources.md#dashboard-animation-cost) landed at `cb64bc551`. [Two unlocked three-display runs](engineering/resources.md#three-display-cpu-retest) measured 0.100% and 0.106% aggregate CPU. Both exceeded the memory ceiling. |

@@ -241,11 +241,10 @@ Fixture and configuration checks against `config/niri/Adapter.qml`,
   `HandleLidSwitchDocked = "ignore"`; `swayidle` keeps `before-sleep` lock
   unconditional; and `lockScreen` / `screenRecord` `jq` queries guard
   `current_mode != null` and empty/null outputs.
-- **Shell layer observations (outside Niri adapter):** in
-  `config/quickshell/shell.qml`, when `Quickshell.screens` becomes empty,
-  `commandMenuOpen` / `pauseMenuOpen` / `targetModel.open` stay set while their
-  windows are hidden, and `shotlockWindow.implicitWidth` evaluates negative
-  when `screen === null`.
+- At `59c22d36d`, removing the last screen could leave the launcher
+  active and take focus again on reconnect. Shotlock's width expression
+  could return −32 for a null screen at scale 1. The
+  [shell now handles both cases](acceptance.md#losing-the-last-display).
 
 Physical hardware checks still require the owner in person:
 

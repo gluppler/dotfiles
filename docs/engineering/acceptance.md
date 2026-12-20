@@ -795,6 +795,47 @@ Open Commands from the second display, focus the first and select **次の世界
 Only the display with the menu should advance. Removing that display must
 leave the menu usable on the remaining screen.
 
+#### Losing the last display
+
+[Qt Wayland 6.12.0](https://github.com/qt/qtbase/blob/v6.12.0/src/plugins/platforms/wayland/qwaylanddisplay.cpp#L815-L820)
+can add a [zero-size placeholder](https://github.com/qt/qtbase/blob/v6.12.0/src/gui/kernel/qplatformscreen.h#L132-L142)
+before removing the last real screen.
+[Quickshell 0.3.2](https://github.com/quickshell-mirror/quickshell/blob/v0.3.2/src/core/qmlglobal.cpp#L106-L133)
+forwards the Qt screen list. The [shell](../../config/quickshell/shell.qml)
+uses only screens with positive width and height. If one survives,
+the launcher and Pause can move to it. If none survive, both unload,
+the keyboard overlays close and Shotlock keeps a positive width.
+An explicit [Situation Command](../../config/quickshell/SituationCommand.qml)
+must expire on display loss. A valid notification can still offer its
+own action when the screen returns.
+
+On the ThinkPad, a private Niri session ran Quickshell with a test
+screen list. At `59c22d36d` an empty list hid the open launcher but
+left it loaded. Restoring the output gave it exclusive keyboard focus.
+With the fix, test both an empty list and a zero-size placeholder.
+Restore the real screen alongside the placeholder, then remove the
+placeholder. Expect one bar, one wallpaper and one dashboard with
+default settings. The terminal should keep focus until another explicit
+menu request.
+
+Push a Situation Command, remove the last display and reconnect within
+its 12-second countdown. The private test found the old prompt still
+active on reconnect before the fix. After the fix both screen lists
+cleared the pending command and accepted a fresh one. The
+[notification test](../../dev/tests/test_home_quickshell.py) checks that
+the default action on a notification still works.
+
+The private test also covered Pause, the launcher, the notification inbox,
+Shotlock, the wallpaper picker, shortcuts, World, the calendar, held
+Tab and both menus during close. A separate run started and reloaded
+without a usable screen. Do Not Disturb and the test notification
+survived. With the launcher open, scale changes to 125%, 150% and
+100% preserved keyboard focus. The
+[workspace tests](../../dev/tests/test_workspace_chrome.py) also
+simulate losing one of two outputs. Check physical display removal
+and [lid handling](../guides/installation-and-provisioning.md#check-displays-clamshell-mode-and-peripherals)
+separately.
+
 #### Check the dashboard edges
 
 Keep the wallpaper, scale and camera fixed and remove application windows.
