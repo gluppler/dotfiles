@@ -7,8 +7,6 @@ Item {
     required property var player
     required property var spectrum
     required property bool reducedMotion
-    readonly property string artUrl: String(player?.trackArtUrl ?? "")
-
     Rectangle {
         id: frame
         width: parent.height
@@ -21,7 +19,13 @@ Item {
             id: cover
             anchors.fill: parent
             anchors.margins: 2 * root.unit
-            source: /^file:\/\/\/[^/]/i.test(root.artUrl) ? root.artUrl : ""
+            source: {
+                const url = root.player?.trackArtUrl ?? ""
+                if (/^file:\/\/\/[^/]/i.test(url)) return url
+                if (url.length > 2 * 1024 * 1024) return ""
+                return url.startsWith("data:image/png;base64,iVBORw0KGgo")
+                    || url.startsWith("data:image/jpeg;base64,/9j/") ? url : ""
+            }
             asynchronous: true
             cache: false
             readonly property int artworkPixels: Math.ceil(width * Screen.devicePixelRatio)

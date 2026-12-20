@@ -632,12 +632,26 @@ during playback with no analyzer. Hold Pause past the
 It must fire once on release. Dragging away or changing players while
 pressed must cancel the action.
 
-The ThinkPad replay used a private MPRIS player, a local Destiny Islands
+The first ThinkPad replay used a private MPRIS player, a local Destiny Islands
 cover and synthetic audio on isolated PipeWire sinks at 100%, 125% and
 150%. The test compared control frames with eight output frames per
 scale using Niri’s screen projection. All 16 bands changed. The lock
 check used the private session’s lock marker. The owner’s audio and
 player sessions stayed untouched.
+
+Stock [mpv-mpris](https://github.com/hoyon/mpv-mpris/blob/master/mpris.c#L295-L320)
+can send a cover inside a data URL. Play a local track with an embedded
+PNG or JPEG. In **Media only**, check that the cover replaces the note.
+The shell accepts these two formats up to 2,097,152 characters per
+encoded URL. A remote URL, SVG, mismatched signature or longer data URL
+must leave the note in place. The separate local file path still works.
+
+On 20 December, mpv supplied a 465,274-character PNG URL for a test
+FLAC. The original dashboard showed the note. With the fix, three
+frames from the private ThinkPad display showed the same Destiny Islands
+cover while all 16 bands changed. PipeWire reported one monitor during
+playback and none after Pause. The Qt check also decoded both embedded
+formats and three local file shapes at 100%, 125% and 150%.
 
 ### Updating a running shell
 

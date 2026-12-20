@@ -29,7 +29,7 @@ Window {
         id: playback
         property string trackTitle: "音楽 · Dearly Beloved"
         property string trackArtist: "下村陽子 · Yoko Shimomura"
-        property url trackArtUrl: ""
+        property string trackArtUrl: ""
         property bool isPlaying: true
         property bool canTogglePlaying: true
     }
@@ -225,9 +225,13 @@ Window {
         if (rail.height > rail.availableHeight / 7 || toggle.mapToItem(rail, 0, 0).y < artist.mapToItem(rail, 0, artist.height).y)
             throw new Error("Expanded playback card overlaps its controls or is too tall")
 
-        for (const url of ["", "https://example.invalid/cover.png", "file://example.invalid/cover.png"]) {
+        const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+        const jpeg = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAPTGF2YzYzLjEuMTAyAP/bAEMACAQEBAQEBQUFBQUFBgYGBgYGBgYGBgYGBgcHBwgICAcHBwYGBwcICAgICQkJCAgICAkJCgoKDAwLCw4ODhERFP/EAEwAAQEAAAAAAAAAAAAAAAAAAAAHAQEBAAAAAAAAAAAAAAAAAAAFBxABAAAAAAAAAAAAAAAAAAAAABEBAAAAAAAAAAAAAAAAAAAAAP/AABEIAAIAAgMBIgACEQADEQD/2gAMAwEAAhEDEQA/AI4Av4p//9k="
+        for (const url of ["", "https://example.invalid/cover.png", "file://example.invalid/cover.png",
+                           "data:image/svg+xml;base64,PHN2Zy8+", "data:image/png;base64,PHN2Zy8+",
+                           png + "A".repeat(2 * 1024 * 1024)]) {
             playback.trackArtUrl = url
-            if (String(coverImage()?.source) !== "") throw new Error("Requested nonlocal cover art")
+            if (String(coverImage()?.source) !== "") throw new Error("Requested unsupported cover art")
         }
         if (!bands() || bands().itemAt(0).height !== 0
                 || Math.abs(bands().itemAt(1).height * 4 - bands().itemAt(2).height) > 0.1)
@@ -260,7 +264,7 @@ Window {
         rail.metrics = Object.assign({}, rail.metrics, { mediaPlayer: playback })
         const image = coverImage()
         const side = image.width
-        const covers = ["cover.ppm", "portrait.ppm", "square.ppm"]
+        const covers = ["cover.ppm", "portrait.ppm", "square.ppm", png, jpeg]
         const checkCover = () => {
             const first = findItem(rail, child => child.name === "前の音源")
             const right = image.mapToItem(rail, side, 0).x
