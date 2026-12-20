@@ -334,14 +334,6 @@ ShellRoot {
         function media(action: string): void { workspaceMetrics.media(action) }
     }
 
-    component EdgeReservation: PanelWindow {
-        implicitWidth: 1
-        implicitHeight: 1
-        color: "transparent"
-        mask: Region {}
-        WlrLayershell.layer: WlrLayer.Bottom
-    }
-
     Component {
         id: cmdMenuComp
         CommandMenu {
@@ -455,7 +447,7 @@ ShellRoot {
                 }
                 implicitHeight: Math.round(modelData.width * 0.0236)
                 visible: root.paletteReady
-                exclusionMode: ExclusionMode.Ignore
+                exclusiveZone: implicitHeight
                 color: "transparent"
                 WlrLayershell.namespace: "workstation-top-bar"
                 WlrLayershell.keyboardFocus: bar.navigating ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -577,19 +569,16 @@ ShellRoot {
                 }
             }
 
-            EdgeReservation {
-                screen: modelData
-                anchors.top: true
-                exclusiveZone: topBar.implicitHeight + topBar.margins.top
-                visible: topBar.visible
-                WlrLayershell.namespace: "workstation-top-reservation"
-            }
-
-            EdgeReservation {
+            PanelWindow {
                 screen: modelData
                 anchors.right: true
+                implicitWidth: 1
+                implicitHeight: 1
                 exclusiveZone: statusRail.implicitWidth
                 visible: statusRail.visible
+                color: "transparent"
+                mask: Region {}
+                WlrLayershell.layer: WlrLayer.Bottom
                 WlrLayershell.namespace: "workstation-right-reservation"
             }
         }

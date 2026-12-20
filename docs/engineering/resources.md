@@ -225,6 +225,58 @@ They do not isolate the cause of the difference from the earlier
 generation. Local logs and read-only scripts are in `thinkpad-live/`
 under `vc1-live-observe` and `vc1-live-repeat`.
 
+### Top bar reservation
+
+The visible top bar [reserves its own height](https://quickshell.org/docs/v0.3.2/types/Quickshell/PanelWindow/#exclusiveZone). Its top margin already
+counts toward the [Wayland exclusive zone](https://wayland.app/protocols/wlr-layer-shell-unstable-v1#zwlr_layer_surface_v1:request:set_margin).
+The right panel still needs a separate reservation. Giving the visible
+rail its own zone shifted the cards down on restore, even when Niri
+reported the same terminal size. Compare both the screen and the
+[window geometry](acceptance.md#dashboard-layout).
+
+On the ThinkPad, a private 2560 × 1440 Niri display at 100% ran the
+stock shell from `61d976b52` and the revised shell. After one warmup,
+five pairs alternated which shell started first. Removing the extra
+top window cut the idle Qt render thread count from five to four.
+Quickshell PSS fell in every pair. The last column gives the median
+and range of the five paired reductions.
+
+| State | Stock median KiB | Revised median KiB | PSS saved, KiB |
+| --- | ---: | ---: | ---: |
+| Desktop | 114,625 | 111,548 | 2,880 (2,549–4,003) |
+| Yazi, tmux, Neovim and launcher | 123,378 | 119,206 | 4,172 (3,192–4,332) |
+| Pause | 132,383 | 128,680 | 3,386 (3,069–3,918) |
+| After closing | 126,422 | 122,513 | 3,645 (3,469–4,984) |
+
+The [texture test](#quickshell-texture-memory-on-intel-graphics) describes
+the workload and sampling intervals. Idle i915 resident memory fell
+by a median 4,404 KiB for Quickshell. The change for Niri ranged from
+−448 to +47,456 KiB. These counters overlap. This run cannot establish
+a whole-system saving or a three-display result. The private evidence
+under `thinkpad-live/edge-final-pairs/` includes the script, log and
+paired measurements.
+
+The [five display settings](acceptance.md#dashboard-layout) gave the
+same window and tile geometry in all 25 comparisons, including hidden
+startup and restore. The 150% captures measured 2560 × 1439 in both
+runs on a 2560 × 1440 output. In a separate run, changing scale from
+125% to 100%, 150% and back preserved the expected bounds and keyboard
+focus. The Wayland trace showed an empty input region on all five
+creations of the right reservation.
+
+Two sets of five pairs reversed the starting order. Each shell opened
+Command Menu and Pause twice with Yazi and Neovim in tmux. Median Qt
+frame intervals were 17 ms for both shells. First search focus took a
+median 51 ms in both. The revised shell's first Command Menu frame
+ranged from 25 to 79 ms, against 24 to 33 ms for stock. The 79 ms
+sample occurred on the first launch and did not recur in the reverse
+run. These callbacks cannot establish physical input latency.
+The first run logged portal errors after measurement when the private
+audio and display servers stopped. Stopping the private portals first
+gave a clean exit in the repeat. See `edge-layout-c-*` in the same
+evidence directory and `daily-driver-state/validation/codex-resume-20261220/`
+for the comparisons, scale trace and menu timings.
+
 ### English and Japanese input
 
 The [typing shortcut](../guides/keyboard.md#english-and-japanese-typing)
