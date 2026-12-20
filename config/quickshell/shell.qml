@@ -547,8 +547,9 @@ ShellRoot {
                 screen: modelData
                 anchors { top: true; bottom: true; right: true }
                 implicitWidth: Math.round(modelData.width * 0.1745) + insetRight
-                visible: root.paletteReady && dashboardState.active !== 0
-                exclusionMode: ExclusionMode.Ignore
+                visible: topBar.backingWindowVisible && dashboardState.active !== 0
+                margins.top: -topBar.margins.top - topBar.implicitHeight
+                exclusiveZone: implicitWidth
                 color: "transparent"
                 WlrLayershell.namespace: "workstation-status-rail"
                 mask: Region { item: rail }
@@ -569,19 +570,6 @@ ShellRoot {
                     gauges: hudComp
                     reducedMotion: root.reducedMotion
                 }
-            }
-
-            PanelWindow {
-                screen: modelData
-                anchors.right: true
-                implicitWidth: 1
-                implicitHeight: 1
-                exclusiveZone: statusRail.implicitWidth
-                visible: statusRail.visible
-                color: "transparent"
-                mask: Region {}
-                WlrLayershell.layer: WlrLayer.Bottom
-                WlrLayershell.namespace: "workstation-right-reservation"
             }
         }
     }

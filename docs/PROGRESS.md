@@ -5,9 +5,10 @@
 ### ThinkPad checks still open on 21 December
 
 - The [three-display retest](engineering/phase-11-session-validation.md#after-reboot-at-4662da5f3)
-  exceeded 512 MiB at idle and with the core apps open. After the feature
-  queue, resume tuning, investigate receive drops and measure power on AC
-  and battery.
+  exceeded 512 MiB at idle and with the core apps open. Continue tuning
+  and measure power on AC and battery.
+- Check menu state and window sizes when the last output disappears.
+  The Shotlock width can become negative with no screen attached.
 - Verify the [user bus policy](engineering/phase-11-session-validation.md#user-bus-policy)
   at the next login after reboot. The ThinkPad switched to `54581fbf3`
   while the previous user broker was still running.
@@ -22,6 +23,17 @@
   require the owner.
 
 ### Latest results
+
+The [dashboard](engineering/resources.md#dashboard-reservation) now
+reserves its own width. The ThinkPad's private display used one fewer
+Quickshell render thread. All 30 comparisons matched the stock terminal
+geometry and focus. Repeat the whole-system check on the three displays
+after the next owner update.
+
+The [network audit](engineering/resources.md#ethernet-and-wi-fi-receive-drop-audit)
+at `884df279b` counted 44 wired and two wireless receive drops in a minute.
+The cause remains unknown. The wired count rose by seven in both a quiet
+and a busy ten-second interval.
 
 The [ThinkPad shortcut replay](engineering/phase-11-session-validation.md#thinkpad-shortcuts-and-motion)
 found a visibility loop when holding Tab and a frozen flash on a critical
@@ -388,8 +400,10 @@ All queued phases must enforce the `65,536 B` functional-module cap (`tools/chec
 | `P1` | `window-focus-gold-outline` | Match the World pill outline on all four edges of focused terminals and applications at 100% and 125%. Preserve true fullscreen. | Integrated in `e178d437f`. Niri uses the same solid `accentMutedGold` as the World pill. The projected 1440p replay checks Foot and GTK, focus switching, tiling, maximizing, fullscreen and restoration. |
 | `P1` | `limine-uhd-menu` | Give Limine the same 4K artwork target as Plymouth without changing boot choices. | The [menu check](engineering/acceptance.md#limine-menu) built both captions on the ThinkPad. The host renderer displayed the countdown and recovery selection at four resolutions. Check the firmware framebuffer mode, alternate entry selection and recovery on the laptop. |
 | `P1` | `kh-psp-startup` | Use the PSP Birth by Sleep title and save menus to guide Limine and the UMD launch presentation to guide Plymouth. Preserve selectable boot and recovery entries. | Integrated in `01141961d`. The menu and launch share the Re:Collection heart and crown. The [native renderer check](engineering/acceptance.md#plymouth-launch) covers five states at 1440p. Owner boot testing of this revision is pending. |
-| `P1` | `t14-resource-cpu-network` | Measure and reduce memory, per-core CPU work and network traffic with the full interactive shell. | The [three-display retest](engineering/resources.md#three-display-cpu-retest) met the idle CPU target. Whole-system memory still exceeds 512 MiB. Both links reported receive drops in the [earlier run](engineering/resources.md#thinkpad-three-displays-17-december-2026). |
+| `P1` | `t14-resource-cpu-network` | Measure and reduce memory, per-core CPU work and network traffic with the full interactive shell. | The [three-display retest](engineering/resources.md#three-display-cpu-retest) met the idle CPU target. Whole-system memory still exceeds 512 MiB. The [receive counters](engineering/resources.md#ethernet-and-wi-fi-receive-drop-audit) alone do not justify changing the network configuration. |
 | `P0` | `t14-edge-surface-cost` | Reserve the top edge with the visible bar and preserve dashboard placement. | The [private ThinkPad comparison](engineering/resources.md#top-bar-reservation) saved a median 2,880 KiB of idle Quickshell PSS and one render thread on one output. All 25 layout comparisons matched. |
+| `P0` | `t14-quickshell-right-surface` | Remove the dashboard's extra window. | [Twelve pairs](engineering/resources.md#dashboard-reservation) saved a median 3,930 KiB of Quickshell PSS at idle and 3,753.5 KiB with the core apps and launcher open. |
+| `P1` | `t14-shell-no-outputs` | Dismiss stale overlays and keep window sizes valid on last-output removal. | Open. Check reconnection and migration to a remaining screen separately. |
 | `P1` | `t14-unlocked-memory-audit` | Reject locked and unverifiable runs before accepting a browser-free RAM result. | Integrated in `f3fff99ea`. The [collector](engineering/resources.md#whole-system-acceptance) checks session state, lock service, lock marker and process inventory. The installed desktop passed the evidence checks in all ten sweeps. |
 | `P1` | `t14-unlocked-idle-core` | Repeat the whole-system budget check with three physical displays, no browser and no lock screen. | The [three-display check](engineering/resources.md#thinkpad-three-displays-17-december-2026) measured 1,309,816 KiB median idle and 1,375,556 KiB with the core apps open. Both exceeded 524,288 KiB without swap. Wakeup and physical frame timing evidence remains open. |
 | `P1` | `t14-dashboard-idle-cpu` | Keep the live three-display dashboard at or below 1% aggregate CPU at idle. Preserve motion, image quality and current readings. | [Shorter gauge animations](engineering/resources.md#dashboard-animation-cost) landed at `cb64bc551`. [Two unlocked three-display runs](engineering/resources.md#three-display-cpu-retest) measured 0.100% and 0.106% aggregate CPU. Both exceeded the memory ceiling. |

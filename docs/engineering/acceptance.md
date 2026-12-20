@@ -598,19 +598,24 @@ locker's readiness signal. It does not exercise authentication.
 
 ### Dashboard layout
 
-Open a single tiled terminal. Press `Super+I` and compare its width
-in `niri msg --json windows` before and after. The right panel and its
-reservation must both disappear from `niri msg layers`. The terminal
-should expand and keep focus. Compare the two clear gaps beside the
-date pill. Measure from the World group's right edge to the date pill
+Open a single tiled terminal. The visible `workstation-status-rail`
+reserves its own width. Check `niri msg layers` for one rail per output
+and no separate `workstation-right-reservation`. Press `Super+I` and
+compare the terminal width in `niri msg --json windows` before and after.
+The rail should disappear and the terminal should expand and keep focus.
+Compare the two clear gaps beside the date pill. Measure from the
+World group's right edge to the date pill
 and from the date pill to the status group's left edge. The gaps must
 match before rounding. The groups have different widths, so the
 display midpoint would leave more space on one side.
 
 Click the date and check that the calendar opens directly below it.
 Close it and restore the panel. Check the gaps again and confirm the
-date returns to its first position. Repeat on a 1920 × 1080 display at
-100% and 125% and a 2560 × 1440 display at 100%, 125% and 150%.
+date returns to its first position. Compare the top of the first card
+and the bottom of the last card with the initial desktop. A shift by
+the height of the bar can leave the terminal size unchanged. Repeat
+on a 1920 × 1080 display at 100% and 125% and a 2560 × 1440 display
+at 100%, 125% and 150%.
 
 Press `Super+Shift+I` or select tab 8 in Pause. Choose **Media only**.
 The player should occupy the first slot at the top right. Add CPU

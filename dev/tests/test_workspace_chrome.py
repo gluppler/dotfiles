@@ -246,7 +246,7 @@ assert.equal(cpuName("processor : 0\n"), "")
         self.assertEqual(metrics.count("Timer {"), 1)
         self.assertIn('target: "workspaceStatus"', shell)
 
-    def test_bar_reserves_its_height_and_rail_keeps_a_separate_right_zone(self):
+    def test_bar_and_rail_reserve_their_own_edges(self):
         shell = qml_source(ROOT / "config/quickshell/shell.qml")
         panels = {}
         for _, body in re.findall(r"^([ \t]*)PanelWindow \{\n(.*?)^\1\}", shell, re.M | re.S):
@@ -257,8 +257,7 @@ assert.equal(cpuName("processor : 0\n"), "")
         self.assertNotIn('"workstation-top-reservation"', shell)
         bar = panels["workstation-top-bar"]
         rail = panels["workstation-status-rail"]
-        right = panels["workstation-right-reservation"]
-        for panel in (bar, rail, right):
+        for panel in (bar, rail):
             self.assertIn("screen: modelData", panel)
             self.assertRegex(panel, r'(?m)^\s*color: "transparent"$')
 
@@ -266,21 +265,17 @@ assert.equal(cpuName("processor : 0\n"), "")
         self.assertRegex(bar, r"(?m)^\s*exclusiveZone: implicitHeight$")
         self.assertNotIn("exclusionMode: ExclusionMode.Ignore", bar)
         self.assertIn("anchors { top: true; bottom: true; right: true }", rail)
-        self.assertIn("exclusionMode: ExclusionMode.Ignore", rail)
-        self.assertIn("visible: root.paletteReady && dashboardState.active !== 0", rail)
-        self.assertIn("mask: Region { item: rail }", rail)
+        self.assertRegex(rail, r"(?m)^\s*exclusiveZone: implicitWidth$")
+        self.assertNotIn('"workstation-right-reservation"', shell)
+        self.assertNotIn("exclusiveZone: statusRail.implicitWidth", shell)
+        self.assertNotIn("exclusionMode: ExclusionMode.Ignore", rail)
+        self.assertIn("margins.top: -topBar.margins.top - topBar.implicitHeight", rail)
+        self.assertIn("visible: topBar.backingWindowVisible && dashboardState.active !== 0", rail)
+        self.assertRegex(rail, r"(?m)^\s*mask: Region \{ item: rail \}$")
         self.assertIn("anchors.rightMargin: statusRail.insetRight", rail)
         self.assertIn("height: implicitHeight", rail)
         self.assertIn("y: statusRail.insetVertical", rail)
         self.assertNotIn("anchors.bottom: cards ?", rail)
-
-        self.assertIn("anchors.right: true", right)
-        self.assertRegex(right, r"(?m)^\s*implicitWidth: 1$")
-        self.assertRegex(right, r"(?m)^\s*implicitHeight: 1$")
-        self.assertIn("WlrLayershell.layer: WlrLayer.Bottom", right)
-        self.assertIn("exclusiveZone: statusRail.implicitWidth", right)
-        self.assertIn("visible: statusRail.visible", right)
-        self.assertIn("mask: Region {}", right)
 
     def test_calendar_displaces_the_workspace_banner_and_selector(self):
         shell = qml_source(ROOT / "config/quickshell/shell.qml")

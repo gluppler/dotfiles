@@ -301,10 +301,10 @@ under `vc1-live-observe` and `vc1-live-repeat`.
 
 The visible top bar [reserves its own height](https://quickshell.org/docs/v0.3.2/types/Quickshell/PanelWindow/#exclusiveZone). Its top margin already
 counts toward the [Wayland exclusive zone](https://wayland.app/protocols/wlr-layer-shell-unstable-v1#zwlr_layer_surface_v1:request:set_margin).
-The right panel still needs a separate reservation. Giving the visible
-rail its own zone shifted the cards down on restore, even when Niri
-reported the same terminal size. Compare both the screen and the
-[window geometry](acceptance.md#dashboard-layout).
+In the first experiment, giving the right panel its own zone shifted
+the cards down on restore even when Niri reported the same terminal
+size. That build kept a separate right reservation. The [follow-up
+test](#dashboard-reservation) checks both the cards and the terminal.
 
 On the ThinkPad, a private 2560 × 1440 Niri display at 100% ran the
 stock shell from `61d976b52` and the revised shell. After one warmup,
@@ -348,6 +348,84 @@ audio and display servers stopped. Stopping the private portals first
 gave a clean exit in the repeat. See `edge-layout-c-*` in the same
 evidence directory and `daily-driver-state/validation/codex-resume-20261220/`
 for the comparisons, scale trace and menu timings.
+
+### Dashboard reservation
+
+The [dashboard](../../config/quickshell/shell.qml) now reserves its
+own width. It waits for the top bar's [backing window](https://quickshell.org/docs/v0.3.2/types/Quickshell/QsWindow/#backingWindowVisible)
+so [Smithay](https://github.com/Smithay/smithay/blob/ff5fa7d/src/desktop/wayland/layer.rs#L258-L368)
+places the bar first. A negative top margin offsets the height and
+top margin that the bar has already reserved. This keeps the first
+card at its original height when the dashboard returns.
+
+On the ThinkPad's private 2560 × 1440 Niri output, deliberately
+declaring the dashboard first without the visibility check shrank
+the bar from 2,044 to 1,575 logical pixels and stretched the rail
+from 1,440 to 1,514. With the check, both declaration orders gave
+a 2,044-wide bar and a 1,440-high rail at startup and after reload
+settled. The [layout checks](acceptance.md#dashboard-layout) compared
+six states at five display settings. Window geometry and focus matched
+the baseline in all 30 pairs, including a hidden restart and restore.
+
+Two runs compared the Home Manager files at `daae0c1be` with the
+revised build on the same Intel GPU. Each warmed up once, then
+alternated six pairs. The second run reversed the order. Both used
+the [texture test workload](#quickshell-texture-memory-on-intel-graphics)
+with an extra reading four seconds after the idle and core samples.
+Idle render threads fell from four to three. Neither process swapped.
+The table reports Quickshell PSS before the extra wait. The final
+column takes the median and range of the twelve paired differences.
+
+| State | Previous KiB | Revised KiB | KiB saved |
+| --- | ---: | ---: | ---: |
+| Desktop | 110,200 | 106,115.5 | 3,930 (2,570–5,332) |
+| Yazi, tmux, Neovim and launcher | 120,711.5 | 117,085.5 | 3,753.5 (1,472–4,952) |
+| Pause | 129,264.5 | 124,667.5 | 5,115 (719–6,795) |
+| After closing | 121,949 | 118,289 | 3,812.5 (−354–5,999) |
+
+Quickshell's idle i915 resident memory fell in all twelve pairs.
+Niri's early reading with the launcher open varied by over 60 MiB
+in either direction. Four seconds later the median paired difference
+was 68 KiB lower. The GPU counters include shared buffers. Keep them
+separate from PSS. Median Quickshell CPU ticks per second were 0.90
+in both builds at idle and rose from 1.26 to 1.44 with the launcher
+open. The short intervals include dashboard updates. They cannot
+establish a whole-system CPU or RAM result.
+
+On the generated profile a pointer click opened the calendar with
+the rail shown and hidden. Each partial dashboard kept the same
+terminal width until the last card disappeared. With mpv playing
+a test track, three captures showed a stable cover and changes in
+all 16 spectrum bands. PipeWire had one spectrum stream in media-only
+mode and none in the full dashboard or after pausing.
+
+Two sets of twelve pairs opened the launcher and Pause in opposite
+orders. The median interval between Qt frame callbacks was 17 ms for
+both menus in both builds. On first opening Pause, the 95th percentile
+rose from 23 to 30 ms and from 22 to 30 ms. Median time to the first
+callback changed from 48 to 49.5 ms, then from 48 to 47 ms. On reopening
+the launcher, the median time to search focus rose from 74 to 82.5 ms,
+then from 66 to 74 ms. Across those 24 reopens the median paired
+difference was zero and the mean was 2.7 ms longer. The longest wait
+for search focus in either trial was 108 ms before the change and
+97 ms after it.
+
+To check the Pause result, 32 more pairs traced Wayland buffer
+commits with unmodified QML. The second set of 16 reversed the
+starting order and allowed an extra second to settle. In the 300 ms
+from the first buffer, both builds submitted a median 14 buffers on
+first open and on reopen. The 95th percentile interval on first open
+was 32.97 ms before and 33.46 ms after. On reopen it was 33.49 and
+33.50 ms. One revised run had a 69.61 ms gap starting 219 ms into the
+trace. Gaps starting in the first 200 ms peaked at 42.38 ms before
+and 44.48 ms after on first open. The traces stop at submission.
+Measure physical latency separately on the installed displays.
+
+The private evidence is in
+`daily-driver-state/validation/codex-resume-20261220/rail1/` under
+the Git common directory. See `combined.txt` for memory and CPU,
+`both-timing.txt` and `pause-first.txt` for Qt callbacks and
+`wire-pair.txt` for the Wayland trace.
 
 ### English and Japanese input
 
