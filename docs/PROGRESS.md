@@ -2,6 +2,10 @@
 
 ## Active work handoff
 
+The package picker dropped blank lines in longer Nixpkgs descriptions.
+The [ThinkPad check](engineering/acceptance.md#launcher-and-package-checks)
+now covers paragraph breaks and keyboard scrolling in a narrow preview.
+
 The [Quickshell buffer test](engineering/resources.md#quickshell-depth-and-stencil-buffers)
 on one private ThinkPad output saved a median 32,276 KiB of resident
 graphics memory at idle. The shell now sets both defaults at startup.

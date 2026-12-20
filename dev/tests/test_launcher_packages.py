@@ -181,6 +181,15 @@ if [[ $1 == */.update.pending && -n ${KILL_CLEANUP:-} ]]; then kill -KILL "$PPID
         for missing in ["null", "Homepage", "Command", "\x1b", "\u009b", "\u202e"]:
             self.assertNotIn(missing, result.stdout)
 
+    def test_description_keeps_paragraphs_in_preview_and_final_details(self):
+        data = dict(name="hello", longDescription="\nFirst paragraph.\n\nSecond\x1b paragraph.\n")
+        result = self.invoke("install", "n\n", DETAILS=json.dumps(data), PREVIEW="1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        preview = (self.root / "preview").read_text()
+        self.assertEqual(preview, "nixpkgs#hello  ·  hello\n\nFirst paragraph.\n\nSecond  paragraph.\n")
+        self.assertIn(preview, result.stdout.split("[y/N]")[0])
+        self.assertNotIn("profile add", self.log.read_text())
+
     def test_missing_or_failed_metadata_cannot_reach_the_install_prompt(self):
         for failure in [dict(DETAIL_STATUS="1"), dict(DETAILS="{}"), dict(DETAILS="broken"),
                         dict(CATALOG='{"path":"/nix/store/source/../elsewhere"}')]:

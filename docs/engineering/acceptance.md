@@ -411,6 +411,17 @@ narrow window with Japanese labels. Look up `hello`, then `jq` without
 closing the preview. Check that no confirmation appears. Both runs must
 leave the profile unchanged.
 
+Check the blank line between paragraphs in `fd` and `emacs`. The preview
+and the text after `Enter` should preserve the internal line breaks in
+`meta.longDescription`. In a narrow window, scroll down five lines with
+`Shift+↓` and back with `Shift+↑`. The selected result must stay put.
+
+On 20 December both descriptions lost a paragraph break on the ThinkPad.
+After the fix, the English Install view for `fd` and Japanese Search view
+for `emacs` matched the catalog text. The preview moved from line 1 to
+line 6 of 19. Scrolling back restored every pixel in the text sample.
+Declining the install and closing Search left the test profile unchanged.
+
 Enable reduced motion. The focused menu should appear immediately and
 close without a fade. Switching the setting during a fade should
 [finish it](https://doc.qt.io/qt-6/qml-qtquick-animation.html#complete-method)

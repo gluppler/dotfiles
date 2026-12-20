@@ -69,7 +69,8 @@ details() {
     field("Command"; "コマンド"; .mainProgram),
     field("License"; "ライセンス"; .license),
     field("Homepage"; "公式サイト"; .homepage),
-    (.longDescription | strings | split("\n") | map(clean) | join("\n") | select(length > 0) | "\n" + .)
+    (.longDescription | strings | split("\n") | map(clean // "") | join("\n")
+      | gsub("\\A\\n+|\\n+\\z"; "") | select(length > 0) | "\n" + .)
   '
 }
 
