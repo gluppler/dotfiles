@@ -113,7 +113,15 @@ The owner approved the Milestone 0 / Phase 5 evaluation architecture:
 
 ## 0014 — Multi-VPN client alternatives and default hostname (accepted by owner, 2026-12-04)
 
-Supersedes Entry 0005 on VPN client selection. The owner approved supporting three mutually-exclusive on-demand VPN client alternatives in `modules/system/vpn.nix` (`networking.vpnAlternatives`) and retaining the default `nixos` hostname in `hosts/vm/default.nix`:
+**Current default.** The owner later selected Tailscale on demand.
+The [VPN menu](guides/keyboard.md) and `vpn-switch on` start Tailscale.
+[WireGuard and OpenVPN](../modules/system/vpn.nix) remain available with
+local configuration files. This change leaves the NAS backup plan in
+Decision 0017 intact.
+
+**Original decision on 4 December.** Entry 0014 superseded Entry 0005.
+The owner approved three mutually exclusive VPN clients and retained the
+default `nixos` hostname for the evaluation guest. The order below is historical.
 
 - **Primary (WireGuard):** Default tunnel for laptop, server, and NAS connectivity (`wg-quick`, `autostart = false`).
 - **Secondary fallback (Tailscale):** Activated on demand when WireGuard is blocked or inconvenient (`tailscaled.wantedBy` forced empty when `autostart = false` to preserve the 1.5 GiB idle memory target and avoid route/DNS conflicts).
@@ -156,6 +164,7 @@ All agents (Claude Code, Codex CLI, Google Antigravity CLI) must enforce the fol
 - **KH Event Sounds:** Enabled by default on a dedicated PipeWire stream with single mute/DND keybind; terminal bell visual-only (never `Menu Denied.wav` on Zsh completion).
 - **Release channel (`D3`):** Locked `nixos-unstable` for latest compositor/Quickshell support (option to evaluate stable `26.11` base + pinned compositor inputs once `26.11` ships).
 - **Bootloader, storage & recovery (`D2`, `D4`, `B2`, `B4`):** Limine + LUKS2 + Btrfs (`compress=zstd`), `>= 1 GiB` `/boot` ESP, count-based GC retaining last 5–8 generations with commit-SHA labels (`system.configurationRevision`), and a theme-free recovery `specialisation` (Plymouth off, stock TTY/greeter) on every generation; GRUB + ext4 remains documented fallback.
+  - **Later changes.** The [installed ThinkPad](engineering/t14-hardware-discovery.md) defers encryption. Since `f47f9ec92`, the [stock policy](guides/maintenance-and-recovery.md#2-rollback--generation-management) keeps one generation and its console by default.
 - **Neovim & dev shells (`D7`, `M18`, `M19`):** Offline-ready Nixpkgs-managed Neovim plugins + Treesitter grammars (zero runtime `git clone` or Mason), plus per-project `devshells/` with offline-pinned scratch shells on disk.
 - **Secrets, login & fingerprint (`D8`, `M9`):** KeePassXC (offline `.kdbx`, sole Secret Service provider — no duplicate `gnome-keyring`), max 2 boot prompts (LUKS -> SDDM), fingerprint optional for sudo/lock only, vault synced via NAS/WireGuard or encrypted `restic` backup.
 - **Browser (`D15`, `D16`, `M8`):** LibreWolf with two declarative overrides (keep local `file://` site data/localStorage for library & start page; allow local KH fonts) + KH theme add-on + minimal `userChrome.css`; DuckDuckGo/Startpage default search.

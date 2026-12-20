@@ -28,7 +28,7 @@ these are what stalled the three earlier projects.
 | | NixOS + Home Manager | Conventional Linux + Nix + standalone Home Manager | Conventional Linux + traditional config management (Ansible, stow) |
 | --- | --- | --- | --- |
 | Whole-system reproducibility | Kernel, boot loader, services and user files from one locked flake | User files only; the base OS drifts on its own update cycle | Scripts describe steps, not results; drift is likely |
-| Rollback | Boot menu lists earlier generations; one command switches back | User generations only | None built in |
+| Rollback | Previous generations if retained, recovery console by default | User generations only | None built in |
 | Boot and login theming (bootloader, Plymouth, SDDM) | Declared as options | Done by hand on the host OS | Scripted, outside any rollback |
 | Hardware support | Mainline kernel and firmware; NVIDIA and PRIME through options | Distribution's own tools | Same as left |
 | Compatibility | Prebuilt Linux binaries expect `/lib` and `/usr` and fail to run; needs `nix-ld`, FHS environments or Flatpak | Few problems | Few problems |
@@ -101,11 +101,11 @@ Niri (`pkgs.niri`) and Quickshell (Qt 6 and QML) form the approved desktop stack
 | Custom desktop UI, bar, launcher, notifications, Command Menu | Quickshell + QML unified desktop shell (shared state, gauges, notifications) | Constitution Sections 2, 8 | Single runtime; no per-widget daemons |
 | Login | SDDM on its own lightweight Wayland compositor with Light KH Title-Screen QML greeter (`B4`) and explicit error/power strip | A1, D0017 | Runs before the Niri session |
 | Boot splash | Plymouth Light KH script theme with `Esc` plain-text fallback | A1, B4 | Disabled in recovery `specialisation` |
-| Boot menu | Limine (`D2`, >= 1 GiB `/boot` ESP, countdown, commit-SHA labels, recovery `specialisation`); GRUB + ext4 documented fallback | Constitution §2, B2, B4, D2 | Theme-free recovery entry on every generation |
+| Boot menu | Limine on the ThinkPad with a [recovery console](../../hosts/nixos/default.nix) | Constitution §2, B2, B4, D2 | One generation by default |
 | Terminal & Fonts | `foot` + **OpenMono Nerd Font / Symbols Nerd Font Mono**; visual bell only | A1, D6, D0017 | WCAG-checked dark KH terminal palette |
 | File manager | Yazi (primary keyboard-driven) | Constitution §2 | |
 | Browser | LibreWolf (`D15`) with local `file://` persistence & local KH font overrides + unsigned KH theme add-on + minimal `userChrome.css`; DuckDuckGo/Startpage (`D16`) | A1, A6, M8 | No wrapper script |
-| Networking & VPN | `systemd-networkd` + `systemd-resolved` (split DNS) + `iwd`; mutually-exclusive on-demand `networking.vpnAlternatives` (`wireguard` primary, `tailscale` fallback, `openvpn` fallback via `vpn-switch`) | Constitution §2, D0014 | All VPN daemons stopped at idle (`D0015`) |
+| Networking & VPN | `systemd-networkd`, `systemd-resolved`, `iwd` and on-demand Tailscale | Constitution §2, D0014 as amended | No VPN starts at boot by default |
 | Idle, lock, polkit, supervisor | Supervised `systemd --user` units (`M12`): `quickshell`, `swayidle`, `swaylock`, `polkit` agent; writable runtime override include (`M11`) | Constitution §3, M10–M12 | Pause Menu (`Super+Escape`) for Lock/Logout/Suspend/Reboot/Poweroff |
 | Secret storage | **KeePassXC** (`.kdbx`, sole Secret Service provider — no duplicate `gnome-keyring`), max 2 boot prompts (LUKS -> SDDM), optional fingerprint for sudo/lock only | D8, M9 | Vault synced via NAS/WireGuard or encrypted `restic` |
 | Screenshots | grim and slurp, bound to keys | New | |
@@ -222,9 +222,9 @@ hosts.
 ## 10. Security, storage, boot (`B2`, `B4`, `B5`, `M1`, `M3`, `M4`)
 
 * **Firewall & remote diagnosis (`M3`):** Firewall on with no inbound ports. SSH server off by default (opt-in listening on WireGuard/Tailscale interfaces only, keys only). Safe Magic SysRq subset (`sync`, `remount-ro`, `reboot`) enabled for frozen-session diagnostics alongside persistent `journald` (capped at `32M` runtime / `128M` disk in `modules/system/memory.nix`).
-* **Multi-VPN alternatives (`D0014`):** `networking.vpnAlternatives` provides `wg-quick` (WireGuard primary), `tailscaled` (Tailscale secondary fallback, `autostart = false`), and `openvpn` + `update-systemd-resolved` (tertiary fallback), switched mutually-exclusively via `vpn-switch`. All VPN daemons remain stopped at idle (`D0015`/`D0017`). `systemd-resolved` handles split DNS cleanly.
-* **Storage, LUKS2 & ESP (`D2`, `D4`, `M1`):** Full-disk encryption with LUKS2 + Btrfs (`compress=zstd`, `noatime`, `@` subvolume; ext4 documented fallback) and a **`>= 1 GiB` FAT32 `/boot` ESP** (`hosts/t14/default.nix`). Filesystems mount by label (`cryptroot`, `ESP`, `nixos`).
-* **Count-based GC & traceability (`B2`):** Retain the last **5–8 generations** by count (never age-based `--delete-older-than` deletion that wipes rollback targets), rewrite the Limine/GRUB boot menu after GC, verify every listed generation path exists, and label entries with `system.configurationRevision` short commit SHA. Every generation includes a **theme-free recovery `specialisation`** (`B4`) and an on-system TTY recovery runbook.
+* **VPN (`D0014`).** `Super+Alt+V` opens the [Tailscale menu](../guides/keyboard.md). [`vpn-switch`](../../modules/system/vpn.nix) starts Tailscale with `on`, reports active units with `status` and disconnects with `off`. Check connectivity separately. WireGuard and OpenVPN need local profiles outside Git.
+* **Storage (`D2`, `D4`, `M1`).** The [ThinkPad inventory](../engineering/t14-hardware-discovery.md) records unencrypted Btrfs, separate home and Nix subvolumes and a FAT32 EFI partition. LUKS2 remains a future provisioning choice. Use the installed host's device paths for recovery.
+* **Retention (`B2`).** [`workstation.keepGenerations`](../../modules/system/generations.nix) sets the boot menu limit and the number of generations to keep on activation. The default is one. Store garbage collection runs separately each week.
 * **Pre-install capture (`B5`, `D13`):** Before touching any physical disk on T14, complete hardware discovery, migrate `tpass` -> KeePassXC, image the existing disk to external SSD, verify restore on another host, and record owner sign-off. Primary backups use encrypted **`restic`** to the NAS over WireGuard plus periodic external SSD snapshots (excluding Nix store and caches). Omen 15 wipe vs dual-boot is decided during Omen discovery.
 * **Home Manager safety (`M4`):** Set `home-manager.backupFileExtension`; any nonzero activation exit fails fast and checks `systemctl --failed` and `systemctl --user --failed`.
 * **Secrets & unfree (`D9`):** Unfree allow-list restricted to NVIDIA drivers on Omen 15; secrets stay out of Git and `/nix/store`.
@@ -246,8 +246,8 @@ Each level proves only what it says (emulated vs native hardware claims are neve
 1. On a branch: `nix flake update`, `nix flake check`, and single-VM verification (`D0016` cleanup after every session).
 2. Inspect closure diffs with `nix store diff-closures` / `nvd` and fail on deprecation warnings (`M23`).
 3. On physical hosts (authorized only): `nixos-rebuild test`, then `nixos-rebuild boot` / `switch`.
-4. Roll back via `nixos-rebuild switch --rollback` or Limine/GRUB boot menu generation entry (or theme-free recovery `specialisation`).
-5. Run count-based GC (`+5` to `+8` generations) + `nix-store --optimise` and verify boot menu entries afterward.
+4. Check which system generations remain. Follow the [recovery guide](../guides/maintenance-and-recovery.md#2-rollback--generation-management) to choose between rollback and a rebuild from known-good inputs.
+5. Verify the boot entry, desktop and services before releasing recovery files.
 
 ## 13. Roadmap (`B7`, Design-Before-Build Gate)
 

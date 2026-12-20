@@ -589,10 +589,9 @@ There were no deprecation or policy errors. The same test with the
 original policy repeated the warnings on reload. The service and socket
 passed `systemd-analyze verify`.
 
-After the owner activates the change and boots, verify the running
-user broker's command, check its startup journal and exercise dconf,
-Japanese input and both portal pickers in the installed desktop.
-Keep the existing bus running until then.
+After the next owner reboot, verify the broker command and startup
+journal. Exercise dconf, Japanese input and both portal pickers in the
+installed desktop. Keep the existing bus running until then.
 
 ```sh
 systemctl --user show dbus-broker.service -p ExecStart -p ActiveState -p NRestarts
@@ -602,6 +601,29 @@ journalctl --user --boot --unit=dbus-broker.service --no-pager
 The private logs are `audit4/portal-properties.log`, `audit4/reload-baseline.log`
 and `bus1/fix-c.log` under `daily-driver-state/validation/codex-resume-20261220/`
 in the Git common directory.
+
+### After switching to `f9dab7789`
+
+On 21 December, `/run/current-system` reported `f9dab7789` and
+`/run/booted-system` still reported `4662da5f3`. The running user broker
+lacked the new config flag. Quickshell 0.3.2 still ran from the previous
+store path, so the [allocator results](resources.md#thinkpad-allocator-comparison)
+remain private session measurements. All three displays had the bar,
+dashboard and wallpaper. Neither service manager reported a failed unit.
+
+`nixos-rebuild list-generations --json` listed only the current generation.
+The installed NixOS rebuild tool (27.05) accepted both
+[rollback commands](../guides/maintenance-and-recovery.md#2-rollback--generation-management)
+for `.#workstation` and `.#niri`. With no flake at `/etc/nixos`, the bare
+commands requested a tool restart and a legacy version lookup. The
+documented commands skipped both and selected the system profile with
+the requested action. The test replaced process execution, profile changes
+and activation with test doubles. A simulated pending launcher update
+selected the saved boot profile with `boot --store-path`. Its marker
+and three saved links survived. A physical recovery boot remains open.
+
+The private records are `mon/after-shotlock.log`, `mon/rollback-routes.log`
+and `recovery2/offline-profile.log` in the same validation directory.
 
 ## ThinkPad shortcuts and motion
 

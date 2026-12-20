@@ -81,6 +81,8 @@ If only `.update.work` remains after interruption, rerun `kh-packages update`.
 It clears its own inactive files under the directory lock.
 
 If `.update.pending` exists, leave it in place while investigating.
+These steps require the running installed system. If it cannot boot,
+use the [live USB procedure](#3-broken-boot-live-usb-recovery) first.
 The three [garbage collector roots](https://nix.dev/manual/nix/2.35/command-ref/nix-store/realise.html)
 keep the proposed system, previous running system and previous boot profile
 available even if activation prunes a generation.
@@ -168,32 +170,65 @@ releases its roots. Leave the marker in place if any check fails.
 
 ## 2. Rollback & Generation Management
 
-The [stock policy](../../modules/system/generations.nix) retains one
-generation. The recovery entry starts a console on that generation.
-Run `sudo nixos-rebuild list-generations` before attempting a rollback.
-Use the options below only if the older generation is available. To keep
-more versions, configure `workstation.keepGenerations` before switching.
+The [stock policy](../../modules/system/generations.nix) keeps one
+system generation. In Limine, open **NixOS generations** and choose
+**Default** for normal startup or **recovery** for a console on the
+same generation. To keep up to three versions, set
+`workstation.keepGenerations = 3;` [before switching](../../README.md#edit-an-installed-workstation).
+Increasing the count cannot restore a deleted generation.
 
-- **Immediate runtime rollback:**
-  ```sh
-  sudo nixos-rebuild switch --rollback
-  ```
-- **Rollback for the next boot:** Run `sudo nixos-rebuild boot --rollback` when authorized, then reboot to load the previous generation.
-- **Boot-menu rollback:** Open **NixOS generations** in Limine and select
-  a known-good generation. Choose **Default** for normal startup or
-  **recovery** for a console session.
-- **Manual store optimization & GC (when authorized):**
-  ```sh
-  sudo nix-collect-garbage --delete-older-than 30d
-  nix store optimise
-  ```
+For a template install, run `sudo -i` to open a root shell. Hold the
+directory lock through recovery. If the lock fails, stop. If the
+pending check fails, use [interrupted launcher update](#interrupted-launcher-update).
+
+```sh
+cd /etc/nixos-workstation || exit 1
+exec 9< . || exit 1
+flock -n 9 || exit 1
+test ! -e .update.pending && test ! -L .update.pending || exit 1
+```
+
+For a direct repository install, use a root shell in that checkout and
+replace `.#workstation` with `.#niri` in the commands below.
+
+```sh
+nixos-rebuild list-generations
+```
+
+**If only one generation exists, skip rollback.** From the console,
+use the rebuild command in [step 6](#3-broken-boot-live-usb-recovery)
+with a known-good copy of the complete flake. If the console is
+unreachable, use the live USB procedure. Postpone garbage collection
+until you have verified recovery.
+
+If the generation immediately before the current one is known to work,
+choose **one** command.
+
+**Switch now and change the boot default**
+
+```sh
+nixos-rebuild switch --rollback --no-reexec --flake .#workstation
+```
+
+**Change the boot default and leave this session running**
+
+```sh
+nixos-rebuild boot --rollback --no-reexec --flake .#workstation
+```
+
+Both commands [use the previous system profile](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/pkgs/by-name/ni/nixos-rebuild-ng/src/nixos_rebuild/services.py#L298-L318).
+[`--no-reexec` and `--flake`](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/pkgs/by-name/ni/nixos-rebuild-ng/src/nixos_rebuild/__init__.py#L348-L369)
+keep the installed tool and avoid a legacy channel lookup.
+Run `nixos-rebuild list-generations` again to check the selected
+profile, then exit the root shell. After boot, verify the desktop and
+services. Reconcile your flake with the working version before updating.
 
 ---
 
 ## 3. Broken-Boot Live-USB Recovery
 
-1. Open **NixOS generations** in Limine and select the last known-good
-   generation. Choose **recovery** if you need a console.
+1. Try **recovery** in Limine first. If another working generation is
+   available, you can select it under **NixOS generations**.
 2. If the installed system is unreachable, boot a NixOS live USB. Use
    `lsblk -o PATH,TYPE,FSTYPE,LABEL,SIZE,MOUNTPOINTS` to identify the
    installed system's partitions. Compare against the recorded
@@ -205,17 +240,80 @@ more versions, configure `workstation.keepGenerations` before switching.
    ```sh
    root_device=/dev/disk/by-label/root
    esp_device=/dev/nvme0n1p1
-   sudo mount -o compress=zstd,noatime "$root_device" /mnt
-   sudo mount -o subvol=nix,compress=zstd,noatime "$root_device" /mnt/nix
-   sudo mount -o subvol=home,compress=zstd,noatime "$root_device" /mnt/home
-   sudo mount -o fmask=0077,dmask=0077 "$esp_device" /mnt/boot
+   sudo mount -o compress=zstd,noatime "$root_device" /mnt &&
+   sudo mount -o subvol=nix,compress=zstd,noatime "$root_device" /mnt/nix &&
+   sudo mount -o subvol=home,compress=zstd,noatime "$root_device" /mnt/home &&
+   sudo mount -o fmask=0077,dmask=0077 "$esp_device" /mnt/boot &&
    sudo nixos-enter --root /mnt
    ```
 
-4. Inside `nixos-enter`, enter your flake directory (`/etc/nixos-workstation` or the repository checkout). Run
-   `nixos-rebuild boot --rollback` if the previous generation is the known-good one, or rebuild a known-good revision with `nixos-rebuild boot --no-update-lock-file --flake .#workstation` (or `.#niri`).
-5. Exit `nixos-enter`, unmount the installed system with
-   `sudo umount -R /mnt`, and reboot.
+4. Inside `nixos-enter` you are already root. For a direct repository
+   install, enter the checkout and go to step 6. For a template install,
+   lock the directory and look for a pending update. Stop on any error.
+
+   ```sh
+   cd /etc/nixos-workstation || exit 1
+   exec 9< . || exit 1
+   flock -n 9 || exit 1
+   if test -e .update.pending || test -L .update.pending; then
+     echo 'Pending update. Follow step 5.'
+   else
+     echo 'No pending update. Go to step 6.'
+   fi
+   ```
+
+5. **Pending update.** If `.update.pending` exists, even as a broken link,
+   preserve it and `.update.work`. Verify the updater's link and saved
+   boot profile under the lock.
+
+   ```sh
+   if test "$(readlink .update.pending)" = .update.work &&
+      test ! -L .update.work && test -f .update.work/.kh-updater &&
+      test -L .update.pending/profile.before &&
+      readlink -e .update.pending/profile.before; then
+     echo 'Verify the saved boot profile above.'
+   else
+     echo 'Saved profile unavailable. Use the backup in step 6.'
+   fi
+   ```
+
+   If the path is missing or untrusted, skip to the **separate backup**
+   in step 6. Only if you confirm that the printed path is a working
+   system you trust in `/nix/store`, select it for the next boot.
+
+   ```sh
+   nixos-rebuild boot --store-path .update.pending/profile.before
+   ```
+
+   On success go directly to step 7.
+
+6. **Choose a boot source.** Skip rollback if an update is pending.
+   Otherwise check `nixos-rebuild list-generations`. If the previous
+   generation is known to work, use the
+   [boot rollback command](#2-rollback--generation-management) and
+   go to step 7 on success.
+
+   **Separate backup.** If no saved system is usable, get the
+   owner's authorization to rebuild a
+   trusted backup. It must include the matching machine settings,
+   hardware module and lock file. Keep the original directory locked.
+   Leave the installed files, pending marker and staged roots in place.
+   Use a separate directory visible inside `nixos-enter`. Replace the
+   example path below with that directory. For a direct repository
+   backup use `#niri` instead of `#workstation`. Stop if you cannot
+   verify the backup or obtain the pinned inputs.
+
+   ```sh
+   nixos-rebuild boot --no-update-lock-file --flake /root/known-good-workstation#workstation
+   ```
+
+7. Stop if a command failed. After a successful boot selection, exit
+   `nixos-enter` and run `sudo umount -R /mnt`. Reboot only after the
+   unmount succeeds. Verify the running system and services. Reconcile
+   an intact [pending update](#interrupted-launcher-update) on the
+   installed system. For a damaged stage, keep the marker and evidence
+   for manual recovery. Leave updates and cleanup paused until the
+   installed flake, active system and boot profile agree.
 
 For encrypted or differently partitioned storage, use the matching host
 configuration and recovery procedure. [T14 NixOS host configuration](../../hosts/nixos/default.nix)

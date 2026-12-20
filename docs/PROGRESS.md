@@ -8,8 +8,9 @@
   toward 512 MiB with the browser closed. Compare AC and battery power
   on one revision with the same displays and workload.
 - Verify the [user bus policy](engineering/phase-11-session-validation.md#user-bus-policy)
-  at the next login after reboot. The ThinkPad switched to `3d9ff8656`
-  while the previous user broker was still running.
+  and the Quickshell executable after the next owner reboot. The ThinkPad
+  [switched to `f9dab7789`](engineering/phase-11-session-validation.md#after-switching-to-f9dab7789)
+  while both older processes kept running.
 - Verify recovery and repeat
   the [one-time USB boot](guides/installation-and-provisioning.md#boot-an-attached-live-usb-from-the-desktop)
   with the owner present. The [SEN4 error](engineering/t14-hardware-discovery.md#acpi-thermal-zone-error)
@@ -22,6 +23,11 @@
   require the owner.
 
 ### Latest results
+
+The ThinkPad has one system generation. The [recovery guide](guides/maintenance-and-recovery.md#2-rollback--generation-management)
+now separates console recovery from rollback. The installed rebuild
+tool selected the expected profile and action in an isolated test.
+The [VPN menu](guides/keyboard.md) defaults to Tailscale on demand.
 
 [Shotlock](engineering/phase-15-keyboard-validation.md#shotlock-on-the-thinkpad)
 now waits for Niri to report the window at its destination before
