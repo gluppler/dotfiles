@@ -13,6 +13,11 @@
         patches = (old.patches or [ ]) ++ [ ../../pkgs/tmux-3.8-sixel-resize.patch ];
       });
       quickshell = previous.quickshell.overrideAttrs (old: {
+        cmakeFlags = old.cmakeFlags ++ [
+          "-DHYPRLAND=OFF"
+          "-DSCREENCOPY_HYPRLAND_TOPLEVEL=OFF"
+          "-DI3=OFF"
+        ];
         patches = (old.patches or [ ]) ++ [
           ../../pkgs/quickshell-virtual-source.patch
           ../../pkgs/quickshell-build.patch

@@ -755,6 +755,11 @@ in {
         cp ${./tests/tst_WorkspaceCalendar.qml} config/quickshell/tst_WorkspaceCalendar.qml
         ln -s ${fonts}/share/fonts/opentype/KHData.otf dev/tests/KHData.otf
         export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
+        ${quickshell} --verbose --version 2>&1 | sed 's/^ *//' > features
+        test -s ${./tests/quickshell-features.txt}
+        while IFS= read -r feature; do
+          grep -Fx "$feature" features || { echo "Expected $feature" >&2; exit 1; }
+        done < ${./tests/quickshell-features.txt}
         MALLOC_CONF=stats_print:true,stats_print_opts:J ${quickshell} --version 2> default.json
         jq -e '.jemalloc.opt | .narenas == 2 and .tcache_max == 2048' default.json
         MALLOC_CONF=stats_print:true,stats_print_opts:J,narenas:7,tcache_max:8192 ${quickshell} --version 2> override.json

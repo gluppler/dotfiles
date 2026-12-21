@@ -332,11 +332,12 @@ within each pair. Negative values mean the new build used less.
 | 13.55 seconds after closing | 106,065.5 | 103,834.5 | −1,985 | −7,366 to +5,561 | 9/12 |
 
 Across each roughly 22-second measurement, Quickshell CPU time changed
-by a paired median of −10 ms (−60 to +80 ms). Intel render time changed
-by +2.5 ms (−24.7 to +14.9 ms). No major page faults occurred in those
-intervals for Quickshell. Neither Niri nor Quickshell used swap.
-Executable and closure sizes matched the earlier two-arena build. Both builds emitted
-the same 214 compiler warnings by category and no deprecation warnings.
+by a paired median of −10 ms (−60 to +80 ms). Quickshell's Intel render
+time changed by +2.5 ms (−24.7 to +14.9 ms). Quickshell had no major
+page faults in those intervals. Neither Niri nor Quickshell used swap.
+Executable and closure sizes matched the earlier two-arena build.
+Both builds emitted the same 214 compiler warnings by category and
+no deprecation warnings.
 
 Twelve additional pairs measured Qt frame swaps in the first 300 ms
 after each menu toggle. The median gap was 17 ms in every group.
@@ -361,6 +362,82 @@ The private `dt/` and `dt-*/` records under
 `daily-driver-state/validation/codex-resume-20261220/` contain the
 scripts, results and image hashes. The [three-display target](#thinkpad-three-displays-21-december-2026)
 still needs a whole-system measurement after sign-in.
+
+## Quickshell modules for Niri
+
+The [host overlay](../../hosts/nixos/default.nix) disables the optional
+Hyprland and i3/Sway modules in Quickshell 0.3.2. The stock desktop
+uses [Niri IPC](../../config/niri/Adapter.qml). Personal QML that
+imports either removed module needs a different Quickshell build.
+Sign out and back in after switching generations to start the new binary.
+
+Quickshell's [build options](https://github.com/quickshell-mirror/quickshell/blob/v0.3.2/CMakeLists.txt#L58-L73)
+control [toplevel export](https://github.com/quickshell-mirror/quickshell/blob/v0.3.2/src/wayland/screencopy/CMakeLists.txt#L19-L29)
+separately from the Hyprland module. The [flake check](../../dev/nixos-checks.nix)
+reads the packaged executable's feature list and checks
+[ten settings](../../dev/tests/quickshell-features.txt), including both
+standard capture paths, layer shell and session locking.
+
+On 21 December the ThinkPad built both packages from the same locked
+inputs. Only the two module families and the separate export path
+changed among 33 reported options. The seven removed QML module
+descriptors all belonged to those families. External store references
+matched. The executable sizes below exclude the launcher wrapper.
+Package and closure sizes are serialized Nix archive bytes.
+
+| Size in bytes | At `e34e72cf4` | Niri build | Reduction |
+| --- | ---: | ---: | ---: |
+| Quickshell executable | 10,527,352 | 9,645,920 | 881,432 |
+| Quickshell package | 10,922,656 | 10,000,200 | 922,456 |
+| Package with dependencies | 1,099,239,328 | 1,098,316,872 | 922,456 |
+
+Both builds passed 19 Qt test runs. Compiler warnings fell from 214
+to 132, including 80 fewer strict-aliasing warnings. Neither build
+reported a deprecation warning.
+
+**The package is smaller. The RAM result is inconclusive.** Twelve
+pairs repeated the [thread cache workload](#quickshell-thread-caches-on-the-thinkpad)
+with the 2 KiB limit on both builds. The second set of six reversed
+the order. The table reports Quickshell PSS in KiB. Each change is the
+new build minus the old one within the same pair.
+
+| State | Paired median | Paired range | Pairs lower |
+| --- | ---: | ---: | ---: |
+| Idle | +214 | −2,534 to +1,799 | 5/12 |
+| Core apps and launcher | −500 | −2,383 to +1,602 | 8/12 |
+| Pause | −644.5 | −2,532 to +1,940 | 8/12 |
+| 13.55 seconds after closing | −411 | −7,581 to +6,854 | 9/12 |
+
+Over roughly 22 seconds per run, Quickshell's median paired change
+was −10 ms of CPU time (−50 to +50 ms) and +0.9 ms of Intel render
+time (−22.8 to +10.1 ms). Neither Quickshell nor Niri swapped.
+The IPC check for launcher search readiness took 65.7–112.8 ms
+before and 66.4–81.3 ms after. Its paired median changed by +0.1 ms.
+
+Two sets of 12 more pairs measured Qt frame swaps for 300 ms after
+each menu toggle. The second set reversed the starting order. On
+Command Menu reopen, the 95th percentile gap rose from 25 to 30 ms
+in the first set. Both builds measured 28 ms in the second. The
+table pools both sets, with the earlier build first. All eight
+groups had a median gap of 17 ms. These timings exclude input
+hardware and display scanout.
+
+| Menu | Median time to first swap, ms | 95th percentile gap, ms |
+| --- | ---: | ---: |
+| Command, first open | 27 → 27 | 35 → 35 |
+| Command, reopen | 41 → 41 | 28 → 28 |
+| Pause, first open | 48.5 → 46 | 29 → 31 |
+| Pause, reopen | 45 → 45 | 30 → 30 |
+
+Foot geometry and focus matched in 24 comparisons at 1440p (100%,
+125%, 150%) and 1080p (125%). At 150% both captures measured
+2560 × 1439. In seven image pairs at 1440p (100%) and 1080p (125%),
+the left 80% below the bar differed by at most one RGB level.
+The bar and dashboard include changing readings.
+
+The private `qc/` and `qc-*/` records under
+`daily-driver-state/validation/codex-resume-20261220/` contain the
+build reports, replay scripts, measurements and image hashes.
 
 ## ThinkPad, three displays, 20 December 2026
 

@@ -24,6 +24,12 @@
 
 ### Latest results
 
+The [Quickshell package](engineering/resources.md#quickshell-modules-for-niri)
+dropped seven optional QML module descriptors for window managers the
+desktop does not use. Its Nix closure shrank by 922,456 bytes. Both
+standard capture paths remain enabled. This build check leaves live
+screen sharing on each monitor open.
+
 The [terminal](engineering/acceptance.md#japanese-forms-in-the-terminal)
 now selects Japanese forms for kanji. Foot, tmux, Neovim and all seven
 Yazi icon roles passed on the ThinkPad at 100%, 125% and 150% scale.
