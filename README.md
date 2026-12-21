@@ -220,8 +220,12 @@ You still decide separately whether to change the boot default.
 
 The desktop builds from the GitHub revision pinned in
 `/etc/nixos-workstation/flake.lock`. To update, press `Super+Space`, type
-`nix`, press `Enter` and choose **Update**. In a terminal, run
-`kh-packages update`. Both paths ask for confirmation and authentication.
+`nix`, press `Enter`, then choose **Update** and **Confirm update**.
+Authenticate in the system dialog. The desktop builds, tests and switches
+to the new system. Press `Super+N` to see progress. You decide when to reboot.
+If activation stops midway, use **Packages → Restore** to return to the
+saved system.
+The terminal command `kh-packages update` runs the same update.
 For older installs or an interrupted update, follow the
 [maintenance guide](docs/guides/maintenance-and-recovery.md).
 

@@ -7,17 +7,20 @@ Physical recovery and configuration switches require explicit owner authorizatio
 ## 1. Routine Flake Update & Verification Workflow
 
 On systems installed with the [workstation template](../../templates/workstation/)
-or [one-command installer](../../README.md#install), use `kh-packages update`.
-It builds the pinned inputs before switching and keeps the last distinct lock.
+or [one-command installer](../../README.md#install), open **Packages → Update**
+from the Command Menu, select **Confirm update** and authenticate. You can also
+run `kh-packages update` in a terminal. Both paths test the new system before
+changing the boot default and keep the last distinct lock.
 The stock generation policy can prune older generations during activation.
 The lock backup preserves input versions only.
 
 For manual changes, [lock the workstation directory](../../README.md#edit-an-installed-workstation)
 before editing any file and keep it locked through the rebuild. The lock is
 advisory. Independent editors and raw rebuild commands can ignore it.
-The updater checks both locks and the top-level `.nix` files again before
-and after switching. It cannot detect arbitrary edits to imported files in
-subdirectories. Reconcile any manual edits before publishing staged inputs.
+The updater checks both locks and the installed configuration tree,
+including nested modules. Keep symlinks and special files outside this
+directory. They prevent automatic updates. Reconcile any manual edits
+before publishing staged inputs.
 
 For older releases without that command, take the same directory lock
 before changing `/etc/nixos-workstation`. Check for a pending update first.
@@ -74,13 +77,23 @@ For repository-checkout updates (`.#niri`), work on an isolated branch, never di
 
 The updater builds in `/etc/nixos-workstation/.update.work`. It creates
 the `.update.pending` link only after saving the recovery files and before
-starting the switch. Every failed switch leaves the link in place.
+testing the built system. A failed test or switch leaves the link in place.
+After a successful test the running system can differ from the boot profile.
 The updater removes it after verifying the switch and publishing any changed
 locks. An unchanged lock leaves `flake.lock.previous` intact.
 If only `.update.work` remains after interruption, rerun `kh-packages update`.
 It clears its own inactive files under the directory lock.
 
-If `.update.pending` exists, leave it in place while investigating.
+If `.update.pending` exists, choose **Packages → Restore → Confirm restore**.
+Authenticate to restore the previous boot profile, running system and locks.
+Restore checks the saved files and installed configuration before switching,
+then rechecks them before publishing the locks. It requires a lock and backup
+pair that the updater could have written. It only accepts the saved or
+proposed system paths. It leaves a failed recovery pending.
+
+Use the manual steps below if the saved state predates the widget, an edit
+prevents restoration or you want to finish the interrupted switch instead.
+Leave `.update.pending` in place while investigating.
 These steps require the running installed system. If it cannot boot,
 use the [live USB procedure](#3-broken-boot-live-usb-recovery) first.
 The three [garbage collector roots](https://nix.dev/manual/nix/2.35/command-ref/nix-store/realise.html)
@@ -107,7 +120,8 @@ incomplete stage for inspection. Save any independent edits to either lock
 before replacing anything. The `previous` snapshot holds the earlier backup.
 An empty `no-previous` marker means there was no backup before the update.
 
-To finish a switch, confirm the services are healthy and both system paths
+If test activation failed, investigate the failure before attempting a
+switch. To finish a switch, confirm the services are healthy and both system paths
 resolve to the proposed system. If the switch was interrupted, first
 repeat the authorized `nixos-rebuild switch --store-path "$stage/system"`
 and verify the services again. In the same shell, publish the saved files.

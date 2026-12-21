@@ -90,7 +90,50 @@ fi
 head -1 "$HOME/choices"
 """,
             "flock": 'exit "${BUSY:-0}"',
+            "notify-send": """replace=0
+for arg in "$@"; do
+    case "$arg" in
+        --replace-id=*) replace=${arg#*=} ;;
+    esac
+done
+if [[ $replace =~ ^[1-9][0-9]*$ ]]; then
+    echo "$replace"
+else
+    seq_file="$HOME/notice-seq"
+    next=42
+    if [[ -f $seq_file ]]; then next=$(( $(< "$seq_file") + 1 )); fi
+    printf '%s\\n' "$next" > "$seq_file"
+    echo "$next"
+fi
+exit "${NOTIFY_STATUS:-0}" """,
+            "busctl": """case "$*" in
+    *GetId) printf 's "%s"\\n' "${BUS_ID:-bus-1}" ;;
+    *GetNameOwner*) printf 's "%s"\\n' "${BUS_OWNER:-:1.10}" ;;
+    *CloseNotification*) exit 0 ;;
+    *) exit 2 ;;
+esac""",
+            "run0": """
+[[ $* == *--pipe* ]] || exit 2
+while [[ $# -gt 0 && $1 != -- ]]; do shift; done
+[[ $2 == "$UPDATE" ]] || exit 2
+if [[ -n ${WIDGET_TEST:-} ]]; then shift 2; exec bash -euo pipefail "$WIDGET_TEST" "$@"; fi
+printf '%s\\n' "${PROGRESS:-}"
+exit "${AUTH_STATUS:-0}"
+""",
             "nixos-rebuild": """
+if [[ $3 == */*.before ]]; then
+    [[ -z ${RESTORE_FAILURE:-} ]] || exit 1
+    old=$("$READLINK" -f "$3")
+    ln -sfn "$old" "$ACTIVE"
+    [[ $1 != switch ]] || ln -sfn "$old" "$PROFILE"
+    exit 0
+fi
+if [[ $1 == test ]]; then
+    [[ -z ${TEST_STATUS:-} ]] || exit "$TEST_STATUS"
+    [[ -z ${TEST_EDIT:-} ]] || printf manual > flake.lock
+    [[ -n ${SKIP_TEST_ACTIVATION:-} ]] || ln -sfn "$HOME/built" "$ACTIVE"
+    exit 0
+fi
 [[ -z "${EDIT_LOCK:-}" ]] || printf manual > flake.lock
 [[ -z "${EDIT_BACKUP:-}" ]] || printf manual > flake.lock.previous
 [[ -z "${EDIT_ACTIVE_SOURCE:-}" ]] || printf changed > machine.nix
@@ -130,15 +173,20 @@ if [[ $1 == */.update.pending && -n ${KILL_CLEANUP:-} ]]; then kill -KILL "$PPID
         return subprocess.run(["bash", "-euo", "pipefail", script, action],
                               env=self.env | overrides, input=keys, text=True, capture_output=True)
 
-    def update(self, **overrides):
+    def updater_body(self):
         body = (PACKAGES / "update.sh").read_text()
+        if os.uname().sysname == "Darwin":
+            body = body.replace("stat -c %a:%u:%g", "stat -f %Lp:%u:%g")
         for path, fixture in (
             ("/etc/nixos-workstation", self.workstation),
             ("/run/current-system", self.active),
             ("/nix/var/nix/profiles/system", self.profile),
         ):
             body = body.replace(path, str(fixture))
-        return subprocess.run(["bash", "-euo", "pipefail", "-c", body], env=self.env | overrides,
+        return body
+
+    def update(self, *args, **overrides):
+        return subprocess.run(["bash", "-euo", "pipefail", "-c", self.updater_body(), "helper", *args], env=self.env | overrides,
                               input="", text=True, capture_output=True)
 
     def test_search_browses_real_names_and_install_needs_consent(self):
@@ -258,6 +306,177 @@ if [[ $1 == */.update.pending && -n ${KILL_CLEANUP:-} ]]; then kill -KILL "$PPID
         self.assertIn(str(self.workstation), result.stderr)
         self.assertNotIn("sudo", self.log.read_text())
 
+    def test_widget_updates_without_terminal_input(self):
+        result = self.invoke("update-widget", PROGRESS="Building NixOS\nTesting NixOS\nSwitching NixOS")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        commands = self.log.read_text()
+        self.assertEqual(commands.count("run0 "), 1)
+        self.assertNotIn("sudo ", commands)
+        self.assertNotIn("Type update", result.stdout)
+        self.assertIn("--expire-time=0", commands)
+        self.assertIn("--replace-id=42", commands)
+        for message in ("Building NixOS", "Testing NixOS", "Switching NixOS", "Update complete"):
+            self.assertIn(message, commands)
+
+    def test_widget_cancellation_or_failure_never_reports_success(self):
+        result = self.invoke("update-widget", AUTH_STATUS="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Update canceled or failed", self.log.read_text())
+        self.assertNotIn("Update complete", self.log.read_text())
+
+    def test_widget_reports_pending_recovery_in_japanese_without_auth(self):
+        (self.workstation / ".update.pending").symlink_to(".update.work")
+        result = self.invoke("update-widget", LANG="ja_JP.UTF-8")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("復旧", self.log.read_text())
+        self.assertNotIn("run0 ", self.log.read_text())
+
+    def test_widget_restores_both_saved_systems_after_failed_switch(self):
+        boot = self.root / "boot"
+        boot.mkdir()
+        self.profile.unlink()
+        self.profile.symlink_to(boot)
+        script = self.write_hook("updater", self.updater_body())
+        self.assertNotEqual(self.invoke("update-widget", WIDGET_TEST=script, SWITCH_STATUS="1", UPDATE_PROFILE="1").returncode, 0)
+        self.assertIn("--replace-id=0 --urgency=critical", self.log.read_text())
+        result = self.invoke("restore-widget", WIDGET_TEST=script)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.active.resolve(), self.previous_system)
+        self.assertEqual(self.profile.resolve(), boot)
+        self.assertEqual(self.lock.read_text(), "previous")
+        self.assertEqual(self.backup.read_text(), "older")
+        self.assertFalse(list(self.workstation.glob(".update.*")))
+        self.assertIn("Restore complete", self.log.read_text())
+
+    def test_restore_handles_interrupted_lock_publication(self):
+        self.backup.unlink()
+        self.assertNotEqual(self.update(KILL_AFTER_PUBLISH="1").returncode, 0)
+        result = self.update("restore")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.lock.read_text(), "previous")
+        self.assertFalse(self.backup.exists())
+
+    def test_restore_rejects_changed_locks_and_preserves_recovery_on_failure(self):
+        self.assert_recoverable(self.update(TEST_STATUS="1"), "previous")
+        self.assert_recoverable(self.update("restore", RESTORE_FAILURE="1"), "previous")
+        before = self.log.read_text().count("nixos-rebuild ")
+        self.lock.write_text("manual")
+        self.assert_recoverable(self.update("restore"), "manual")
+        self.assertEqual(self.log.read_text().count("nixos-rebuild "), before)
+
+    def test_widget_duplicate_and_absent_recovery_stop_before_authentication(self):
+        for action in ["restore-widget", "update-widget"]:
+            result = self.invoke(action, BUSY="1" if action == "update-widget" else "0")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertNotIn("run0 ", self.log.read_text())
+
+    def test_restore_rejects_backup_pair_not_produced_by_publication(self):
+        self.assert_recoverable(self.update(TEST_STATUS="1"), "previous")
+        self.backup.write_text(self.lock.read_text())
+        self.assertNotEqual(self.update("restore").returncode, 0)
+        self.assertNotIn("nixos-rebuild switch", self.log.read_text())
+        self.assertEqual(self.backup.read_text(), "previous")
+
+    def test_restore_keeps_independent_nested_edits(self):
+        module = self.workstation / "modules" / "local.nix"
+        module.parent.mkdir()
+        module.write_text("{}")
+        self.assert_recoverable(self.update(TEST_STATUS="1"), "previous")
+        module.write_text("{ a = 1; }")
+        self.assert_recoverable(self.update("restore"), "previous")
+        self.assertNotIn("nixos-rebuild switch", self.log.read_text())
+
+    def test_restore_rejects_mode_only_source_edit(self):
+        helper = self.workstation / "helper"
+        helper.write_text("true")
+        self.assert_recoverable(self.update(TEST_STATUS="1"), "previous")
+        helper.chmod(0o755)
+        self.assert_recoverable(self.update("restore"), "previous")
+        self.assertNotIn("nixos-rebuild switch", self.log.read_text())
+
+    def test_restore_respects_lock_modes(self):
+        self.assert_recoverable(self.update(TEST_STATUS="1"), "previous")
+        for path in self.lock, self.backup:
+            mode = path.stat().st_mode
+            path.chmod(mode ^ 0o040)
+            self.assertNotEqual(self.update("restore").returncode, 0)
+            self.assertNotIn("nixos-rebuild switch", self.log.read_text())
+            path.chmod(mode)
+
+    def test_invalid_marker_needs_manual_recovery(self):
+        (self.workstation / ".update.pending").touch()
+        for action in "update-widget", "restore-widget":
+            self.log.write_text("")
+            self.assertNotEqual(self.invoke(action).returncode, 0)
+            self.assertIn("recovery guide", self.log.read_text())
+            self.assertNotIn("run0 ", self.log.read_text())
+
+    def test_restore_closes_prior_interruption_alert_before_status(self):
+        script = self.write_hook("updater", self.updater_body())
+        alert_file = self.root / "state/workstation/update-alert"
+        self.assertNotEqual(self.invoke("update-widget", WIDGET_TEST=script, SWITCH_STATUS="1").returncode, 0)
+        saved_id = alert_file.read_text().strip().split("\t")[-1]
+        self.assertNotEqual(saved_id, "42")
+        self.log.write_text("")
+        result = self.invoke("restore-widget", WIDGET_TEST=script)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        commands = self.log.read_text()
+        close_call = f"busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications CloseNotification u {saved_id}"
+        self.assertIn(close_call, commands)
+        self.assertLess(commands.index(close_call), commands.index("Restoring NixOS"))
+        self.assertLess(commands.index(close_call), commands.index("Restore complete"))
+        self.assertFalse(alert_file.exists())
+
+    def test_restore_skips_closing_alert_when_notification_daemon_changes(self):
+        script = self.write_hook("updater", self.updater_body())
+        alert_file = self.root / "state/workstation/update-alert"
+        for overrides in (dict(BUS_OWNER=":1.99"), dict(BUS_ID="bus-2")):
+            with self.subTest(overrides=overrides):
+                self.assertNotEqual(
+                    self.invoke("update-widget", WIDGET_TEST=script, SWITCH_STATUS="1", BUS_ID="bus-1", BUS_OWNER=":1.10").returncode,
+                    0,
+                )
+                self.assertTrue(alert_file.exists())
+                self.log.write_text("")
+                result = self.invoke("restore-widget", WIDGET_TEST=script, **overrides)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn("CloseNotification", self.log.read_text())
+                self.assertFalse(alert_file.exists())
+
+    def test_restore_failure_replaces_saved_critical_alert(self):
+        script = self.write_hook("updater", self.updater_body())
+        alert_file = self.root / "state/workstation/update-alert"
+        self.assertNotEqual(self.invoke("update-widget", WIDGET_TEST=script, SWITCH_STATUS="1").returncode, 0)
+        first_id = alert_file.read_text().strip().split("\t")[-1]
+        self.log.write_text("")
+        self.assertNotEqual(self.invoke("restore-widget", AUTH_STATUS="1").returncode, 0)
+        second_id = alert_file.read_text().strip().split("\t")[-1]
+        self.assertNotEqual(second_id, first_id)
+        self.assertIn(f"CloseNotification u {first_id}", self.log.read_text())
+        self.log.write_text("")
+        result = self.invoke("restore-widget", WIDGET_TEST=script)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"CloseNotification u {second_id}", self.log.read_text())
+        self.assertFalse(alert_file.exists())
+
+    def test_restore_rejects_mode_only_directory_edit(self):
+        module = self.workstation / "modules" / "local.nix"
+        module.parent.mkdir()
+        module.write_text("{}")
+        self.assert_recoverable(self.update(TEST_STATUS="1"), "previous")
+        module_mode = module.parent.stat().st_mode
+        module.parent.chmod(module_mode ^ 0o050)
+        self.assert_recoverable(self.update("restore"), "previous")
+        self.assertNotIn("nixos-rebuild switch", self.log.read_text())
+        module.parent.chmod(module_mode)
+        root_mode = self.workstation.stat().st_mode
+        self.workstation.chmod(root_mode ^ 0o050)
+        self.assert_recoverable(self.update("restore"), "previous")
+        self.assertNotIn("nixos-rebuild switch", self.log.read_text())
+        self.workstation.chmod(root_mode)
+        result = self.update("restore")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_runtime_language_wins_over_session_locale(self):
         state = self.root / "state/workstation"
         state.mkdir(parents=True)
@@ -282,14 +501,31 @@ if [[ $1 == */.update.pending && -n ${KILL_CLEANUP:-} ]]; then kill -KILL "$PPID
         self.assertEqual(self.lock.stat().st_mode & 0o777, 0o600)
         self.assertEqual((self.workstation / "flake.lock.previous").read_text(), "previous")
         commands = self.log.read_text()
-        self.assertLess(commands.index("nix build"), commands.index("nixos-rebuild switch"))
+        self.assertLess(commands.index("nix build"), commands.index("nixos-rebuild test"))
+        self.assertLess(commands.index("nixos-rebuild test"), commands.index("nixos-rebuild switch"))
         build_link = commands.split("nix build --out-link ")[1].split()[0]
+        self.assertIn("nixos-rebuild test --store-path " + build_link, commands)
         self.assertIn("nixos-rebuild switch --store-path " + build_link, commands)
         self.assertNotIn("--flake", commands)
         self.assertEqual(len(list(self.workstation.glob(".update.*"))), 0)
 
-    def test_switch_failure_requires_reconciliation_even_with_unchanged_links(self):
+    def test_failed_test_preserves_recovery_and_prevents_switch(self):
+        self.assert_recoverable(self.update(TEST_STATUS="1"), "previous")
+        self.assertNotIn("nixos-rebuild switch", self.log.read_text())
+        self.assertEqual(self.profile.resolve(), self.previous_system)
+
+    def test_test_must_activate_the_expected_system(self):
+        self.assert_recoverable(self.update(SKIP_TEST_ACTIVATION="1"), "previous")
+        self.assertNotIn("nixos-rebuild switch", self.log.read_text())
+
+    def test_manual_lock_edit_during_test_stops_the_switch(self):
+        self.assert_recoverable(self.update(TEST_EDIT="1"), "manual")
+        self.assertNotIn("nixos-rebuild switch", self.log.read_text())
+
+    def test_switch_failure_after_test_retains_running_test_and_old_boot_default(self):
         self.assert_recoverable(self.update(SWITCH_STATUS="1"), "previous")
+        self.assertEqual(self.active.resolve(), self.built_system)
+        self.assertEqual(self.profile.resolve(), self.previous_system)
         second = self.update()
         self.assert_recoverable(second, "previous")
         self.assertIn("Unresolved", second.stderr)
@@ -431,7 +667,7 @@ if [[ $1 == */.update.pending && -n ${KILL_CLEANUP:-} ]]; then kill -KILL "$PPID
 
     def test_switch_failure_after_profile_changed_needs_recovery(self):
         self.assert_recoverable(self.update(SWITCH_STATUS="1", UPDATE_PROFILE="1"), "previous")
-        self.assertEqual(self.active.resolve(), self.previous_system)
+        self.assertEqual(self.active.resolve(), self.built_system)
         self.assertEqual(self.profile.resolve(), self.built_system)
 
     def write_hook(self, name: str, body: str) -> str:

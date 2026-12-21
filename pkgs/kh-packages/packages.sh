@@ -62,6 +62,116 @@ finish() {
   fi
 }
 
+bus_token() {
+  local id owner
+  id=$(busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus GetId 2>/dev/null) || return 1
+  owner=$(busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus GetNameOwner s org.freedesktop.Notifications 2>/dev/null) || return 1
+  [[ $id =~ ^s\ \"([^[:space:]\"]+)\"$ ]] || return 1
+  id=${BASH_REMATCH[1]}
+  [[ $owner =~ ^s\ \"([^[:space:]\"]+)\"$ ]] || return 1
+  printf '%s\t%s\n' "$id" "${BASH_REMATCH[1]}"
+}
+
+clear_alert() {
+  local file=$state/update-alert saved_id saved_owner saved_notice current
+  [[ -e $file || -L $file ]] || return 0
+  if [[ -f $file && ! -L $file ]] &&
+     IFS=$'\t' read -r saved_id saved_owner saved_notice < "$file" &&
+     [[ $saved_notice =~ ^[1-9][0-9]*$ && -n $saved_id && -n $saved_owner ]] &&
+     current=$(bus_token) &&
+     [[ $current == "$saved_id"$'\t'"$saved_owner" ]]; then
+    busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications \
+      org.freedesktop.Notifications CloseNotification u "$saved_notice" >/dev/null 2>&1 || true
+  fi
+  rm -f -- "$file"
+}
+
+save_alert() {
+  local file=$state/update-alert token tmp
+  [[ $1 =~ ^[1-9][0-9]*$ ]] || return 0
+  token=$(bus_token) || return 0
+  tmp=$(mktemp "$state/.update-alert.XXXXXX") || return 0
+  if printf '%s\t%s\n' "$token" "$1" > "$tmp"; then
+    mv -fT "$tmp" "$file" || rm -f -- "$tmp"
+  else
+    rm -f -- "$tmp"
+  fi
+}
+
+update_notice() {
+  local message=$1
+  if [[ $language == ja* ]]; then message=$2; fi
+  if [[ ${3:-} == critical ]]; then
+    clear_alert
+    notice=0
+  fi
+  notice=$(notify-send --app-name=NixOS --expire-time=0 --print-id --replace-id="$notice" \
+    --urgency="${3:-normal}" NixOS "$message") || notice=0
+  if [[ ${3:-} == critical ]]; then
+    save_alert "$notice"
+  fi
+}
+
+recovery_pending() {
+  if [[ ! -L $1/.update.pending ]]; then
+    [[ -e $1/.update.pending ]] || return 1
+    update_notice 'Invalid update marker. Check the recovery guide.' '更新状態が不正です。復旧ガイドを確認してください' critical
+    return
+  fi
+  update_notice 'Update interrupted. Choose Packages → Restore.' '入替を中断しました。Nix 操作で復旧を選択してください' critical
+}
+
+widget_update() {
+  local target=/etc/nixos-workstation step notice=0 operation='NixOS update'
+  local -a args=()
+  mkdir -p -- "$state"
+  exec 8< "$state"
+  if ! flock -n 8; then
+    update_notice 'A package operation is in progress' 'パッケージ操作を実行中です'
+    return 1
+  fi
+  if [[ ! -f $target/flake.nix || ! -f $target/flake.lock || -L $target/flake.lock ]]; then
+    update_notice "$unavailable" "$unavailable" critical
+    return 1
+  fi
+  if [[ $1 == restore-widget ]]; then
+    if [[ ! -L $target/.update.pending ]]; then
+      recovery_pending "$target" || {
+        clear_alert
+        update_notice 'No interrupted update to restore' '復旧する入替はありません'
+      }
+      return 1
+    fi
+    operation='Restore previous NixOS system'
+    args=(restore)
+  elif recovery_pending "$target"; then
+    return 1
+  fi
+  shopt -s lastpipe
+  if run0 --pipe --description="$operation" -- "$UPDATE" "${args[@]}" | while IFS= read -r step; do
+    case "$step" in
+      'Updating inputs') clear_alert; update_notice "$step" '更新情報を取得中' ;;
+      'Building NixOS') clear_alert; update_notice "$step" 'NixOS を構築中' ;;
+      'Testing NixOS') clear_alert; update_notice "$step" 'NixOS をテスト中' ;;
+      'Switching NixOS') clear_alert; update_notice "$step" 'NixOS を切替中' ;;
+      'Restoring NixOS') clear_alert; update_notice "$step" 'NixOS を復旧中' ;;
+    esac
+  done; then
+    clear_alert
+    if [[ $1 == restore-widget ]]; then update_notice 'Restore complete' '復旧完了'
+    else update_notice 'Update complete' '更新完了'; fi
+  elif [[ $1 == restore-widget ]]; then
+    update_notice 'Restore canceled or failed. Check the recovery guide.' '復旧を中止したか、復旧に失敗しました' critical
+    return 1
+  else
+    recovery_pending "$target" || {
+      clear_alert
+      update_notice 'Update canceled or failed' '更新を中止したか、更新に失敗しました'
+    }
+    return 1
+  fi
+}
+
 valid_attr() {
   [[ $1 =~ ^[a-zA-Z0-9_][a-zA-Z0-9_+-]*(\.[a-zA-Z0-9_][a-zA-Z0-9_+-]*)*$ && ! $1 =~ ^[0-9]+$ ]]
 }
@@ -353,6 +463,11 @@ change_profile() (
     nix profile remove "$selection"
   fi
 )
+
+if [[ ${1:-} == update-widget || ${1:-} == restore-widget ]]; then
+  widget_update "$1"
+  exit
+fi
 
 trap finish EXIT
 case ${1:-} in

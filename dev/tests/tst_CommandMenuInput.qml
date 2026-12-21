@@ -488,20 +488,60 @@ Item {
 
         function test_package_routes() {
             session.workspaceSnapshotReady = false
-            const actions = ["search", "install", "remove", "update"]
+            const actions = ["search", "install", "remove"]
             for (const [index, action] of actions.entries()) {
                 menu.updateQuery("NIX " + action)
                 compare(menu.selectedIndex, 0)
                 keyClick(Qt.Key_Return)
                 compare(menu.category, 4)
                 compare(menu.query, "")
-                compare(menu.slots.length, 4)
+                compare(menu.slots.length, 5)
                 menu.activateSlot(index)
                 compare(Quickshell.calls[index], ["foot", "--app-id=kh-packages", "-e", "kh-packages", action])
                 if (index + 1 < actions.length) reopen()
             }
             compare(Quickshell.calls.length, actions.length)
             verify(!session.commandMenuOpen)
+        }
+
+        function test_update_requires_confirmation_and_does_not_launch_foot() {
+            menu.updateQuery("nix upgrade")
+            keyClick(Qt.Key_Return)
+            keyClick(Qt.Key_4)
+            compare(Quickshell.calls, [])
+            verify(session.commandMenuOpen)
+            keyClick(Qt.Key_Escape)
+            compare(Quickshell.calls, [])
+            verify(session.commandMenuOpen)
+            keyClick(Qt.Key_Return)
+            keyClick(Qt.Key_Up)
+            keyClick(Qt.Key_Down)
+            keyClick(Qt.Key_Return)
+            compare(Quickshell.calls, [])
+            keyClick(Qt.Key_Return)
+            compare(Quickshell.calls, [["kh-packages", "update-widget"]])
+            verify(!session.commandMenuOpen)
+        }
+
+        function test_pointer_update() {
+            menu.select(4, 0)
+            tryVerify(() => buttonPoint("4  入替") !== null)
+            const point = buttonPoint("4  入替")
+            mouseClick(menu, point.x, point.y)
+            compare(Quickshell.calls, [])
+            tryVerify(() => buttonPoint("4  入替を実行") !== null)
+            mouseClick(menu, point.x, point.y)
+            compare(Quickshell.calls, [["kh-packages", "update-widget"]])
+            verify(!session.commandMenuOpen)
+        }
+
+        function test_restore_has_separate_confirmation() {
+            menu.select(4, 3)
+            keyClick(Qt.Key_Return)
+            keyClick(Qt.Key_5)
+            compare(Quickshell.calls, [])
+            keyClick(Qt.Key_Return)
+            compare(Quickshell.calls, [["kh-packages", "restore-widget"]])
         }
     }
 }

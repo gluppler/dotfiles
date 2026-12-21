@@ -24,6 +24,14 @@
 
 ### Latest results
 
+The [Update widget](guides/keyboard.md#packages) now asks for confirmation
+in the Command Menu. On the ThinkPad, offscreen Qt tests covered keyboard
+and pointer input at 100%, 125% and 150% scale. Review found that progress
+expired and interrupted updates required a terminal. Progress now stays in
+the notification inbox and **Restore** has a separate confirmation. Package
+tests simulated authentication, test activation, switching and recovery.
+A live privileged upgrade remains unverified.
+
 The [owner reboot](engineering/phase-11-session-validation.md#after-reboot-at-3b52d9d8d)
 loaded the new Quickshell binary and broker policy. The
 [three-display check](engineering/resources.md#fresh-boot-at-3b52d9d8d)

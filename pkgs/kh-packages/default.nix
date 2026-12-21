@@ -1,4 +1,4 @@
-{ writeShellApplication, coreutils, diffutils, fzf, jq, nix, util-linux }:
+{ writeShellApplication, coreutils, diffutils, fzf, jq, libnotify, nix, util-linux }:
 
 let
   update = writeShellApplication {
@@ -8,7 +8,7 @@ let
   };
 in writeShellApplication {
   name = "kh-packages";
-  runtimeInputs = [ coreutils fzf jq nix util-linux ];
+  runtimeInputs = [ coreutils fzf jq libnotify nix util-linux ];
   runtimeEnv.UPDATE = "${update}/bin/kh-workstation-update";
   text = builtins.readFile ./packages.sh;
   passthru = { inherit update; };

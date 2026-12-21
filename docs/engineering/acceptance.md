@@ -452,7 +452,7 @@ after scrolling from the first row. The movement and selection cues each
 play once and both respect Do Not Disturb.
 
 From a fresh session, open the menu and type `nix` as soon as the search
-field appears. Press `Enter` and check for the four package actions. For
+field appears. Press `Enter` and check for the five package actions. For
 scripted input, `quickshell ipc call commandMenu searchReady` reports whether
 the open search field has [active focus](https://doc.qt.io/qt-6/qtquick-input-focus.html).
 Also record any input sent before that point separately. In Qt 6.12 a Wayland
@@ -493,6 +493,18 @@ stays selected and the description reports the failure. Qt checks the
 [executable path](https://doc.qt.io/qt-6/qml-qtcore-standardpaths.html#findExecutable-method)
 before dispatch. Quickshell's [detached launches](https://quickshell.org/docs/v0.3.2/types/Quickshell/Quickshell/)
 provide no application exit status.
+
+Choose **Update** using either the keyboard or pointer. The row should
+change to **Confirm update**. Pressing `Esc` or selecting another row
+must cancel confirmation. Confirming should close the menu and request
+[system authentication](https://www.freedesktop.org/software/systemd/man/latest/run0.html)
+without opening Foot. With simulated activation, verify that the test
+and switch receive the same store path. A failed test, unexpected running
+system or changed lock must prevent the switch. Check that cancellation
+never produces a success notification. Reopen the notification inbox with
+`Super+N` after the banner fades. Check **Restore** separately. A pending
+update with distinct running and boot systems must restore both, while a
+manual lock edit must halt recovery before activation.
 
 | Interface | Check |
 | --- | --- |

@@ -90,7 +90,8 @@ second display.
 
 ### Packages
 
-Press `Super+Space`, type `nix` and press `Enter`. Select a task to open it in Foot.
+Press `Super+Space`, type `nix` and press `Enter`. Search, Install and Remove
+open in Foot. Update and Restore use the desktop authentication dialog.
 
 In **Search** or **Install**, type a top-level Nixpkgs name such as
 `ripgrep`. Press `Tab` to show or hide details for the highlighted result,
@@ -106,7 +107,8 @@ For example, the command for `ripgrep` is `rg`.
 | Search | Press `Enter` to read the selected package’s details in the terminal. Search leaves the profile unchanged. |
 | Install | Press `Enter` to review the details. Only `y` or `Y` adds the package to your [personal profile](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-profile-add). |
 | Remove | Pick a [profile entry](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-profile-remove) and confirm with `y`. Programs declared by NixOS or Home Manager stay installed. |
-| Update | Type `update` and authenticate with sudo. The helper [updates the inputs](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake-update) of `/etc/nixos-workstation`, builds the system and switches to it. The stock generation policy keeps one generation. |
+| Update | Select **Update**, then **Confirm update** or press `Esc` to cancel. Press `Super+N` to see progress. The stock policy can remove older generations. |
+| Restore | Select **Restore** and **Confirm restore** to undo an interrupted update. This returns both the boot profile and the running system to their saved versions. |
 
 The update action requires the installer’s `/etc/nixos-workstation` flake.
 If you use a checkout, update and rebuild from that checkout. The menu
@@ -128,12 +130,17 @@ outside the launcher do not take this lock. Personal installs belong to this
 account. To reproduce a package on another machine, declare it in the
 workstation configuration.
 
-The updater builds with a staged lock. It passes [the built system path](https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd)
-to `nixos-rebuild switch` and saves the new lock only after success. The
+The widget uses [run0](https://www.freedesktop.org/software/systemd/man/latest/run0.html)
+for graphical authentication. The terminal alternative, `kh-packages update`,
+still asks you to type `update` and authenticate with sudo.
+Both [refresh the inputs](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake-update)
+in a staged lock. The updater builds once, passes [the built system path](https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd)
+to `nixos-rebuild test` and then `nixos-rebuild switch`, and saves the new lock
+only after success. Test activation changes the running system. The
 last distinct inputs remain in `/etc/nixos-workstation/flake.lock.previous`.
 If activation fails, check the running generation before retrying. The
-`.update.pending` link blocks further updates until you
-[reconcile the inputs](maintenance-and-recovery.md#interrupted-launcher-update).
+`.update.pending` link blocks further updates until **Restore** succeeds or
+you [reconcile the inputs](maintenance-and-recovery.md#interrupted-launcher-update).
 
 ## Windows and workspaces
 

@@ -18,6 +18,7 @@ Rectangle {
     property real tapOffset: 0
     property int category: -1
     property string errorText: ""
+    property bool confirmingUpdate: false
     readonly property bool open: adapter ? adapter.commandMenuOpen : false
     readonly property real unit: width / 352
     readonly property real rowPitch: 42 * unit
@@ -51,11 +52,12 @@ Rectangle {
             { label: Lang.t("形態切替"), desc: Lang.t("作業環境を変更"), run: () => driveFormRequested() }
         ] },
         { label: Lang.t("Nix 操作"), local: true, error: Lang.t("起動失敗"), desc: Lang.t("Nix の操作を選択"),
-          keywords: "packages nix search install add remove uninstall update upgrade", entries: [
+          keywords: "packages nix search install add remove uninstall update upgrade restore recover", entries: [
             { label: Lang.t("検索"), desc: Lang.t("Nix で名前を検索"), run: () => launchPackage("search") },
             { label: Lang.t("追加"), desc: Lang.t("Nix に追加"), run: () => launchPackage("install") },
             { label: Lang.t("削除"), desc: Lang.t("Nix から削除"), run: () => launchPackage("remove") },
-            { label: Lang.t("入替"), desc: Lang.t("NixOS を入替"), run: () => launchPackage("update") }
+            { label: Lang.t("入替"), desc: Lang.t("NixOS を入替"), confirm: Lang.t("入替を実行"), run: () => launchPackage("update-widget") },
+            { label: Lang.t("復旧"), desc: Lang.t("中断した入替を戻す"), confirm: Lang.t("復旧を実行"), run: () => launchPackage("restore-widget") }
         ] }
     ].map((group, key) => Object.assign(group, {
         key, entries: group.entries.map((row, index) => Object.assign(row, { key: index }))
@@ -63,7 +65,8 @@ Rectangle {
     readonly property var applications: applicationRows(DesktopEntries.applications.values)
     readonly property var slots: category < 0 ? matchingRows(query) : categories[category].entries
     readonly property string searchLabel: Lang.t("名前で検索")
-    readonly property string description: errorText || (slots.length === 0 ? Lang.t("結果なし")
+    readonly property string description: confirmingUpdate ? Lang.t("旧世代の削除あり · Esc 取消")
+        : errorText || (slots.length === 0 ? Lang.t("結果なし")
         : selectedIndex < 0 ? Lang.t("上・下 · 項目選択") : slots[selectedIndex].desc + " · Enter")
 
     enabled: open
@@ -101,9 +104,12 @@ Rectangle {
     onShortcutReadyChanged: if (!shortcutReady) shortcutHeld = false
     onShownChanged: if (shown === 0 && !open) hidden()
     onOpenChanged: {
+        confirmingUpdate = false
         if (!open) setRevealed(false)
         else if (searchField) select(-1, 0)
     }
+    onSelectedKeyChanged: confirmingUpdate = false
+    onCategoryChanged: confirmingUpdate = false
     onEnabledChanged: if (enabled && !searchReady && fade.running) {
         fade.stop()
         shown = 0
@@ -190,7 +196,8 @@ Rectangle {
     }
 
     function back(closeMenu) {
-        if (root.shortcutHeld) shortcutHeld = false
+        if (root.confirmingUpdate) root.confirmingUpdate = false
+        else if (root.shortcutHeld) shortcutHeld = false
         else if (!closeMenu && category >= 0) select(-1, category)
         else adapter.toggleCommandMenu()
     }
@@ -200,8 +207,13 @@ Rectangle {
     }
 
     function launchPackage(action) {
-        if (!available("foot") || !available("kh-packages")) return false
-        Quickshell.execDetached(["foot", "--app-id=kh-packages", "-e", "kh-packages", action])
+        if (!available("kh-packages")) return false
+        if (action === "update-widget" || action === "restore-widget") {
+            Quickshell.execDetached(["kh-packages", action])
+        } else {
+            if (!available("foot")) return false
+            Quickshell.execDetached(["foot", "--app-id=kh-packages", "-e", "kh-packages", action])
+        }
         return true
     }
 
@@ -230,6 +242,11 @@ Rectangle {
             return
         }
         choose(index)
+        if (item.confirm && !confirmingUpdate) {
+            confirmingUpdate = true
+            return
+        }
+        confirmingUpdate = false
         const group = categories[category]
         if (group && !group.local && !adapter.workspaceSnapshotReady) {
             errorText = Lang.t("接続なし")
@@ -257,7 +274,7 @@ Rectangle {
             case Qt.Key_L: key = Qt.Key_Right; break
             }
         }
-        const numbered = shortcuts && key >= Qt.Key_1 && key <= Qt.Key_4
+        const numbered = shortcuts && key >= Qt.Key_1 && key <= (category >= 0 ? Qt.Key_5 : Qt.Key_4)
         if (modifiers && key === event.key && !numbered) return
         switch (key) {
         case Qt.Key_Tab:
@@ -391,7 +408,8 @@ Rectangle {
                     rightPadding: 8 * root.unit
                     elide: Text.ElideRight
                     textFormat: Text.PlainText
-                    text: (root.category >= 0 ? (option.index + 1) + "  " : "") + (option.row?.label ?? "")
+                    text: (root.category >= 0 ? (option.index + 1) + "  " : "")
+                        + (option.isSelected && root.confirmingUpdate ? option.row.confirm : (option.row?.label ?? ""))
                     Accessible.role: Accessible.MenuItem
                     Accessible.name: text
                     Accessible.selectable: true
