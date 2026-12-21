@@ -15,7 +15,7 @@ Item {
     property bool showMedia: true
     property bool showGauges: true
     property bool showPlaybackArt: false
-    readonly property int designHeight: showGauges ? (showMedia ? 320 : 240) : (showMedia ? (showPlaybackArt ? 120 : 88) : 0)
+    readonly property int designHeight: showGauges ? (showMedia ? 320 : 240) : (showMedia ? (showPlaybackArt ? 120 : 92) : 0)
     readonly property real designScale: designHeight > 0 ? Math.max(1 / 16, Math.min(width / 360, height / designHeight)) : 0
     implicitHeight: width * designHeight / 360
 
@@ -79,7 +79,12 @@ Item {
                 text: Lang.t("試聴")
                 font.pixelSize: Math.round(root.designScale * 16)
             }
-            Label {
+            component TrackLabel: Label {
+                height: Math.max(implicitHeight, 24 * root.designScale)
+                maximumLineCount: 1
+            }
+            TrackLabel {
+                id: trackTitle
                 visible: !root.showPlaybackArt
                 anchors.left: root.showGauges ? nowPlayingLabel.right : parent.left
                 anchors.leftMargin: root.showGauges ? Math.round(root.designScale * 12) : 0
@@ -89,9 +94,9 @@ Item {
                 text: [root.mediaPlayer?.trackTitle, root.showGauges && root.mediaPlayer?.trackArtist]
                     .filter(Boolean).join(" · ") || root.mediaPlayer?.identity || Lang.t("音源なし")
             }
-            Label {
+            TrackLabel {
                 width: parent.width
-                y: root.designScale * 22
+                anchors.top: trackTitle.bottom
                 font.pixelSize: Math.round(root.designScale * 16)
                 color: root.theme.textMuted
                 text: root.mediaPlayer?.trackArtist || ""

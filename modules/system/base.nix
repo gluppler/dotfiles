@@ -78,7 +78,7 @@ in
 
   fonts.packages = [ (pkgs.callPackage ../../pkgs/recollection-stock-typography { }) ];
   fonts.fontconfig.aliases = lib.genAttrs (with khPalette; [ fontMenu fontGummi fontData fontTitle ])
-    (_: { accept = [ "Datascape JP" ]; });
+    (_: { accept = [ "Datascape JP" "Noto Sans CJK JP" ]; });
 
   services.displayManager.sessionPackages = [ pkgs.niri ];
   systemd.packages = [ pkgs.niri ];

@@ -4,10 +4,6 @@
 
 ### ThinkPad checks still open on 21 December
 
-- Check mixed Japanese and English song details in the media card.
-  With the generated desktop fonts at 100%, the two lines needed
-  51 pixels in a 46-pixel space. The isolated font test missed this.
-  Verify fallback glyphs and spacing above the spectrum at all three scales.
 - Tune the [three-display desktop](engineering/resources.md#thinkpad-three-displays-21-december-2026)
   toward 512 MiB with the browser closed. Compare AC and battery power
   on one revision with the same displays and workload.
@@ -27,6 +23,11 @@
   require the owner.
 
 ### Latest results
+
+The [media card](engineering/acceptance.md#song-titles-and-artists)
+now fits Japanese and English track details while playing and paused.
+The ThinkPad passed the layout checks at 1080p and 1440p. During playback
+at 1440p, only the spectrum changed between each pair of captured frames.
 
 The [dashboard](engineering/acceptance.md#interrupting-dashboard-motion)
 now stops moving when reduced motion takes effect during a reading.

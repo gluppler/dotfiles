@@ -245,7 +245,7 @@ Item {
         Card {
             id: hud
             visible: root.meters || root.media
-            height: (root.meters ? (root.media ? 357 : 273) : root.expandedMedia ? 148 : 118) * root.unit
+            height: (root.meters ? (root.media ? 357 : 273) : root.expandedMedia ? 148 : 122) * root.unit
             Loader {
                 active: hud.visible
                 anchors.fill: parent

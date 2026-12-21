@@ -12,7 +12,7 @@ class ReCollectionStockTypographyTests(unittest.TestCase):
         theme = (ROOT / "theme/kingdom-hearts/default.nix").read_text("utf-8")
         self.assertIn("fonts.packages = [ (pkgs.callPackage ../../pkgs/recollection-stock-typography", profile)
         self.assertIn("fontMenu fontGummi fontData fontTitle", profile)
-        self.assertIn('accept = [ "Datascape JP" ]', profile)
+        self.assertIn('accept = [ "Datascape JP" "Noto Sans CJK JP" ]', profile)
         self.assertIn('"Datascape JP"', theme)
         self.assertEqual(package.count("sha256-"), 7)
         self.assertIn("datascape-jp.woff2", package)

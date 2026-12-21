@@ -55,20 +55,22 @@ Item {
 
         component Metadata: Text {
             width: parent.width
-            height: 25 * root.unit
+            maximumLineCount: 1
             font.family: root.theme.fontData
             verticalAlignment: Text.AlignVCenter
             textFormat: Text.PlainText
             elide: Text.ElideRight
         }
         Metadata {
+            id: title
+            height: Math.max(implicitHeight, 25 * root.unit)
             font.pixelSize: Math.round(18 * root.unit)
             color: root.theme.textPrimary
             text: root.player?.trackTitle || root.player?.identity || Lang.t("音源なし")
         }
         Metadata {
-            y: 25 * root.unit
-            height: 21 * root.unit
+            anchors.top: title.bottom
+            height: Math.max(implicitHeight, 21 * root.unit)
             font.pixelSize: Math.round(16 * root.unit)
             color: root.theme.textMuted
             text: root.player?.trackArtist || ""

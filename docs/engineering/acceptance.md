@@ -755,6 +755,35 @@ cover while all 16 bands changed. PipeWire reported one monitor during
 playback and none after Pause. The Qt check also decoded both embedded
 formats and three local file shapes at 100%, 125% and 150%.
 
+#### Song titles and artists
+
+On 21 December, the ThinkPad reproduced a spacing error with the
+generated system and Home Manager fonts. At 1440p and 100%, the title
+`音楽 · Dearly Beloved` and artist `下村陽子 · Yoko Shimomura` needed
+27 and 24 logical pixels. The playing card allowed 25 and 21. On Pause,
+the artist's row started inside the title's row. The previous test loaded
+only the bundled fonts, so it missed the taller fallback glyphs.
+
+The [desktop font rules](../../modules/system/base.nix) keep KHData and
+Datascape JP first. For characters outside their coverage, the rules
+prefer the existing Noto Sans CJK JP face. In both Japanese and English
+locales, [Qt glyph runs](https://doc.qt.io/qt-6/qglyphrun.html#rawFont)
+showed KHData for A and Datascape JP for 音. The face for 楽, 村, 陽 and
+骨 changed from Noto Sans CJK KR to Noto Sans CJK JP.
+
+The [layout test](../../dev/tests/WorkspaceStatusChecks.qml) now uses
+the desktop fonts. It checks both lines against their text height, each
+other, the spectrum and the controls. The ThinkPad passed at 100%, 125%
+and 150% at both 1920 × 1080 and 2560 × 1440. At 1440p and 100%, the
+artist's row ended five logical pixels above the spectrum.
+
+For the visual check, mpv played a synthetic FLAC with the two labels
+and an embedded emblem on a private Niri display at 1440p. At each scale,
+two captures differed only inside the spectrum. PipeWire showed one
+monitor on the test sink while playing and none after Pause. The compact
+card kept both lines and the controls visible. This check used a silent
+test output. Physical monitor audio remains open.
+
 ### Updating a running shell
 
 Home Manager replaces links to the Nix store. The running shell can keep

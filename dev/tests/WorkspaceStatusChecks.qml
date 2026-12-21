@@ -7,11 +7,6 @@ Window {
     height: Math.round(1440 / screen.devicePixelRatio)
     visible: true
 
-    FontLoader {
-        id: dataFont
-        source: "KHData.otf"
-    }
-
     Component {
         id: player
         Desktop.HudGauges {
@@ -70,7 +65,7 @@ Window {
             reducedMotion: true
             gauges: Component { Item {} }
             theme: ({
-                fontData: dataFont.name,
+                fontData: "KHData",
                 lightSelectBarMid: "#bfe6ff",
                 lightDescStrip: "#d7e2ef",
                 accentInfo: "#76b5ed",
@@ -215,6 +210,24 @@ Window {
         hud.destroy()
     }
 
+    function checkMetadata(rail, toggle, spectrum) {
+        const title = findText(rail, playback.trackTitle)
+        const artist = findText(rail, playback.trackArtist)
+        for (const line of [title, artist]) {
+            if (!line || line.fontInfo.family !== "KHData")
+                throw new Error("Missing KHData playback metadata")
+            line.forceLayout()
+            if (line.truncated || line.contentHeight > line.height)
+                throw new Error(`Playback "${line.text}" needs ${line.contentWidth}×${line.contentHeight} in ${line.width}×${line.height}`)
+        }
+        const rows = spectrum ? [title, artist, spectrum.parent, toggle] : [title, artist, toggle]
+        for (let i = 1; i < rows.length; ++i) {
+            const previous = rows[i - 1]
+            if (previous.mapToItem(rail, 0, previous.height).y > rows[i].mapToItem(rail, 0, 0).y + 0.01)
+                throw new Error("Playback metadata, spectrum or controls overlap at row " + i)
+        }
+    }
+
     function checkPlayback(rail) {
         rail.metrics = Object.assign({}, rail.metrics, {
             unlocked: true, mediaPlayer: playback,
@@ -231,16 +244,7 @@ Window {
         const transport = () => findItem(rail, child => child.name === "一時停止")
         const toggle = transport()
         if (!toggle?.activeFocusOnTab) throw new Error("Missing keyboard-accessible transport")
-        const title = findText(rail, playback.trackTitle)
-        const artist = findText(rail, playback.trackArtist)
-        if (!title || !artist) throw new Error("Missing mixed-script playback metadata")
-        title.forceLayout()
-        artist.forceLayout()
-        if (title.truncated || artist.truncated || title.contentHeight > title.height + 1
-                || artist.contentHeight > artist.height + 1)
-            throw new Error(`Mixed-script metadata clipped: title=${title.truncated}, ${title.contentWidth}×${title.contentHeight} in ${title.width}×${title.height}; artist=${artist.truncated}, ${artist.contentWidth}×${artist.contentHeight} in ${artist.width}×${artist.height}`)
-        if (rail.height > rail.availableHeight / 7 || toggle.mapToItem(rail, 0, 0).y < artist.mapToItem(rail, 0, artist.height).y)
-            throw new Error("Expanded playback card overlaps its controls or is too tall")
+        if (rail.height > rail.availableHeight / 7) throw new Error("Expanded playback card is too tall")
 
         const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
         const jpeg = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAPTGF2YzYzLjEuMTAyAP/bAEMACAQEBAQEBQUFBQUFBgYGBgYGBgYGBgYGBgcHBwgICAcHBwYGBwcICAgICQkJCAgICAkJCgoKDAwLCw4ODhERFP/EAEwAAQEAAAAAAAAAAAAAAAAAAAAHAQEBAAAAAAAAAAAAAAAAAAAFBxABAAAAAAAAAAAAAAAAAAAAABEBAAAAAAAAAAAAAAAAAAAAAP/AABEIAAIAAgMBIgACEQADEQD/2gAMAwEAAhEDEQA/AI4Av4p//9k="
@@ -253,6 +257,7 @@ Window {
         if (!bands() || bands().itemAt(0).height !== 0
                 || Math.abs(bands().itemAt(1).height * 4 - bands().itemAt(2).height) > 0.1)
             throw new Error("Spectrum bars do not follow the supplied values")
+        checkMetadata(rail, toggle, bands())
         rail.metrics = Object.assign({}, rail.metrics, { spectrum: [] })
         if (bands()) throw new Error("Missing spectrum data left visible bars")
         rail.metrics = Object.assign({}, rail.metrics, { spectrum: Array(16).fill(25) })
@@ -261,8 +266,8 @@ Window {
         rail.reducedMotion = false
 
         playback.isPlaying = false
-        if (coverImage() || bands() || !findText(rail, playback.trackTitle))
-            throw new Error("Pause did not restore compact metadata")
+        if (coverImage() || bands()) throw new Error("Pause did not restore the compact player")
+        checkMetadata(rail, toggle, null)
         playback.isPlaying = true
         if (transport() !== toggle || !bands())
             throw new Error("Playback transition did not preserve the transport control")
@@ -348,8 +353,6 @@ Window {
 
     Component.onCompleted: Qt.callLater(() => {
         try {
-            if (dataFont.status !== FontLoader.Ready || dataFont.name !== "KHData")
-                throw new Error("Could not load KHData")
             if (!rails.count || rails.count !== rails.model.length)
                 throw new Error("Missing status rail fixtures")
             for (let i = 0; i < rails.count; ++i) {

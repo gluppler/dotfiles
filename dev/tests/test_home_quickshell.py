@@ -626,7 +626,7 @@ assert.deepEqual([...new Set(sounds)], ["button-pressed"], "a banner arriving pl
 
     def test_long_track_titles_stay_right_of_the_now_playing_label(self) -> None:
         hud = qml_source(ROOT / "config/quickshell/HudGauges.qml")
-        title = hud.split("id: nowPlayingLabel", 1)[1].split("    Label {", 1)[1].split("\n            }", 1)[0]
+        title = hud.split("id: trackTitle", 1)[1].split("\n            }", 1)[0]
         for token in ("anchors.left: root.showGauges ? nowPlayingLabel.right : parent.left", "anchors.right: parent.right",
                       "horizontalAlignment: root.showGauges ? Text.AlignRight : Text.AlignLeft"):
             self.assertIn(token, title)

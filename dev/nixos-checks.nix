@@ -1,6 +1,15 @@
 { self, desktopUser, mkWorkstation, nixosConfigurations, lib }:
 
 let
+  configFiles =
+    let
+      home = nixosConfigurations.niri.config.home-manager.users.${desktopUser};
+      target = lib.removePrefix "${home.home.homeDirectory}/" home.xdg.configHome;
+    in lib.escapeShellArg "${home.home-files}/${target}";
+  prepareDesktopFonts = ''
+    fonts=${nixosConfigurations.niri.config.environment.etc.fonts.source}
+    substitute "$fonts/fonts.conf" "$TMPDIR/desktop-fonts.conf" --replace-fail /etc/fonts/conf.d "$fonts/conf.d"
+  '';
   packageNamed = name: packages:
     lib.findSingle (package: (package.name or "") == name)
       (throw "Missing deployed package ${name}")
@@ -547,21 +556,18 @@ in {
       let
         inherit (nixosConfigurations.niri) pkgs config;
         home = config.home-manager.users.${desktopUser};
-        target = lib.removePrefix "${home.home.homeDirectory}/" home.xdg.configHome;
       in pkgs.runCommand "fastfetch-terminal" {
         nativeBuildInputs = [
           pkgs.bashInteractive pkgs.python3 home.programs.fastfetch.package home.programs.tmux.package
         ];
         TERMINFO_DIRS = "${pkgs.foot.terminfo}/share/terminfo:${pkgs.ncurses}/share/terminfo";
       } ''
-        python3 -IB ${./tests/fastfetch_tmux.py} ${lib.escapeShellArg "${home.home-files}/${target}"} > "$out"
+        python3 -IB ${./tests/fastfetch_tmux.py} ${configFiles} > "$out"
       '';
     desktop-config-size =
       let
         profile = nixosConfigurations.niri;
         home = profile.config.home-manager.users.${desktopUser};
-        target = lib.removePrefix "${home.home.homeDirectory}/" home.xdg.configHome;
-        configFiles = lib.escapeShellArg "${home.home-files}/${target}";
         yaziPreset = "${profile.pkgs.yazi-unwrapped.srcs.code_src}/yazi-config/preset/theme-dark.toml";
         journal = toString home.workstation.journal.ja;
         archive = packageNamed profile.pkgs.file-roller.name home.home.packages;
@@ -694,9 +700,8 @@ in {
         LC_ALL=C.UTF-8 ${lib.getExe home.programs.foot.package} --check-config --config=${configFiles}/foot/foot.ini
         (
           export XDG_CONFIG_HOME=${configFiles} XDG_CACHE_HOME="$TMPDIR/cache"
-          fonts=${profile.config.environment.etc.fonts.source}
-          export FONTCONFIG_FILE="$TMPDIR/fonts.conf"
-          substitute "$fonts/fonts.conf" "$FONTCONFIG_FILE" --replace-fail /etc/fonts/conf.d "$fonts/conf.d"
+          ${prepareDesktopFonts}
+          export FONTCONFIG_FILE="$TMPDIR/desktop-fonts.conf"
           check_family() {
             actual=$(${profile.pkgs.fontconfig}/bin/fc-match -f '%{family}' "$1")
             echo "$1 selected $actual"
@@ -705,6 +710,9 @@ in {
           check_family monospace 'OpenMono Nerd'
           check_family monospace:charset=9aa8 'Noto Sans Mono CJK JP'
           check_family monospace:charset=100000 'ReCollection File Icons'
+          check_family KHData:charset=41 KHData
+          check_family KHData:charset=97f3 'Datascape JP'
+          check_family KHData:charset=697d 'Noto Sans CJK JP'
         )
         cd ${configFiles}/xdg-desktop-portal-wlr
         chooser=${lib.getExe profile.pkgs.fuzzel}
@@ -753,7 +761,7 @@ in {
         ln -s ${pkgs.callPackage ../theme/kingdom-hearts/workspace-wallpaper.nix { }} config/quickshell/title.jpg
         cp ${./tests/tst_WorkspaceBar.qml} config/quickshell/tst_WorkspaceBar.qml
         cp ${./tests/tst_WorkspaceCalendar.qml} config/quickshell/tst_WorkspaceCalendar.qml
-        ln -s ${fonts}/share/fonts/opentype/KHData.otf dev/tests/KHData.otf
+        ${prepareDesktopFonts}
         export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
         ${quickshell} --verbose --version 2>&1 | sed 's/^ *//' > features
         test -s ${./tests/quickshell-features.txt}
@@ -775,7 +783,8 @@ in {
           timeout 15 ${quickshell} --path "$PWD/dev/tests/ShotlockQueue.qml" > queue.log 2>&1 || { cat queue.log; exit 1; }
         grep -F 'Shotlock queue recovered' queue.log
         for scale in 1 1.25 1.5; do
-          QT_FATAL_WARNINGS=1 QT_SCALE_FACTOR="$scale" timeout 30 qml -a gui -I ${qmlImportPath} dev/tests/WorkspaceStatusChecks.qml
+          XDG_CONFIG_HOME=${configFiles} FONTCONFIG_FILE="$TMPDIR/desktop-fonts.conf" \
+            QT_FATAL_WARNINGS=1 QT_SCALE_FACTOR="$scale" timeout 30 qml -a gui -I ${qmlImportPath} dev/tests/WorkspaceStatusChecks.qml
           QT_SCALE_FACTOR="$scale" python3 -IB dev/tests/command-menu-input.py config/quickshell -I ${qmlImportPath}
           for test in DashboardState Shotlock Wallpaper WorkspaceBar WorkspaceCalendar; do
             QT_SCALE_FACTOR="$scale" timeout 30 qmltestrunner -input "config/quickshell/tst_$test.qml" -import ${qmlImportPath}
