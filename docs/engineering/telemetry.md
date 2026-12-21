@@ -80,6 +80,62 @@ The active file stays on this machine.
 - **Partial local mitigation:** `tools/check_policy.py` provides deterministic, language-aware `no-comments` and recurring-failure checks. It does not replace or masquerade as upstream Pstack skill execution.
 - **Native subagent quota guard:** Antigravity native subagents share the `Gemini Models` pool (`antigravity:gemini-models`) unless routed to another verified pool. Until pre-launch veto hooks are verified, `tools/coord.py` gating for native subagent launches is **advisory/manual** (not an automatic kernel/harness-level veto), and automatic `herdr agent prompt` remains disabled outside `tools/peer_ping.py` ([Decision 0023](../decisions.md#0023--real-time-peer-pings-between-claude-codex-and-antigravity-owner-directive-2026-12-07)).
 
+## Peer wake submission
+
+[Decision 0023](../decisions.md#0023--real-time-peer-pings-between-claude-codex-and-antigravity-owner-directive-2026-12-07)
+permits an inbox notice for an idle peer. `tools/peer_ping.py` stores the
+message first. It checks eligibility before asking Herdr for the pane list.
+Discovery can take up to 20 seconds and leaves the registry unlocked.
+
+After discovery the sender locks the registry and checks the pane against
+the current route, every message ID against the pending inbox and the pool
+against quota and outstanding requests. If an item changed, the next
+delivery rebuilds the batch. A wake can depend on the recipient's own
+recovery evidence when a related route has an older quota block. A newer
+reading from the shared pool cannot extend that evidence. The earliest
+applicable expiry limits the wake, including the end of any temporary
+allowance it needs.
+
+The sender reserves a 120-second cooldown after the quota calculation.
+It checks wall time and elapsed time against the deadline immediately
+before calling `herdr agent prompt`. A backward clock step during the
+check or reaching the deadline keeps the message queued.
+Local submission has a one-second timeout. The sender holds the lock
+until it records the end of the attempt, when the full cooldown starts.
+It never waits for a reply. A timeout leaves delivery uncertain and the
+message queued. If the sender dies before that final write, only the
+initial reservation survives.
+
+The lock serializes cooperating local writers. Herdr 0.9.5
+[resolves the pane on its server](../proposal/engineering-enforcement.md#herdr-transport-on-version-095).
+An external pane replacement can still change the recipient. The prompt
+contains a count, sender names and the inbox command. Message text stays
+in the local inbox. Tests use a simulated Herdr client.
+
+## Antigravity wake coverage
+
+On 21 December we rechecked the nine archived cases behind `0dc49135f`.
+The 7 December fixture used Antigravity CLI 1.5.25 over ACP stdio, isolated
+profiles, a dummy key and a loopback endpoint. The sandbox restricted
+network traffic to loopback. No production requests were made.
+
+| Case | Requests observed at the fixture |
+| --- | --- |
+| New session, control | Title generation and main response |
+| New session, explicit `PreInvocation` termination | One title request before the hook. The hook stopped the main response. |
+| Existing session, direct follow-up with the same veto | Zero follow-up requests |
+| Existing session, one recurring tick per run | One request after the hook in the control, zero with the veto |
+| Hook exited with status 2 or returned malformed JSON | One follow-up in each case |
+| Hook switched to deny after a simulated 429 or 503 | Two requests in each case. The retry went through. |
+
+A running peer can read the local inbox. Keep Antigravity's recurring
+`schedule` wake disabled until the installed client can stop cold-start
+requests, failures and retries before they reach the provider.
+The archived fixture cannot verify
+the current subscription transport or a production schedule. See the
+[CLI hooks](https://antigravity.google/docs/hooks/?tab=cli) and
+[schedule command](https://antigravity.google/docs/commands/schedule/).
+
 ## Codex native reviewer gate
 
 Pstack's `SessionStart` loads instructions. Pstack's reviewer and worker skills

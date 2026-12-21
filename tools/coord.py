@@ -35,6 +35,7 @@ VALID_ACTIONS = {"work", "small_safe", "checkpoint", "review", "probe", "delegat
 TRUSTED_RELIABILITIES = {"verified", "verified_local"}
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 DRAIN_QUOTA_PCT = 10.0
+QUOTA_ALLOWANCE_END = datetime(2026, 12, 13, 15, 18, 55, tzinfo=timezone.utc)
 
 
 def _now_iso() -> str:
@@ -54,7 +55,7 @@ def work_quota_floor(now: datetime, route_id: str | None = None) -> float:
     if (route_id == "codex:current-codex-session"
             and _parse_iso("2026-12-17T08:13:20Z") <= now < _parse_iso("2026-12-17T16:00:00Z")):
         return 0
-    if _parse_iso("2026-12-09") <= now < _parse_iso("2026-12-13T15:18:55Z"):
+    if _parse_iso("2026-12-09") <= now < QUOTA_ALLOWANCE_END:
         return 0
     return DRAIN_QUOTA_PCT
 
@@ -403,14 +404,15 @@ def set_context_state(state_dir: Path, route_id: str, exhausted: bool) -> dict[s
         return route
 
 
-def _verified_recovery_at(route: dict[str, Any], now: datetime, *, historical=False) -> datetime | None:
+def _verified_recovery(route: dict[str, Any], now: datetime) -> tuple[datetime | None, datetime]:
     timestamp = route.get("reactivated_at")
     authorization = route.get("last_auth_source")
     if not timestamp or not authorization or authorization != route.get("reactivation_source"):
-        return None
+        return None, now
     recovered_at = _parse_iso(timestamp)
     if route.get("blocked_at") and recovered_at <= _parse_iso(route["blocked_at"]):
-        return None
+        return None, now
+    verified_at, deadline = None, now
     for observation in route.get("observations", []):
         if observation.get("reliability") not in TRUSTED_RELIABILITIES:
             continue
@@ -418,9 +420,10 @@ def _verified_recovery_at(route: dict[str, Any], now: datetime, *, historical=Fa
         expires_at = observation.get("expires_at")
         if observed_at and expires_at:
             observed, expires = _parse_iso(observed_at), _parse_iso(expires_at)
-            if recovered_at <= observed <= now and observed < expires and (historical or now < expires):
-                return recovered_at
-    return None
+            if recovered_at <= observed <= now and observed < expires:
+                verified_at = recovered_at
+                deadline = max(deadline, expires)
+    return verified_at, deadline
 
 
 def _superseded_sibling_quota_block(
@@ -467,14 +470,15 @@ def _evaluate_in_state(
     if action == "probe":
         return {"allowed": False, "state": "blocked", "reason": "Automatic probing is prohibited"}
 
-    fresh = _verified_recovery_at(route, now_dt)
-    recovered_at = fresh or _verified_recovery_at(route, now_dt, historical=True)
+    recovered_at, recovery_until = _verified_recovery(route, now_dt)
+    expiries = []
     passive = False
     for other in state["routes"].values():
         if other["route_id"] != route_id and _correlates_fail_closed(route, other):
             if other.get("latched_block") or other.get("availability") in HARD_BLOCKS:
                 if _superseded_sibling_quota_block(route, other, recovered_at):
-                    passive = not fresh
+                    passive = recovery_until <= now_dt
+                    expiries.append(recovery_until)
                     continue
                 return {
                     "allowed": False,
@@ -530,7 +534,6 @@ def _evaluate_in_state(
             at = entry["created_at"]
         charges.append((_parse_iso(at) if at else None, debit))
     remaining = []
-    expiries = []
     for win, (observed, samples) in by_win_latest.items():
         vals = {float(obs["remaining_pct"]) for obs in samples}
         if len(vals) > 1:
@@ -557,11 +560,14 @@ def _evaluate_in_state(
         return dict(quota, allowed=False, state="blocked", reason="Effective quota exhausted (0%)")
     allowance_route = route_id if action in {"work", "review", "delegate"} else None
     temporary_allowance = work_quota_floor(now_dt, allowance_route) == 0 and route.get("availability") == "available"
-    if temporary_allowance and projected < 0:
-        return dict(quota, allowed=False, state="insufficient_quota", reason="Estimated cost exceeds allowance")
-    if not temporary_allowance and projected <= 5:
+    if temporary_allowance:
+        if projected < 0:
+            return dict(quota, allowed=False, state="insufficient_quota", reason="Estimated cost exceeds allowance")
+        if action == "wake" and projected <= DRAIN_QUOTA_PCT:
+            expiries.append(QUOTA_ALLOWANCE_END)
+    elif projected <= 5:
         return dict(quota, allowed=action == "checkpoint", state="checkpointing", reason="At or below 5% shutdown reserve")
-    if not temporary_allowance and projected <= DRAIN_QUOTA_PCT:
+    elif projected <= DRAIN_QUOTA_PCT:
         return dict(quota, allowed=action in {"small_safe", "checkpoint"}, state="draining",
                     reason="Drain mode (<=10% and >5%): only small_safe or checkpoint permitted")
     return dict(quota, allowed=True, state="available", fresh_until=min(expiries).isoformat(),

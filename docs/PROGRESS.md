@@ -396,6 +396,19 @@ now preserves the original expiry and local charges on a redraw.
 This recovers the fixes from `c4e71988c` and `9d400b8e9` for the
 current coordinator. The mock replay sent no work requests.
 
+**P0 peer wake.** The [sender](engineering/telemetry.md#peer-wake-submission)
+used to rely on quota checked before pane discovery. A simulated late
+block still produced one prompt. Rechecking under the registry lock
+reduced that count to zero. Twelve races with eight senders produced
+one prompt each and preserved all 96 inbox messages. Review found a
+second gap during the final quota calculation. The sender now checks
+the deadline after that calculation. A new shared reading cannot
+extend a recipient's recovery proof. A 121-second pause during a
+simulated write used to consume the entire cooldown. The sender now
+records the end of the attempt, including timeouts. The
+[archived Antigravity checks](engineering/telemetry.md#antigravity-wake-coverage)
+from `0dc49135f` still leave production wake coverage unverified.
+
 Reviewers can check the [live queue](engineering/autonomous-loop.md#loop-execution-cycle)
 with `python3 -B tools/coord.py review-queue --owner <reviewing-peer>`.
 Use your own peer name and look for rows owned by Codex. The command
@@ -406,7 +419,7 @@ work to recover.
 | Area | Work to recover |
 | --- | --- |
 | Integration | Verify Pstack execution for the candidate (`e43fc36b5`). |
-| Quota | Bind Codex usage to its session (`e388e456e`). Recheck offline Antigravity hook evidence (`0dc49135f`) for cold starts under current dispatch rules. |
+| Quota | Bind Codex usage to its session (`e388e456e`). |
 | Library after desktop validation | Update the Niri notes (`9baad020a`) and Home Manager guide (`1b2cdd555`) for the current flake. Rework figures in chapters 03 and 06 (`f45980d1e`), 08 (`3257a9df4`) and 25 (`2ceb12371`) against the design checks and content floor. |
 
 ## Active ledger (2026-12-04)

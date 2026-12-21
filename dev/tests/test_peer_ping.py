@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from threading import Barrier
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,7 +81,7 @@ class PeerPingTests(unittest.TestCase):
         ])
 
     def send(self, herdr: FakeHerdr, sender: str = "claude", to: str = "gemini", text: str = "Ready for review?",
-             reply_to: str = "", state_dir: Path | None = None, at: datetime = NOW) -> dict:
+             reply_to: str = "", state_dir: Path | None = None, at: datetime | None = NOW) -> dict:
         return pp.send(state_dir or self.state_dir, sender, to, text, "phase-24a", reply_to, at, herdr, self.trees,
                        self.main, "")
 
@@ -112,6 +115,250 @@ class PeerPingTests(unittest.TestCase):
         self.assertEqual(h.prompts, [])
         self.assertEqual(pp.deliver(state_dir, NOW, h, self.trees, self.main)["gemini"], msg["live"])
         self.assertEqual(h.prompts, [])
+
+    def after_listing(self, herdr, change):
+        def transport(args):
+            result = herdr(args)
+            if args == ["agent", "list"]:
+                change()
+            return result
+        return transport
+
+    def test_quota_trip_during_pane_lookup_leaves_message_queued(self) -> None:
+        h = self.herdr()
+
+        def exhaust():
+            coord.trip_circuit_breaker(self.state_dir, "route", pp.AGY_ROUTE,
+                                       "quota_exhausted", "fixture", at=NOW.isoformat())
+
+        result = self.send(self.after_listing(h, exhaust))
+        self.assertEqual(h.prompts, [])
+        self.assertIn("Latched block", result["live"])
+        self.assertFalse(pp._wake_file(self.state_dir, "gemini").exists())
+        self.assertEqual(pp.inbox(self.state_dir, "gemini")[0]["live"], "queued")
+
+    def test_pane_listing_cannot_reuse_a_session_replaced_in_the_registry(self) -> None:
+        h = self.herdr()
+
+        def replace_session():
+            with coord._state_lock(self.state_dir):
+                state = coord._load_state(self.state_dir)
+                state["routes"][pp.AGY_ROUTE]["session"] = "replacement"
+                coord._save_state(self.state_dir, state)
+
+        self.send(self.after_listing(h, replace_session))
+        self.assertEqual(h.prompts, [])
+        self.assertEqual(len(pp.inbox(self.state_dir, "gemini")), 1)
+
+    def test_unsettled_dispatch_during_lookup_keeps_the_wake_queued(self) -> None:
+        h = self.herdr()
+
+        def reserve():
+            with coord._state_lock(self.state_dir):
+                state = coord._load_state(self.state_dir)
+                state["routes"][pp.AGY_ROUTE]["in_flight_requests"].append({"request_id": "unsettled"})
+                coord._save_state(self.state_dir, state)
+
+        result = self.send(self.after_listing(h, reserve))
+        self.assertEqual(h.prompts, [])
+        self.assertIn("in flight", result["live"])
+        self.assertFalse(pp._wake_file(self.state_dir, "gemini").exists())
+
+    def test_delivery_rechecks_quota_expiry_after_discovery(self) -> None:
+        h = self.herdr()
+        h.agents[1]["agent_status"] = "working"
+        self.send(h)
+        h.agents[1]["agent_status"] = "done"
+
+        def expire():
+            clock.now.return_value = NOW + timedelta(hours=1)
+
+        with patch.object(pp, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = NOW
+            report = pp.deliver(self.state_dir, herdr=self.after_listing(h, expire), trees=self.trees, primary=self.main)
+        self.assertEqual(clock.now.return_value, NOW + timedelta(hours=1))
+        self.assertEqual(h.prompts, [])
+        self.assertIn("expired", report["gemini"])
+        self.assertEqual(pp.inbox(self.state_dir, "gemini")[0]["live"], "queued")
+
+    def test_expiry_during_cooldown_write_prevents_submission(self) -> None:
+        h = self.herdr()
+        write = coord._atomic_write_json
+
+        def save_then_expire(path, data):
+            write(path, data)
+            if path == pp._wake_file(self.state_dir, "gemini"):
+                clock.now.return_value = NOW + timedelta(hours=1)
+
+        with patch.object(pp, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = NOW
+            with patch.object(coord, "_atomic_write_json", save_then_expire):
+                result = self.send(h, at=None)
+        self.assertTrue(pp._wake_file(self.state_dir, "gemini").exists())
+        self.assertEqual(h.prompts, [])
+        self.assertIn("expired", result["live"])
+        self.assertEqual(pp.inbox(self.state_dir, "gemini")[0]["live"], "queued")
+
+    def test_time_spent_evaluating_quota_cannot_extend_a_wake(self) -> None:
+        h = self.herdr()
+        evaluate = coord._evaluate_in_state
+        expiry = NOW + timedelta(hours=1)
+
+        def delayed(*args, **kwargs):
+            decision = evaluate(*args, **kwargs)
+            clock.now.return_value += timedelta(minutes=20)
+            return decision
+
+        def transport(args):
+            if args[:2] == ["agent", "prompt"]:
+                self.assertLess(clock.now.return_value, expiry)
+            return h(args)
+
+        with patch.object(pp, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = NOW
+            with patch.object(coord, "_evaluate_in_state", delayed):
+                result = self.send(transport, at=None)
+        self.assertEqual(clock.now.return_value, NOW + timedelta(minutes=40))
+        self.assertEqual(result["live"], "delivered")
+        self.assertEqual(self.send(h, at=clock.now.return_value)["live"], "queued: cooldown")
+        self.assertEqual(len(h.prompts), 1)
+
+    def test_slow_cooldown_write_does_not_allow_two_immediate_prompts(self) -> None:
+        h = self.herdr()
+        write = coord._atomic_write_json
+        resumed = NOW + timedelta(seconds=121)
+
+        def pause_write(path, data):
+            write(path, data)
+            if path == pp._wake_file(self.state_dir, "gemini"):
+                clock.now.return_value = resumed
+
+        with patch.object(pp, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = NOW
+            with patch.object(coord, "_atomic_write_json", pause_write):
+                first = self.send(h, at=None)
+        self.assertEqual(first["live"], "delivered")
+        self.assertEqual(self.send(h, at=resumed + timedelta(seconds=119))["live"], "queued: cooldown")
+        self.assertEqual(len(h.prompts), 1)
+        self.assertEqual(self.send(h, at=resumed + timedelta(seconds=120))["live"], "delivered")
+
+    def test_late_timeout_cannot_allow_a_second_prompt_immediately(self) -> None:
+        h = self.herdr()
+
+        def timeout(args):
+            result = h(args)
+            if args[:2] == ["agent", "prompt"]:
+                clock.now.return_value += timedelta(seconds=1)
+                raise subprocess.TimeoutExpired("herdr", 1)
+            return result
+
+        with patch.object(pp, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = NOW
+            result = self.send(timeout, at=None)
+        self.assertIn("TimeoutExpired", result["live"])
+        self.assertEqual(self.send(h, at=NOW + timedelta(seconds=120))["live"], "queued: cooldown")
+        self.assertEqual(len(h.prompts), 1)
+
+    def test_elapsed_time_blocks_a_wake_even_if_wall_time_stands_still(self) -> None:
+        h = self.herdr()
+        with patch.object(pp, "datetime", wraps=datetime) as clock, patch.object(pp, "monotonic", side_effect=[100, 3700]):
+            clock.now.return_value = NOW
+            result = self.send(h, at=None)
+        self.assertEqual(h.prompts, [])
+        self.assertIn("expired", result["live"])
+
+    def test_backward_clock_step_during_lookup_keeps_the_message_queued(self) -> None:
+        h = self.herdr()
+
+        def step_back():
+            clock.now.return_value -= timedelta(seconds=1)
+
+        with patch.object(pp, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = NOW
+            result = self.send(self.after_listing(h, step_back), at=None)
+        self.assertEqual(h.prompts, [])
+        self.assertIn("backwards", result["live"])
+
+    def test_low_quota_wake_deadline_includes_the_temporary_exception(self) -> None:
+        end = datetime(2026, 12, 13, 15, 18, 55, tzinfo=timezone.utc)
+        before = end - timedelta(seconds=1)
+        later = end + timedelta(minutes=1)
+        coord.record_observation(self.state_dir, pp.AGY_ROUTE, "5h", 10, before.isoformat(),
+                                 later.isoformat(), "test", reliability="verified_local")
+        decision = coord.evaluate_route(self.state_dir, pp.AGY_ROUTE, "wake", now_iso=before.isoformat())
+        self.assertEqual(coord._parse_iso(decision["fresh_until"]), end)
+        self.assertFalse(coord.evaluate_route(self.state_dir, pp.AGY_ROUTE, "wake", now_iso=end.isoformat())["allowed"])
+
+    def test_wake_deadline_respects_the_routes_own_recovery_evidence(self) -> None:
+        expiry = NOW + timedelta(hours=1)
+        with coord._state_lock(self.state_dir):
+            state = coord._load_state(self.state_dir)
+            routes = state["routes"]
+            route = routes[pp.AGY_ROUTE]
+            routes["older"] = dict(route, route_id="older", latched_block="quota_exhausted",
+                                    blocked_at=(NOW - timedelta(hours=1)).isoformat())
+            route.update(quota_pools=["pool"], reactivated_at=(NOW - timedelta(minutes=2)).isoformat(),
+                         last_auth_source="owner", reactivation_source="owner")
+            routes["shared"] = dict(route, route_id="shared", observations=[])
+            coord._save_state(self.state_dir, state)
+        coord.record_observation(self.state_dir, "shared", "5h", 70, NOW.isoformat(),
+                                 (expiry + timedelta(hours=1)).isoformat(), "test", reliability="verified_local")
+        decision = coord.evaluate_route(self.state_dir, pp.AGY_ROUTE, "wake", now_iso=NOW.isoformat())
+        self.assertEqual(coord._parse_iso(decision["fresh_until"]), expiry)
+        expired = coord.evaluate_route(self.state_dir, pp.AGY_ROUTE, "wake", now_iso=expiry.isoformat())
+        self.assertTrue(expired["passive_recovery_only"])
+        self.assertFalse(expired["allowed"])
+        renewed = expiry + timedelta(minutes=5)
+        coord.record_observation(self.state_dir, pp.AGY_ROUTE, "5h", 65, expiry.isoformat(),
+                                 renewed.isoformat(), "test", reliability="verified_local")
+        decision = coord.evaluate_route(self.state_dir, pp.AGY_ROUTE, "wake", now_iso=expiry.isoformat())
+        self.assertEqual(coord._parse_iso(decision["fresh_until"]), renewed)
+
+    def test_acknowledgement_during_listing_cancels_the_wake(self) -> None:
+        h = self.herdr()
+        self.send(self.after_listing(h, lambda: pp.inbox(self.state_dir, "gemini", ack=True)))
+        self.assertEqual(h.prompts, [])
+        self.assertEqual(pp.inbox(self.state_dir, "gemini"), [])
+        self.assertEqual(self.send(h, text="Next item")["live"], "delivered")
+
+    def test_prompt_submission_is_serialized_with_quota_writes(self) -> None:
+        h = self.herdr()
+
+        def transport(args):
+            if args[:2] == ["agent", "prompt"]:
+                with (self.state_dir / "state.lock").open("rb") as lock:
+                    with self.assertRaises(BlockingIOError):
+                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return h(args)
+
+        self.assertEqual(self.send(transport)["live"], "delivered")
+        self.assertEqual(len(h.prompts), 1)
+
+    def test_simultaneous_senders_reserve_one_prompt_and_keep_both_messages(self) -> None:
+        h = self.herdr()
+        transport = self.after_listing(h, Barrier(2, timeout=5).wait)
+        with ThreadPoolExecutor(2) as senders:
+            results = list(senders.map(lambda body: self.send(transport, text=body), ["a", "b"]))
+        self.assertCountEqual([m["live"] for m in results], ["delivered", "queued: cooldown"])
+        self.assertCountEqual([m["text"] for m in pp.inbox(self.state_dir, "gemini")], ["a", "b"])
+        self.assertEqual(len(h.prompts), 1)
+
+    def test_timed_out_prompt_is_bounded_and_keeps_the_cooldown(self) -> None:
+        h = self.herdr()
+
+        def transport(args):
+            return pp.run_herdr(args) if args[:2] == ["agent", "prompt"] else h(args)
+
+        with patch.object(pp.subprocess, "run", side_effect=subprocess.TimeoutExpired("herdr", 1)) as run:
+            result = self.send(transport)
+            retry = pp.deliver(self.state_dir, NOW, transport, self.trees, self.main)
+        run.assert_called_once()
+        self.assertEqual(run.call_args.args[0][:4], ["herdr", "agent", "prompt", "agy:p1"])
+        self.assertNotIn("--wait", run.call_args.args[0])
+        self.assertEqual(run.call_args.kwargs["timeout"], 1)
+        self.assertIn("TimeoutExpired", result["live"])
+        self.assertEqual(retry["gemini"], "queued: cooldown")
+        self.assertEqual(pp.inbox(self.state_dir, "gemini")[0]["live"], "queued")
 
     def test_codex_session_allowance_does_not_wake_an_idle_peer(self) -> None:
         now = datetime(2026, 12, 17, 9, tzinfo=timezone.utc)
@@ -502,7 +749,8 @@ class PeerPingTests(unittest.TestCase):
                 box.write_bytes(coord._json_bytes(older + [history, limited, ready]))
                 limit = max(box.stat().st_size, len(coord._json_bytes(expected)))
                 h = self.herdr()
-                with patch.object(pp, "MAX_FILE", limit), patch.object(pp, "_reserve", return_value=True):
+                pp._wake_file(self.state_dir, "gemini").unlink(missing_ok=True)
+                with patch.object(pp, "MAX_FILE", limit):
                     self.assertEqual(pp.deliver(self.state_dir, NOW, h, self.trees, self.main),
                                      {"gemini": "delivered"})
                     self.assertEqual(len(h.prompts), 1)

@@ -13,6 +13,7 @@ import unicodedata
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from time import monotonic
 from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -146,7 +147,8 @@ def _clean(text: str) -> str:
 
 
 def run_herdr(args: list[str]) -> dict[str, Any]:
-    proc = subprocess.run(["herdr", *args], capture_output=True, text=True, timeout=20, check=True)
+    timeout = 1 if args[:2] == ["agent", "prompt"] else 20
+    proc = subprocess.run(["herdr", *args], capture_output=True, text=True, timeout=timeout, check=True)
     return json.loads(proc.stdout or "{}")
 
 
@@ -165,7 +167,7 @@ def _agents(herdr: Herdr) -> list[dict[str, Any]]:
     return [a for a in agents if isinstance(a, dict)]
 
 
-def _bound_pane(peer: str, agents: list[dict[str, Any]], trees: dict[str, Path], route: dict[str, Any]) -> str | dict:
+def _bound_pane(peer: str, agents: list[dict[str, Any]], trees: dict[str, Path]) -> str | dict:
     kind, folder, _ = PEERS[peer]
     tree = trees.get(folder)
     if tree is None:
@@ -174,50 +176,84 @@ def _bound_pane(peer: str, agents: list[dict[str, Any]], trees: dict[str, Path],
             and Path(a.get("foreground_cwd") or a.get("cwd") or "/").resolve() == tree]
     if len(hits) != 1:
         return f"{len(hits)} matching panes"
-    session = hits[0].get("agent_session") or {}
-    if session.get("kind") != "id" or not session.get("value"):
+    pane = hits[0]
+    session = pane.get("agent_session")
+    pane_id = pane.get("pane_id")
+    if (not isinstance(session, dict) or session.get("kind") != "id"
+            or not isinstance(session.get("value"), str) or not session["value"].strip()
+            or not isinstance(pane_id, str) or not pane_id.strip()):
         return "unbound identity"
-    if route.get("session") and route["session"] != session["value"]:
-        return "session mismatch"
-    if hits[0].get("interactive_ready") is False or hits[0].get("launch_pending"):
+    if pane.get("interactive_ready") is False or pane.get("launch_pending"):
         return "pane not ready"
-    return hits[0]
+    return pane
 
 
-def _reserve(state_dir: Path, peer: str, now: datetime) -> bool:
-    with coord._state_lock(state_dir):
-        try:
-            last = datetime.fromisoformat(_read_json(_wake_file(state_dir, peer))["woke_at"])
-            last = last if last.tzinfo and last <= now else None
-        except (ValueError, KeyError, TypeError):
-            last = None
-        if last is not None and now - last < COOLDOWN:
-            return False
-        coord._atomic_write_json(_wake_file(state_dir, peer), {"woke_at": _iso(now)})
-        return True
+def _reserve_locked(path: Path, now: datetime) -> bool:
+    try:
+        last = datetime.fromisoformat(_read_json(path)["woke_at"])
+        last = last if last.tzinfo and last <= now else None
+    except (ValueError, KeyError, TypeError):
+        last = None
+    if last is not None and now - last < COOLDOWN:
+        return False
+    coord._atomic_write_json(path, {"woke_at": _iso(now)})
+    return True
 
 
-def wake(state_dir: Path, peer: str, text: str, hops: int, now: datetime,
+def wake(state_dir: Path, peer: str, text: str, hops: int, ids: set[str], now: datetime | None,
          herdr: Herdr = run_herdr, trees: dict[str, Path] | None = None) -> str:
     if hops >= MAX_HOPS:
         return "queued: hop limit"
     route_id = PEERS[peer][2]
     try:
-        decision = coord.evaluate_route(state_dir, route_id, "wake", now_iso=_iso(now))
+        started = monotonic()
+        started_at = now or datetime.now(timezone.utc)
+        decision = coord.evaluate_route(state_dir, route_id, "wake", now_iso=_iso(started_at))
         if not decision.get("allowed"):
             return f"queued: {decision.get('reason')}"
         trees = worktrees()[1] if trees is None else trees
-        with coord._state_lock(state_dir):
-            route = dict(coord._load_state(state_dir)["routes"].get(route_id) or {})
-        pane = _bound_pane(peer, _agents(herdr), trees, route)
+        pane = _bound_pane(peer, _agents(herdr), trees)
         if isinstance(pane, str):
             return f"queued: {pane}"
         status = pane.get("agent_status")
-        if status not in READY:
-            return f"queued: target is {status}"
-        if not _reserve(state_dir, peer, now):
-            return "queued: cooldown"
-        herdr(["agent", "prompt", str(pane["pane_id"]), text])
+        with coord._state_lock(state_dir):
+            state = coord._load_state(state_dir)
+            route = state["routes"].get(route_id) or {}
+            if route.get("session") and route["session"] != pane["agent_session"]["value"]:
+                return "queued: session mismatch"
+            if status not in READY:
+                return f"queued: target is {status}"
+            _, messages = _read_box(state_dir, peer, writing=True)
+            if not ids <= {m["id"] for m in messages if _pending(m)}:
+                return "queued: pending messages changed"
+            checked_at = now or datetime.now(timezone.utc)
+            if checked_at < started_at:
+                return "queued: clock moved backwards"
+            decision = coord._evaluate_in_state(state, route_id, "wake", now_iso=_iso(checked_at))
+            if not decision.get("allowed"):
+                return f"queued: {decision.get('reason')}"
+            if coord._in_flight_route(state["routes"], route):
+                return "queued: quota pool has a request in flight"
+            deadline = coord._parse_iso(decision["fresh_until"])
+            elapsed_deadline = started + (deadline - started_at).total_seconds()
+            args = ["agent", "prompt", pane["pane_id"], text]
+            wake_path = _wake_file(state_dir, peer)
+            reserved_at = now or datetime.now(timezone.utc)
+            if reserved_at < checked_at:
+                return "queued: clock moved backwards"
+            if not _reserve_locked(wake_path, reserved_at):
+                return "queued: cooldown"
+            submitted_at = now or datetime.now(timezone.utc)
+            if submitted_at < reserved_at:
+                return "queued: clock moved backwards"
+            if submitted_at >= deadline or (now is None and monotonic() >= elapsed_deadline):
+                return "queued: quota eligibility expired"
+            try:
+                herdr(args)
+            finally:
+                finished_at = max(submitted_at, now or datetime.now(timezone.utc))
+                if finished_at > reserved_at:
+                    coord._atomic_write_json(wake_path, {"woke_at": _iso(finished_at)})
     except FAILURES as exc:
         return f"queued: wake failed ({type(exc).__name__})"
     return "delivered"
@@ -272,20 +308,20 @@ def send(state_dir: Path, sender: str, to: str, text: str, task: str = "", reply
     if not body:
         raise ValueError("empty message")
     _check_caller(sender, os.environ.get("HERDR_PANE_ID") if caller_pane is None else caller_pane, herdr)
-    now = now or datetime.now(timezone.utc)
     if trees is None or primary is None:
         primary, trees = worktrees()
     msg = {"id": uuid.uuid4().hex[:10], "from": sender, "to": to, "task": task, "text": body,
            "reply_to": reply_to or None, "hops": _hops(state_dir, sender, to, reply_to),
-           "at": _iso(now), "read": False, "live": "queued"}
+           "at": _iso(now or datetime.now(timezone.utc)), "read": False, "live": "queued"}
     with coord._state_lock(state_dir):
         box, messages = _read_box(state_dir, to, writing=True)
         if sum(1 for m in messages if not m.get("read") and m["from"] == sender) >= MAX_UNREAD:
             raise ValueError(f"{to} already holds {MAX_UNREAD} unread messages from {sender}")
         box.append(msg)
         _save(state_dir, to, box)
-    msg["live"] = wake(state_dir, to, _prompt(primary, to, 1, sender), msg["hops"], now, herdr, trees)
-    _mark(state_dir, to, {msg["id"]}, msg["live"])
+    ids = {msg["id"]}
+    msg["live"] = wake(state_dir, to, _prompt(primary, to, 1, sender), msg["hops"], ids, now, herdr, trees)
+    _mark(state_dir, to, ids, msg["live"])
     return msg
 
 
@@ -302,7 +338,6 @@ def inbox(state_dir: Path, peer: str, ack: bool = False) -> list[dict[str, Any]]
 
 def deliver(state_dir: Path, now: datetime | None = None, herdr: Herdr = run_herdr,
             trees: dict[str, Path] | None = None, primary: Path | None = None) -> dict[str, str]:
-    now = now or datetime.now(timezone.utc)
     if trees is None or primary is None:
         primary, trees = worktrees()
     report = {}
@@ -314,8 +349,9 @@ def deliver(state_dir: Path, now: datetime | None = None, herdr: Herdr = run_her
                 continue
             _prepare_box(box)
             senders = ", ".join(sorted({m["from"] for m in waiting}))
-            report[peer] = wake(state_dir, peer, _prompt(primary, peer, len(waiting), senders), 0, now, herdr, trees)
-            _mark(state_dir, peer, {m["id"] for m in waiting}, report[peer])
+            ids = {m["id"] for m in waiting}
+            report[peer] = wake(state_dir, peer, _prompt(primary, peer, len(waiting), senders), 0, ids, now, herdr, trees)
+            _mark(state_dir, peer, ids, report[peer])
         except FAILURES as exc:
             report[peer] = f"skipped: {type(exc).__name__}"
     return report
