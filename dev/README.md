@@ -175,21 +175,27 @@ Measure the installed session separately.
 
 ## Desktop captures
 
-The ThinkPad produced all 17 [README](../README.md) images from this
-x86-64 build on 20 December 2026. The [capture record](../docs/images/captures.json)
-groups the PNGs by source and records their SHA-256 digests. It also
-identifies the Plymouth package, script digest, check output and frame.
+On 21 December 2026 the ThinkPad captured 16 [README](../README.md)
+views and verified that the existing 4K splash still matched the
+Plymouth renderer output byte for byte. The [capture record](../docs/images/captures.json)
+lists the source and SHA-256 digest of each PNG, along with the Plymouth
+theme, script digest and renderer output.
 
 | Input | Value |
 | --- | --- |
-| Revision | `9f3c895c3a00d0afb045c19f672fd8dbe7b7129b` |
-| NixOS system | `/nix/store/frnlp6gwx7mrmbwl9z2xc9svnbvlihaz-nixos-system-nixos-27.05.20261201.c555305` |
-| Home Manager | `/nix/store/2f46ql1j7ayghrg48ji2nd4jwdrn07xh-home-manager-generation` |
+| Source revision | `4233e97941b33135f1ea7443b62174c4406c433f` |
+| NixOS system | `/nix/store/byc9vsc6vw95bk227l303dma7hwxnhl5-nixos-system-nixos-27.05.20261201.c555305` |
+| Home Manager | `/nix/store/cy2ffhra5f61qca0i7fwnjaasq39rj2v-home-manager-generation` |
 | Desktop output | 2560 × 1440, 60 Hz, scale 1 |
 | Hardware | ThinkPad T14 Gen 2i, Intel Iris Xe |
 
-The ThinkPad ran the built Niri and Quickshell binaries on a private
-Weston display. Both processes reported Intel i915 clients. The session
+The build used a `path:` flake from a Git archive at the source revision.
+The archive has no `.git` directory, so NixOS reports `dirty` for
+`configurationRevision`. The store paths above identify the build.
+The installed system kept running throughout.
+
+The ThinkPad ran the built Niri and Quickshell binaries on private
+Weston displays. Both processes reported Intel i915 clients. Each session
 used a fresh home, its own D-Bus and PipeWire, and a virtual audio sink
 set to 50%. Startup commands and the personal output override were
 omitted. The main Niri surface used the stock projection and the
@@ -289,8 +295,10 @@ for budget decisions.
 - **Media only.** Select **Media only** in the dashboard settings. Play
   a local FLAC with mpv. The test used synthetic audio and Televo’s
   detailed Destiny Islands emblem as the embedded cover. Check that the
-  [spectrum follows the output](../docs/engineering/acceptance.md#media-only-playback)
-  and that pausing releases the audio monitor.
+  [spectrum follows the output](../docs/engineering/acceptance.md#media-only-playback).
+  Two successive captures differed only within the 16 bands. The second
+  appears in the README. PipeWire showed one monitor during playback
+  and none after Pause.
 - **Sign-in.** [SDDM test mode](https://github.com/sddm/sddm/wiki/Theming)
   loaded the built English `kingdom-hearts` theme on a private Weston
   output. The username field is empty. This run did not authenticate.
@@ -308,10 +316,13 @@ for budget decisions.
   Press `T` then `→` to preview Box Art for the lock screen. After the
   capture, `Enter` saved `boxart` for the lock screen alone. Reopening
   and cancelling preserved that choice.
-- **Browser.** Start LibreWolf with a new managed profile, open the local
-  Journal, hide the bookmarks toolbar with `Ctrl+Shift+B` and type
-  `NixOS Home Manager` in the address bar. The browser had only loopback
-  networking. The image shows DuckDuckGo No-AI before submission.
+- **Browser.** Open the local Journal in LibreWolf with a new managed
+  profile. Close the window and reopen the same page. The
+  [HTTP cache diagnostic](../docs/engineering/acceptance.md#greeter-focus-and-first-browser-launch)
+  appeared twice on the first launch and did not recur on the second.
+  Hide the bookmarks toolbar with `Ctrl+Shift+B` and type
+  `NixOS Home Manager` in the address bar. Both launches used only
+  loopback networking. The image shows DuckDuckGo No-AI before submission.
 - **Islands.** Open the [detailed emblem](https://github.com/Televo/kingdom-hearts-recollection/blob/579980371785c1d382e7d38098f86667dc3a0cba/Detailed/Worlds/KH1/Destiny%20Islands.png)
   and [minimal fruit](https://github.com/Televo/kingdom-hearts-recollection/blob/579980371785c1d382e7d38098f86667dc3a0cba/Minimal/Worlds/Destiny%20Islands.png)
   by Televo in two `imv -s none` windows. Refocus the first with
@@ -334,6 +345,14 @@ git show "${revision}:flake.lock" | sha256sum | cut -d ' ' -f 1 |
 jq -r '.sha256 | to_entries[] | "\(.value)  docs/images/\(.key)"' "$record" |
   sha256sum -c -
 python3 -B -m unittest dev.tests.test_dotfiles_readme
+```
+
+For a later release, compare the desktop inputs with the capture revision
+and check the affected views against the new build. A matching image
+digest verifies the file alone.
+
+```sh
+git diff --stat "$revision" HEAD -- config hosts modules pkgs theme flake.nix flake.lock
 ```
 
 For an installed release, capture the active generation on its native

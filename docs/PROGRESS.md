@@ -231,7 +231,7 @@ also cover a sink disappearing during navigation and opening a second
 settings page on a different output.
 
 The [gallery](../README.md) shows sixteen 2560 × 1440 PNGs and a
-3840 × 2160 Plymouth title from `9f3c895c3`. The [capture notes](../dev/README.md#desktop-captures)
+3840 × 2160 Plymouth title from `4233e9794`. The [capture notes](../dev/README.md#desktop-captures)
 distinguish fourteen private Niri views on the ThinkPad, a lock-screen
 capture, an SDDM preview and the Plymouth renderer frame. The
 [installed lock test](engineering/phase-11-session-validation.md#direct-x86-64-lock-readiness)
@@ -495,7 +495,7 @@ All queued phases must enforce the `65,536 B` functional-module cap (`tools/chec
 
 | Priority | Task ID | Scope & Acceptance Criteria | State |
 | :--- | :--- | :--- | :--- |
-| `P1` | `t14-stock-package-gallery` | Show the current desktop, Nixpkgs, lock wallpaper picker and media player in the README. | The [capture record](images/captures.json) identifies each PNG by source and SHA-256. The 17 images total 19,058,766 bytes. The private runs left the installed system unchanged. |
+| `P1` | `t14-stock-package-gallery` | Show the current desktop, Nixpkgs, lock wallpaper picker and media player in the README. | The [capture record](images/captures.json) identifies each PNG by source and SHA-256. The 17 images total 19,042,310 bytes. On 21 December, 16 views were recaptured and the unchanged Plymouth title verified on the ThinkPad. The installed system stayed unchanged. |
 | `P1` | `t14-mpv-embedded-cover` | Show the local art embedded in tracks played by stock mpv. | The [ThinkPad replay](engineering/acceptance.md#media-only-playback) now shows the embedded PNG beside 16 changing bands. Both PNG and JPEG passed the three-scale Qt check. Remote art stays blocked. |
 | `P1` | `nixos-installer-fixture-paths` | Run the installer and generation tests on NixOS. | The tests restricted tool lookup to `/usr/bin` and `/bin`, hiding Bash and `basename` on the ThinkPad. They now use the test runner’s search path. The installer stubs take precedence and generation pruning still calls a fake `nix-env`. |
 | `P1` | `launcher-nix-package-details` | Inspect Nixpkgs results before installing. | [Search and Install](guides/keyboard.md#packages) share an on-demand preview and use the same catalog through confirmation. The ThinkPad showed the compound license for `ripgrep` and the Japanese labels for `hello`. Search and a declined install left the temporary profile unchanged. |

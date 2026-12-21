@@ -205,7 +205,7 @@ subset only if it fits. Keep the accompanying OFL notice.
 
 The [x86-64 workstation gallery](../images/captures.json) has a 30 MiB
 budget. The sixteen 2560 × 1440 captures and one 3840 × 2160 Plymouth
-title from `9f3c895c3` total 19,058,766 bytes.
+title from `4233e9794` total 19,042,310 bytes.
 The [capture notes](../../dev/README.md#desktop-captures) distinguish
 desktop views from previews. These files stay outside the runtime theme.
 

@@ -11,8 +11,8 @@ The Pause Menu controls the system and the Journal opens in LibreWolf.
 [![Yazi and Neovim tiled beside the system dashboard](docs/images/workspace-x86.png)](docs/images/workspace-x86.png)
 
 Open an image to see the 3840 × 2160 splash or 2560 × 1440 desktop.
-The desktop captures come from private sessions on a ThinkPad T14 Gen 2
-Intel running build `9f3c895c3`. The same laptop rendered the Plymouth title.
+The desktop images show build `4233e9794` in private sessions on a
+ThinkPad T14 Gen 2 Intel. The same laptop rendered the Plymouth title.
 The system defaults to English. Run `workstation-language ja` for the
 Japanese desktop shown here. [Capture details](dev/README.md#desktop-captures)
 
