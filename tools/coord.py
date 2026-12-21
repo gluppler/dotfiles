@@ -159,17 +159,15 @@ def init_state(
     state_dir: Path,
     seed_path: Path,
     spec_sha256: str | None = None,
-    force: bool = False,
 ) -> dict[str, Any]:
     seed = json.loads(seed_path.read_text(encoding="utf-8"))
     with _state_lock(state_dir):
-        spath = state_dir / "state.json"
-        if spath.exists():
-            if not force:
-                return _load_state(state_dir)
-            cur = _load_state(state_dir)
-            if cur.get("integration_lock") is not None:
-                raise RuntimeError("Cannot re-initialize state while integration_lock is active")
+        try:
+            (state_dir / "state.json").lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            return _load_state(state_dir)
         routes: dict[str, Any] = {}
         for entry in seed.get("routes", []):
             rid = _route_id_from_seed(entry)
@@ -1374,7 +1372,6 @@ def main(argv: list[str] | None = None) -> int:
     p_init = sub.add_parser("init")
     p_init.add_argument("--seed", type=Path, required=True)
     p_init.add_argument("--spec-sha256")
-    p_init.add_argument("--force", action="store_true")
 
     p_obs = command("record-observation", "--route", "--window", "--observed-at", "--expires-at", "--source")
     p_obs.add_argument("--remaining-pct", type=float, required=True)
@@ -1444,7 +1441,7 @@ def main(argv: list[str] | None = None) -> int:
     sdir = args.state_dir or default_state_dir()
 
     if args.cmd == "init":
-        res = init_state(sdir, args.seed, args.spec_sha256, args.force)
+        res = init_state(sdir, args.seed, args.spec_sha256)
         print(json.dumps({"ok": True, "routes": sorted(res["routes"].keys())}))
         return 0
     if args.cmd == "record-observation":

@@ -167,7 +167,37 @@ def _write_constitution(repo: Path, body: str = "Initial policy\n") -> str:
     return sha256(path.read_bytes()).hexdigest()
 
 
+def _head(repo: Path) -> str:
+    return subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+
+
 class CoordQuotaTests(unittest.TestCase):
+    def test_init_cli_preserves_live_registry(self) -> None:
+        with _seeded_state("live") as state:
+            registry = state / "state.json"
+            live = coord._load_state(state)
+            live["tasks"]["active"] = {"owner": "Codex"}
+            before = json.dumps(live).encode()
+            registry.write_bytes(before)
+            command = [
+                sys.executable, "-B", coord.__file__, "--state-dir", str(state),
+                "init", "--seed", str(state.parent / "seed.json"), "--spec-sha256", "new",
+            ]
+            for flags, status in [((), 0), (("--force",), 2)]:
+                with self.subTest(flags=flags):
+                    result = subprocess.run([*command, *flags], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+                    self.assertEqual(registry.read_bytes(), before)
+
+    def test_init_preserves_dangling_registry_symlink(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            state = Path(td)
+            registry = state / "state.json"
+            registry.symlink_to("missing.json")
+            with self.assertRaisesRegex(RuntimeError, "not initialized"):
+                coord.init_state(state, _write_seed(state))
+            self.assertEqual(registry.readlink(), Path("missing.json"))
+
     def test_codex_wake_checkpoint_records_current_quota_generation(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             state_dir = Path(td)
@@ -772,14 +802,14 @@ class CoordQuotaTests(unittest.TestCase):
             )
             subprocess.run(["git", "-C", str(repo), "add", "f.txt", "docs", "tools", "library", "tests"], check=True)
             subprocess.run(["git", "-C", str(repo), "commit", "-m", "base"], capture_output=True, check=True)
-            base_sha = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+            base_sha = _head(repo)
 
             wt_dir = base / "wt-agy"
             subprocess.run(["git", "-C", str(repo), "worktree", "add", "-b", "agy", str(wt_dir)], capture_output=True, check=True)
             (wt_dir / "f.txt").write_text("rejected\n", encoding="utf-8")
             subprocess.run(["git", "-C", str(wt_dir), "add", "f.txt"], check=True)
             subprocess.run(["git", "-C", str(wt_dir), "commit", "-m", "cand"], capture_output=True, check=True)
-            cand_sha = subprocess.run(["git", "-C", str(wt_dir), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+            cand_sha = _head(wt_dir)
 
             scratch = base / "validation-scratch"
             scratch.mkdir()
@@ -796,7 +826,7 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertEqual(accepted.returncode, 0, accepted.stderr)
             self.assertEqual(json.loads(accepted.stdout)["candidate"], base_sha)
             self.assertEqual(list(leases.glob("*")), [])
-            self.assertEqual(subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip(), base_sha)
+            self.assertEqual(_head(repo), base_sha)
 
             git_marker = base / "git-child"
             bin_dir = base / "git-shim"
@@ -924,7 +954,7 @@ class CoordQuotaTests(unittest.TestCase):
             (wt_dir / "f.txt").write_text("updated\n", encoding="utf-8")
             with self.assertRaisesRegex(RuntimeError, "candidate generator mismatch"):
                 coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
-            self.assertEqual(subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip(), base_sha)
+            self.assertEqual(_head(repo), base_sha)
             state = json.loads((sdir / "state.json").read_text())
             self.assertIsNone(state["integration_lock"])
             self.assertNotEqual(state["tasks"]["t-1"]["status"], "integrated")
@@ -932,7 +962,7 @@ class CoordQuotaTests(unittest.TestCase):
             (wt_dir / "dev").mkdir()
             subprocess.run(["git", "-C", str(wt_dir), "mv", "tests", "dev/tests"], check=True)
             subprocess.run(["git", "-C", str(wt_dir), "commit", "-am", "fix generator and move tests"], capture_output=True, check=True)
-            cand_sha = subprocess.check_output(["git", "-C", str(wt_dir), "rev-parse", "HEAD"], text=True).strip()
+            cand_sha = _head(wt_dir)
             accepted_text = f"Reviewed {cand_sha}\n"
             report.write_text(accepted_text, encoding="utf-8")
             coord.record_review(sdir, "t-1", cand_sha, "Codex", "approved", str(report))
@@ -1009,7 +1039,7 @@ class CoordQuotaTests(unittest.TestCase):
                 ["git", "-C", str(repo), "commit", "--allow-empty", "-m", "unrelated main advance"],
                 capture_output=True, check=True,
             )
-            newer_main = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+            newer_main = _head(repo)
             res2 = coord.integrate_candidate(sdir, repo, cand_sha, "Gemini", "t-1")
             self.assertTrue(res2["integrated"])
             self.assertTrue(res2["already_integrated"])
@@ -1051,7 +1081,7 @@ class CoordQuotaTests(unittest.TestCase):
                 ["git", "-C", str(wt_dir), "commit", "-m", "remove tests", "--", test_path],
                 capture_output=True, check=True,
             )
-            empty_sha = subprocess.check_output(["git", "-C", str(wt_dir), "rev-parse", "HEAD"], text=True).strip()
+            empty_sha = _head(wt_dir)
             empty = subprocess.run([*validate_cli, empty_sha], capture_output=True, text=True, env=env)
             self.assertNotEqual(empty.returncode, 0)
             self.assertIn("No unit tests ran", empty.stderr)
@@ -1078,14 +1108,14 @@ class CoordQuotaTests(unittest.TestCase):
             (repo / "f.txt").write_text("line1\n", encoding="utf-8")
             subprocess.run(["git", "-C", str(repo), "add", "f.txt", "docs/CONSTITUTION.md"], check=True)
             subprocess.run(["git", "-C", str(repo), "commit", "-m", "base"], capture_output=True, check=True)
-            base_sha = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+            base_sha = _head(repo)
 
             wt_dir = base / "wt-agy"
             subprocess.run(["git", "-C", str(repo), "worktree", "add", "-b", "agy", str(wt_dir)], capture_output=True, check=True)
             (wt_dir / "f.txt").write_text("agy-change\n", encoding="utf-8")
             subprocess.run(["git", "-C", str(wt_dir), "add", "f.txt"], check=True)
             subprocess.run(["git", "-C", str(wt_dir), "commit", "-m", "agy"], capture_output=True, check=True)
-            cand_sha = subprocess.run(["git", "-C", str(wt_dir), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+            cand_sha = _head(wt_dir)
 
             coord.claim_task(sdir, "t-conf", "Gemini", digest, base_sha, "conflict", repo=repo)
             (repo / "f.txt").write_text("main-conflict\n", encoding="utf-8")
@@ -1103,16 +1133,25 @@ class CoordQuotaTests(unittest.TestCase):
             self.assertFalse((repo / ".git" / "MERGE_HEAD").exists())
 
 
+def _setup_library_validation_repo(repo: Path) -> list[str]:
+    git = ["git", "-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
+    subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True)
+    for script in ("tools/check_policy.py", "tools/check_size.py", "tools/build_kh_mockups.py",
+                   "library/electronics-src/build.py", "library/notes-src/build.py"):
+        (repo / script).parent.mkdir(parents=True, exist_ok=True)
+        (repo / script).write_text("")
+    (repo / "tests").mkdir()
+    (repo / "tests/test_fixture.py").write_text(
+        "import unittest\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n"
+    )
+    return git
+
+
 class IntegrationLibraryFloorTests(unittest.TestCase):
     def test_integration_refuses_a_candidate_that_shortens_the_library(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td) / "repo"
-            git = ["git", "-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
-            subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True)
-            for script in ("tools/check_policy.py", "tools/check_size.py", "tools/build_kh_mockups.py",
-                           "library/electronics-src/build.py", "library/notes-src/build.py"):
-                (repo / script).parent.mkdir(parents=True, exist_ok=True)
-                (repo / script).write_text("")
+            git = _setup_library_validation_repo(repo)
             (repo / "tools/check_library.py").write_text(
                 "import subprocess, sys\n"
                 "base = sys.argv[sys.argv.index('--base') + 1]\n"
@@ -1120,19 +1159,15 @@ class IntegrationLibraryFloorTests(unittest.TestCase):
                 "sys.exit(len(open('library/page.html', 'rb').read()) < len(old))\n"
             )
             (repo / "library/page.html").write_text("<p>Complete chapter text.</p>\n")
-            (repo / "tests").mkdir()
-            (repo / "tests/test_fixture.py").write_text(
-                "import unittest\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n"
-            )
             subprocess.run([*git, "add", "."], check=True)
             subprocess.run([*git, "commit", "-q", "-m", "base"], check=True)
-            base = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+            base = _head(repo)
 
             def candidate(text: str) -> str:
                 subprocess.run([*git, "checkout", "-q", "--detach", base], check=True)
                 (repo / "library/page.html").write_text(text)
                 subprocess.run([*git, "commit", "-q", "-am", "change the page"], check=True)
-                return subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+                return _head(repo)
 
             shortened, extended = candidate("<p>Cut.</p>\n"), candidate("<p>Complete chapter text, extended.</p>\n")
             with self.assertRaisesRegex(RuntimeError, "check_library.py --base " + base):
@@ -1143,26 +1178,17 @@ class IntegrationLibraryFloorTests(unittest.TestCase):
     def test_integration_skips_mockup_check_when_candidate_removes_builder(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td) / "repo"
-            git = ["git", "-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid"]
-            subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], check=True)
-            for script in ("tools/check_policy.py", "tools/check_size.py", "tools/build_kh_mockups.py",
-                           "library/electronics-src/build.py", "library/notes-src/build.py"):
-                (repo / script).parent.mkdir(parents=True, exist_ok=True)
-                (repo / script).write_text("")
-            (repo / "tests").mkdir()
-            (repo / "tests/test_fixture.py").write_text(
-                "import unittest\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n"
-            )
+            git = _setup_library_validation_repo(repo)
             subprocess.run([*git, "add", "."], check=True)
             subprocess.run([*git, "commit", "-q", "-m", "base"], check=True)
-            base = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+            base = _head(repo)
 
             base_checks = coord._validate_integration_tree(repo, base, base)
             self.assertIn(["tools/build_kh_mockups.py", "--check"], base_checks)
 
             subprocess.run([*git, "rm", "-q", "tools/build_kh_mockups.py"], check=True)
             subprocess.run([*git, "commit", "-q", "-m", "retire mockups"], check=True)
-            retired = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+            retired = _head(repo)
             retired_checks = coord._validate_integration_tree(repo, base, retired)
             self.assertNotIn(["tools/build_kh_mockups.py", "--check"], retired_checks)
             self.assertIn(["tools/check_size.py", "--mode", "head"], retired_checks)

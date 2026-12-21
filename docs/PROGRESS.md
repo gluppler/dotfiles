@@ -420,11 +420,16 @@ dispatch stopped before the mock transport. A separate two-session test still
 accepted an unrelated thread's 80% reading over the project's 4%.
 Route binding remains open.
 
-**P0 registry preservation.** A disposable registry at `9d2c8ca57`
-lost its task, reservation, checkpoint index, used permission and quota
-block during forced initialization. Normal initialization preserved
-every byte. Prevent an existing registry from being replaced and add a
-regression test. The [A13 review](egm/a13-review-20261221/consolidated_review_report.md)
+**P0 registry preservation.** The [coordinator](../tools/coord.py) now
+rejects `init --force`. At `9d2c8ca57` that option erased a test task,
+reservation, checkpoint index, used permission and quota block.
+Ordinary setup also replaced a link to a missing registry. Setup now
+creates the registry only when the directory entry is absent.
+[Regression tests](../dev/tests/test_coord_quota.py) cover both failures.
+In a separate replay, 48 concurrent setup attempts preserved every byte
+with and without an integration owner.
+
+The [A13 review](egm/a13-review-20261221/consolidated_review_report.md)
 also records the remaining transport, quota and generated-output gaps.
 The original design needs revision before owner approval.
 
