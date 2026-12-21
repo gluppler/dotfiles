@@ -4,13 +4,11 @@
 
 ### ThinkPad checks still open on 21 December
 
-- Tune the [three-display desktop](engineering/resources.md#thinkpad-three-displays-21-december-2026)
+- Tune the [three-display desktop](engineering/resources.md#fresh-boot-at-3b52d9d8d)
   toward 512 MiB with the browser closed. Compare AC and battery power
   on one revision with the same displays and workload.
-- Verify the [user bus policy](engineering/phase-11-session-validation.md#user-bus-policy)
-  and the Quickshell executable after the next owner reboot. The ThinkPad
-  [switched to `f9dab7789`](engineering/phase-11-session-validation.md#after-switching-to-f9dab7789)
-  while both older processes kept running.
+- Resolve [duplicate user bus registrations](engineering/phase-11-session-validation.md#after-reboot-at-3b52d9d8d).
+  Retest dconf, Japanese typing and the portal pickers on the installed desktop.
 - Sign out with [Keep awake](engineering/acceptance.md#keep-awake) on.
   Sign back in and verify the five-minute idle lock returns.
 - Verify recovery and repeat
@@ -25,6 +23,13 @@
   require the owner.
 
 ### Latest results
+
+The [owner reboot](engineering/phase-11-session-validation.md#after-reboot-at-3b52d9d8d)
+loaded the new Quickshell binary and broker policy. The
+[three-display check](engineering/resources.md#fresh-boot-at-3b52d9d8d)
+measured 1,114,748 KiB idle and 1,190,088 KiB with the core apps open.
+All ten readings exceeded 512 MiB. CPU averaged 0.094% and 0.505%
+respectively, with no swap use.
 
 The [media card](engineering/acceptance.md#song-titles-and-artists)
 now fits Japanese and English track details while playing and paused.
@@ -79,7 +84,7 @@ The [Quickshell cache test](engineering/resources.md#quickshell-thread-caches-on
 compared the new build with the [two-arena build](engineering/resources.md#thinkpad-allocator-comparison)
 on one private ThinkPad display. Quickshell used a median 1,987.5 KiB
 less PSS at idle and 3,336 KiB less with the core apps open. The
-installed measurements below predate both changes. Do not subtract
+earlier installed run below predates both changes. Do not subtract
 these process differences from the system total.
 
 The [installed desktop at `3d9ff8656`](engineering/resources.md#thinkpad-three-displays-21-december-2026)
@@ -570,7 +575,8 @@ All queued phases must enforce the `65,536 B` functional-module cap (`tools/chec
 | `P1` | `t14-quickshell-arenas` | Reduce memory retained by Quickshell without changing other applications. | [Twelve pairs](engineering/resources.md#thinkpad-allocator-comparison) saved a median 10,823.5 KiB of Quickshell PSS about 14 seconds after closing the core apps. The installed three-display check remains open. |
 | `P1` | `t14-shell-no-outputs` | Dismiss stale overlays and keep window sizes valid on last-output removal. | The [screen tests](engineering/acceptance.md#losing-the-last-display) cover empty and zero-size outputs, reconnection, reload and an available second screen. |
 | `P1` | `t14-unlocked-memory-audit` | Reject locked and unverifiable runs before accepting a browser-free RAM result. | Integrated in `f3fff99ea`. The [collector](engineering/resources.md#whole-system-acceptance) checks session state, lock service, lock marker and process inventory. The installed desktop passed the evidence checks in all ten sweeps. |
-| `P1` | `t14-unlocked-idle-core` | Repeat the whole-system budget check with three physical displays, no browser and no lock screen. | The [three-display check](engineering/resources.md#thinkpad-three-displays-21-december-2026) measured 1,435,260 KiB median idle and 1,496,492 KiB with the core apps open. Both exceeded 524,288 KiB without swap. Wakeup and physical frame timing evidence remains open. |
+| `P1` | `t14-unlocked-idle-core` | Repeat the whole-system budget check with three physical displays, no browser and no lock screen. | At [`3b52d9d8d`](engineering/resources.md#fresh-boot-at-3b52d9d8d), all ten readings exceeded 524,288 KiB without swap. Wakeup and physical frame timing evidence remains open. |
+| `P1` | `user-bus-duplicate-names` | Keep exactly one registration per bus service without losing activation paths or changing permissions. | The [installed broker](engineering/phase-11-session-validation.md#after-reboot-at-3b52d9d8d) logged 19 duplicate registrations for 12 names. Reproduce with the actual service directories in a private session. |
 | `P1` | `t14-dashboard-idle-cpu` | Keep the live three-display dashboard at or below 1% aggregate CPU at idle. Preserve motion, image quality and current readings. | [Shorter gauge animations](engineering/resources.md#dashboard-animation-cost) landed at `cb64bc551`. [Two unlocked three-display runs](engineering/resources.md#three-display-cpu-retest) measured 0.100% and 0.106% aggregate CPU. Both exceeded the memory ceiling. |
 | `P1` | `wallpaper-uhd-stock` | Remove the 2560-wide packaging limit on the 16 patterned Re:Collection wallpapers. | [Desktop checks](engineering/acceptance.md#desktop-wallpapers) verify the source size and preview of all 18 entries in Qt. The [gallery budget](engineering/sizecoding.md#wallpaper-budget) remains 22 MiB. |
 | `P1` | `kingdom-hearts-wallpaper-selection` | Select a desktop background in Pause → Display and expand the launch gallery. | [Desktop checks](engineering/acceptance.md#desktop-wallpapers) cover 18 pinned images, preview, cancellation, saving and personal-file recovery. The ThinkPad rendered all 18 in a private session. The [optional gallery](engineering/acceptance.md#optional-gallery) rendered four colour plates privately. Check its revised crest and playback during a real boot, and verify wallpaper changes across the three installed displays. |

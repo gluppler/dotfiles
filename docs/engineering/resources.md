@@ -85,6 +85,57 @@ with 16 GB of RAM and Intel Iris Xe graphics (`i915`). Use the running
 kernel's `MemTotal` for each measurement. Keep VM functional results
 separate from physical performance measurements.
 
+## Fresh boot at `3b52d9d8d`
+
+**All ten readings exceeded 512 MiB.** The owner
+[rebooted the ThinkPad](phase-11-session-validation.md#after-reboot-at-3b52d9d8d)
+on 21 December. Linux 6.18.66 reported 16,092,060 KiB of RAM. All three
+displays ran at 1920 × 1080 and about 60 Hz. The laptop used 125% scale
+and both external displays used 100%. Each had the full dashboard.
+
+The first idle attempt stopped before sampling because a terminal was
+open. The owner closed it. The repeat had no windows. For active use,
+one Foot window ran Yazi and another ran Neovim in tmux. The Command
+Menu held search focus. Each workload settled for a minute before a
+minute of CPU and network measurements and five memory samples at least
+five seconds apart. Both capture checks passed with the browser closed
+and the desktop unlocked. The test closed both windows, removed its
+temporary files and verified workspace focus and dashboard preferences.
+
+| Workload | Median KiB | Range KiB | Peak above 512 MiB, KiB | CPU across eight logical CPUs | Swap KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Idle | 1,114,748 | 1,110,424–1,123,304 | 599,016 | 0.094% | 0 |
+| Active core | 1,190,088 | 1,189,608–1,191,084 | 666,796 | 0.505% | 0 |
+
+Compared with the [previous fresh boot](phase-11-session-validation.md#after-reboot-at-4662da5f3),
+the medians were 33,332 KiB lower at idle and 66,968 KiB lower during
+active use. Several changes landed between boots. These runs cannot
+isolate the effect of any one change.
+
+| Process | Idle PSS, KiB | Active PSS, KiB | Idle private, KiB | Active private, KiB |
+| --- | ---: | ---: | ---: | ---: |
+| Quickshell | 152,661 | 162,191 | 121,732 | 131,888 |
+| Niri | 76,611 | 82,068 | 53,628 | 53,364 |
+
+These separate readings count private clean and dirty pages together.
+The Intel driver reported shared buffers for both clients. Adding GPU
+residency to process memory or system usage would count shared pages twice.
+
+Individual CPU use ranged from 0.050% to 0.167% at idle and from 0.417%
+to 0.617% during active use. The network counters include SSH traffic.
+In each minute Ethernet recorded 44 receive drops and Wi-Fi recorded two.
+Neither interface reported errors or transmit drops. The
+[cause of the receive drops](#ethernet-and-wi-fi-receive-drop-audit) remains open.
+
+| Interface | Idle bytes in / out | Active bytes in / out |
+| --- | ---: | ---: |
+| Ethernet | 7,976 / 1,022 | 15,294 / 1,088 |
+| Wi-Fi | 2,070 / 0 | 9,588 / 0 |
+
+The private records are `hr/idle-empty.log`, `hr/active.log` and
+`hr/results.log` under `daily-driver-state/validation/codex-resume-20261220/`
+in the Git common directory.
+
 ## ThinkPad, three displays, 21 December 2026
 
 **All ten readings exceeded 512 MiB.** Linux 6.18.66 reported

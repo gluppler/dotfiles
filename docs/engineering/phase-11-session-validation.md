@@ -589,9 +589,9 @@ There were no deprecation or policy errors. The same test with the
 original policy repeated the warnings on reload. The service and socket
 passed `systemd-analyze verify`.
 
-After the next owner reboot, verify the broker command and startup
-journal. Exercise dconf, Japanese input and both portal pickers in the
-installed desktop. Keep the existing bus running until then.
+After a reboot, compare the running broker command and startup journal
+with the [installed result](#after-reboot-at-3b52d9d8d). Exercise dconf,
+Japanese input and both portal pickers in the installed desktop.
 
 ```sh
 systemctl --user show dbus-broker.service -p ExecStart -p ActiveState -p NRestarts
@@ -601,6 +601,41 @@ journalctl --user --boot --unit=dbus-broker.service --no-pager
 The private logs are `audit4/portal-properties.log`, `audit4/reload-baseline.log`
 and `bus1/fix-c.log` under `daily-driver-state/validation/codex-resume-20261220/`
 in the Git common directory.
+
+### After reboot at `3b52d9d8d`
+
+On 21 December the ThinkPad switched to `3b52d9d8d` before the owner
+rebooted it. The booted revision was still `4662da5f3`. The old
+Quickshell process and broker stayed up through the switch.
+
+After reboot, both revisions matched. The running Quickshell executable
+and the profile launcher came from the same store package. The installed
+dashboard, media card, gauges, Pause Menu and shell QML matched the
+build. Niri reported a bar, wallpaper and dashboard on each of three
+outputs. Neither service manager reported failed units. Keep awake was
+active before the reboot. After login it was inactive and swayidle
+was active. A [sign-out without reboot](acceptance.md#keep-awake) still
+needs a separate check.
+
+The broker used `--config-file=/etc/dbus-broker/session.conf` and reported
+zero restarts. The policy matched the installed session file with only
+the two intended rule changes. Comparing against the stock build directly
+gave a different result because the installed profile supplies different
+package directories.
+
+**The old policy warnings cleared.** The startup journal still recorded
+19 duplicate registrations for 12 service names. Eleven pointed to the
+system profile, seven to individual package directories and one to the
+user profile. Both paths to the Fcitx 5 service resolved to the same file.
+The desktop portal and wlr backend owned their bus names. The portal
+reported Screenshot version 2 and ScreenCast version 6. Actual picker
+use, Japanese input and dconf activation remain open on this login.
+
+The [physical memory run](resources.md#fresh-boot-at-3b52d9d8d)
+followed login. The [SEN4 thermal zone](t14-hardware-discovery.md#acpi-thermal-zone-error)
+was still disabled. The private records are `gy/updated-generation.log`,
+`hr/post-boot-one.log`, `hr/broker-check-installed.log`, `hr/diagnostic.log`
+and `hr/thermal-source.log` in the same validation directory.
 
 ### After switching to `f9dab7789`
 
