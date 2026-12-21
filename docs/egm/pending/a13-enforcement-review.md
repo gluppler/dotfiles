@@ -1,11 +1,11 @@
 # A13 EGM enforcement review work order
 
-State pending eligible independent dispatch. No fresh Goldfish run was
-recorded for this amendment. EGM requires an isolated reviewer, and the
-quota circuit breaker gates the required native or external dispatch.
-The current local evidence verifies neither an independently available route
-nor a quota pool for native reviewers. The amendment author cannot act as
-its own Goldfish.
+The [five-stage review](../a13-review-20261221/consolidated_review_report.md)
+finished on 21 December 2026 at `9d2c8ca57`. The draft needs revision and
+owner approval. The [Phase 1 approval](../phase-1-enforcement-review.md)
+applies to its original implementation.
+
+## Original work order
 
 Review the exact amendment candidate from an isolated checkout. Use the
 installed EGM review skill with the [enforcement proposal](../../proposal/engineering-enforcement.md)

@@ -420,6 +420,14 @@ dispatch stopped before the mock transport. A separate two-session test still
 accepted an unrelated thread's 80% reading over the project's 4%.
 Route binding remains open.
 
+**P0 registry preservation.** A disposable registry at `9d2c8ca57`
+lost its task, reservation, checkpoint index, used permission and quota
+block during forced initialization. Normal initialization preserved
+every byte. Prevent an existing registry from being replaced and add a
+regression test. The [A13 review](egm/a13-review-20261221/consolidated_review_report.md)
+also records the remaining transport, quota and generated-output gaps.
+The original design needs revision before owner approval.
+
 Reviewers can check the [live queue](engineering/autonomous-loop.md#loop-execution-cycle)
 with `python3 -B tools/coord.py review-queue --owner <reviewing-peer>`.
 Use your own peer name and look for rows owned by Codex. The command

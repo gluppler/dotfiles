@@ -1,7 +1,10 @@
 # Deterministic size and quota enforcement
 
-Draft for independent EGM review and owner design approval. A13 is mandatory.
-The implementation choices in this proposal await approval.
+The [21 December review](../egm/a13-review-20261221/consolidated_review_report.md)
+found blockers in this historical draft. A13 remains mandatory. Follow the
+[constitution](../CONSTITUTION.md), [size policy](../engineering/sizecoding.md)
+and [routing policy](../engineering/model-routing.md) for current work.
+The original plan below needs revision and owner approval.
 
 A check of each source file misses oversized features spread across files.
 A dispatch decision made before a quota update can race with a second peer
