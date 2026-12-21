@@ -2,12 +2,57 @@
 
 let
   unlockPolicy = "share/polkit-1/actions/org.keepassxc.KeePassXC.policy";
+  fcitxService = "share/dbus-1/services/org.fcitx.Fcitx5.service";
   dbus = config.services.dbus;
   useBroker = dbus.enable && dbus.implementation == "broker";
+  brokerUnit = config.systemd.user.services.dbus-broker or { };
+  brokerReadsProfiles = useBroker
+    && !(brokerUnit ? environment.XDG_DATA_DIRS) && !(brokerUnit ? environment.XDG_DATA_HOME)
+    && !(lib.any (key: builtins.hasAttr key (brokerUnit.serviceConfig or { }))
+      [ "Environment" "EnvironmentFile" "UnsetEnvironment" "PassEnvironment" ])
+    && lib.elem "/share" (config.environment.profileRelativeSessionVariables.XDG_DATA_DIRS or [ ]);
+  hmUsers = builtins.attrValues (config.home-manager.users or { });
+  fcitxUsers = builtins.filter
+    (user: (user.i18n.inputMethod.enable or false) && (user.i18n.inputMethod.type or null) == "fcitx5")
+    hmUsers;
+  fcitxPackages = lib.unique (map (user: user.i18n.inputMethod.package) fcitxUsers);
+  sharedFcitxPackage = brokerReadsProfiles
+    && (config.home-manager.useUserPackages or false)
+    && lib.elem "/run/current-system/sw" (config.environment.profiles or [ ])
+    && hmUsers != [ ]
+    && builtins.length fcitxUsers == builtins.length hmUsers
+    && builtins.length fcitxPackages == 1;
+  systemPath = toString config.system.path;
+  packages = lib.unique (map toString dbus.packages);
+  systemProfile = brokerReadsProfiles
+    && lib.elem "/run/current-system/sw" (config.environment.profiles or [ ])
+    && lib.elem systemPath packages;
+  systemFcitxService = systemProfile && sharedFcitxPackage;
+  servicePackages = lib.optionals systemProfile (lib.remove systemPath packages);
+  brokerLaunch = pkgs.writeShellScript "workstation-user-bus" (
+    lib.optionalString systemProfile ''
+      if [[ ''${XDG_DATA_DIRS:-} == *:/run/current-system/sw/share ]]; then
+        XDG_DATA_DIRS=''${XDG_DATA_DIRS%:/run/current-system/sw/share}
+      fi
+    '' + ''
+      exec "$@"
+    ''
+  );
   brokerSession = pkgs.runCommand "dbus-broker-session.conf" { } ''
+    shopt -s nullglob
     substitute ${config.environment.etc."dbus-1".source}/session.conf "$out" \
       --replace-fail '<allow send_destination="*" eavesdrop="true"/>' '<allow send_destination="*"/>' \
       --replace-fail '<allow eavesdrop="true"/>' '<allow receive_sender="*"/>'
+    for package in ${lib.escapeShellArgs servicePackages}; do
+      directory="$package/share/dbus-1/services"
+      files=("$directory"/*.service)
+      (( ''${#files[@]} )) || continue
+      for file in "''${files[@]}"; do
+        target="${config.system.path}/share/dbus-1/services/''${file##*/}"
+        [[ -f "$file" && -f "$target" && "$(realpath "$file")" == "$(realpath "$target")" ]] || continue 2
+      done
+      substituteInPlace "$out" --replace-fail "<servicedir>$directory</servicedir>" ""
+    done
   '';
 in
 {
@@ -24,6 +69,12 @@ in
       options.workstation.intelMedia.enable = lib.mkEnableOption "the Intel VA-API media driver" // {
         default = config.hardware.cpu.intel.updateMicrocode;
         defaultText = lib.literalExpression "config.hardware.cpu.intel.updateMicrocode";
+      };
+      options.workstation.systemFcitxService = lib.mkOption {
+        type = lib.types.bool;
+        internal = true;
+        readOnly = true;
+        default = systemFcitxService;
       };
     }
   ];
@@ -50,6 +101,9 @@ in
 
   services.seatd.enable = true;
   programs.dconf.enable = lib.mkDefault true;
+  environment.etc."dbus-broker/launch" = lib.mkIf useBroker {
+    source = brokerLaunch;
+  };
   environment.etc."dbus-broker/session.conf" = lib.mkIf useBroker {
     source = brokerSession;
   };
@@ -57,7 +111,7 @@ in
     restartTriggers = [ brokerSession ];
     serviceConfig.ExecStart = [
       ""
-      "${dbus.brokerPackage}/bin/dbus-broker-launch --scope user --config-file=/etc/dbus-broker/session.conf"
+      "${brokerLaunch} ${dbus.brokerPackage}/bin/dbus-broker-launch --scope user --config-file=/etc/dbus-broker/session.conf"
     ];
   };
   security.polkit.enable = true;
@@ -123,7 +177,7 @@ in
   programs.zsh.enable = true;
   users.defaultUserShell = pkgs.zsh;
 
-  environment.systemPackages = with pkgs; [
+  environment.systemPackages = (with pkgs; [
     niri
     foot
     tmux
@@ -135,5 +189,7 @@ in
     pciutils
     usbutils
     efibootmgr
-  ];
+  ]) ++ lib.optional sharedFcitxPackage (pkgs.linkFarm "fcitx5-dbus-service" {
+    "${fcitxService}" = "${builtins.head fcitxPackages}/${fcitxService}";
+  });
 }

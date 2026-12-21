@@ -71,7 +71,10 @@ counts the Command Menu and both generated executables, `kh-packages` and
 `kh-workstation-update`. The workspace chrome total counts the
 gauges, cover and controls. The metrics total includes the capture logic,
 CAVA configuration and final `workstation-network-status` executable.
-That executable also has its own build-time size check. The assets module measures the deployed
+That executable also has its own build-time size check. The language
+total counts the Fcitx activation file when installed (fallback or
+non-broker builds); stock broker builds link the upstream Fcitx service
+into `system.path`. The assets module measures the deployed
 `kh-stage-assets` helper. The shell total covers the
 deployed environment file, Zsh, SSH, btop, direnv, Fastfetch, Fontconfig, foot, Git, imv,
 Lazygit, mpv, tmux, Yazi, and Zathura configuration. It also counts
@@ -108,8 +111,8 @@ The final list of boot entries depends on generations retained at activation.
 The report measures the generated
 `vpn-switch` in `system-vpn` and counts both the deployed USB wrapper and its
 Python program in `system-removable-boot`. The generated Swaylock PAM service,
-the [D-Bus session policy](phase-11-session-validation.md#user-bus-policy)
-and its systemd user override count together in `system-base`.
+the [D-Bus session policy](phase-11-session-validation.md#user-bus-policy),
+its launcher and its systemd user override count together in `system-base`.
 Each module has the same 65,536-byte
 ceiling. Theme artwork has its separate budgets.
 

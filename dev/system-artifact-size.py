@@ -55,7 +55,12 @@ def check_usb_payload(wrapper, payload):
 
 
 def measure(plymouth, sddm, etc, vpn, wrapper, payload, installer):
-    base = ("pam.d/swaylock", "dbus-broker/session.conf", "systemd/user/dbus-broker.service.d/overrides.conf")
+    base = (
+        "pam.d/swaylock",
+        "dbus-broker/launch",
+        "dbus-broker/session.conf",
+        "systemd/user/dbus-broker.service.d/overrides.conf",
+    )
     boot = theme_files(plymouth, "plymouth", ("kingdom-hearts.plymouth", "kingdom-hearts.script"), PLYMOUTH_ART)
     boot += theme_files(sddm, "sddm", ("Main.qml", "metadata.desktop", "theme.conf"), SDDM_ART)
     boot.extend((name, etc / name) for name in ("plymouth/plymouthd.conf", "sddm.conf.d/00-nixos.conf"))

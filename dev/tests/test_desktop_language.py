@@ -2,8 +2,10 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -90,6 +92,73 @@ class DesktopLanguageTests(unittest.TestCase):
         quickshell = (ROOT / "config/quickshell/default.nix").read_text("utf-8")
         self.assertIn("language = osConfig.workstation.language;", quickshell)
         self.assertIn('"quickshell/strings-en.json".source = ../language/en.json;', quickshell)
+
+    def test_extra_profile_commands_removes_only_matching_fcitx_service_across_symlink_dirs(self) -> None:
+        bash = shutil.which("bash")
+        if not bash:
+            self.skipTest("requires Bash")
+        module = (ROOT / "config/language/default.nix").read_text("utf-8")
+        match = re.search(r"home\.extraProfileCommands = lib\.mkIf systemFcitx ''\n(.*?)\n  '';", module, re.S)
+        self.assertIsNotNone(match)
+        script_body = textwrap.dedent(match.group(1)).replace("''${", "${")
+        rel = Path("share/dbus-1/services/org.fcitx.Fcitx5.service")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pkg = root / "fcitx-pkg"
+            (pkg / rel.parent).mkdir(parents=True)
+            source = pkg / rel
+            source.write_text("[D-BUS Service]\nName=org.fcitx.Fcitx5\n")
+            other = root / "other.service"
+            other.write_text("[D-BUS Service]\nName=org.example.Keep\n")
+            rendered = script_body.replace("${config.i18n.inputMethod.package}", str(pkg))
+
+            ro_dirs: list[Path] = []
+            try:
+                out_w = root / "out-writable"
+                (out_w / rel.parent).mkdir(parents=True)
+                (out_w / rel).symlink_to(source)
+                (out_w / "share/dbus-1/services/org.example.Keep.service").symlink_to(other)
+                subprocess.run([bash, "-euo", "pipefail", "-c", rendered], env={"out": str(out_w), "PATH": os.environ["PATH"]}, check=True)
+                self.assertFalse((out_w / rel).exists())
+                self.assertTrue((out_w / "share/dbus-1/services/org.example.Keep.service").is_symlink())
+
+                ro_services = root / "ro-services"
+                ro_services.mkdir()
+                (ro_services / "org.fcitx.Fcitx5.service").symlink_to(source)
+                (ro_services / "org.example.Keep.service").symlink_to(other)
+                ro_services.chmod(stat.S_IRUSR | stat.S_IXUSR | stat.S_IRGRP | stat.S_IXGRP | stat.S_IROTH | stat.S_IXOTH)
+                ro_dirs.append(ro_services)
+                out_s = root / "out-symlink-services"
+                (out_s / "share/dbus-1").mkdir(parents=True)
+                (out_s / "share/dbus-1/services").symlink_to(ro_services)
+                subprocess.run([bash, "-euo", "pipefail", "-c", rendered], env={"out": str(out_s), "PATH": os.environ["PATH"]}, check=True)
+                self.assertFalse((out_s / rel).exists())
+                self.assertTrue((out_s / "share/dbus-1/services/org.example.Keep.service").is_symlink())
+
+                ro_share = root / "ro-share"
+                (ro_share / "dbus-1/services").mkdir(parents=True)
+                (ro_share / "dbus-1/services/org.fcitx.Fcitx5.service").symlink_to(source)
+                (ro_share / "share-marker").write_text("ok")
+                (ro_share / ".hidden-marker").write_text("ok")
+                for d in (ro_share / "dbus-1/services", ro_share / "dbus-1", ro_share):
+                    d.chmod(stat.S_IRUSR | stat.S_IXUSR)
+                    ro_dirs.append(d)
+                out_top = root / "out-symlink-share"
+                out_top.mkdir()
+                (out_top / "share").symlink_to(ro_share)
+                subprocess.run([bash, "-euo", "pipefail", "-c", rendered], env={"out": str(out_top), "PATH": os.environ["PATH"]}, check=True)
+                self.assertFalse((out_top / rel).exists())
+                self.assertTrue((out_top / "share/share-marker").exists())
+                self.assertTrue((out_top / "share/.hidden-marker").exists())
+
+                out_diff = root / "out-different"
+                (out_diff / rel.parent).mkdir(parents=True)
+                (out_diff / rel).symlink_to(other)
+                subprocess.run([bash, "-euo", "pipefail", "-c", rendered], env={"out": str(out_diff), "PATH": os.environ["PATH"]}, check=True)
+                self.assertTrue((out_diff / rel).is_symlink())
+            finally:
+                for d in ro_dirs:
+                    d.chmod(stat.S_IRWXU)
 
 
 if __name__ == "__main__":

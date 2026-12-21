@@ -1,6 +1,7 @@
 { config, lib, pkgs, osConfig, khPalette, ... }:
 
 let
+  systemFcitx = osConfig.workstation.systemFcitxService or false;
   command = pkgs.writeShellApplication {
     name = "workstation-language";
     runtimeInputs = [ pkgs.coreutils ];
@@ -74,8 +75,33 @@ in
     Name=Fcitx 5
     Hidden=true
   '';
-  xdg.dataFile."dbus-1/services/org.fcitx.Fcitx5.service".source =
-    "${config.i18n.inputMethod.package}/share/dbus-1/services/org.fcitx.Fcitx5.service";
+  xdg.dataFile."dbus-1/services/org.fcitx.Fcitx5.service" = lib.mkIf (!systemFcitx) {
+    source = "${config.i18n.inputMethod.package}/share/dbus-1/services/org.fcitx.Fcitx5.service";
+  };
+  home.extraProfileCommands = lib.mkIf systemFcitx ''
+    (
+      shopt -s dotglob nullglob
+      service=share/dbus-1/services/org.fcitx.Fcitx5.service
+      source=$(realpath "${config.i18n.inputMethod.package}/$service")
+      if [[ -e $out/$service && $(realpath "$out/$service") == "$source" ]]; then
+        current=$out
+        for part in share dbus-1 services; do
+          current="$current/$part"
+          if [[ -L $current ]]; then
+            target=$(realpath "$current")
+            rm "$current"
+            mkdir "$current"
+            for item in "$target"/*; do
+              ln -s "$item" "$current/''${item##*/}"
+            done
+          fi
+        done
+        if [[ -L $out/$service ]]; then
+          rm "$out/$service"
+        fi
+      fi
+    )
+  '';
 
   home.packages = [ command ];
   home.activation.workstationLanguage = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

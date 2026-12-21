@@ -96,12 +96,29 @@ in {
         reader = config.services.fprintd;
         pam = config.security.pam.services;
         policy = "share/polkit-1/actions/org.keepassxc.KeePassXC.policy";
+        fcitx = "dbus-1/services/org.fcitx.Fcitx5.service";
+        v = m: (nixosConfigurations.niri.extendModules { modules = [ m ]; }).config;
+        fb = m: let c = v m; in
+          assert !c.workstation.systemFcitxService && (c.home-manager.users.${desktopUser}.xdg.dataFile ? ${fcitx});
+          "${c.environment.etc."dbus-1".source}/session.conf:${c.environment.etc."dbus-broker/session.conf".source}";
+        fallbacks = map fb (map (b: { systemd.user.services.dbus-broker = b; }) [
+          { serviceConfig.Environment = "X=1"; } { serviceConfig.UnsetEnvironment = "X"; }
+          { serviceConfig.EnvironmentFile = "/e"; } { serviceConfig.PassEnvironment = "X"; }
+          { environment.XDG_DATA_DIRS = "/o"; } { environment.XDG_DATA_HOME = "/o"; }
+        ] ++ [
+          { environment.profileRelativeSessionVariables.XDG_DATA_DIRS = lib.mkForce [ ]; }
+          { environment.profiles = lib.mkForce [ "/etc/profiles/per-user/$USER" ]; }
+        ]);
+        u = config.home-manager.users.${desktopUser};
+        s = (v { home-manager.users.${desktopUser}.home.packages = lib.mkForce [ u.i18n.inputMethod.package ]; }).home-manager.users.${desktopUser}.home.path;
+        mx = pkgs.runCommand "m" {} "d=$out/share/dbus-1/services;mkdir -p $d;ln -s ${config.system.path}/share/dbus-1/services/ca.desrt.dconf.service $d/ca.desrt.dconf.service;printf '[D-BUS Service]\\nName=org.example.M\\nExec=/bin/true\\n'>$d/org.example.M.service";
       in
       assert reader.enable && !reader.enablePam;
-      assert builtins.attrNames (lib.filterAttrs (_: service: service.fprintAuth) pam) == [ "swaylock" ];
+      assert builtins.attrNames (lib.filterAttrs (_: s: s.fprintAuth) pam) == [ "swaylock" ];
       assert config.security.polkit.enable && !pam.swaylock.allowNullPassword;
       assert pam.swaylock.rules.auth.fprintd.settings == { max-tries = 1; timeout = 5; };
-      assert builtins.elem pkgs.keepassxc config.home-manager.users.${desktopUser}.home.packages;
+      assert builtins.elem pkgs.keepassxc u.home.packages && config.workstation.systemFcitxService;
+      assert builtins.seq (fb { users.users.guest.isNormalUser = true; home-manager.users.guest.home.stateVersion = "24.11"; }) true;
       pkgs.runCommand "desktop-authentication" { } ''
         etc=${config.system.build.etc}/etc
         units=$etc/systemd/user
@@ -113,31 +130,22 @@ in {
           ${config.systemd.package}/bin/systemd-analyze --user --generators=no --man=no --recursive-errors=no \
           verify "$units/dbus-broker.service" "$units/dbus.socket" "$units/niri.service" \
             "$units/niri-shutdown.target" "$homeUnits/swayidle.service" "$awake"
-        test "$homeUnits/graphical-session.target.wants/swayidle.service" -ef "$homeUnits/swayidle.service" || {
-          echo "The graphical session must start swayidle.service" >&2
-          exit 1
-        }
-        for relation in PartOf Requisite After; do
-          grep -Fxq "$relation=graphical-session.target" "$awake" || {
-            echo "workstation-awake.service needs $relation=graphical-session.target" >&2
-            exit 1
-          }
-        done
-        if grep -Eq '^(WantedBy|RequiredBy)=' "$awake"; then
-          echo "Start workstation-awake.service only on request" >&2
-          exit 1
-        fi
+        test "$homeUnits/graphical-session.target.wants/swayidle.service" -ef "$homeUnits/swayidle.service"
+        for r in PartOf Requisite After; do grep -Fxq "$r=graphical-session.target" "$awake"; done
+        ! grep -Eq '^(WantedBy|RequiredBy)=' "$awake"
         grep -Fxq 'BindsTo=graphical-session.target' "$units/niri.service"
         grep -Eq '^Conflicts=([^ ]+ )*graphical-session[.]target( |$)' "$units/niri-shutdown.target"
         grep -Fxq 'X-ReloadIfChanged=true' "$unit"
-        grep -Fxq 'ExecStart=${config.services.dbus.brokerPackage}/bin/dbus-broker-launch --scope user --config-file=/etc/dbus-broker/session.conf' "$unit"
-        if grep -F 'eavesdrop=' "$session"; then
-          echo "The user broker ignores deprecated eavesdrop attributes" >&2
-          exit 1
-        fi
-        sed -e 's/ send_destination="\*" eavesdrop="true"/ send_destination="*"/' \
-            -e 's/<allow eavesdrop="true"/<allow receive_sender="*"/' \
-            "$etc/dbus-1/session.conf" | cmp - "$session"
+        l=$etc/dbus-broker/launch; grep -Fxq "ExecStart=$(realpath "$l") ${config.services.dbus.brokerPackage}/bin/dbus-broker-launch --scope user --config-file=/etc/dbus-broker/session.conf" "$unit"
+        d=/opt:/etc/profiles/per-user/a/share; w=/run/current-system/sw/share
+        for i in "$d" "$d:$w" "$w:$d" /o; do test "$(XDG_DATA_DIRS="$i" "$l" printenv XDG_DATA_DIRS)" = "''${i%:$w}"; done
+        test -z "$(env -u XDG_DATA_DIRS "$l" printenv XDG_DATA_DIRS || :)" -a ! -e ${s}/share/${fcitx} -a -x ${s}/bin/fcitx5
+        grep -Fq '<servicedir>${mx}/share/dbus-1/services</servicedir>' ${(v { services.dbus.packages = lib.mkAfter [ mx ]; }).environment.etc."dbus-broker/session.conf".source}
+        ! grep -Fq 'eavesdrop=' "$session"
+        f() { sed -e 's/ send_destination="\*" eavesdrop="true"/ send_destination="*"/' -e 's/<allow eavesdrop="true"/<allow receive_sender="*"/' "$1"; }
+        f "$etc/dbus-1/session.conf" > e
+        for p in ${lib.escapeShellArgs fallbacks}; do f "''${p%%:*}" | cmp - "''${p#*:}"; done
+        ${pkgs.python3}/bin/python3 -IB -c 'import sys,xml.etree.ElementTree as x;from pathlib import Path as P;e,a,p=map(P,sys.argv[1:]);r=e.read_bytes();ns=x.fromstring(r).findall("servicedir");assert any(n.text==str(p) for n in ns);[r:=r.replace(f"<servicedir>{d}</servicedir>".encode(),b"") for n in ns if(d:=P(n.text))!=p and(fs:=list(d.glob("*.service")))and all(f.is_file()and(p/f.name).resolve()==f.resolve()for f in fs)];assert a.read_bytes()==r' e "$session" ${config.system.path}/share/dbus-1/services
         rules=${config.environment.etc."pam.d/swaylock".source}
         awk '
           $1 == "auth" && $2 == "sufficient" && $3 ~ /\/pam_unix[.]so$/ { password = NR }
@@ -260,6 +268,8 @@ in {
       assert amdCfg.networking.networkmanager.enable && !amdCfg.networking.wireless.iwd.enable;
       assert !(amdCfg.environment.etc ? "dbus-broker/session.conf");
       assert !(amdCfg.systemd.user.services ? dbus-broker);
+      assert !amdCfg.workstation.systemFcitxService;
+      assert amdCfg.home-manager.users.sam.xdg.dataFile ? "dbus-1/services/org.fcitx.Fcitx5.service";
       assert !amdCfg.networking.useNetworkd && !amdCfg.systemd.network.enable;
       assert cfg.networking.useNetworkd && cfg.systemd.network.enable;
       assert cfg.workstation.keepGenerations == 1 && cfg.boot.loader.limine.maxGenerations == 1;
@@ -601,9 +611,10 @@ in {
       in profile.pkgs.runCommand "desktop-config-size" {
         dconfSettings = home.home.activation.dconfSettings.data;
       } ''
-        input=${home.i18n.inputMethod.package}
-        test -x "$input/bin/fcitx5-remote"
-        grep -Fxq "Exec=$input/bin/fcitx5" ${home.home-files}/.local/share/dbus-1/services/org.fcitx.Fcitx5.service
+        input=${home.i18n.inputMethod.package}; s=share/dbus-1/services/org.fcitx.Fcitx5.service
+        test -x "$input/bin/fcitx5-remote" -a ! -e ${home.home-files}/.local/$s -a ! -e ${home.home.path}/$s
+        test ${profile.config.system.path}/$s -ef "$input/$s"
+        grep -Fxq "Exec=$input/bin/fcitx5" ${profile.config.system.path}/$s
         grep -Fxq 'Hidden=true' ${configFiles}/autostart/org.fcitx.Fcitx5.desktop
         test ! -e ${configFiles}/systemd/user/fcitx5-daemon.service
         grep -Fq "Alt+Shift+Space repeat=false { spawn \"$input/bin/fcitx5-remote\" \"-t\"; }" ${configFiles}/niri/config.kdl

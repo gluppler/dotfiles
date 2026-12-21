@@ -49,6 +49,22 @@ class SystemBaseTests(unittest.TestCase):
             checks_src,
         )
 
+    def test_user_bus_deduplication_and_override_guards(self) -> None:
+        base_src = (ROOT / "modules/system/base.nix").read_text("utf-8")
+        for token in (
+            "options.workstation.systemFcitxService",
+            "fcitx5-dbus-service",
+            "workstation-user-bus",
+            'environment.etc."dbus-broker/launch"',
+            '"Environment"',
+            '"EnvironmentFile"',
+            '"UnsetEnvironment"',
+            '"PassEnvironment"',
+            "environment.XDG_DATA_DIRS",
+            "environment.XDG_DATA_HOME",
+        ):
+            self.assertIn(token, base_src)
+
 
 if __name__ == "__main__":
     unittest.main()

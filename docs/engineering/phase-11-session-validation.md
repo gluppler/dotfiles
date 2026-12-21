@@ -637,6 +637,51 @@ was still disabled. The private records are `gy/updated-generation.log`,
 `hr/post-boot-one.log`, `hr/broker-check-installed.log`, `hr/diagnostic.log`
 and `hr/thermal-source.log` in the same validation directory.
 
+### Duplicate service directories
+
+[Broker 37](https://github.com/bus1/dbus-broker/blob/v37/src/launch/launcher.c#L834-L859)
+searches the session's data directories. NixOS also supplies
+[explicit package paths](https://github.com/NixOS/nixpkgs/blob/c555305170f8bdcc9d420912c04cdf3d6d61d08c/nixos/modules/services/system/dbus.nix#L136-L145).
+On the ThinkPad these repeated eleven system profile files and seven
+package entries. Home Manager linked the Fcitx service a second time.
+
+The system profile stays in the policy, so a broker that survives
+an update or rollback can still activate services. At build time we drop
+a second package directory only if it contains service files and **every**
+file resolves to its namesake in that profile. An empty directory, a
+distinct file or an unknown profile layout keeps the original search
+path. A direct override of the unit's data directories or environment
+directives also keeps the original policy after the two eavesdrop
+replacements.
+
+The broker launcher skips the trailing system share directory when the
+policy already covers it, keeping all earlier entries in order. For
+stock single-`fcitx5` broker systems, `fcitx5-dbus-service` links
+`org.fcitx.Fcitx5.service` into `system.path` (`S=1`), Home Manager
+omits `~/.local/share/dbus-1/services/org.fcitx.Fcitx5.service` (`H=0`),
+and `home.extraProfileCommands` materializes any symlinked `share`,
+`dbus-1`, or `services` parent directories before removing only the
+matching `org.fcitx.Fcitx5.service` link from `home.path` (`P=0`).
+Non-broker systems and unit-override fallbacks retain the Home Manager
+`xdg.dataFile` link.
+
+On 21 December, nine isolated `bwrap` `dbus-broker` 37 labs on the
+ThinkPad verified fresh starts (`DD_START_DUPES 0 0 []`), forward
+upgrades from the installed generation, and reverse rollbacks across
+restricted `XDG_DATA_DIRS` (13 names, 13 -> 13), stock `XDG_DATA_DIRS`
+(15 names including both archive names, 15 -> 15), and custom inherited
+`XDG_DATA_HOME` differing from `~/.local/share` (15 -> 15 in both
+directions on the same broker PID). Each lab answered four echo calls,
+discovered and removed a temporary `$XDG_DATA_HOME/dbus-1/services`
+unit via `ReloadConfig`, and logged zero deprecated or invalid policy
+warnings. `system-artifact-size` measured stock `system-base` at
+10,523 bytes (`dbus-broker/session.conf` 7,850 B, `dbus-broker/launch`
+212 B, `overrides.conf` 1,219 B, `pam.d/swaylock` 1,242 B).
+The installed broker still needs the [fresh login checks](#user-bus-policy).
+Local evidence is in `du6/verify.sh` and `du6/verify.log` under
+`daily-driver-state/validation/codex-resume-20261220/` in the Git common
+directory.
+
 ### After switching to `f9dab7789`
 
 On 21 December, `/run/current-system` reported `f9dab7789` and

@@ -40,7 +40,6 @@ APP_FILES = {
         ".config/fcitx5/conf/classicui.conf",
         ".local/share/fcitx5/themes/kingdom-hearts/theme.conf",
         ".config/autostart/org.fcitx.Fcitx5.desktop",
-        ".local/share/dbus-1/services/org.fcitx.Fcitx5.service",
     ],
     "home-neovim": [
         ".config/nvim/init.lua",
@@ -232,6 +231,22 @@ class DesktopConfigSizeTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(file.name, result.stderr)
                 file.unlink()
+
+    def test_can_include_or_omit_fallback_fcitx_service(self):
+        service = self.home / ".local/share/dbus-1/services/org.fcitx.Fcitx5.service"
+        self.assertFalse(service.exists())
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("org.fcitx.Fcitx5.service", result.stdout)
+        self.link(service)
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("desktop-language\t1\t.local/share/dbus-1/services/org.fcitx.Fcitx5.service\n", result.stdout)
+        service.unlink()
+        service.touch()
+        result = self.run_check()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("org.fcitx.Fcitx5.service", result.stderr)
 
     def test_can_omit_disabled_fontconfig_rendering(self):
         rendering = self.deployed / "fontconfig/conf.d/10-hm-rendering.conf"

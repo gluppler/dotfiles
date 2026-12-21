@@ -23,10 +23,11 @@ class SystemArtifactSizeTests(unittest.TestCase):
         self.etc = root / "etc"
         self.lock_pam = self.etc / "pam.d/swaylock"
         self.broker_session = self.etc / "dbus-broker/session.conf"
+        self.broker_launch = self.etc / "dbus-broker/launch"
         self.broker_unit = self.etc / "systemd/user/dbus-broker.service.d/overrides.conf"
         for artifact in (self.etc / "plymouth/plymouthd.conf", self.etc / "sddm.conf.d/00-nixos.conf",
-                         self.lock_pam, self.broker_session, self.broker_unit):
-            artifact.parent.mkdir(parents=True)
+                         self.lock_pam, self.broker_session, self.broker_launch, self.broker_unit):
+            artifact.parent.mkdir(parents=True, exist_ok=True)
             artifact.write_bytes(b"x")
         shell = f"/nix/store/{'a' * 32}-bash-5.3p9/bin/bash"
         self.limine = root / "limine-install.sh"
@@ -71,7 +72,8 @@ class SystemArtifactSizeTests(unittest.TestCase):
         for module, artifact, other_bytes in (
             ("system-kh-boot", target, 6 + self.limine.stat().st_size + self.settings.stat().st_size),
             ("system-vpn", self.vpn, 0),
-            ("system-base", self.lock_pam, self.broker_session.stat().st_size + self.broker_unit.stat().st_size),
+            ("system-base", self.lock_pam, sum(p.stat().st_size for p in
+                (self.broker_session, self.broker_launch, self.broker_unit))),
             ("system-removable-boot", self.payload, self.wrapper.stat().st_size),
         ):
             for size in (65535, 65536, 65537):
@@ -84,8 +86,8 @@ class SystemArtifactSizeTests(unittest.TestCase):
                         self.assertIn(f"{module} deployment uses {size} bytes", result.stderr)
             artifact.write_bytes(b"x")
 
-    def test_requires_both_installed_broker_files(self):
-        for path in (self.broker_session, self.broker_unit):
+    def test_requires_installed_broker_files(self):
+        for path in (self.broker_session, self.broker_launch, self.broker_unit):
             with self.subTest(path=path):
                 path.unlink()
                 result = self.run_check()

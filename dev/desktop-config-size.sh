@@ -10,8 +10,10 @@ modules=(home-quickshell kh-launcher workspace-calendar wallpaper-gallery quicks
   home-shell home-neovim home-kh-theme home-kh-assets librewolf-journal desktop-language)
 niri_units=(systemd/user/{polkit-agent,swayidle,swaylock,workstation-awake}.service)
 rendering=fontconfig/conf.d/10-hm-rendering.conf
+fcitx_service="$home_files/.local/share/dbus-1/services/org.fcitx.Fcitx5.service"
 optional=()
 if [[ -e "$rendering" || -L "$rendering" ]]; then optional+=("home-shell:$rendering"); fi
+if [[ -e "$fcitx_service" || -L "$fcitx_service" ]]; then optional+=("desktop-language:$fcitx_service"); fi
 declare -A owners totals
 for entry in \
   kh-launcher:quickshell/CommandMenu.qml \
@@ -26,7 +28,6 @@ for entry in \
   desktop-language:fcitx5/{config,profile,conf/classicui.conf} \
   desktop-language:"$home_files/.local/share/fcitx5/themes/kingdom-hearts/theme.conf" \
   desktop-language:autostart/org.fcitx.Fcitx5.desktop \
-  desktop-language:"$home_files/.local/share/dbus-1/services/org.fcitx.Fcitx5.service" \
   desktop-language:"$settings/bin/workstation-language" \
   quickshell-shotlock:quickshell/Shotlock.qml \
   quickshell-pause:quickshell/PauseMenu.qml \
