@@ -82,7 +82,7 @@ Window {
                 workspaceRailMiddle: "#152e50"
             })
             metrics: ({
-                cpu: 0.06, cpuModel: modelData, availableGiB: -1, memoryRatio: -1, diskUsed: -1,
+                unlocked: true, cpu: 0.06, cpuModel: modelData, availableGiB: -1, memoryRatio: -1, diskUsed: -1,
                 gpuRatio: -1, gpuReading: "—", rxKiBps: -1, txKiBps: -1, battery: -1
             })
         }
@@ -123,10 +123,11 @@ Window {
     }
 
     function checkMotion() {
-        const fixtures = [rails.itemAt(1), rails.itemAt(2)].map(rail => {
+        const fixtures = [1, 2, 3, 4].map(index => {
+            const rail = rails.itemAt(index)
             rail.reducedMotion = true
             rail.metrics = Object.assign({}, rail.metrics, {
-                cpu: 0.5, memoryRatio: 0.5, gpuRatio: 0.5, gpuReading: "600 MHz"
+                cpu: 0.5, memoryRatio: 0.5, gpuRatio: 0.5, battery: 0.5, gpuReading: "600 MHz"
             })
             const hud = playingHud.createObject(rail, { rail, showMedia: false, width: 360 })
             const gauge = findItem(hud, child => child.animatedMp !== undefined)
@@ -134,12 +135,26 @@ Window {
             rail.reducedMotion = false
             return { rail, hud, gauge, track }
         })
-        const [small, large] = fixtures
+        const [small, large, reduced, locked] = fixtures
         function sample(fixture, ratio) {
             fixture.rail.metrics = Object.assign({}, fixture.rail.metrics, {
-                cpu: ratio, memoryRatio: ratio, gpuRatio: ratio
+                cpu: ratio, memoryRatio: ratio, gpuRatio: ratio, battery: ratio
             })
         }
+        function checkReading({ gauge, track }, ratio) {
+            if (gauge.animatedMp !== ratio || gauge.animatedFocus !== ratio
+                    || gauge.animatedHp !== ratio || gauge.hpTrail !== ratio
+                    || track.children[0].width !== Math.round(track.width * ratio))
+                throw new Error("Expected all dashboard gauges and the GPU bar at " + ratio)
+        }
+        for (const fixture of [reduced, locked]) {
+            sample(fixture, 0.95)
+            checkReading(fixture, 0.5)
+        }
+        reduced.rail.reducedMotion = true
+        locked.rail.metrics = Object.assign({}, locked.rail.metrics, { unlocked: false })
+        checkReading(reduced, 0.95)
+        checkReading(locked, 0.95)
         const settled = [
             [small.gauge, large.gauge, "animatedMp", 0.51, 0.9],
             [small.gauge, large.gauge, "animatedFocus", 0.51, 0.9],
@@ -149,6 +164,10 @@ Window {
             const changed = key + "Changed"
             let tailFrames = 0
             const check = () => {
+                try {
+                    checkReading(reduced, 0.95)
+                    checkReading(locked, 0.95)
+                } catch (error) { reject(error) }
                 if (a[key] === near) tailFrames++
                 if (b[key] !== far) return
                 b[changed].disconnect(check)
@@ -164,12 +183,10 @@ Window {
             throw new Error("Small dashboard changes snapped to the target")
         return Promise.all(settled).then(() => {
             for (const fixture of fixtures) {
-                const { rail, hud, gauge, track } = fixture
+                const { rail, hud } = fixture
                 rail.reducedMotion = true
                 sample(fixture, 0.25)
-                if (gauge.animatedMp !== 0.25 || gauge.animatedFocus !== 0.25
-                        || track.children[0].width !== Math.round(track.width / 4))
-                    throw new Error("Reduced motion did not immediately update dashboard gauges")
+                checkReading(fixture, 0.25)
                 hud.destroy()
             }
         })

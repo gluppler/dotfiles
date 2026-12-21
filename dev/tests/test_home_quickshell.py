@@ -950,9 +950,11 @@ assert.equal(metrics.memoryRatio, 0.25);
 
     def test_hp_drains_with_a_trailing_damage_segment(self) -> None:
         hud = qml_source(ROOT / "config/quickshell/HudGauges.qml")
-        self.assertRegex(hud, r"Behavior on hpTrail \{\s*SequentialAnimation \{\s*PauseAnimation \{ duration: root\.reducedMotion \? 0 : 450 \}")
+        trail = hud.split("Behavior on hpTrail {", 1)[1].split("Behavior on", 1)[0]
+        self.assertIn("enabled: gauges.animate", trail)
+        self.assertRegex(trail, r"SequentialAnimation \{\s*PauseAnimation \{ duration: 450 \}\s*NumberAnimation \{ duration: 600;")
         self.assertIn("if (trailClamp > hpClamp)", hud)
-        self.assertIn("running: gauges.visible && gauges.lowHp && !root.reducedMotion", hud)
+        self.assertIn("running: gauges.animate && gauges.lowHp", hud)
 
     def test_power_confirmation_expires(self) -> None:
         pause = qml_source(ROOT / "config/quickshell/PauseMenu.qml")

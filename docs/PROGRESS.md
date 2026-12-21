@@ -4,6 +4,10 @@
 
 ### ThinkPad checks still open on 21 December
 
+- Check mixed Japanese and English song details in the media card.
+  With the generated desktop fonts at 100%, the two lines needed
+  51 pixels in a 46-pixel space. The isolated font test missed this.
+  Verify fallback glyphs and spacing above the spectrum at all three scales.
 - Tune the [three-display desktop](engineering/resources.md#thinkpad-three-displays-21-december-2026)
   toward 512 MiB with the browser closed. Compare AC and battery power
   on one revision with the same displays and workload.
@@ -23,6 +27,13 @@
   require the owner.
 
 ### Latest results
+
+The [dashboard](engineering/acceptance.md#interrupting-dashboard-motion)
+now stops moving when reduced motion takes effect during a reading.
+On the ThinkPad, the gauges held at 95% through the next frames, showed
+25% immediately and animated again when motion returned. A separate
+[redraw experiment](engineering/resources.md#wallpaper-redraws-during-dashboard-updates)
+increased CPU use in every pair, so the stock animation stays in place.
 
 The [Quickshell package](engineering/resources.md#quickshell-modules-for-niri)
 dropped seven optional QML module descriptors for window managers the

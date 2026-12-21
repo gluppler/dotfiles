@@ -91,17 +91,21 @@ Item {
             radius: height / 2
             color: root.track
             Rectangle {
+                id: meterFill
                 height: parent.height
                 radius: height / 2
-                width: meterTrack.visible
+                readonly property real targetWidth: meterTrack.visible
                     ? Math.round(parent.width * Math.max(0, Math.min(1, meterTrack.parent.fraction))) : 0
+                width: targetWidth
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: root.theme.gaugeMpCobalt }
                     GradientStop { position: 1; color: Qt.lighter(root.theme.accentInfo, 1.13) }
                 }
                 Behavior on width {
-                    enabled: meterTrack.visible && !root.reducedMotion
+                    enabled: meterTrack.visible && !root.reducedMotion && !!root.metrics?.unlocked
+                    onEnabledChanged: if (!enabled && animation?.running)
+                        meterFill.width = Qt.binding(() => meterFill.targetWidth)
                     SmoothedAnimation { duration: 180; velocity: 135 * root.unit }
                 }
             }

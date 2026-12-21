@@ -171,33 +171,44 @@ Item {
             readonly property real focusRatio: root.metrics?.cpu ?? -1
             readonly property bool lowHp: hpRatio >= 0 && hpRatio < 0.2
             readonly property bool locked: !!root.adapter?.lockOnTargetId
+            readonly property bool animate: visible && !root.reducedMotion && !!root.metrics?.unlocked
+            readonly property real mpTarget: Math.max(0, Math.round(mpRatio * 200) / 200)
+            readonly property real focusTarget: Math.max(0, Math.round(focusRatio * 100) / 100)
             property real animatedHp: hpRatio
             property real hpTrail: hpRatio
-            property real animatedMp: Math.max(0, Math.round(mpRatio * 200) / 200)
-            property real animatedFocus: Math.max(0, Math.round(focusRatio * 100) / 100)
+            property real animatedMp: mpTarget
+            property real animatedFocus: focusTarget
             property real pulse: 0
 
             Behavior on animatedHp {
-                enabled: gauges.visible && !root.reducedMotion
+                enabled: gauges.animate
+                onEnabledChanged: if (!enabled && animation?.running)
+                    gauges.animatedHp = Qt.binding(() => gauges.hpRatio)
                 NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
             }
             Behavior on hpTrail {
+                enabled: gauges.animate
+                onEnabledChanged: if (!enabled && animation?.running)
+                    gauges.hpTrail = Qt.binding(() => gauges.hpRatio)
                 SequentialAnimation {
-                    PauseAnimation { duration: root.reducedMotion ? 0 : 450 }
-                    NumberAnimation { duration: root.reducedMotion ? 0 : 600; easing.type: Easing.InOutCubic }
+                    PauseAnimation { duration: 450 }
+                    NumberAnimation { duration: 600; easing.type: Easing.InOutCubic }
                 }
-                enabled: gauges.visible
             }
             Behavior on animatedMp {
-                enabled: gauges.visible && !root.reducedMotion
+                enabled: gauges.animate
+                onEnabledChanged: if (!enabled && animation?.running)
+                    gauges.animatedMp = Qt.binding(() => gauges.mpTarget)
                 SmoothedAnimation { duration: 420; velocity: 0.35 }
             }
             Behavior on animatedFocus {
-                enabled: gauges.visible && !root.reducedMotion
+                enabled: gauges.animate
+                onEnabledChanged: if (!enabled && animation?.running)
+                    gauges.animatedFocus = Qt.binding(() => gauges.focusTarget)
                 SmoothedAnimation { duration: 420; velocity: 0.35 }
             }
             SequentialAnimation {
-                running: gauges.visible && gauges.lowHp && !root.reducedMotion
+                running: gauges.animate && gauges.lowHp
                 onRunningChanged: if (!running) gauges.pulse = 0
                 NumberAnimation { target: gauges; property: "pulse"; to: 1; duration: 260 }
                 NumberAnimation { target: gauges; property: "pulse"; to: 0; duration: 480 }

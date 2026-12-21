@@ -626,6 +626,41 @@ the previous value, then settles before the large move. See
 `thinkpad-live/idle-control-v1/` in the local evidence directory
 above for the replay, log and both captures.
 
+### Wallpaper redraws during dashboard updates
+
+Starting a gauge animation caused an extra swap on both the wallpaper
+and the bar. Qt 6.12.0's [threaded render loop](https://github.com/qt/qtdeclarative/blob/v6.12.0/src/quick/scenegraph/qsgthreadedrenderloop.cpp#L992-L999)
+requests updates for all its windows when animation starts.
+The ThinkPad's Wayland trace showed two or three live wallpaper
+buffers at 2560 × 1440. A [buffer release](https://wayland.freedesktop.org/docs/html/apa.html#protocol-spec-wl_buffer-event-release)
+allows reuse. Counting those objects cannot establish a RAM saving.
+
+On 21 December, six pairs compared the stock animation with a private
+[Canvas callback](https://doc.qt.io/qt-6/qml-qtquick-canvas.html#requestAnimationFrame-method)
+on one 2560 × 1440 Niri output at 100%. The order alternated. Both
+used the Quickshell build from `cd7479713` on Intel graphics.
+After an initial 1% CPU reading, the test supplied 3%, 3%, 2%, 2%,
+1%, 1%, 4%, 4%, 1%, 1% at two-second intervals. Memory stayed at 89%.
+The swap counts cover the first 300 ms after each of the five
+changes. The four intervening repeats caused no swaps in that window.
+The final repeat stopped the test timer and falls outside those counts.
+
+| Median per run | Stock | Canvas trial |
+| --- | ---: | ---: |
+| Wallpaper swaps | 5 | 0 |
+| Bar swaps | 5 | 0 |
+| Dashboard swaps | 26 | 35 |
+| Quickshell CPU time, ms | 120 | 150 |
+| Quickshell i915 render time, ms | 20.34 | 13.05 |
+| Niri i915 render time, ms | 138.05 | 141.64 |
+
+Over roughly 20 seconds per run, the trial cost 20–50 ms more
+Quickshell CPU time in every pair. Its ending PSS ranged from
+2,287 KiB lower to 1,021 KiB higher. We kept the stock animation.
+The private `wb/`, `rr/` and `rr-pair3/` records under
+`daily-driver-state/validation/codex-resume-20261220/` hold the
+traces, scripts and results.
+
 ### Three-display CPU retest
 
 After `cb64bc551`, the installed dashboard files on system `d8iipwzp`

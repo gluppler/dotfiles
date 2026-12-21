@@ -684,6 +684,34 @@ containing spaces, non-ASCII characters and literal `#`, `?` and `%`.
 On the top bar, verify the icon and text move together without changing
 the clickable width when battery, volume and interface labels change.
 
+#### Interrupting dashboard motion
+
+While the gauges move, run `quickshell ipc call motion toggle` to enable
+reduced motion. The CPU, memory and battery gauges, the battery trail
+and the card bars should show the latest readings immediately. Watch
+the next few frames for a jump back. Toggle again and check that the
+next change animates from the current value.
+
+At `cd7479713`, disabling a [Qt Behavior](https://doc.qt.io/qt-6/qml-qtquick-behavior.html)
+left its current animation running. A trial override reached 95% but
+dropped to 57% on the next update. The [gauges](../../config/quickshell/HudGauges.qml)
+and [bars](../../config/quickshell/WorkspaceStatus.qml) now
+[bind the value again](https://doc.qt.io/qt-6/qtqml-syntax-propertybinding.html#creating-property-bindings-from-javascript)
+when an active animation becomes ineligible. This stops the animation
+and keeps future readings connected.
+
+On 21 December, a private Niri session on the ThinkPad replayed
+controlled readings with the real motion toggle at 100%, 125% and
+150%. The toggle interrupted a 50% to 95% change after 99–109 ms.
+The gauges held at 95% for 304–305 ms until the next sample. All
+four values and three bars moved directly to 25%. With normal
+motion restored, the gauges animated to 85%.
+The [Qt check](../../dev/tests/WorkspaceStatusChecks.qml) also
+interrupts the transition with a simulated session lock and checks
+later frames. The owner's session stayed untouched. Private evidence
+is in `rm/` and `rm-motion-d/` under
+`daily-driver-state/validation/codex-resume-20261220/`.
+
 #### Media-only playback
 
 Open `Super+Shift+I` → **Media only**. Start a player that publishes
