@@ -526,8 +526,29 @@ Check that both user units remain active and that the screen stays open
 after five minutes without input. Verify manual lock and lock before sleep
 separately. Turn Keep awake off and check the next idle interval. Sign out
 while enabled and confirm a new login starts with idle locking on.
-The regression tests substitute the service manager and notification
-command. They do not exercise suspend or sign-out.
+Run `systemctl --user is-active workstation-awake.service swayidle.service`
+after login. Expect `inactive` then `active`.
+
+On 21 December the ThinkPad ran the Pause Menu from `1269072a7` on a
+private Niri display at 2560 × 1440. Under **Power → Log Out**, Escape
+cancelled the first confirmation. Waiting 3.4 seconds after pressing
+Enter again let the prompt expire. The next Enter armed the prompt.
+Only the second press sent a quit request. Niri exited and removed its
+socket. Quickshell lost its Wayland connection and exited with status 255.
+
+The [authentication check](../../dev/nixos-checks.nix) verifies the generated
+user units. Three separate test builds failed as expected. One dropped
+the startup link for swayidle. The others removed `PartOf` from Keep awake
+or added `WantedBy=graphical-session.target` to it.
+In a private namespace, `systemd --user --test` scheduled swayidle at
+Niri startup and left Keep awake out of the startup jobs. Starting Keep
+awake required an active graphical session. The shutdown target conflicted
+with that session.
+
+The private display ran outside the login manager. A separate user manager
+could not create its control group in the read-only namespace. The remaining
+test is a real sign-out with Keep awake on, followed by a fresh login and
+the five-minute lock check.
 
 ### Top bar controls
 

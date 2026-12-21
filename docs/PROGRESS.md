@@ -11,6 +11,8 @@
   and the Quickshell executable after the next owner reboot. The ThinkPad
   [switched to `f9dab7789`](engineering/phase-11-session-validation.md#after-switching-to-f9dab7789)
   while both older processes kept running.
+- Sign out with [Keep awake](engineering/acceptance.md#keep-awake) on.
+  Sign back in and verify the five-minute idle lock returns.
 - Verify recovery and repeat
   the [one-time USB boot](guides/installation-and-provisioning.md#boot-an-attached-live-usb-from-the-desktop)
   with the owner present. The [SEN4 error](engineering/t14-hardware-discovery.md#acpi-thermal-zone-error)
@@ -223,8 +225,11 @@ layer after dismissal. Audio captures recorded distinct hover and
 selection cues on World, workspace numbers, Pause controls, travel
 cards and the map. Restarting the idle timer twice left Keep awake on.
 The accelerated check recorded lock requests in place of locking the
-owner’s session. The later lid test verified physical suspend. Sign-out
-remains untested.
+owner’s session. The later lid test verified physical suspend. On 21 December,
+the [Log Out check](engineering/acceptance.md#keep-awake) on a private
+ThinkPad display confirmed cancellation, expiry and a single quit request.
+The generated unit checks cover the session dependencies. A fresh login
+still needs the owner.
 
 The owner reported two blocks behind the dashboard after `dacccd755`.
 At `2873b357b`, all five [gaps between cards](engineering/acceptance.md#check-the-dashboard-edges)

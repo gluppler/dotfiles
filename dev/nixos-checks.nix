@@ -104,11 +104,31 @@ in {
       assert builtins.elem pkgs.keepassxc config.home-manager.users.${desktopUser}.home.packages;
       pkgs.runCommand "desktop-authentication" { } ''
         etc=${config.system.build.etc}/etc
-        unit=$etc/systemd/user/dbus-broker.service.d/overrides.conf
+        units=$etc/systemd/user
+        homeUnits=${configFiles}/systemd/user
+        awake=$homeUnits/workstation-awake.service
+        unit=$units/dbus-broker.service.d/overrides.conf
         session=$etc/dbus-broker/session.conf
-        XDG_RUNTIME_DIR="$TMPDIR" SYSTEMD_UNIT_PATH="$etc/systemd/user" \
+        XDG_RUNTIME_DIR="$TMPDIR" SYSTEMD_UNIT_PATH="$homeUnits:$units" \
           ${config.systemd.package}/bin/systemd-analyze --user --generators=no --man=no --recursive-errors=no \
-          verify "$etc/systemd/user/dbus-broker.service" "$etc/systemd/user/dbus.socket"
+          verify "$units/dbus-broker.service" "$units/dbus.socket" "$units/niri.service" \
+            "$units/niri-shutdown.target" "$homeUnits/swayidle.service" "$awake"
+        test "$homeUnits/graphical-session.target.wants/swayidle.service" -ef "$homeUnits/swayidle.service" || {
+          echo "The graphical session must start swayidle.service" >&2
+          exit 1
+        }
+        for relation in PartOf Requisite After; do
+          grep -Fxq "$relation=graphical-session.target" "$awake" || {
+            echo "workstation-awake.service needs $relation=graphical-session.target" >&2
+            exit 1
+          }
+        done
+        if grep -Eq '^(WantedBy|RequiredBy)=' "$awake"; then
+          echo "Start workstation-awake.service only on request" >&2
+          exit 1
+        fi
+        grep -Fxq 'BindsTo=graphical-session.target' "$units/niri.service"
+        grep -Eq '^Conflicts=([^ ]+ )*graphical-session[.]target( |$)' "$units/niri-shutdown.target"
         grep -Fxq 'X-ReloadIfChanged=true' "$unit"
         grep -Fxq 'ExecStart=${config.services.dbus.brokerPackage}/bin/dbus-broker-launch --scope user --config-file=/etc/dbus-broker/session.conf' "$unit"
         if grep -F 'eavesdrop=' "$session"; then
