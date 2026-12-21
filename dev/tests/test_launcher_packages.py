@@ -45,6 +45,10 @@ class PackageActions(unittest.TestCase):
                         READLINK=shutil.which("readlink"), MV=shutil.which("mv"))
         for name, body in {
             "nix": """
+if [[ -n ${MOCK_NIX_SCRIPT:-} ]]; then
+    source "$MOCK_NIX_SCRIPT"
+    exit $?
+fi
 case "$*" in
     "flake metadata --json nixpkgs")
         if [[ -n ${CATALOG:-} ]]; then echo "$CATALOG"; exit 0; fi
@@ -72,7 +76,11 @@ esac
 [[ -z ${ROOT_FAILURE:-} ]] || exit 1
 ln -s "$4" "$2"
 """,
-            "fzf": """cat > "$HOME/choices"
+            "fzf": """if [[ -n ${MOCK_FZF_SCRIPT:-} ]]; then
+    source "$MOCK_FZF_SCRIPT"
+    exit $?
+fi
+cat > "$HOME/choices"
 if [[ -n ${PREVIEW:-} ]]; then
     while [[ $# -gt 0 && $1 != --preview ]]; do shift; done
     [[ $# -gt 1 ]] || exit 2
@@ -425,3 +433,215 @@ if [[ $1 == */.update.pending && -n ${KILL_CLEANUP:-} ]]; then kill -KILL "$PPID
         self.assert_recoverable(self.update(SWITCH_STATUS="1", UPDATE_PROFILE="1"), "previous")
         self.assertEqual(self.active.resolve(), self.previous_system)
         self.assertEqual(self.profile.resolve(), self.built_system)
+
+    def write_hook(self, name: str, body: str) -> str:
+        path = self.root / name
+        path.write_text(body)
+        return str(path)
+
+    def test_listing_disables_deprecated_aliases(self):
+        result = self.invoke("search")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("config.allowAliases = false", self.log.read_text())
+
+    def test_preview_handles_moved_nonpackage_stale_and_unverified_replacements(self):
+        nix_hook = self.write_hook("nix_preview.sh", """
+case "$*" in
+    "flake metadata --json nixpkgs")
+        echo '{"locked":{"type":"path","path":"/nix/store/59pnz1gpkii5dk7yqicznp9b4rxcnp63-source"},"path":"/nix/store/59pnz1gpkii5dk7yqicznp9b4rxcnp63-source"}' ;;
+    *builtins.attrNames*)
+        echo '["youtube-dl","yt-dlp","asitop","lib","hello"]' ;;
+    *"#youtube-dl "*)
+        printf "error: 'youtube-dl' has been removed due to lack of maintenace, use \\`yt-dlp\\` instead\\n" >&2; exit 1 ;;
+    *"#yt-dlp "*)
+        echo '{"name":"yt-dlp-2026.11.23","description":"Feature-rich command-line audio/video downloader"}' ;;
+    *"#asitop "*)
+        printf "error: 'asitop' has been renamed to/replaced by 'macpm'\\n" >&2; exit 1 ;;
+    *"#macpm "*)
+        echo "error: KH_UNSUPPORTED" >&2; exit 1 ;;
+    *"#atom "*)
+        printf "error: flake does not provide attribute 'atom'\\n       Did you mean one of atop, abtop?\\n" >&2; exit 1 ;;
+    *"#atop "*)
+        echo '{"name":"atop-2.10","description":"System monitor"}' ;;
+    *"#lib "*)
+        echo "error: KH_NOT_PACKAGE" >&2; exit 1 ;;
+    *"#hello "*)
+        echo '{"name":"hello-2.12","description":"A greeting"}' ;;
+esac
+""")
+        fzf_hook = self.write_hook("fzf_preview.sh", """
+cat > "$HOME/choices"
+details youtube-dl > "$HOME/preview-youtube-dl"
+details asitop > "$HOME/preview-asitop"
+details atom > "$HOME/preview-atom"
+details lib > "$HOME/preview-lib"
+details hello > "$HOME/preview-hello"
+echo "hello"
+""")
+        result = self.invoke("search", MOCK_NIX_SCRIPT=nix_hook, MOCK_FZF_SCRIPT=fzf_hook, FZF_PREVIEW_LINES="24")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        yt = (self.root / "preview-youtube-dl").read_text()
+        self.assertIn("nixpkgs#youtube-dl  ·  Unavailable", yt)
+        self.assertIn("Verified replacement:\n  nixpkgs#yt-dlp", yt)
+        asitop = (self.root / "preview-asitop").read_text()
+        self.assertIn("No verified replacement available", asitop)
+        self.assertNotIn("macpm", asitop.split("No verified replacement")[1])
+        atom = (self.root / "preview-atom").read_text()
+        self.assertIn("No verified replacement available", atom)
+        self.assertNotIn("nixpkgs#atop", atom)
+        lib_p = (self.root / "preview-lib").read_text()
+        self.assertIn("Not an installable package", lib_p)
+        self.assertIn("nixpkgs#hello  ·  hello-2.12", (self.root / "preview-hello").read_text())
+
+    def test_renamed_attr_offers_verified_replacement_and_installs_same_catalog(self):
+        nix_hook = self.write_hook("nix_replace.sh", """
+case "$*" in
+    "flake metadata --json nixpkgs")
+        echo '{"locked":{"type":"path","path":"/nix/store/59pnz1gpkii5dk7yqicznp9b4rxcnp63-source"},"path":"/nix/store/59pnz1gpkii5dk7yqicznp9b4rxcnp63-source"}' ;;
+    *builtins.attrNames*)
+        echo '["yt-dlp","hello"]' ;;
+    *"#_1password "*)
+        printf "error: '_1password' has been renamed to/replaced by '_1password-cli'\\n" >&2; exit 1 ;;
+    *"#_1password-cli "*)
+        echo '{"name":"1password-cli-2.42.0","description":"1Password CLI"}' ;;
+    *"#youtube-dl "*)
+        printf "error: 'youtube-dl' has been removed, use \\`yt-dlp\\` instead\\n" >&2; exit 1 ;;
+    *"#yt-dlp "*)
+        echo '{"name":"yt-dlp-2026.11.23","description":"Video downloader"}' ;;
+esac
+""")
+        fzf_hook = self.write_hook("fzf_unmatched.sh", """
+cat > "$HOME/choices"
+printf '%s\\n%s\\n' "${MOCK_QUERY:-youtube-dl}" ""
+exit 1
+""")
+        res_n = self.invoke("install", "n\n", MOCK_NIX_SCRIPT=nix_hook, MOCK_FZF_SCRIPT=fzf_hook)
+        self.assertEqual(res_n.returncode, 0, res_n.stderr)
+        self.assertIn("Verified replacement: nixpkgs#yt-dlp", res_n.stdout)
+        self.assertIn("Install nixpkgs#yt-dlp (pinned:59pnz1g)? [y/N]", res_n.stdout)
+        self.assertNotIn("profile add", self.log.read_text())
+
+        res_y = self.invoke("install", "y\n", MOCK_NIX_SCRIPT=nix_hook, MOCK_FZF_SCRIPT=fzf_hook, MOCK_QUERY="_1password")
+        self.assertEqual(res_y.returncode, 0, res_y.stderr)
+        self.assertIn("Verified replacement: nixpkgs#_1password-cli", res_y.stdout)
+        self.assertIn("nix profile add path:/nix/store/59pnz1gpkii5dk7yqicznp9b4rxcnp63-source#_1password-cli\n", self.log.read_text())
+
+    def test_interactive_unrecoverable_selection_preserves_query_and_stays_usable(self):
+        nix_hook = self.write_hook("nix_recover.sh", """
+case "$*" in
+    "flake metadata --json nixpkgs")
+        echo '{"locked":{"type":"path","path":"/nix/store/59pnz1gpkii5dk7yqicznp9b4rxcnp63-source"},"path":"/nix/store/59pnz1gpkii5dk7yqicznp9b4rxcnp63-source"}' ;;
+    *builtins.attrNames*)
+        echo '["lib","hello"]' ;;
+    *"#lib "*)
+        echo "error: KH_NOT_PACKAGE" >&2; exit 1 ;;
+    *"#hello "*)
+        echo '{"name":"hello-2.12","description":"A greeting"}' ;;
+esac
+""")
+        fzf_hook = self.write_hook("fzf_recover.sh", """
+cat > "$HOME/choices"
+count_file="$HOME/fzf_count"
+n=0
+if [[ -f "$count_file" ]]; then read -r n < "$count_file"; fi
+n=$((n + 1))
+echo "$n" > "$count_file"
+printf '%s\\0' "$*" >> "$HOME/fzf_args"
+if [[ $n -eq 1 ]]; then
+    printf 'li\\n\\nlib\\n'
+else
+    printf 'li\\n\\nhello\\n'
+fi
+""")
+        res = self.invoke("search", MOCK_NIX_SCRIPT=nix_hook, MOCK_FZF_SCRIPT=fzf_hook, KH_PACKAGES_INTERACTIVE="1")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        args = (self.root / "fzf_args").read_text().split("\0")[:-1]
+        self.assertEqual(len(args), 2)
+        self.assertIn("--query=li", args[1])
+        self.assertIn("nixpkgs#lib: Not an installable package", args[1])
+        self.assertIn("nixpkgs#hello  ·  hello-2.12", res.stdout)
+
+    def test_ctrl_r_refreshes_pinned_registry_preserves_query_and_installs_new_revision(self):
+        nix_hook = self.write_hook("nix_refresh.sh", """
+case "$*" in
+    "flake metadata --json nixpkgs")
+        echo '{"locked":{"type":"path","path":"/nix/store/initial1111111111111111111111111-source"},"path":"/nix/store/initial1111111111111111111111111-source"}' ;;
+    "flake metadata --json --refresh --no-write-lock-file github:NixOS/nixpkgs/nixos-unstable")
+        echo '{"path":"/nix/store/fresh222222222222222222222222222-source","revision":"23bf3288d87fd6d46b0f2ef6e7050b770839f5d6","url":"github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6?narHash=sha256-test"}' ;;
+    *"/nix/store/initial1111111111111111111111111-source#legacyPackages.x86_64-linux"*)
+        echo '["oldpkg"]' ;;
+    *"github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6?narHash=sha256-test#legacyPackages.x86_64-linux"*)
+        echo '["newpkg"]' ;;
+    *"github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6?narHash=sha256-test#newpkg "*)
+        echo '{"name":"newpkg-1.0","description":"Fresh package"}' ;;
+esac
+""")
+        fzf_hook = self.write_hook("fzf_refresh.sh", """
+cat > "$HOME/choices"
+count_file="$HOME/fzf_count"
+n=0
+if [[ -f "$count_file" ]]; then read -r n < "$count_file"; fi
+n=$((n + 1))
+echo "$n" > "$count_file"
+printf '%s\\0' "$*" >> "$HOME/fzf_args"
+if [[ $n -le 2 ]]; then
+    printf 'newp\\nctrl-r\\n\\n'
+else
+    details newpkg > "$HOME/preview-fresh"
+    printf 'newp\\n\\nnewpkg\\n'
+fi
+""")
+        res = self.invoke("install", "y\n", MOCK_NIX_SCRIPT=nix_hook, MOCK_FZF_SCRIPT=fzf_hook)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        args = (self.root / "fzf_args").read_text().split("\0")[:-1]
+        self.assertEqual(len(args), 3)
+        self.assertIn("nixpkgs pinned:initial", args[0])
+        self.assertIn("--query=newp", args[1])
+        self.assertIn("nixpkgs 23bf328", args[1])
+        self.assertIn("Refreshed · 23bf328", args[1])
+        self.assertIn("--query=newp", args[2])
+        self.assertIn("nixpkgs 23bf328", args[2])
+        self.assertEqual((self.root / "choices").read_text().strip(), "newpkg")
+        self.assertIn("nixpkgs#newpkg  ·  newpkg-1.0", (self.root / "preview-fresh").read_text())
+        self.assertIn("Install nixpkgs#newpkg (23bf328)? [y/N]", res.stdout)
+        calls = self.log.read_text()
+        self.assertEqual(calls.count("nix flake metadata --json --refresh --no-write-lock-file github:NixOS/nixpkgs/nixos-unstable"), 2)
+        self.assertIn("nix profile add github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6?narHash=sha256-test#newpkg\n", calls)
+        self.assertEqual(self.lock.read_text(), "previous")
+
+    def test_offline_refresh_fallback_and_japanese_strings(self):
+        nix_hook = self.write_hook("nix_offline.sh", """
+case "$*" in
+    "flake metadata --json nixpkgs")
+        echo '{"locked":{"type":"path","path":"/nix/store/initial1111111111111111111111111-source"},"path":"/nix/store/initial1111111111111111111111111-source"}' ;;
+    "flake metadata --json --refresh --no-write-lock-file github:NixOS/nixpkgs/nixos-unstable")
+        echo "error: network unreachable" >&2; exit 1 ;;
+    *builtins.attrNames*)
+        echo '["hello"]' ;;
+    *"#hello "*)
+        echo '{"name":"hello-2.12","description":"A greeting"}' ;;
+esac
+""")
+        fzf_hook = self.write_hook("fzf_offline.sh", """
+cat > "$HOME/choices"
+count_file="$HOME/fzf_count"
+n=0
+if [[ -f "$count_file" ]]; then read -r n < "$count_file"; fi
+n=$((n + 1))
+echo "$n" > "$count_file"
+printf '%s\\0' "$*" >> "$HOME/fzf_args"
+if [[ $n -eq 1 ]]; then
+    printf 'hel\\nctrl-r\\n\\n'
+else
+    printf 'hel\\n\\nhello\\n'
+fi
+""")
+        res = self.invoke("search", LANG="ja_JP.UTF-8", MOCK_NIX_SCRIPT=nix_hook, MOCK_FZF_SCRIPT=fzf_hook)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        args = (self.root / "fzf_args").read_text().split("\0")[:-1]
+        self.assertIn("Ctrl+R 更新", args[0])
+        self.assertIn("nixpkgs 固定:initial", args[0])
+        self.assertIn("--query=hel", args[1])
+        self.assertIn("更新に失敗しました — 現在のカタログを使用 (固定:initial)", args[1])
+        self.assertIn("nixpkgs#hello  ·  hello-2.12", res.stdout)
+        self.assertEqual(self.log.read_text().count("--refresh"), 1)

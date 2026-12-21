@@ -93,7 +93,8 @@ second display.
 Press `Super+Space`, type `nix` and press `Enter`. Select a task to open it in Foot.
 
 In **Search** or **Install**, type a top-level Nixpkgs name such as
-`ripgrep`. Press `Tab` to show or hide details for the highlighted result.
+`ripgrep`. Press `Tab` to show or hide details for the highlighted result,
+and press `Ctrl+R` to fetch the current Nixpkgs catalog on demand.
 Use `↑` and `↓` to compare packages and `Shift+↑` or `Shift+↓` to scroll
 the details. The preview shows the package name and version, description,
 command, license, homepage and longer notes when
@@ -113,13 +114,19 @@ checks for the installer files before requesting a password.
 
 Press `Esc` in the package list or leave a confirmation empty to cancel.
 The picker [resolves Nixpkgs once](https://nix.dev/manual/nix/2.35/command-ref/new-cli/nix3-flake-metadata.html)
-and uses that store path for the list, preview and install. A name may refer to an
-attribute that cannot be installed. The picker reports the error before
-changing your profile. The launcher serializes installs and removals for
-your account. If the chosen profile entry changes before confirmation,
-choose it again. Separate Nix commands outside the launcher do not take
-this lock. Personal installs belong to this account. To reproduce
-a package on another machine, declare it in the workstation configuration.
+at open, displays the active revision in the header, and omits deprecated
+aliases from the list. Pressing `Ctrl+R` fetches current Nixpkgs even when
+the local registry is pinned to a store path, preserves your query, leaves
+`flake.lock` untouched, and keeps the previous catalog usable offline if a
+refresh fails. Preview, final details and confirmed install all use that
+same revision. If a typed or stale name is not installable or has moved,
+the picker shows the reason and offers only verified replacements on the
+same catalog without changing your profile until you confirm. The launcher
+serializes installs and removals for your account. If the chosen profile
+entry changes before confirmation, choose it again. Separate Nix commands
+outside the launcher do not take this lock. Personal installs belong to this
+account. To reproduce a package on another machine, declare it in the
+workstation configuration.
 
 The updater builds with a staged lock. It passes [the built system path](https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd)
 to `nixos-rebuild switch` and saves the new lock only after success. The
