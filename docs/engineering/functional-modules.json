@@ -1227,7 +1227,7 @@
     },
     {
       "id": "peer-quota-telemetry",
-      "responsibility": "Refresh Codex and Antigravity quota observations in coord.py from local, zero-inference sources: the newest Codex session log's token_count rate_limits and agy usage --json. Codex is skipped when its own route is latched; Antigravity is skipped whenever coord.py reports its route blocked, so no provider query reaches a blocked pool.",
+      "responsibility": "Refresh quota observations in coord.py without inference. Read complete Codex token_count events for the codex bucket from at most 2 MiB plus one boundary byte per file in the five most recently modified regular rollouts. Skip a latched Codex route. Run agy usage --json only when the Antigravity route and pool permit a status check.",
       "interface": "Command tools/peer_telemetry.py [--state-dir] [--codex-sessions], run by a user LaunchAgent every 5 minutes; Python refresh(), codex_observations() and agy_observations().",
       "tests": [
         "dev/tests/test_peer_telemetry.py"

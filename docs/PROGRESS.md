@@ -409,6 +409,17 @@ records the end of the attempt, including timeouts. The
 [archived Antigravity checks](engineering/telemetry.md#antigravity-wake-coverage)
 from `0dc49135f` still leave production wake coverage unverified.
 
+**P0 Codex telemetry.** The [local reader](engineering/telemetry.md#codex-rollout-reads)
+used to decode entire session histories. It now examines at most
+2 MiB plus one byte per file and rejects unrelated event types and
+quota buckets. In eight paired Mac trials, median peak RSS fell
+from 104,176 to 26,560 KiB. Tests cover directory replacement, missing
+primary windows, simultaneous readings with conflicting resets and
+incomplete reads that hide shutdown conditions. Across 432 partial scans, all 2,592 attempts to
+dispatch stopped before the mock transport. A separate two-session test still
+accepted an unrelated thread's 80% reading over the project's 4%.
+Route binding remains open.
+
 Reviewers can check the [live queue](engineering/autonomous-loop.md#loop-execution-cycle)
 with `python3 -B tools/coord.py review-queue --owner <reviewing-peer>`.
 Use your own peer name and look for rows owned by Codex. The command

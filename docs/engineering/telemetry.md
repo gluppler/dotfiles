@@ -15,11 +15,98 @@ cached and locally observed evidence only.
 
 Readings used to change only when someone recorded one, so routes went stale between turns and expired latches blocked live sessions. `tools/peer_telemetry.py` now runs every 5 minutes from the user LaunchAgent `dev.dotfiles.peer-telemetry`:
 
-- **Codex:** reads the newest `~/.codex/sessions/**/rollout-*.jsonl` `token_count` `rate_limits`. This is a local file read with no provider request. The observation keeps the log's own timestamp, so an idle Codex goes stale instead of looking fresh.
+- **Codex** reads [recent local quota events](#codex-rollout-reads) without contacting a provider. Each observation keeps the event time. Repeated reads cannot extend its life.
 - **Antigravity:** runs `agy usage --json` for the Gemini pool only while `gemini:antigravity-cli:…` and its quota pool are not blocked, and rejects any response that reports inference tokens. Results are recorded under both window spellings (`5h`/`gemini-5h`, `weekly`/`gemini-weekly`), because older readings under either name otherwise keep the route stale.
 - **Claude** runs the [status line](#claude-status-line) on redraw. Each unchanged reading expires within 30 minutes.
 
 Codex is skipped only when its own route is latched, because its source is a local file. Antigravity is skipped whenever coord.py reports its route blocked, including through a shared pool, because `agy usage` is a provider query. Latches are never cleared by the refresher. Only a human reactivation or a trusted recovery event clears one, per [model routing](model-routing.md#trip-and-reactivation). Fresh Codex telemetry can still make `codex:current-codex-session` eligible past the stale Herdr latch through coord.py's existing recovery rule. The Herdr route itself stays latched.
+
+## Codex rollout reads
+
+The [reader](../../tools/peer_telemetry.py) selects the five most recently
+modified regular `rollout-*.jsonl` files under the year, month and day
+directories in `~/.codex/sessions`. It rejects a linked sessions root
+and opens each child relative to its parent without following links. It verifies
+the file identity and checks for truncation before reading. Each read
+covers at most the last 2 MiB plus one byte
+to identify the first complete line. Directory enumeration still depends
+on the number of entries.
+
+For each file it looks backwards for a newline-terminated `event_msg`
+with a time zone, a `token_count` payload and `rate_limits.limit_id`
+equal to `codex`. A record with only a secondary window cannot replace
+a primary reading. On a complete scan the reader compares event times
+across files. At the newest eligible timestamp it takes the lowest
+allowance for each window. It keeps all reports at that minimum so
+the coordinator can accept a compatible reset if another is stale.
+The format was observed locally on 21 December 2026. Older records
+without a bucket ID cannot supply a reading. The reader skips events
+whose primary window is missing or is not an object. This can leave
+an older reading in effect.
+
+Two simultaneous readings reported 4% and 80% in a test. Their resets
+differed by ten seconds. The reader now submits 4% in either file order.
+If the coordinator rejects a reading at or below 10% because of a reset
+conflict, the reader expires any higher local allowance for that window
+recorded at or before the rejected event. A later compatible measurement
+can restore a known allowance.
+
+An inaccessible directory, a failed or short read, a clipped history
+with no matching event or invalid values in a selected window makes the
+scan incomplete.
+The reader keeps files found before a directory error and complete
+lines within a short read. For each file it considers only the latest
+matching event written by the start of the scan. It submits unexpired
+readings at or below the [shutdown threshold](model-routing.md#shared-availability)
+in order of increasing allowance. If the coordinator rejects a stale
+reading, it can still accept the next one. The threshold is 5% in normal
+operation and zero during the two historical exceptions.
+The reader expires cached allowances above the threshold from the same
+local source. It updates all windows under one registry lock. Independent
+sources and later measurements still follow the coordinator's rules.
+Reading the same event again cannot extend its expiry.
+
+In a replay with 80% cached, a clipped file used to hide a second file's
+fresh 4% reading. The coordinator now enters checkpoint mode and the mock
+transport receives zero calls. If the only file is clipped and has no
+readable quota event, the allowance becomes unknown until a fresh reading
+arrives. A fresh zero in an accessible file blocked the route even when
+another file had a newer 80% reading and a third file was clipped.
+
+An offline replay covered four faults, nine remaining allowances, both
+file orders, empty and populated caches, and all three time policies.
+Across 432 fixtures the mock transport saw zero calls for 2,592 attempts
+to work, delegate, review, wake, probe or perform a small task. All 48
+zero readings latched the route. These fixtures used synthetic timestamps
+and temporary registries. They did not test live accounts.
+
+**Open risk.** Selection still spans sessions. In a two-file fixture
+the project reported 4% remaining and a newer unrelated session
+reported 80%. The refresher used 80%. Verify the current thread
+separately before dispatch. Binding the route to its thread remains
+proposed in `e388e456e`.
+
+### Refresh cost on the engineering Mac
+
+One active rollout reached 1,254,830,367 bytes. To measure the change
+without replaying private conversations, the comparison used five
+synthetic files totaling 83,074,665 bytes. Each contained a long
+history, one quota event, four unrelated events and an incomplete
+record. The harness ran each version in a fresh Python 3.13.13 process
+with a temporary registry and a blocked Antigravity route. It excluded
+one warmup per version and alternated the order over eight pairs.
+All 16 measured runs kept the 4% reading and denied work. No run
+contacted a provider.
+
+| Median (minimum–maximum) | `0ed2387d7` | Bounded reader |
+| --- | ---: | ---: |
+| Peak process RSS, KiB | 104,176 (104,144–104,512) | 26,560 (26,544–26,560) |
+| Time inside `main()`, ms | 99.90 (98.91–100.68) | 2.93 (2.82–3.00) |
+| Including interpreter and harness startup, ms | 147.42 (146.70–148.70) | 51.35 (50.70–51.42) |
+
+The [regression suite](../../dev/tests/test_peer_telemetry.py) enforces
+the read count and byte limits. Timing and memory figures describe
+this fixture alone. The ThinkPad desktop does not run this refresher.
 
 ## Claude status line
 
