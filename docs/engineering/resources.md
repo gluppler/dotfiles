@@ -206,17 +206,20 @@ The [stock build](../../pkgs/quickshell-build.patch) sets the default
 maximum for jemalloc's [automatic arenas](https://jemalloc.net/jemalloc.3.html#opt.narenas)
 to two in the Quickshell executable. The ThinkPad's previous limit was
 32. Fewer arenas can reduce fragmentation at the cost of more contention
-between threads. The [configuration order](https://jemalloc.net/jemalloc.3.html#tuning)
-still lets users override the limit through `MALLOC_CONF`. The patch
-sets no environment variable for other programs.
+between threads. Quickshell also limits the largest allocation that
+jemalloc can [cache per thread](https://jemalloc.net/jemalloc.3.html#opt.tcache_max)
+to 2 KiB. Each thread can cache multiple objects. The
+[configuration order](https://jemalloc.net/jemalloc.3.html#tuning)
+lets users override either setting through `MALLOC_CONF`. The patch sets
+no environment variable for other programs.
 
 After switching generations, sign out and back in to start the new
 executable. A [configuration refresh](../../config/quickshell/refresh.sh)
 alone leaves the old process running.
 
 The [flake check](../../dev/nixos-checks.nix) reads the packaged
-executable's allocator statistics with the default limit and with a
-seven-arena override. It also round-trips typed lists, Japanese text and
+executable's allocator statistics with the defaults and with overrides
+of seven arenas and 8 KiB. It also round-trips typed lists, Japanese text and
 a nested JSON object. The build uses Qt's
 [sequence](https://doc.qt.io/qt-6/qmetasequence.html) and
 [association](https://doc.qt.io/qt-6/qmetaassociation.html) iterables
@@ -292,6 +295,72 @@ captures differed by at most one RGB level below the bar in the left
 80% of the image. The clock and live counters varied. Private records
 are in `allocator/`, `arenas1/`, `arena-view2/` and `arena-hd/`
 under the same evidence directory as the three-display test.
+
+### Quickshell thread caches on the ThinkPad
+
+On 21 December the ThinkPad compared five size limits and a shorter
+[dirty page decay time](https://jemalloc.net/jemalloc.3.html#opt.dirty_decay_ms).
+All 54 trials used the same two-arena executable. Each group of six
+rounds tried the stock defaults and two alternatives in all six orders.
+At one second instead of ten, decay raised active PSS in every round
+and added a median 1,640 minor faults. Keep the ten-second default.
+
+Limiting the cached allocation size to 256, 512, 1,024, 2,048 or 4,096
+bytes reduced idle and active PSS in all six rounds per limit.
+The 1 KiB limit saved the most with both apps open. In a separate
+12-round comparison of 1, 2 and 32 KiB, the 2 KiB setting used less
+memory than 32 KiB after repeated menu openings in ten rounds. The
+1 KiB setting did so in eight. Paired median CPU changes were −5 ms
+at 2 KiB and +20 ms at 1 KiB. We chose 2 KiB for the packaged test.
+
+The packaged comparison used two sets of six pairs with opposite
+starting orders. Each set warmed both builds once. The ThinkPad ran
+Niri 26.04 on one private 2560 × 1440 Intel display at 60 Hz under
+Weston GL, on AC with balanced power. Both Quickshell 0.3.2 builds
+used the same Home Manager files and no `MALLOC_CONF` override.
+The [arena comparison](#thinkpad-allocator-comparison) describes
+the workload. Values are Quickshell PSS in KiB. Changes use differences
+within each pair. Negative values mean the new build used less.
+
+| State | 32 KiB median | 2 KiB median | Paired median | Paired range | Pairs lower |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Idle | 103,905.5 | 101,880 | −1,987.5 | −4,581 to −341 | 12/12 |
+| Core apps and launcher | 114,423.5 | 111,151 | −3,336 | −5,350 to +151 | 11/12 |
+| Pause | 124,827 | 120,003 | −4,523.5 | −6,396 to +6,036 | 10/12 |
+| 1.55 seconds after closing | 120,093.5 | 115,695.5 | −3,404 | −11,074 to +5,563 | 8/12 |
+| 5.55 seconds after closing | 114,877 | 114,075.5 | −3,646 | −9,128 to +7,263 | 7/12 |
+| 13.55 seconds after closing | 106,065.5 | 103,834.5 | −1,985 | −7,366 to +5,561 | 9/12 |
+
+Across each roughly 22-second measurement, Quickshell CPU time changed
+by a paired median of −10 ms (−60 to +80 ms). Intel render time changed
+by +2.5 ms (−24.7 to +14.9 ms). No major page faults occurred in those
+intervals for Quickshell. Neither Niri nor Quickshell used swap.
+Executable and closure sizes matched the earlier two-arena build. Both builds emitted
+the same 214 compiler warnings by category and no deprecation warnings.
+
+Twelve additional pairs measured Qt frame swaps in the first 300 ms
+after each menu toggle. The median gap was 17 ms in every group.
+The table gives the 32 KiB result followed by the 2 KiB result.
+These timings exclude physical input and display scanout.
+
+| Menu | Median time to first swap, ms | 95th percentile gap, ms |
+| --- | ---: | ---: |
+| Command, first open | 28 → 28.5 | 34 → 34 |
+| Command, reopen | 42 → 42.5 | 28 → 28 |
+| Pause, first open | 45 → 46 | 30 → 31 |
+| Pause, reopen | 44.5 → 45 | 29 → 23 |
+
+Foot geometry and focus matched in all 24 comparisons across the
+four resolution and scale combinations in the arena test. The 150%
+captures again measured 2560 × 1439. In seven pairs of saved images
+at 1440p (100%) and 1080p (125%), the left 80% below the bar differed
+by at most one RGB level. Larger differences appeared in the bar and
+dashboard, where the clock and counters change.
+
+The private `dt/` and `dt-*/` records under
+`daily-driver-state/validation/codex-resume-20261220/` contain the
+scripts, results and image hashes. The [three-display target](#thinkpad-three-displays-21-december-2026)
+still needs a whole-system measurement after sign-in.
 
 ## ThinkPad, three displays, 20 December 2026
 

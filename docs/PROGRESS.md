@@ -55,10 +55,12 @@ found a disconnected HDMI output and two working interfaces marked
 unmanaged. The revised menu showed three playback choices and
 both connected links on the ThinkPad without changing the installed system.
 
-The [Quickshell allocator test](engineering/resources.md#thinkpad-allocator-comparison)
-on one private ThinkPad display saved a median 1,881.5 KiB of process
-PSS at idle and 3,290 KiB under load. Memory rose briefly after the
-apps closed. The installed figures below predate this build.
+The [Quickshell cache test](engineering/resources.md#quickshell-thread-caches-on-the-thinkpad)
+compared the new build with the [two-arena build](engineering/resources.md#thinkpad-allocator-comparison)
+on one private ThinkPad display. Quickshell used a median 1,987.5 KiB
+less PSS at idle and 3,336 KiB less with the core apps open. The
+installed measurements below predate both changes. Do not subtract
+these process differences from the system total.
 
 The [installed desktop at `3d9ff8656`](engineering/resources.md#thinkpad-three-displays-21-december-2026)
 used a median 1,435,260 KiB at idle and 1,496,492 KiB with the core

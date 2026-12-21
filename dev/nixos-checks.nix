@@ -756,9 +756,9 @@ in {
         ln -s ${fonts}/share/fonts/opentype/KHData.otf dev/tests/KHData.otf
         export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
         MALLOC_CONF=stats_print:true,stats_print_opts:J ${quickshell} --version 2> default.json
-        jq -e '.jemalloc.opt.narenas == 2' default.json
-        MALLOC_CONF=stats_print:true,stats_print_opts:J,narenas:7 ${quickshell} --version 2> override.json
-        jq -e '.jemalloc.opt.narenas == 7' override.json
+        jq -e '.jemalloc.opt | .narenas == 2 and .tcache_max == 2048' default.json
+        MALLOC_CONF=stats_print:true,stats_print_opts:J,narenas:7,tcache_max:8192 ${quickshell} --version 2> override.json
+        jq -e '.jemalloc.opt | .narenas == 7 and .tcache_max == 8192' override.json
         echo '{"values":[1,2],"labels":["menu","設定"],"details":{"count":3}}' > adapter.json
         cp ${./tests/QuickshellJson.qml} dev/tests/QuickshellJson.qml
         HOME="$TMPDIR" JSON_TEST="$PWD/adapter.json" timeout 15 ${quickshell} --path "$PWD/dev/tests/QuickshellJson.qml"
