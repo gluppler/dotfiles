@@ -183,16 +183,19 @@ theme, script digest and renderer output.
 
 | Input | Value |
 | --- | --- |
-| Source revision | `4233e97941b33135f1ea7443b62174c4406c433f` |
-| NixOS system | `/nix/store/byc9vsc6vw95bk227l303dma7hwxnhl5-nixos-system-nixos-27.05.20261201.c555305` |
-| Home Manager | `/nix/store/cy2ffhra5f61qca0i7fwnjaasq39rj2v-home-manager-generation` |
+| Source revision | `3b52d9d8d8b28e43cad53b4de6dc2be539c78374` |
+| NixOS system | `/nix/store/ww2ihk6zmwigghf9xzlallbixqgypb4l-nixos-system-nixos-27.05.20261201.c555305` |
+| Home Manager | `/nix/store/79j5ffnnzrnbas40g2ld4gvrflvdy6cw-home-manager-generation` |
 | Desktop output | 2560 × 1440, 60 Hz, scale 1 |
 | Hardware | ThinkPad T14 Gen 2i, Intel Iris Xe |
 
 The build used a `path:` flake from a Git archive at the source revision.
 The archive has no `.git` directory, so NixOS reports `dirty` for
 `configurationRevision`. The store paths above identify the build.
-The installed system kept running throughout.
+The owner switched the installed system between capture runs and later
+rebooted during the wallpaper check. We discarded that run and repeated
+it after login. Each retained run verified the same host generation at
+the start and finish. All used the stock build above.
 
 The ThinkPad ran the built Niri and Quickshell binaries on private
 Weston displays. Both processes reported Intel i915 clients. Each session
@@ -201,7 +204,6 @@ set to 50%. Startup commands and the personal output override were
 omitted. The main Niri surface used the stock projection and the
 Japanese language setting. `grim -l 9` captured the fourteen desktop views.
 The greeter, splash and lock used the separate capture paths below.
-The installed login session and boot default stayed unchanged.
 
 Use these images for layout and application checks. The nested display,
 the host desktop and the capture tools all consume memory. Fastfetch
@@ -293,8 +295,9 @@ for budget decisions.
   `Tab`. Wait for the GNU Hello description and license, then capture.
   The test exited with `Esc` and left the temporary profile empty.
 - **Media only.** Select **Media only** in the dashboard settings. Play
-  a local FLAC with mpv. The test used synthetic audio and Televo’s
-  detailed Destiny Islands emblem as the embedded cover. Check that the
+  a local FLAC with mpv. The synthetic track used the title “島の音楽 · Islands”,
+  the artist “再生試験 · Audio Test” and Televo’s detailed Destiny Islands
+  emblem as its embedded cover. Check that the
   [spectrum follows the output](../docs/engineering/acceptance.md#media-only-playback).
   Two successive captures differed only within the 16 bands. The second
   appears in the README. PipeWire showed one monitor during playback

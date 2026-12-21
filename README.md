@@ -11,7 +11,7 @@ The Pause Menu controls the system and the Journal opens in LibreWolf.
 [![Yazi and Neovim tiled beside the system dashboard](docs/images/workspace-x86.png)](docs/images/workspace-x86.png)
 
 Open an image to see the 3840 × 2160 splash or 2560 × 1440 desktop.
-The desktop images show build `4233e9794` in private sessions on a
+The desktop images show build `3b52d9d8d` in private sessions on a
 ThinkPad T14 Gen 2 Intel. The same laptop rendered the Plymouth title.
 The system defaults to English. Run `workstation-language ja` for the
 Japanese desktop shown here. [Capture details](dev/README.md#desktop-captures)
@@ -100,8 +100,8 @@ losing the selection.
 [![Pause Menu showing the dashboard visibility controls](docs/images/pause-x86.png)](docs/images/pause-x86.png)
 
 **Media only** · Start a track to see its cover and the live spectrum at
-the top right. This example uses a test track with an embedded Destiny
-Islands cover. The note appears when a local cover is unavailable.
+the top right. The test track “島の音楽 · Islands” has an embedded Destiny
+Islands cover. A music note appears when no local cover is available.
 Reduced motion keeps the cover and hides the bars. Choose **Show all**
 to return to compact controls beside the gauges.
 
